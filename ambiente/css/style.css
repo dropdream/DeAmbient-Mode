@@ -1,0 +1,314 @@
+html, body {
+  margin: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #05060a;
+  color: #f2efe8;
+  font-family: "SamsungOne", "Samsung Sans", "Helvetica Neue", Arial, sans-serif;
+  cursor: none;
+}
+
+/* ---------- Fondos ---------- */
+#fondo, #video, #fotos, #sombra {
+  position: absolute;
+  top: 0;  right: 0;  bottom: 0;  left: 0;
+  width: 1920px;
+  height: 1080px;
+}
+#fondo { transition: opacity 1.5s ease; }
+#video {
+  object-fit: cover;
+  background: #05060a;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+#fotos { opacity: 0; transition: opacity 1.5s ease; }
+.foto {
+  position: absolute;
+  top: 0;  right: 0;  bottom: 0;  left: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 3s ease;
+}
+.foto.visible { opacity: 1; }
+
+/* Sombra inferior para que el reloj se lea sobre video y fotos */
+#sombra {
+  background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.55) 100%);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+body.tipo-minimal #fondo,
+body.tipo-video #fondo,
+body.tipo-fotos #fondo { opacity: 0; }
+body.tipo-video #video.listo { opacity: 1; }
+body.tipo-fotos #fotos { opacity: 1; }
+body.tipo-video #sombra,
+body.tipo-fotos #sombra { opacity: 1; }
+
+/* Zoom lento sobre cada foto */
+.foto.visible { animation: zoom-lento var(--seg-foto, 60s) linear forwards; }
+@keyframes zoom-lento { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+/* ---------- Reloj, fecha y clima ---------- */
+:root { --escala: 1; --ajuste: 1; --peso: 200; --espaciado: -6px; --fuente: "SamsungOne", "Samsung Sans", "Helvetica Neue", Arial, sans-serif; }
+
+#panel {
+  position: absolute;
+  top: 0;  right: 0;  bottom: 0;  left: 0;
+  box-sizing: border-box;
+  padding: 110px 140px 120px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  text-align: left;
+  pointer-events: none;
+  transition: padding .5s ease, opacity 1s ease;
+}
+#contenido {
+  font-family: var(--fuente);
+  transition: transform 4s ease;
+  text-shadow: 0 2px 24px rgba(0,0,0,.45);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+body.oculto #panel { opacity: 0; }
+body.menu-abierto #panel { padding-left: 780px; }
+
+/* Posición */
+body.pos-abajo-der #panel { justify-content: flex-end; text-align: right; }
+body.pos-arriba-izq #panel { align-items: flex-start; }
+body.pos-arriba-der #panel { align-items: flex-start; justify-content: flex-end; text-align: right; }
+body.pos-centro #panel { align-items: center; justify-content: center; text-align: center; }
+body.pos-abajo-der #contenido, body.pos-arriba-der #contenido { align-items: flex-end; }
+body.pos-centro #contenido { align-items: center; }
+
+/* Orden: reloj analógico, hora digital, fecha, clima */
+#analogico { order: 0; }
+#hora { order: 1; }
+#fecha { order: 2; }
+#clima { order: 3; }
+
+/* Tamaño */
+body.tam-pequeno { --escala: .6; }
+body.tam-grande { --escala: 1.35; }
+
+/* Fuentes: familia, grosor y espaciado de la hora */
+body.fuente-josefin { --fuente: "Josefin Sans", sans-serif; --peso: 200; --espaciado: -4px; }
+body.fuente-cormorant { --fuente: "Cormorant Garamond", serif; --peso: 300; --espaciado: -2px; }
+body.fuente-playfair { --fuente: "Playfair Display", serif; --peso: 400; --espaciado: -2px; --ajuste: .95; }
+body.fuente-quicksand { --fuente: "Quicksand", sans-serif; --peso: 300; --espaciado: -4px; }
+body.fuente-bebas { --fuente: "Bebas Neue", sans-serif; --peso: 400; --espaciado: 2px; --ajuste: 1.15; }
+body.fuente-spacemono { --fuente: "Space Mono", monospace; --peso: 400; --espaciado: -8px; --ajuste: .8; }
+
+#hora {
+  font-size: calc(220px * var(--escala) * var(--ajuste));
+  font-weight: var(--peso);
+  letter-spacing: var(--espaciado);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+#ampm { font-size: calc(60px * var(--escala)); letter-spacing: 0; margin-left: 18px; opacity: .7; }
+
+#fecha {
+  font-size: calc(46px * var(--escala));
+  font-weight: 300;
+  margin-top: calc(18px * var(--escala));
+  opacity: .9;
+}
+body.fuente-bebas #fecha, body.fuente-bebas #clima { letter-spacing: 1px; }
+
+#clima {
+  font-size: calc(38px * var(--escala));
+  font-weight: 300;
+  margin-top: calc(26px * var(--escala));
+  opacity: .85;
+  min-height: calc(46px * var(--escala));
+}
+#clima svg { width: 1.05em; height: 1.05em; vertical-align: -.15em; }
+#clima-icono { margin-right: 10px; }
+#clima-temp { margin-right: 14px; font-weight: 400; }
+
+body.sin-fecha #fecha, body.sin-clima #clima { display: none; }
+
+/* Música que está sonando */
+#musica {
+  order: 4;
+  display: none;
+  font-size: calc(30px * var(--escala));
+  font-weight: 300;
+  margin-top: calc(18px * var(--escala));
+  opacity: .75;
+  max-width: 900px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#musica-nota { margin-right: 12px; }
+body.con-musica #musica { display: block; }
+body.musica-pausada #musica { opacity: .45; }
+body.sin-musica #musica { display: none; }
+
+/* Relojes analógicos (dibujados por js/relojes.js) */
+#analogico { display: none; text-shadow: none; }
+#analogico svg { display: block; overflow: visible; }
+#analogico text { font-family: var(--fuente); }
+body.reloj-analogico #analogico { display: block; }
+body.reloj-analogico #hora { display: none; }
+body.reloj-analogico #fecha { margin-top: calc(30px * var(--escala)); }
+
+/* Estilos con hora digital bajo la esfera (Relieve claro / oscuro) */
+body.reloj-analogico.con-digital #hora {
+  display: block;
+  font-size: calc(120px * var(--escala) * var(--ajuste));
+  margin-top: calc(40px * var(--escala));
+  letter-spacing: 0;
+}
+body.reloj-analogico.con-digital #ampm {
+  font-size: calc(28px * var(--escala));
+  vertical-align: top;
+  margin-left: 8px;
+}
+body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala)); }
+
+/* ---------- Menú lateral ---------- */
+#menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 640px;
+  height: 1080px;
+  box-sizing: border-box;
+  padding: 90px 0 70px;
+  background: rgba(8, 10, 16, .9);
+  box-shadow: 30px 0 80px rgba(0,0,0,.45);
+  transform: translateX(-680px);
+  transition: transform .35s ease;
+  display: flex;
+  flex-direction: column;
+}
+#menu.abierto { transform: translateX(0); }
+
+#menu-titulo {
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: .6;
+  padding: 0 64px 30px;
+}
+#menu-titulo.con-atras::before { content: "‹  "; }
+
+#menu-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  overflow: hidden;
+}
+#menu-lista li {
+  display: flex;
+  align-items: center;
+  min-height: 88px;
+  padding: 0 64px;
+  font-size: 36px;
+  font-weight: 300;
+  position: relative;
+  transition: background .15s ease;
+}
+#menu-lista li.foco { background: rgba(255,255,255,.14); }
+#menu-lista li.foco::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 6px;
+  border-radius: 0 4px 4px 0;
+  background: #f2efe8;
+}
+#menu-lista li.info { opacity: .55; font-size: 30px; min-height: 70px; }
+#menu-lista li.separador { min-height: 0; height: 1px; margin: 10px 64px; padding: 0; background: rgba(255,255,255,.15); }
+
+#menu-lista .texto { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu-lista .texto small { display: block; font-size: 24px; opacity: .6; margin-top: 2px; }
+#menu-lista .valor {
+  font-size: 28px;
+  opacity: .6;
+  margin-left: 20px;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#menu-lista li.peligro .texto { color: #ffab9c; }
+#menu-lista li.encendido .valor::before,
+#menu-lista li.apagado .valor::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  margin-right: 12px;
+  vertical-align: 2px;
+  background: #7ed68a;
+}
+#menu-lista li.apagado .valor::before { background: rgba(255,255,255,.3); }
+
+/* Cada fuente se muestra con su propio estilo en el menú */
+.muestra-josefin { font-family: "Josefin Sans", sans-serif; }
+.muestra-cormorant { font-family: "Cormorant Garamond", serif; font-size: 40px; }
+.muestra-playfair { font-family: "Playfair Display", serif; }
+.muestra-quicksand { font-family: "Quicksand", sans-serif; }
+.muestra-bebas { font-family: "Bebas Neue", sans-serif; font-size: 40px; letter-spacing: 1px; }
+.muestra-spacemono { font-family: "Space Mono", monospace; font-size: 30px; }
+
+#menu-lista li.con-sub::after { content: "›"; font-size: 44px; opacity: .5; margin-left: 18px; }
+#menu-lista li.marcado::after { content: "✓"; font-size: 32px; margin-left: 18px; }
+
+#menu-lista li.buscar input {
+  width: 100%;
+  font: inherit;
+  font-size: 32px;
+  color: inherit;
+  background: rgba(255,255,255,.08);
+  border: 2px solid rgba(255,255,255,.18);
+  border-radius: 12px;
+  padding: 12px 20px;
+  outline: none;
+}
+#menu-lista li.buscar input:focus { border-color: #f2efe8; background: rgba(255,255,255,.16); }
+#menu-lista li.buscar input::placeholder { color: rgba(242,239,232,.5); }
+
+#menu-pie {
+  font-size: 22px;
+  opacity: .4;
+  padding: 24px 64px 0;
+}
+
+/* ---------- Avisos y atenuador ---------- */
+#aviso {
+  position: absolute;
+  top: 70px;
+  right: 90px;
+  padding: 14px 28px;
+  border-radius: 40px;
+  background: rgba(0,0,0,.45);
+  font-size: 30px;
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+#aviso.visible { opacity: 1; }
+
+#atenuador {
+  position: absolute;
+  top: 0;  right: 0;  bottom: 0;  left: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2s ease;
+}

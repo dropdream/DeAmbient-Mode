@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>Ambiente</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="fondo" width="192" height="108"></canvas>
+  <video id="video" muted loop playsinline preload="auto"></video>
+  <div id="fotos"><div class="foto" id="fotoA"></div><div class="foto" id="fotoB"></div></div>
+  <div id="sombra"></div>
+
+  <main id="panel">
+    <div id="contenido">
+      <div id="hora"><span id="hm">--:--</span><span id="ampm"></span></div>
+      <div id="analogico"></div>
+      <div id="fecha">&nbsp;</div>
+      <div id="clima">
+        <span id="clima-icono"></span>
+        <span id="clima-temp"></span>
+        <span id="clima-desc"></span>
+      </div>
+      <div id="musica"><span id="musica-nota">♪</span><span id="musica-nombre"></span></div>
+    </div>
+  </main>
+
+  <nav id="menu" aria-hidden="true">
+    <div id="menu-titulo"></div>
+    <ul id="menu-lista"></ul>
+  </nav>
+
+  <div id="aviso"></div>
+  <div id="atenuador"></div>
+
+  <script src="js/settings.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/fotos.js"></script>
+  <script src="js/relojes.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/musica.js"></script>
+  <script src="js/menu.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+// Takes the README screenshots (1920×1080) with headless Chrome/Edge.
+// Toma las capturas del README (1920×1080) con Chrome/Edge sin ventana.
+//
+//   node tools/serve.js            (in another terminal / en otra terminal)
+//   node tools/screenshots.js
+//
+// Needs Node 22+ (built-in WebSocket) and the videos (node tools/download-videos.js).
+'use strict';
+
+const { spawn } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const URL_APP = process.env.APP_URL || 'http://localhost:5180/';
+const OUT = path.join(__dirname, '..', 'docs', 'screenshots');
+const PORT = 9333;
+const BROWSERS = [
+  process.env.CHROME,
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome', '/usr/bin/chromium'
+].filter(Boolean);
+
+const RADIO = { tipo: 'radio', nombre: 'Radio Paradise', detalle: '', url: 'https://stream.radioparadise.com/mp3-128' };
+const RELOJ = { tipo: 'digital', fuente: 'sistema', tamano: 'mediano', posicion: 'abajo-izq', fecha: true, clima: true, musica: true };
+const reloj = (r) => Object.assign({}, RELOJ, r);
+
+// Each shot: saved settings (localStorage) + remote-control keys to press.
+const SHOTS = [
+  { name: 'home', idioma: 'en', escena: 'cascada', reloj: reloj({}), musica: RADIO },
+  { name: 'clock-porcelain', idioma: 'en', escena: 'niebla', reloj: reloj({ tipo: 'porcelana', posicion: 'centro' }) },
+  { name: 'clock-forecast', idioma: 'en', escena: 'islandia', reloj: reloj({ tipo: 'pronostico', posicion: 'abajo-der' }) },
+  { name: 'clock-ring', idioma: 'en', escena: 'galaxia', reloj: reloj({ tipo: 'anillo', posicion: 'centro' }), musica: RADIO },
+  { name: 'clock-soft-dark', idioma: 'es', escena: 'bosque', reloj: reloj({ tipo: 'neumorfico-oscuro', fuente: 'quicksand' }) },
+  { name: 'clock-chronograph', idioma: 'es', escena: 'atardecer', reloj: reloj({ tipo: 'cronografo', posicion: 'abajo-der', fuente: 'cormorant' }) },
+  { name: 'menu', idioma: 'en', escena: 'atardecer', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [39] },
+  { name: 'menu-music', idioma: 'es', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [39, 40, 40, 13] },
+  { name: 'menu-clock-styles', idioma: 'en', escena: 'arboles', reloj: reloj({ posicion: 'centro' }),
+    keys: [39, 40, 40, 40, 13, 13, 40, 40, 40, 40, 40, 40, 40] }
+];
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function cdp(wsUrl) {
+  const ws = new WebSocket(wsUrl);
+  await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
+  let id = 0;
+  const pending = new Map();
+  ws.onmessage = (m) => {
+    const msg = JSON.parse(m.data);
+    if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+  };
+  const send = (method, params = {}) => new Promise((ok, fail) => {
+    const n = ++id;
+    pending.set(n, (msg) => (msg.error ? fail(new Error(method + ': ' + msg.error.message)) : ok(msg.result)));
+    ws.send(JSON.stringify({ id: n, method, params }));
+  });
+  return { send, close: () => ws.close() };
+}
+
+async function main() {
+  const exe = BROWSERS.find((b) => fs.existsSync(b));
+  if (!exe) throw new Error('Chrome/Edge not found: set CHROME=/path/to/chrome');
+  fs.mkdirSync(OUT, { recursive: true });
+
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'deambient-shots-'));
+  const browser = spawn(exe, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
+    '--window-size=1920,1080', '--hide-scrollbars', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
+    'about:blank'], { stdio: 'ignore' });
+
+  try {
+    let target;
+    for (let i = 0; i < 50 && !target; i++) {
+      await wait(200);
+      try {
+        const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
+        target = list.find((t) => t.type === 'page');
+      } catch (e) { /* still starting */ }
+    }
+    if (!target) throw new Error('Could not connect to the browser');
+    const c = await cdp(target.webSocketDebuggerUrl);
+    await c.send('Page.enable');
+    await c.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+    const run = async (expr) => (await c.send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true })).result.value;
+
+    await c.send('Page.navigate', { url: URL_APP });
+    await wait(1500);
+
+    for (const s of SHOTS) {
+      await run(`(() => {
+        localStorage.clear();
+        const set = (k, v) => localStorage.setItem('ambiente.' + k, JSON.stringify(v));
+        set('idioma', ${JSON.stringify(s.idioma)});
+        set('escena', ${JSON.stringify(s.escena)});
+        set('reloj', ${JSON.stringify(s.reloj)});
+        set('musica', ${JSON.stringify(s.musica || null)});
+        set('brillo', 1);
+      })()`);
+      await c.send('Page.reload', { ignoreCache: true });
+      await wait(1500);
+      // Wait for the video and the weather, then hide the startup hint.
+      await run(`new Promise((ok) => { const t0 = Date.now(); (function check() {
+        const v = document.getElementById('video'), clima = document.getElementById('clima-temp');
+        if ((v.classList.contains('listo') && clima.textContent) || Date.now() - t0 > 15000) ok(true); else setTimeout(check, 250);
+      })(); })`);
+      await run(`document.getElementById('aviso').style.display = 'none'; document.getElementById('contenido').style.transition = 'none'; document.getElementById('contenido').style.transform = 'none'`);
+      for (const k of s.keys || []) {
+        await run(`document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: ${k}, bubbles: true }))`);
+        await wait(120);
+      }
+      await wait(s.keys ? 900 : 2500);
+      const shot = await c.send('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
+      const file = path.join(OUT, s.name + '.jpg');
+      fs.writeFileSync(file, Buffer.from(shot.data, 'base64'));
+      console.log('✓', path.relative(process.cwd(), file));
+    }
+    c.close();
+  } finally {
+    browser.kill();
+  }
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

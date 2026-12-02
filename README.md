@@ -1,0 +1,215 @@
+# DeAmbient Mode
+
+**An open-source replacement for Samsung's discontinued Ambient Mode, for The Frame and other Tizen TVs.**
+**Un reemplazo de código abierto para el Modo Ambiente que Samsung dejó de ofrecer, para The Frame y otras TV Tizen.**
+
+![Version](https://img.shields.io/badge/version-1.4.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-6.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+[English](#english) · [Español](#español)
+
+![DeAmbient Mode on a Samsung The Frame](docs/screenshots/home.jpg)
+
+| | |
+|---|---|
+| ![Porcelain clock](docs/screenshots/clock-porcelain.jpg) | ![Forecast clock](docs/screenshots/clock-forecast.jpg) |
+| ![Ring clock](docs/screenshots/clock-ring.jpg) | ![Soft dark clock](docs/screenshots/clock-soft-dark.jpg) |
+| ![Chronograph clock](docs/screenshots/clock-chronograph.jpg) | ![Side menu](docs/screenshots/menu.jpg) |
+| ![Clock style menu with live preview](docs/screenshots/menu-clock-styles.jpg) | ![Music menu](docs/screenshots/menu-music.jpg) |
+
+---
+
+## English
+
+DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the screen into a calm ambient display: a looping nature video, a clock, the date, the weather and, if you want, background music. Everything is controlled with the TV remote.
+
+**Current version: 1.4.0** · Tested on a Samsung The Frame 32" (QN32LS03BB, Tizen 6.5).
+
+### Features
+
+- **Ambiences**: 8 looping videos (jungle waterfall, misty waterfall, Iceland, cloudy forest, foggy trees, zen sunset, galaxy, Christmas), an animated *Aurora* background and a *Minimal* black screen.
+- **Your own photos**: create an ambience from any folder of photos on a USB drive (slow zoom, one photo per minute).
+- **12 clock styles**: Digital 24 h, Digital 12 h and 10 analog designs: Porcelain, Forecast (12-hour weather ring), Ring, Chronograph, Sector, Orbital, Numerals, Outline, Soft light and Soft dark.
+- **Clock customization**: 7 fonts, 3 sizes, 5 screen positions, show or hide the date, the weather and the song that's playing. Styles preview live as you move through the menu.
+- **Weather**: current conditions and a 12-hour forecast from [Open-Meteo](https://open-meteo.com) (no API key). Search any city with the on-screen keyboard.
+- **Music**:
+  - Internet radio: 12 built-in stations (SomaFM, Radio Paradise, Radio Swiss Jazz/Classic, lo-fi…) plus a worldwide station search powered by [Radio Browser](https://www.radio-browser.info).
+  - Your MP3s: play any folder from a USB drive (MP3, M4A, AAC, OGG, WAV, FLAC).
+  - The last choice resumes when the app opens.
+- **Brightness**: adjust with ▲/▼, automatic night dimming (23:00–07:00) and dimming after 10 minutes without using the remote.
+- **Burn-in care**: the clock shifts a few pixels every minute.
+- **English and Spanish** interface.
+
+### Remote control
+
+| Key | Action |
+|---|---|
+| ▶ (right) | Open the side menu |
+| ▲ / ▼ | Brightness |
+| OK | Show / hide the clock |
+| Play/Pause | Pause or resume music |
+| CH+ / CH- (or ⏭ / ⏮) | Next / previous station or song |
+| Stop | Turn music off |
+| Return | Exit the app |
+
+In the menu: ▲/▼ to move, OK or ▶ to enter or choose, ◀ or Return to go back. The menu closes by itself after 30 seconds.
+
+### Install on your TV
+
+You need a Samsung Tizen TV on the same network as your PC, [Node.js](https://nodejs.org) 18+ and the [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download) CLI. A plain Tizen author certificate is enough (no Samsung certificate needed). [ffmpeg](https://ffmpeg.org) is optional.
+
+1. **Get the code and the videos**
+   ```bash
+   git clone https://github.com/dropdream/DeAmbient-Mode.git
+   cd DeAmbient-Mode
+   node tools/download-videos.js
+   ```
+2. **Turn on developer mode on the TV**: open *Apps*, type `1 2 3 4 5` with the remote (on some models through the ⚙ settings icon in Apps), switch *Developer mode* **On**, enter your PC's IP address and restart the TV.
+3. **Create a certificate and a security profile** (once):
+   ```bash
+   tizen certificate -a ambiente -p <password> -n DeAmbient -f ambiente -- <folder>
+   tizen security-profiles add -n ambiente -a <folder>/ambiente.p12 -p <password>
+   ```
+   Keep the `.p12` file and its password: you need the same certificate to update the app later.
+4. **Install** (Windows):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\deploy.ps1 -TvIp 192.168.1.50
+   ```
+   You can also save the IP in `tools/.tv-ip`. On macOS/Linux run the same steps by hand: `sdb connect <ip>`, `tizen package -t wgt -s ambiente -- <copy of ambiente/>`, `tizen install -n DeAmbient.wgt -s <ip>:26101`, `tizen run -p AmbFrame01.Ambiente -s <ip>:26101`.
+
+The app then appears in the TV's app list as **Ambiente**.
+
+### Customize
+
+- `ambiente/js/settings.js`: default city, night hours, inactivity timeout, video list, quick cities and radio stations.
+- Everything chosen from the menu is saved on the TV.
+- Preview on your PC: `node tools/serve.js` → http://localhost:5180 (arrow keys, Enter and Esc act as the remote).
+
+### Project structure
+
+| Path | What it is |
+|---|---|
+| `ambiente/` | The TV app (plain HTML, CSS and JavaScript, no build step) |
+| `ambiente/js/relojes.js` | Analog clock designs (SVG) |
+| `ambiente/js/musica.js` | Radio and USB music player |
+| `ambiente/js/menu.js` | Side menu |
+| `ambiente/js/i18n.js` | English and Spanish texts |
+| `tools/deploy.ps1` | Package, install and launch on the TV |
+| `tools/download-videos.js` | Download the background videos from Pixabay |
+| `tools/serve.js` | Local preview server |
+| `tools/screenshots.js` | Regenerate the README screenshots |
+
+### Known limitations
+
+- Photos stored in Art Mode ("My Photos") are not accessible to apps; use a USB drive.
+- Spotify, YouTube Music and other streaming services can't be played inside the app.
+- The TV browser is Chromium 85: new CSS/JS features may not work (see [CONTRIBUTING](CONTRIBUTING.md)).
+
+### Contributing
+
+Forks and pull requests are welcome: new clock styles, ambiences, translations, and reports from other TV models. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## Español
+
+DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la pantalla en un ambiente tranquilo: un video de naturaleza en bucle, reloj, fecha, clima y, si quieres, música de fondo. Todo se maneja con el control remoto.
+
+**Versión actual: 1.4.0** · Probada en una Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5).
+
+### Funciones
+
+- **Ambientes**: 8 videos en bucle (cascada en la selva, cascada en la niebla, Islandia, bosque nublado, árboles en la bruma, atardecer zen, galaxia, Navidad), un fondo animado *Aurora* y una pantalla negra *Minimal*.
+- **Tus fotos**: crea un ambiente con cualquier carpeta de fotos de una memoria USB (zoom lento, una foto por minuto).
+- **12 estilos de reloj**: Digital 24 h, Digital 12 h y 10 diseños analógicos: Porcelana, Pronóstico (anillo con el clima de las próximas 12 horas), Anillo, Cronógrafo, Sector, Orbital, Números, Contorno, Relieve claro y Relieve oscuro.
+- **Personalización del reloj**: 7 fuentes, 3 tamaños, 5 posiciones, mostrar u ocultar fecha, clima y la canción que suena. Los estilos se previsualizan al recorrer el menú.
+- **Clima**: condiciones actuales y pronóstico de 12 horas de [Open-Meteo](https://open-meteo.com) (sin API key). Busca cualquier ciudad con el teclado de la TV.
+- **Música**:
+  - Radio por internet: 12 radios incluidas (SomaFM, Radio Paradise, Radio Swiss Jazz/Classic, lo-fi…) y un buscador de radios de todo el mundo con [Radio Browser](https://www.radio-browser.info).
+  - Tus MP3: reproduce cualquier carpeta de una memoria USB (MP3, M4A, AAC, OGG, WAV, FLAC).
+  - La última elección vuelve a sonar al abrir la app.
+- **Brillo**: se ajusta con ▲/▼, se atenúa solo de noche (23:00–07:00) y tras 10 minutos sin usar el control.
+- **Cuidado de la pantalla**: el reloj se desplaza unos píxeles cada minuto.
+- Interfaz en **español e inglés**.
+
+### Control remoto
+
+| Tecla | Acción |
+|---|---|
+| ▶ (derecha) | Abre el menú lateral |
+| ▲ / ▼ | Brillo |
+| OK | Muestra u oculta el reloj |
+| Play/Pausa | Pausa o reanuda la música |
+| CH+ / CH- (o ⏭ / ⏮) | Radio o canción siguiente / anterior |
+| Stop | Apaga la música |
+| Return | Sale de la app |
+
+En el menú: ▲/▼ para moverse, OK o ▶ para entrar o elegir, ◀ o Return para volver. El menú se cierra solo a los 30 segundos.
+
+### Instalar en tu TV
+
+Necesitas una TV Samsung con Tizen en la misma red que tu PC, [Node.js](https://nodejs.org) 18+ y la CLI de [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download). Basta un certificado de autor Tizen común (no hace falta el de Samsung). [ffmpeg](https://ffmpeg.org) es opcional.
+
+1. **Descarga el código y los videos**
+   ```bash
+   git clone https://github.com/dropdream/DeAmbient-Mode.git
+   cd DeAmbient-Mode
+   node tools/download-videos.js
+   ```
+2. **Activa el modo desarrollador en la TV**: abre *Apps*, escribe `1 2 3 4 5` con el control (en algunos modelos desde el ícono ⚙ de Apps), activa *Modo desarrollador*, ingresa la IP de tu PC y reinicia la TV.
+3. **Crea un certificado y un perfil de seguridad** (una sola vez):
+   ```bash
+   tizen certificate -a ambiente -p <contraseña> -n DeAmbient -f ambiente -- <carpeta>
+   tizen security-profiles add -n ambiente -a <carpeta>/ambiente.p12 -p <contraseña>
+   ```
+   Guarda el `.p12` y su contraseña: para actualizar la app se necesita el mismo certificado.
+4. **Instala** (Windows):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\deploy.ps1 -TvIp 192.168.1.50
+   ```
+   También puedes guardar la IP en `tools/.tv-ip`. En macOS/Linux haz los mismos pasos a mano: `sdb connect <ip>`, `tizen package -t wgt -s ambiente -- <copia de ambiente/>`, `tizen install -n DeAmbient.wgt -s <ip>:26101`, `tizen run -p AmbFrame01.Ambiente -s <ip>:26101`.
+
+La app aparece en la lista de apps de la TV como **Ambiente**.
+
+### Personalizar
+
+- `ambiente/js/settings.js`: ciudad inicial, horario nocturno, tiempo de inactividad, lista de videos, ciudades rápidas y radios.
+- Todo lo que eliges en el menú queda guardado en la TV.
+- Vista previa en la PC: `node tools/serve.js` → http://localhost:5180 (las flechas, Enter y Esc hacen de control remoto).
+
+### Estructura
+
+| Ruta | Qué es |
+|---|---|
+| `ambiente/` | La app de la TV (HTML, CSS y JavaScript, sin compilación) |
+| `ambiente/js/relojes.js` | Diseños de relojes analógicos (SVG) |
+| `ambiente/js/musica.js` | Reproductor de radio y música USB |
+| `ambiente/js/menu.js` | Menú lateral |
+| `ambiente/js/i18n.js` | Textos en español e inglés |
+| `tools/deploy.ps1` | Empaqueta, instala y abre la app en la TV |
+| `tools/download-videos.js` | Descarga los videos de fondo desde Pixabay |
+| `tools/serve.js` | Servidor de vista previa |
+| `tools/screenshots.js` | Vuelve a generar las capturas del README |
+
+### Limitaciones conocidas
+
+- Las fotos guardadas en el Modo Arte ("Mis fotos") no son accesibles para las apps; usa una memoria USB.
+- Spotify, YouTube Music y otros servicios de streaming no se pueden reproducir dentro de la app.
+- El navegador de la TV es Chromium 85: funciones nuevas de CSS/JS pueden no funcionar (ver [CONTRIBUTING](CONTRIBUTING.md)).
+
+### Colaborar
+
+Los forks y pull requests son bienvenidos: nuevos relojes, ambientes, traducciones y pruebas en otros modelos de TV. Lee [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## Credits / Créditos
+
+- Created by / Creado por **ECEDO** · 2026
+- Background videos / Videos de fondo: [Pixabay](https://pixabay.com/videos/) (Pixabay Content License, downloaded separately / se descargan aparte)
+- Weather / Clima: [Open-Meteo](https://open-meteo.com) · Radio directory / Directorio de radios: [Radio Browser](https://www.radio-browser.info)
+- Fonts / Fuentes: Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))
+
+DeAmbient Mode is an independent project, not affiliated with or endorsed by Samsung. "Samsung", "The Frame" and "Tizen" are trademarks of their respective owners.
+DeAmbient Mode es un proyecto independiente, sin relación ni respaldo de Samsung.
+
+Code license / Licencia del código: [MIT](LICENSE).

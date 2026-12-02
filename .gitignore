@@ -1,0 +1,26 @@
+# Build output / salida del empaquetado
+build/
+*.wgt
+
+# Pixabay videos are downloaded with tools/download-videos.js (not redistributed)
+# Los videos de Pixabay se descargan con tools/download-videos.js (no se redistribuyen)
+ambiente/videos/*.mp4
+ambiente/videos/*.download
+
+# Local, per-machine settings / ajustes locales de cada equipo
+tools/.tv-ip
+LOCAL.md
+.claude/
+*.p12
+*.pem
+password*.txt
+
+# Personal experiments / experimentos personales
+tools/art-probe.js
+
+# OS / editor
+.DS_Store
+Thumbs.db
+node_modules/
+.vscode/
+.idea/
