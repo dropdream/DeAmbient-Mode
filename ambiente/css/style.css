@@ -49,6 +49,51 @@ body.tipo-fotos #fotos { opacity: 1; }
 body.tipo-video #sombra,
 body.tipo-fotos #sombra { opacity: 1; }
 
+/* Galerías de arte y NASA: la obra completa (sin recortar) sobre un fondo difuminado de sí misma.
+   La imagen se hereda en ::before (fondo) y ::after (obra); la capa .foto no la pinta. */
+body.modo-arte .foto { background-size: 0 0; background-repeat: no-repeat; }
+body.modo-arte .foto::before,
+body.modo-arte .foto::after {
+  content: "";
+  position: absolute;
+  background-image: inherit;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+body.modo-arte .foto::before {
+  top: -80px;  right: -80px;  bottom: -80px;  left: -80px;
+  background-size: cover;
+  filter: blur(60px) brightness(.4) saturate(1.2);
+}
+body.modo-arte .foto::after {
+  top: 70px;  right: 100px;  bottom: 70px;  left: 100px;
+  background-size: contain;
+  filter: drop-shadow(0 24px 48px rgba(0,0,0,.55));
+}
+body.modo-arte .foto.visible { animation: none; }
+
+/* Crédito de la obra */
+#credito {
+  position: absolute;
+  right: 100px;
+  bottom: 34px;
+  max-width: 760px;
+  text-align: right;
+  font-size: 22px;
+  line-height: 1.35;
+  color: rgba(242,239,232,.75);
+  text-shadow: 0 1px 8px rgba(0,0,0,.7);
+  opacity: 0;
+  transition: opacity 1.5s ease;
+  pointer-events: none;
+}
+#credito-titulo { font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#credito-autor { font-size: 19px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#credito.visible { opacity: 1; }
+body.oculto #credito.visible { opacity: 1; }
+body.menu-abierto #credito.visible { opacity: 0; }
+body.pos-abajo-der #credito, body.pos-arriba-der #credito { right: auto; left: 100px; text-align: left; }
+
 /* Zoom lento sobre cada foto */
 .foto.visible { animation: zoom-lento var(--seg-foto, 60s) linear forwards; }
 @keyframes zoom-lento { from { transform: scale(1); } to { transform: scale(1.08); } }

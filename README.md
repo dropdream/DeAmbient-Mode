@@ -3,7 +3,7 @@
 **An open-source replacement for Samsung's discontinued Ambient Mode, for The Frame and other Tizen TVs.**
 **Un reemplazo de código abierto para el Modo Ambiente que Samsung dejó de ofrecer, para The Frame y otras TV Tizen.**
 
-![Version](https://img.shields.io/badge/version-1.4.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-6.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.5.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-6.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 [English](#english) · [Español](#español)
 
@@ -11,10 +11,12 @@
 
 | | |
 |---|---|
+| ![Art gallery: National Gallery of Art](docs/screenshots/gallery-art.jpg) | ![Space gallery: NASA](docs/screenshots/gallery-space.jpg) |
 | ![Porcelain clock](docs/screenshots/clock-porcelain.jpg) | ![Forecast clock](docs/screenshots/clock-forecast.jpg) |
 | ![Ring clock](docs/screenshots/clock-ring.jpg) | ![Soft dark clock](docs/screenshots/clock-soft-dark.jpg) |
 | ![Chronograph clock](docs/screenshots/clock-chronograph.jpg) | ![Side menu](docs/screenshots/menu.jpg) |
 | ![Clock style menu with live preview](docs/screenshots/menu-clock-styles.jpg) | ![Music menu](docs/screenshots/menu-music.jpg) |
+| ![Ambiences menu](docs/screenshots/menu-ambiences.jpg) | |
 
 ---
 
@@ -22,11 +24,15 @@
 
 DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the screen into a calm ambient display: a looping nature video, a clock, the date, the weather and, if you want, background music. Everything is controlled with the TV remote.
 
-**Current version: 1.4.0** · Tested on a Samsung The Frame 32" (QN32LS03BB, Tizen 6.5).
+**Current version: 1.5.0** · Tested on a Samsung The Frame 32" (QN32LS03BB, Tizen 6.5).
 
 ### Features
 
 - **Ambiences**: 8 looping videos (jungle waterfall, misty waterfall, Iceland, cloudy forest, foggy trees, zen sunset, galaxy, Christmas), an animated *Aurora* background and a *Minimal* black screen.
+- **Art and space galleries** (no API key, public domain), shown whole over a blurred backdrop, with title, artist, date and source on screen:
+  - [National Gallery of Art](https://www.nga.gov/open-access-images.html) (Washington): Landscapes, Impressionism, Sea and rivers, Still lifes and flowers, Cities and architecture.
+  - [Cleveland Museum of Art](https://www.clevelandart.org/open-access): Hokusai woodblock prints, Highlighted paintings.
+  - [NASA Image Library](https://images.nasa.gov): Nebulae, Galaxies, Earth from space.
 - **Your own photos**: create an ambience from any folder of photos on a USB drive (slow zoom, one photo per minute).
 - **12 clock styles**: Digital 24 h, Digital 12 h and 10 analog designs: Porcelain, Forecast (12-hour weather ring), Ring, Chronograph, Sector, Orbital, Numerals, Outline, Soft light and Soft dark.
 - **Clock customization**: 7 fonts, 3 sizes, 5 screen positions, show or hide the date, the weather and the song that's playing. Styles preview live as you move through the menu.
@@ -80,7 +86,7 @@ The app then appears in the TV's app list as **Ambiente**.
 
 ### Customize
 
-- `ambiente/js/settings.js`: default city, night hours, inactivity timeout, video list, quick cities and radio stations.
+- `ambiente/js/settings.js`: default city, night hours, inactivity timeout, video list, galleries (add your own NASA or Cleveland searches), quick cities and radio stations.
 - Everything chosen from the menu is saved on the TV.
 - Preview on your PC: `node tools/serve.js` → http://localhost:5180 (arrow keys, Enter and Esc act as the remote).
 
@@ -95,6 +101,8 @@ The app then appears in the TV's app list as **Ambiente**.
 | `ambiente/js/i18n.js` | English and Spanish texts |
 | `tools/deploy.ps1` | Package, install and launch on the TV |
 | `tools/download-videos.js` | Download the background videos from Pixabay |
+| `ambiente/js/galerias.js` · `ambiente/data/nga.js` | Art and space galleries · curated National Gallery of Art list |
+| `tools/build-galleries.js` | Rebuild `nga.js` from the National Gallery of Art open data |
 | `tools/serve.js` | Local preview server |
 | `tools/screenshots.js` | Regenerate the README screenshots |
 
@@ -114,11 +122,15 @@ Forks and pull requests are welcome: new clock styles, ambiences, translations, 
 
 DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la pantalla en un ambiente tranquilo: un video de naturaleza en bucle, reloj, fecha, clima y, si quieres, música de fondo. Todo se maneja con el control remoto.
 
-**Versión actual: 1.4.0** · Probada en una Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5).
+**Versión actual: 1.5.0** · Probada en una Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5).
 
 ### Funciones
 
 - **Ambientes**: 8 videos en bucle (cascada en la selva, cascada en la niebla, Islandia, bosque nublado, árboles en la bruma, atardecer zen, galaxia, Navidad), un fondo animado *Aurora* y una pantalla negra *Minimal*.
+- **Galerías de arte y del espacio** (sin API key, dominio público): cada obra se muestra completa sobre un fondo difuminado, con título, autor, fecha y origen en pantalla:
+  - [National Gallery of Art](https://www.nga.gov/open-access-images.html) (Washington): Paisajes, Impresionismo, Mar y ríos, Naturalezas muertas y flores, Ciudades y arquitectura.
+  - [Cleveland Museum of Art](https://www.clevelandart.org/open-access): Grabados de Hokusai, Pinturas destacadas.
+  - [Biblioteca de imágenes de la NASA](https://images.nasa.gov): Nebulosas, Galaxias, La Tierra desde el espacio.
 - **Tus fotos**: crea un ambiente con cualquier carpeta de fotos de una memoria USB (zoom lento, una foto por minuto).
 - **12 estilos de reloj**: Digital 24 h, Digital 12 h y 10 diseños analógicos: Porcelana, Pronóstico (anillo con el clima de las próximas 12 horas), Anillo, Cronógrafo, Sector, Orbital, Números, Contorno, Relieve claro y Relieve oscuro.
 - **Personalización del reloj**: 7 fuentes, 3 tamaños, 5 posiciones, mostrar u ocultar fecha, clima y la canción que suena. Los estilos se previsualizan al recorrer el menú.
@@ -172,7 +184,7 @@ La app aparece en la lista de apps de la TV como **Ambiente**.
 
 ### Personalizar
 
-- `ambiente/js/settings.js`: ciudad inicial, horario nocturno, tiempo de inactividad, lista de videos, ciudades rápidas y radios.
+- `ambiente/js/settings.js`: ciudad inicial, horario nocturno, tiempo de inactividad, lista de videos, galerías (puedes sumar tus propias búsquedas de la NASA o de Cleveland), ciudades rápidas y radios.
 - Todo lo que eliges en el menú queda guardado en la TV.
 - Vista previa en la PC: `node tools/serve.js` → http://localhost:5180 (las flechas, Enter y Esc hacen de control remoto).
 
@@ -187,6 +199,8 @@ La app aparece en la lista de apps de la TV como **Ambiente**.
 | `ambiente/js/i18n.js` | Textos en español e inglés |
 | `tools/deploy.ps1` | Empaqueta, instala y abre la app en la TV |
 | `tools/download-videos.js` | Descarga los videos de fondo desde Pixabay |
+| `ambiente/js/galerias.js` · `ambiente/data/nga.js` | Galerías de arte y espacio · lista curada de la National Gallery of Art |
+| `tools/build-galleries.js` | Regenera `nga.js` desde los datos abiertos de la National Gallery of Art |
 | `tools/serve.js` | Servidor de vista previa |
 | `tools/screenshots.js` | Vuelve a generar las capturas del README |
 
@@ -206,6 +220,7 @@ Los forks y pull requests son bienvenidos: nuevos relojes, ambientes, traduccion
 
 - Created by / Creado por **ECEDO** · 2026
 - Background videos / Videos de fondo: [Pixabay](https://pixabay.com/videos/) (Pixabay Content License, downloaded separately / se descargan aparte)
+- Art / Arte: [National Gallery of Art](https://www.nga.gov/open-access-images.html) and [Cleveland Museum of Art](https://www.clevelandart.org/open-access) open access (CC0) · Space / Espacio: [NASA Image and Video Library](https://images.nasa.gov) (NASA does not endorse this project / la NASA no respalda este proyecto)
 - Weather / Clima: [Open-Meteo](https://open-meteo.com) · Radio directory / Directorio de radios: [Radio Browser](https://www.radio-browser.info)
 - Fonts / Fuentes: Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))
 

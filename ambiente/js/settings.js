@@ -37,6 +37,35 @@ window.AMBIENTE = {
     { id: 'navidad',   archivo: 'videos/navidad.mp4',   es: 'Navidad',              en: 'Christmas' }
   ],
 
+  // Galerías sin API key (js/galerias.js). fuente: 'nga', 'cleveland' o 'nasa'.
+  //   nga:       coleccion de data/nga.js (paisajes, impresionismo, marinas, naturalezas, ciudades);
+  //              se regenera con tools/build-galleries.js
+  //   cleveland: tipo ('Painting', 'Print'…), consulta, destacadas
+  //   nasa:      consulta, paginas (de 100 resultados, se elige una al azar)
+  galerias: [
+    { id: 'nga-paisajes',      grupo: 'arte',    fuente: 'nga', coleccion: 'paisajes',
+      es: 'Paisajes',                    en: 'Landscapes' },
+    { id: 'nga-impresionismo', grupo: 'arte',    fuente: 'nga', coleccion: 'impresionismo',
+      es: 'Impresionismo',               en: 'Impressionism' },
+    { id: 'nga-marinas',       grupo: 'arte',    fuente: 'nga', coleccion: 'marinas',
+      es: 'Mar y ríos',                  en: 'Sea and rivers' },
+    { id: 'nga-naturalezas',   grupo: 'arte',    fuente: 'nga', coleccion: 'naturalezas',
+      es: 'Naturalezas muertas y flores', en: 'Still lifes and flowers' },
+    { id: 'nga-ciudades',      grupo: 'arte',    fuente: 'nga', coleccion: 'ciudades',
+      es: 'Ciudades y arquitectura',     en: 'Cities and architecture' },
+    { id: 'cma-hokusai',       grupo: 'arte',    fuente: 'cleveland', tipo: 'Print', consulta: 'Hokusai',
+      es: 'Grabados de Hokusai',         en: 'Hokusai woodblock prints' },
+    { id: 'cma-destacadas',    grupo: 'arte',    fuente: 'cleveland', tipo: 'Painting', destacadas: true,
+      es: 'Pinturas destacadas',         en: 'Highlighted paintings' },
+    { id: 'nasa-nebulosas',    grupo: 'espacio', fuente: 'nasa', consulta: 'nebula', paginas: 3,
+      es: 'Nebulosas',                   en: 'Nebulae' },
+    { id: 'nasa-galaxias',     grupo: 'espacio', fuente: 'nasa', consulta: 'hubble galaxy', paginas: 6,
+      es: 'Galaxias',                    en: 'Galaxies' },
+    { id: 'nasa-tierra',       grupo: 'espacio', fuente: 'nasa', consulta: 'earth observation', paginas: 20,
+      es: 'La Tierra desde el espacio',  en: 'Earth from space' }
+  ],
+  segundosPorObra: 90,
+
   // Ciudades de acceso rápido en el menú Ubicación (además del buscador).
   ciudades: [
     { nombre: 'Santiago de Chile', lat: -33.4489, lon: -70.6693 },

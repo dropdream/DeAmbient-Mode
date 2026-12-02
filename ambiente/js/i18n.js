@@ -67,7 +67,10 @@ window.TEXTOS = {
     radios: 'Radios',
     nCanciones: function (n) { return n + (n === 1 ? ' canción' : ' canciones'); },
     errorRadio: function (n) { return 'No se pudo reproducir ' + n; },
-    mostrarMusica: 'Música en pantalla'
+    mostrarMusica: 'Música en pantalla',
+    grupos: { arte: 'Arte', espacio: 'Espacio' },
+    cargandoGaleria: 'Cargando galería…',
+    sinGaleria: 'No se pudo cargar la galería (sin conexión)'
   },
   en: {
     dias: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -136,6 +139,9 @@ window.TEXTOS = {
     radios: 'Radio stations',
     nCanciones: function (n) { return n + (n === 1 ? ' song' : ' songs'); },
     errorRadio: function (n) { return 'Could not play ' + n; },
-    mostrarMusica: 'Music on screen'
+    mostrarMusica: 'Music on screen',
+    grupos: { arte: 'Art', espacio: 'Space' },
+    cargandoGaleria: 'Loading gallery…',
+    sinGaleria: 'Could not load the gallery (no connection)'
   }
 };

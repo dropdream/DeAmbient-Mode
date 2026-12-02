@@ -64,7 +64,7 @@
       App.escenas().forEach(function (e) {
         items.push({
           texto: e.nombre,
-          detalle: e.propio ? t.misAmbientes + ' · ' + t.nFotos(e.fotos.length) : null,
+          detalle: e.propio ? t.misAmbientes + ' · ' + t.nFotos(e.fotos.length) : (e.detalle || null),
           marcado: e.id === App.escena(),
           accion: function () { App.setEscena(e.id); }
         });

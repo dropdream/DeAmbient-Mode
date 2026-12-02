@@ -35,6 +35,9 @@ const SHOTS = [
   { name: 'clock-ring', idioma: 'en', escena: 'galaxia', reloj: reloj({ tipo: 'anillo', posicion: 'centro' }), musica: RADIO },
   { name: 'clock-soft-dark', idioma: 'es', escena: 'bosque', reloj: reloj({ tipo: 'neumorfico-oscuro', fuente: 'quicksand' }) },
   { name: 'clock-chronograph', idioma: 'es', escena: 'atardecer', reloj: reloj({ tipo: 'cronografo', posicion: 'abajo-der', fuente: 'cormorant' }) },
+  { name: 'gallery-art', idioma: 'en', escena: 'nga-impresionismo', reloj: reloj({ fuente: 'cormorant' }) },
+  { name: 'gallery-space', idioma: 'en', escena: 'nasa-nebulosas', reloj: reloj({ tipo: 'orbital', posicion: 'abajo-der' }) },
+  { name: 'menu-ambiences', idioma: 'en', escena: 'nga-paisajes', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 13, 40, 40, 40, 40, 40, 40] },
   { name: 'menu', idioma: 'en', escena: 'atardecer', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [39] },
   { name: 'menu-music', idioma: 'es', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [39, 40, 40, 13] },
   { name: 'menu-clock-styles', idioma: 'en', escena: 'arboles', reloj: reloj({ posicion: 'centro' }),
@@ -88,7 +91,8 @@ async function main() {
     await c.send('Page.navigate', { url: URL_APP });
     await wait(1500);
 
-    for (const s of SHOTS) {
+    const solo = process.env.ONLY ? process.env.ONLY.split(',') : null; // ONLY=home,menu
+    for (const s of SHOTS.filter((x) => !solo || solo.includes(x.name))) {
       await run(`(() => {
         localStorage.clear();
         const set = (k, v) => localStorage.setItem('ambiente.' + k, JSON.stringify(v));
@@ -103,14 +107,15 @@ async function main() {
       // Wait for the video and the weather, then hide the startup hint.
       await run(`new Promise((ok) => { const t0 = Date.now(); (function check() {
         const v = document.getElementById('video'), clima = document.getElementById('clima-temp');
-        if ((v.classList.contains('listo') && clima.textContent) || Date.now() - t0 > 15000) ok(true); else setTimeout(check, 250);
+        const listo = v.classList.contains('listo') || (document.body.classList.contains('tipo-fotos') && document.querySelector('.foto.visible'));
+        if ((listo && clima.textContent) || Date.now() - t0 > 45000) ok(true); else setTimeout(check, 250);
       })(); })`);
       await run(`document.getElementById('aviso').style.display = 'none'; document.getElementById('contenido').style.transition = 'none'; document.getElementById('contenido').style.transform = 'none'`);
       for (const k of s.keys || []) {
         await run(`document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: ${k}, bubbles: true }))`);
         await wait(120);
       }
-      await wait(s.keys ? 900 : 2500);
+      await wait(s.keys ? 900 : 3500);
       const shot = await c.send('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
       const file = path.join(OUT, s.name + '.jpg');
       fs.writeFileSync(file, Buffer.from(shot.data, 'base64'));

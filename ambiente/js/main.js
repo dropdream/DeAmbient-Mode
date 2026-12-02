@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.0';
   var S = window.AMBIENTE || {};
   var $ = function (id) { return document.getElementById(id); };
 
@@ -64,6 +64,10 @@
     });
     (S.videos || []).forEach(function (v) {
       lista.push({ id: v.id, tipo: 'video', src: v.archivo, nombre: v[estado.idioma] || v.es || v.id });
+    });
+    (S.galerias || []).forEach(function (g) {
+      lista.push({ id: g.id, tipo: 'fotos', galeria: g, nombre: g[estado.idioma] || g.es || g.id,
+        detalle: (T().grupos[g.grupo] || '') + ' · ' + (window.Galerias ? window.Galerias.nombreFuente(g.fuente) : g.fuente) });
     });
     lista.push({ id: 'aurora', tipo: 'aurora', nombre: T().escenas.aurora });
     lista.push({ id: 'minimal', tipo: 'minimal', nombre: T().escenas.minimal });
@@ -263,15 +267,35 @@
 
   // ---------- Fotos ----------
   var fotoIdx = -1, capaActiva = 'fotoA', temporizadorFotos = null, intentosFallidos = 0;
+  var temporizadorCredito = null;
+
+  // Crédito de la obra (galerías): título y fecha; autor y origen.
+  function mostrarCredito(item) {
+    var el = $('credito');
+    el.classList.remove('visible');
+    clearTimeout(temporizadorCredito);
+    if (!item || typeof item === 'string' || !item.titulo) return;
+    temporizadorCredito = setTimeout(function () {
+      $('credito-titulo').textContent = item.titulo + (item.fecha ? ', ' + item.fecha : '');
+      $('credito-autor').textContent = [item.autor, item.fuente].filter(Boolean).join(' · ');
+      el.classList.add('visible');
+    }, 1200);
+  }
+
+  // Cada elemento es una URL (fotos propias) o { src, titulo, autor, fecha, fuente } (galerías).
   function siguienteFoto() {
-    var lista = escenaActiva.fotos || [];
+    var escena = escenaActiva;
+    var lista = escena.fotos || [];
     if (!lista.length) return;
     fotoIdx = (fotoIdx + 1) % lista.length;
     var siguiente = capaActiva === 'fotoA' ? 'fotoB' : 'fotoA';
-    var src = lista[fotoIdx];
+    var item = lista[fotoIdx];
+    var src = typeof item === 'string' ? item : item.src;
     var img = new Image();
     img.onload = function () {
+      if (escena !== escenaActiva) return; // se cambió de ambiente mientras cargaba
       intentosFallidos = 0;
+      mostrarCredito(item);
       var capa = $(siguiente);
       capa.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")';
       // Reinicia el zoom lento para cada foto.
@@ -283,7 +307,7 @@
     };
     img.onerror = function () {
       // Foto ilegible (o USB retirado): salta a la siguiente sin quedar en bucle infinito.
-      if (++intentosFallidos < lista.length) siguienteFoto();
+      if (escena === escenaActiva && ++intentosFallidos < lista.length) siguienteFoto();
     };
     img.src = src;
   }
@@ -310,11 +334,33 @@
     cambiarClase('tipo-', escenaActiva.tipo);
 
     clearInterval(temporizadorFotos);
+    mostrarCredito(null);
+    document.body.classList.toggle('modo-arte', !!escenaActiva.galeria);
     if (escenaActiva.tipo === 'fotos') {
-      fotoIdx = -1;
-      document.documentElement.style.setProperty('--seg-foto', (S.segundosPorFoto || 60) + 's');
-      siguienteFoto();
-      temporizadorFotos = setInterval(siguienteFoto, (S.segundosPorFoto || 60) * 1000);
+      var seg = escenaActiva.galeria ? (S.segundosPorObra || 90) : (S.segundosPorFoto || 60);
+      var empezar = function () {
+        fotoIdx = -1;
+        intentosFallidos = 0;
+        document.documentElement.style.setProperty('--seg-foto', seg + 's');
+        siguienteFoto();
+        temporizadorFotos = setInterval(siguienteFoto, seg * 1000);
+      };
+      if (escenaActiva.galeria) {
+        // Mientras llega la lista, quita la obra del ambiente anterior.
+        $('fotoA').classList.remove('visible');
+        $('fotoB').classList.remove('visible');
+        var escena = escenaActiva;
+        var avisoCarga = setTimeout(function () { aviso(T().cargandoGaleria, 4000); }, 600);
+        window.Galerias.cargar(escena.galeria, function (obras) {
+          clearTimeout(avisoCarga);
+          if (escena !== escenaActiva) return;
+          if (!obras || !obras.length) { aviso(T().sinGaleria, 5000); return; }
+          escena.fotos = obras;
+          empezar();
+        });
+      } else {
+        empezar();
+      }
     }
     if (escenaActiva.tipo === 'video') {
       reproducirVideo(escenaActiva.src);

@@ -24,3 +24,6 @@ SOFTWARE.
 Third-party content is not covered by this license:
 - Fonts in ambiente/fonts/ — SIL Open Font License 1.1 (see ambiente/fonts/OFL.txt).
 - Background videos (downloaded separately from Pixabay) — Pixabay Content License.
+- Artworks and images shown by the galleries are loaded from the National Gallery of Art,
+  the Cleveland Museum of Art (both CC0 open access) and NASA; ambiente/data/nga.js is
+  derived from the National Gallery of Art open data (CC0).
