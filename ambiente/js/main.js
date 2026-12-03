@@ -214,7 +214,17 @@
     nx = Math.max(ax - SANGRIA + se, Math.min(nx, ax + aw + SANGRIA - se - sw));
     ny = Math.max(ay - SANGRIA + se, Math.min(ny, ay + ah + SANGRIA - se - sh));
     // Dónde queda el reloj sin el menú: los cuadros de la pared se acomodan fuera de esa zona.
-    if (!menu) cajaReloj = { x: nx - se, y: ny - se, w: sw + 2 * se, h: sh + 2 * se };
+    if (!menu) {
+      var antes = cajaReloj;
+      cajaReloj = { x: nx - se, y: ny - se, w: sw + 2 * se, h: sh + 2 * se };
+      // El bloque cambió de tamaño (llegó el clima, cargó la fuente…): los cuadros se apartan.
+      // La deriva anti-quemado (unos píxeles) no los mueve: cabe en el aire que dejan.
+      if (antes && (Math.abs(antes.w - cajaReloj.w) > 4 || Math.abs(antes.h - cajaReloj.h) > 4 ||
+          Math.abs(antes.x - cajaReloj.x) > 40 || Math.abs(antes.y - cajaReloj.y) > 40) &&
+          escenaActiva && escenaActiva.tipo === 'cuadros' && window.Cuadros) {
+        window.Cuadros.reubicar();
+      }
+    }
     var t = 'translate(' + Math.round(nx - c.offsetLeft) + 'px,' + Math.round(ny - c.offsetTop) + 'px) scale(' +
       (Math.floor(k * 1000) / 1000) + ')';
     if (t === ultimoEncuadre) return;

@@ -11,12 +11,15 @@
 
 | | |
 |---|---|
-| ![Art gallery: National Gallery of Art](docs/screenshots/gallery-art.jpg) | ![Space gallery: NASA](docs/screenshots/gallery-space.jpg) |
-| ![Porcelain clock](docs/screenshots/clock-porcelain.jpg) | ![Forecast clock](docs/screenshots/clock-forecast.jpg) |
-| ![Ring clock](docs/screenshots/clock-ring.jpg) | ![Soft dark clock](docs/screenshots/clock-soft-dark.jpg) |
-| ![Chronograph clock](docs/screenshots/clock-chronograph.jpg) | ![Side menu](docs/screenshots/menu.jpg) |
-| ![Clock style menu with live preview](docs/screenshots/menu-clock-styles.jpg) | ![Music menu](docs/screenshots/menu-music.jpg) |
-| ![Ambiences menu](docs/screenshots/menu-ambiences.jpg) | |
+| ![Gallery wall: your own photos framed with a white mat](docs/screenshots/frames-gallery.jpg) | ![Single framed piece with a cream mat](docs/screenshots/frames-single.jpg) |
+| ![Your own video framed with a black mat](docs/screenshots/frames-video.jpg) | ![Art gallery: National Gallery of Art](docs/screenshots/gallery-art.jpg) |
+| ![Space gallery: NASA](docs/screenshots/gallery-space.jpg) | ![Porcelain clock](docs/screenshots/clock-porcelain.jpg) |
+| ![Forecast clock](docs/screenshots/clock-forecast.jpg) | ![Ring clock](docs/screenshots/clock-ring.jpg) |
+| ![Soft dark clock](docs/screenshots/clock-soft-dark.jpg) | ![Chronograph clock](docs/screenshots/clock-chronograph.jpg) |
+| ![Side menu](docs/screenshots/menu.jpg) | ![Ambiences grouped: landscapes, animated, art, space and your own](docs/screenshots/menu-ambiences.jpg) |
+| ![Art group](docs/screenshots/menu-art.jpg) | ![Create an ambience: choose photos and videos from a USB stick](docs/screenshots/menu-create.jpg) |
+| ![Create an ambience: full screen, framed or gallery wall](docs/screenshots/menu-frame-style.jpg) | ![Clock style menu with live preview](docs/screenshots/menu-clock-styles.jpg) |
+| ![Music menu: radio search and stations](docs/screenshots/menu-music.jpg) | |
 
 ---
 

@@ -78,7 +78,7 @@
   }
 
   // Descarta ilustraciones, animaciones, gráficos y fotos de eventos.
-  var NO_ESCENICAS = /animation|artist|illustration|concept|diagram|chart|graph|history of|touch|briefing|conference|portrait|logo|poster|patch|model|launch|ceremony/i;
+  var NO_ESCENICAS = /animation|artist|illustration|concept|diagram|chart|graph|history of|touch|briefing|conference|portrait|logo|poster|patch|model|launch|ceremony|spacelab|calendar|heao|\bKSC-\d/i;
 
   function nasa(g, listo, pagina) {
     if (!pagina) pagina = 1 + azar(g.paginas || 1);
@@ -105,10 +105,10 @@
 
   // ---------- Caché en la TV para arrancar rápido y no consultar a cada rato ----------
   function leerCache(id) {
-    try { return JSON.parse(localStorage.getItem('ambiente.galeria.v2.' + id)); } catch (e) { return null; }
+    try { return JSON.parse(localStorage.getItem('ambiente.galeria.v3.' + id)); } catch (e) { return null; }
   }
   function guardarCache(id, obras) {
-    try { localStorage.setItem('ambiente.galeria.v2.' + id, JSON.stringify({ t: Date.now(), obras: obras })); } catch (e) { /* lleno */ }
+    try { localStorage.setItem('ambiente.galeria.v3.' + id, JSON.stringify({ t: Date.now(), obras: obras })); } catch (e) { /* lleno */ }
   }
 
   // Entrega la lista de obras de una galería: { src, titulo, autor, fecha, fuente }.

@@ -27,6 +27,17 @@ const RADIO = { tipo: 'radio', nombre: 'Radio Paradise', detalle: '', url: 'http
 const RELOJ = { tipo: 'digital', fuente: 'sistema', tamano: 'mediano', posicion: 'abajo-izq', fecha: true, clima: true, musica: true };
 const reloj = (r) => Object.assign({}, RELOJ, r);
 
+// Own ambiences for the framed shots: public-domain paintings (NGA) + a bundled video.
+// Ambientes propios para las capturas de cuadros: pinturas de dominio público (NGA) + un video.
+const propio = (id, nombre, modo, paspartu, coleccion, n, video) => ({ id, nombre, modo, paspartu, coleccion, n, video });
+// Fake USB folder for the "Create ambience" wizard / carpeta de USB simulada para el asistente.
+const MIOS = [
+  propio('mio-galeria', 'Living room wall', 'galeria', 'blanco', 'impresionismo', 6),
+  propio('mio-cuadro', 'Marinas', 'cuadro', 'crema', 'marinas', 3),
+  propio('mio-negro', 'Sea', 'cuadro', 'negro', null, 0, 'videos/mar.mp4')
+];
+const DEMO_USB = { nombre: 'Vacaciones 2026', origen: 'usb', coleccion: 'paisajes', n: 9, videos: ['videos/mar.mp4', 'videos/bosque.mp4'] };
+
 // Each shot: saved settings (localStorage) + remote-control keys to press.
 const SHOTS = [
   { name: 'home', idioma: 'en', escena: 'cascada', reloj: reloj({}), musica: RADIO },
@@ -37,9 +48,20 @@ const SHOTS = [
   { name: 'clock-chronograph', idioma: 'es', escena: 'atardecer', reloj: reloj({ tipo: 'cronografo', posicion: 'abajo-der', fuente: 'cormorant' }) },
   { name: 'gallery-art', idioma: 'en', escena: 'nga-impresionismo', reloj: reloj({ fuente: 'cormorant' }) },
   { name: 'gallery-space', idioma: 'en', escena: 'nasa-nebulosas', reloj: reloj({ tipo: 'orbital', posicion: 'abajo-der' }) },
-  { name: 'menu-ambiences', idioma: 'en', escena: 'nga-paisajes', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 13, 40, 40, 40, 40, 40, 40] },
+  { name: 'frames-gallery', idioma: 'en', escena: 'mio-galeria', reloj: reloj({ tipo: 'porcelana', posicion: 'abajo-izq' }),
+    mios: [propio('mio-galeria', 'Living room wall', 'galeria', 'blanco', 'impresionismo', 6)] },
+  { name: 'frames-single', idioma: 'es', escena: 'mio-cuadro', reloj: reloj({ posicion: 'abajo-der', fuente: 'cormorant' }),
+    mios: [propio('mio-cuadro', 'Marinas', 'cuadro', 'crema', 'marinas', 3)] },
+  { name: 'frames-video', idioma: 'en', escena: 'mio-negro', reloj: reloj({ tipo: 'anillo', posicion: 'abajo-izq' }),
+    mios: [propio('mio-negro', 'Sea', 'cuadro', 'negro', null, 0, 'videos/mar.mp4')] },
   { name: 'menu', idioma: 'en', escena: 'atardecer', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [39] },
-  { name: 'menu-music', idioma: 'es', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [39, 40, 40, 13] },
+  { name: 'menu-ambiences', idioma: 'en', escena: 'nga-paisajes', reloj: reloj({ posicion: 'abajo-der' }), mios: MIOS, keys: [39, 13] },
+  { name: 'menu-art', idioma: 'en', escena: 'nga-impresionismo', reloj: reloj({ posicion: 'abajo-der' }), mios: MIOS, keys: [39, 13, 13] },
+  { name: 'menu-create', idioma: 'en', escena: 'bosque', reloj: reloj({ posicion: 'abajo-der' }), demo: true,
+    keys: [39, 40, 13, 'wait', 13] },
+  { name: 'menu-frame-style', idioma: 'en', escena: 'bosque', reloj: reloj({ posicion: 'abajo-der' }), demo: true,
+    keys: [39, 40, 13, 'wait', 13, 13, 40] },
+  { name: 'menu-music', idioma: 'es', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [39, 40, 40, 13, 38, 38, 38, 38, 38, 38, 38] },
   { name: 'menu-clock-styles', idioma: 'en', escena: 'arboles', reloj: reloj({ posicion: 'centro' }),
     keys: [39, 40, 40, 40, 13, 13, 40, 40, 40, 40, 40, 40, 40] }
 ];
@@ -101,17 +123,32 @@ async function main() {
         set('reloj', ${JSON.stringify(s.reloj)});
         set('musica', ${JSON.stringify(s.musica || null)});
         set('brillo', 1);
+        const nga = (col, n) => ((window.GALERIAS_NGA || {})[col] || []).slice(0, n)
+          .map((o) => ({ uri: 'https://api.nga.gov/iiif/' + o[0] + '/full/!1200,1200/0/default.jpg', tipo: 'imagen' }));
+        set('misAmbientes', ${JSON.stringify(s.mios || [])}.map((a) => ({ id: a.id, nombre: a.nombre, uri: 'demo', modo: a.modo,
+          paspartu: a.paspartu, items: (a.coleccion ? nga(a.coleccion, a.n) : []).concat(a.video ? [{ uri: a.video, tipo: 'video' }] : []) })));
       })()`);
       await c.send('Page.reload', { ignoreCache: true });
       await wait(1500);
       // Wait for the video and the weather, then hide the startup hint.
       await run(`new Promise((ok) => { const t0 = Date.now(); (function check() {
         const v = document.getElementById('video'), clima = document.getElementById('clima-temp');
-        const listo = v.classList.contains('listo') || (document.body.classList.contains('tipo-fotos') && document.querySelector('.foto.visible'));
+        const b = document.body.classList;
+        const listo = v.classList.contains('listo') || (b.contains('tipo-fotos') && document.querySelector('.foto.visible')) ||
+          (b.contains('tipo-cuadros') && document.querySelectorAll('.cuadro.visible').length >= Math.min(3, ${(s.mios && s.mios[0] && (s.mios[0].modo === 'galeria' ? 3 : 1)) || 1}));
         if ((listo && clima.textContent) || Date.now() - t0 > 45000) ok(true); else setTimeout(check, 250);
       })(); })`);
       await run(`document.getElementById('aviso').style.display = 'none'; document.getElementById('contenido').style.transition = 'none'; document.getElementById('contenido').style.transform = 'none'`);
+      if (s.demo) {
+        await run(`(() => { const u = ${JSON.stringify(DEMO_USB)};
+          const fotos = ((window.GALERIAS_NGA || {})[u.coleccion] || []).slice(0, u.n).map((o, i) => ({
+            uri: 'https://api.nga.gov/iiif/' + o[0] + '/full/!1200,1200/0/default.jpg', titulo: 'IMG_' + (2041 + i) + '.jpg', tipo: 'imagen' }));
+          const videos = u.videos.map((v, i) => ({ uri: v, titulo: 'VID_' + (3107 + i) + '.mp4', tipo: 'video' }));
+          window.MEDIOS_DEMO = [{ nombre: u.nombre, origen: u.origen, uri: 'demo', archivos: videos.concat(fotos) }];
+        })()`);
+      }
       for (const k of s.keys || []) {
+        if (k === 'wait') { await wait(900); continue; }
         await run(`document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: ${k}, bubbles: true }))`);
         await wait(120);
       }
