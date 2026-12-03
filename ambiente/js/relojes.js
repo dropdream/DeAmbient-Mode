@@ -84,6 +84,10 @@
         var a = i * Math.PI / 4;
         el('line', { x1: f(12 + Math.cos(a) * 7.2), y1: f(12 + Math.sin(a) * 7.2), x2: f(12 + Math.cos(a) * 9.6), y2: f(12 + Math.sin(a) * 9.6) }, c);
       }
+    } else if (tipo === 'parcial') {
+      el('circle', { cx: 9, cy: 8.5, r: 3.4 }, c);
+      el('path', { d: 'M9 2.5v1.3M3 8.5h1.3M4.8 4.3l.9.9M13.2 4.3l-.9.9' }, c);
+      el('path', { d: NUBE, transform: 'translate(1.5 2)' }, c);
     } else if (tipo === 'niebla') {
       el('path', { d: 'M4 9h16M3 13h18M5 17h14' }, c);
     } else if (tipo === 'nieve') {

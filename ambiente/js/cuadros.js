@@ -62,15 +62,18 @@
   // ---------- Dónde caben los cuadros ----------
   // Zonas rectangulares libres alrededor del reloj (o la pantalla completa si está oculto).
   function zonasLibres() {
-    var pantalla = { x: BORDE, y: BORDE, w: 1920 - 2 * BORDE, h: 1080 - 2 * BORDE };
+    // La pantalla menos la barra o columna del clima (si hay).
+    var rz = (window.App && window.App.reservaClima && window.App.reservaClima()) || { arriba: 0, abajo: 0, izq: 0, der: 0 };
+    var x0 = BORDE + rz.izq, y0 = BORDE + rz.arriba, x1 = 1920 - BORDE - rz.der, y1 = 1080 - BORDE - rz.abajo;
+    var pantalla = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
     var c = window.App && window.App.cajaReloj();
     if (!c) return [pantalla];
     var der = c.x + c.w + AIRE, abajo = c.y + c.h + AIRE;
     var zonas = [
-      { x: der, y: BORDE, w: 1920 - BORDE - der, h: pantalla.h },          // a la derecha del reloj
-      { x: BORDE, y: BORDE, w: c.x - AIRE - BORDE, h: pantalla.h },        // a la izquierda
-      { x: BORDE, y: BORDE, w: pantalla.w, h: c.y - AIRE - BORDE },        // arriba
-      { x: BORDE, y: abajo, w: pantalla.w, h: 1080 - BORDE - abajo }       // abajo
+      { x: der, y: y0, w: x1 - der, h: pantalla.h },                       // a la derecha del reloj
+      { x: x0, y: y0, w: c.x - AIRE - x0, h: pantalla.h },                 // a la izquierda
+      { x: x0, y: y0, w: pantalla.w, h: c.y - AIRE - y0 },                 // arriba
+      { x: x0, y: abajo, w: pantalla.w, h: y1 - abajo }                    // abajo
     ].filter(function (z) { return z.w >= 320 && z.h >= 260; });
     return zonas.length ? zonas : [pantalla];
   }

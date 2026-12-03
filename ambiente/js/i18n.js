@@ -5,6 +5,11 @@ window.TEXTOS = {
     meses: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',
       'septiembre', 'octubre', 'noviembre', 'diciembre'],
     fecha: function (dia, n, mes) { return dia + ', ' + n + ' de ' + mes; },
+    diasCortos: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
+    mesesCortos: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'],
+    fechaCorta: function (dia, n, mes) { return dia + ' ' + n + ' ' + mes; },
+    fechaSemana: function (dia, n, mes, sem) { return dia + ' ' + n + ' ' + mes + ' · sem. ' + sem; },
+    diasAbrev: ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'],
     am: 'a. m.', pm: 'p. m.',
     clima: {
       despejado: 'Despejado', nocheDespejada: 'Noche despejada', parcial: 'Parcialmente nublado',
@@ -33,6 +38,8 @@ window.TEXTOS = {
     posicion: 'Posición',
     mostrarFecha: 'Fecha',
     mostrarClima: 'Clima',
+    formatoFecha: 'Formato de fecha',
+    disenoClima: 'Diseño del clima',
     si: 'Sí', no: 'No',
     opciones: {
       tipo: { digital: 'Digital 24 h', digital12: 'Digital 12 h', porcelana: 'Porcelana', pronostico: 'Pronóstico',
@@ -42,8 +49,12 @@ window.TEXTOS = {
         quicksand: 'Redondeada', bebas: 'Condensada', spacemono: 'Máquina de escribir' },
       tamano: { pequeno: 'Pequeño', mediano: 'Mediano', grande: 'Grande' },
       posicion: { 'abajo-izq': 'Abajo a la izquierda', 'abajo-der': 'Abajo a la derecha',
-        'arriba-izq': 'Arriba a la izquierda', 'arriba-der': 'Arriba a la derecha', centro: 'Centro' }
+        'arriba-izq': 'Arriba a la izquierda', 'arriba-der': 'Arriba a la derecha', centro: 'Centro' },
+      formatoFecha: { larga: 'Larga', corta: 'Corta', semana: 'Con número de semana' },
+      diseno: { linea: 'Bajo el reloj', tarjeta: 'Tarjeta · 3 días', barra: 'Barra · 5 días', columna: 'Columna · 5 días' }
     },
+    detalleDiseno: { linea: 'Clima de ahora, en una línea', tarjeta: 'Junto al reloj',
+      barra: 'Arriba o abajo, opuesta al reloj', columna: 'A un costado, opuesta al reloj' },
     crearAmbiente: 'Crear ambiente',
     buscandoFotos: 'Buscando fotos y videos…',
     sinFotos: 'No se encontraron fotos ni videos',
@@ -98,13 +109,20 @@ window.TEXTOS = {
     pistaEspacio: 'Usa _ o . como espacio · ▶ al final agrega uno',
     cargandoGaleria: 'Cargando galería…',
     sinGaleria: 'No se pudo cargar la galería (sin conexión). Se reintentará.',
-    sinVideo: 'No se encontró el video de este ambiente'
+    sinVideo: 'No se encontró el video de este ambiente',
+    descargandoVideo: function (p) { return 'Descargando a la TV… ' + p + ' %'; },
+    videoEnLinea: 'En línea (se descargará a la TV)'
   },
   en: {
     dias: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     meses: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
       'September', 'October', 'November', 'December'],
     fecha: function (dia, n, mes) { return dia + ', ' + mes + ' ' + n; },
+    diasCortos: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    mesesCortos: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    fechaCorta: function (dia, n, mes) { return dia + ', ' + mes + ' ' + n; },
+    fechaSemana: function (dia, n, mes, sem) { return dia + ', ' + mes + ' ' + n + ' · wk ' + sem; },
+    diasAbrev: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
     am: 'AM', pm: 'PM',
     clima: {
       despejado: 'Clear', nocheDespejada: 'Clear night', parcial: 'Partly cloudy',
@@ -133,6 +151,8 @@ window.TEXTOS = {
     posicion: 'Position',
     mostrarFecha: 'Date',
     mostrarClima: 'Weather',
+    formatoFecha: 'Date format',
+    disenoClima: 'Weather layout',
     si: 'On', no: 'Off',
     opciones: {
       tipo: { digital: 'Digital 24 h', digital12: 'Digital 12 h', porcelana: 'Porcelain', pronostico: 'Forecast',
@@ -142,8 +162,12 @@ window.TEXTOS = {
         quicksand: 'Rounded', bebas: 'Condensed', spacemono: 'Typewriter' },
       tamano: { pequeno: 'Small', mediano: 'Medium', grande: 'Large' },
       posicion: { 'abajo-izq': 'Bottom left', 'abajo-der': 'Bottom right',
-        'arriba-izq': 'Top left', 'arriba-der': 'Top right', centro: 'Center' }
+        'arriba-izq': 'Top left', 'arriba-der': 'Top right', centro: 'Center' },
+      formatoFecha: { larga: 'Long', corta: 'Short', semana: 'With week number' },
+      diseno: { linea: 'Under the clock', tarjeta: 'Card · 3 days', barra: 'Bar · 5 days', columna: 'Column · 5 days' }
     },
+    detalleDiseno: { linea: 'Current weather, one line', tarjeta: 'Next to the clock',
+      barra: 'Top or bottom, opposite the clock', columna: 'On one side, opposite the clock' },
     crearAmbiente: 'Create ambience',
     buscandoFotos: 'Looking for photos and videos…',
     sinFotos: 'No photos or videos found',
@@ -198,6 +222,8 @@ window.TEXTOS = {
     pistaEspacio: 'Use _ or . for a space · ▶ at the end adds one',
     cargandoGaleria: 'Loading gallery…',
     sinGaleria: 'Could not load the gallery (no connection). Retrying.',
-    sinVideo: 'The video for this ambience was not found'
+    sinVideo: 'The video for this ambience was not found',
+    descargandoVideo: function (p) { return 'Downloading to the TV… ' + p + '%'; },
+    videoEnLinea: 'Streaming (will be saved to the TV)'
   }
 };

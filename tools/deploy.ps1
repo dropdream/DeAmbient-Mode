@@ -24,14 +24,6 @@ $sdb = Join-Path $TizenHome 'tools\sdb.exe'
 $build = Join-Path $raiz 'build'
 $target = "${TvIp}:26101"
 
-# Videos listed in settings.js that are missing (run tools\download-videos.js) / videos que faltan
-$settings = Get-Content (Join-Path $raiz 'ambiente\js\settings.js') -Raw
-foreach ($m in [regex]::Matches($settings, "archivo:\s*'([^']+)'")) {
-  if (-not (Test-Path (Join-Path (Join-Path $raiz 'ambiente') $m.Groups[1].Value))) {
-    Write-Warning ("Missing video / falta el video: " + $m.Groups[1].Value + "  (node tools\download-videos.js)")
-  }
-}
-
 $conexion = & $sdb connect $TvIp 2>&1 | Out-String
 $conexion | Out-Host
 # sdb returns 0 even when it fails, so check its message / sdb devuelve 0 aunque falle
@@ -39,7 +31,10 @@ if ($conexion -notmatch 'connected to|already connected') { throw "Cannot reach 
 
 if (Test-Path $build) { Remove-Item -Recurse -Force $build }
 Copy-Item -Recurse (Join-Path $raiz 'ambiente') $build
-# Leftovers of interrupted downloads and notes don't go to the TV / no van a la TV
+# Videos don't go in the package: the TV downloads them (js/videos.js) and older TVs reject big packages.
+# Los videos no van en el paquete: la TV los descarga sola y las TV antiguas rechazan paquetes grandes.
+$videosBuild = Join-Path $build 'videos'
+if (Test-Path $videosBuild) { Remove-Item -Recurse -Force $videosBuild }
 Get-ChildItem $build -Recurse -Include *.download, *.tmp.mp4, README.md | Remove-Item -Force
 
 $salida = & $tz package -t wgt -s $SecurityProfile -- $build

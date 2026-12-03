@@ -83,16 +83,10 @@
   // ---------- Grupos de ambientes ----------
   var GRUPOS = ['paisajes', 'animados', 'arte', 'espacio', 'mios'];
 
-  function grupoVideo(id) {
-    var v = S.videos || [];
-    for (var i = 0; i < v.length; i++) if (v[i].id === id) return v[i].grupo || 'paisajes';
-    return 'paisajes';
-  }
-
   function grupoDe(e) {
     if (e.propio || e.id === 'fotos') return 'mios';
     if (e.galeria) return e.galeria.grupo === 'espacio' ? 'espacio' : 'arte';
-    if (e.tipo === 'video') return grupoVideo(e.id);
+    if (e.tipo === 'video') return e.grupo || 'paisajes';
     return 'animados'; // aurora y minimal
   }
 
@@ -143,6 +137,10 @@
         if (e.propio) detalle = e.detalle;
         else if (e.fotos) detalle = t.nFotos(e.fotos.length);
         if (e.galeria) detalle = window.Galerias ? window.Galerias.nombreFuente(e.galeria.fuente) : e.galeria.fuente;
+        if (e.tipo === 'video' && window.Videos) {
+          var ev = window.Videos.estado(e.id);
+          if (ev) detalle = ev.descargando !== undefined ? t.descargandoVideo(ev.descargando) : t.videoEnLinea;
+        }
         items.push({
           texto: e.nombre,
           detalle: detalle,
@@ -345,9 +343,12 @@
       items.push({ texto: t.fuente, icono: 'fuente', valor: t.opciones.fuente[r.fuente], sub: 'reloj:fuente' });
       items.push({ texto: t.tamano, icono: 'tamano', valor: t.opciones.tamano[r.tamano], sub: 'reloj:tamano' });
       items.push({ texto: t.posicion, icono: 'posicion', valor: t.opciones.posicion[r.posicion], sub: 'reloj:posicion' });
+      items.push({ texto: t.formatoFecha, icono: 'fecha', valor: t.opciones.formatoFecha[r.formatoFecha], sub: 'reloj:formatoFecha' });
       items.push({ seccion: t.enPantalla });
       interruptor(t, 'fecha', t.mostrarFecha, 'fecha');
       interruptor(t, 'clima', t.mostrarClima, 'clima');
+      items.push({ texto: t.disenoClima, icono: 'clima', valor: r.clima ? t.opciones.diseno[r.diseno] : '—',
+        sub: r.clima ? 'reloj:diseno' : null, accion: r.clima ? null : function () {} });
       interruptor(t, 'musica', t.mostrarMusica, 'musica');
       return t.relojClima;
     },
@@ -355,6 +356,12 @@
     'reloj:fuente': function (t) { opcionesReloj('fuente'); return t.fuente; },
     'reloj:tamano': function (t) { opcionesReloj('tamano'); return t.tamano; },
     'reloj:posicion': function (t) { opcionesReloj('posicion'); return t.posicion; },
+    'reloj:formatoFecha': function (t) { opcionesReloj('formatoFecha'); return t.formatoFecha; },
+    'reloj:diseno': function (t) {
+      opcionesReloj('diseno');
+      items.forEach(function (it, i) { it.detalle = t.detalleDiseno[App.OPCIONES_RELOJ.diseno[i]]; });
+      return t.disenoClima;
+    },
 
     ubicacion: function (t) {
       itemsBusqueda('ciudad', t, itemCiudad);

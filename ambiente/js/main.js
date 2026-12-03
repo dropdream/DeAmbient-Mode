@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.7.0';
+  var VERSION = '1.8.0';
   var S = window.AMBIENTE || {};
   var $ = function (id) { return document.getElementById(id); };
 
@@ -21,13 +21,17 @@
     tipo: ['digital', 'digital12'].concat(window.Relojes ? window.Relojes.tipos : []),
     fuente: ['sistema', 'josefin', 'cormorant', 'playfair', 'quicksand', 'bebas', 'spacemono'],
     tamano: ['pequeno', 'mediano', 'grande'],
-    posicion: ['abajo-izq', 'abajo-der', 'arriba-izq', 'arriba-der', 'centro']
+    posicion: ['abajo-izq', 'abajo-der', 'arriba-izq', 'arriba-der', 'centro'],
+    formatoFecha: ['larga', 'corta', 'semana'],
+    diseno: ['linea', 'tarjeta', 'barra', 'columna']   // cómo se muestra el clima
   };
   var RELOJ_POR_DEFECTO = {
     tipo: S.formato24h === false ? 'digital12' : 'digital',
     fuente: 'sistema',
     tamano: 'mediano',
     posicion: 'abajo-izq',
+    formatoFecha: 'larga',
+    diseno: 'linea',
     fecha: true,
     clima: true,
     musica: true
@@ -100,8 +104,8 @@
   function escenas() {
     var lista = [];
     estado.misAmbientes.forEach(function (a) { lista.push(escenaPropia(a)); });
-    (S.videos || []).forEach(function (v) {
-      lista.push({ id: v.id, tipo: 'video', src: v.archivo, nombre: v[estado.idioma] || v.es || v.id, autor: v.autor });
+    (window.Videos ? window.Videos.lista() : []).forEach(function (v) {
+      lista.push({ id: v.id, tipo: 'video', grupo: v.grupo, nombre: v[estado.idioma] || v.es || v.id, autor: v.autor });
     });
     (S.galerias || []).forEach(function (g) {
       lista.push({ id: g.id, tipo: 'fotos', galeria: g, nombre: g[estado.idioma] || g.es || g.id,
@@ -132,6 +136,21 @@
     return true;
   }
 
+  // Semana ISO 8601 (lunes a domingo; la semana 1 es la del primer jueves del año).
+  function semanaIso(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() + 3 - (x.getDay() + 6) % 7);
+    var enero4 = new Date(x.getFullYear(), 0, 4);
+    return 1 + Math.round(((x - enero4) / 86400000 - 3 + (enero4.getDay() + 6) % 7) / 7);
+  }
+
+  function textoFecha(d, t, formato) {
+    var dia = d.getDay(), n = d.getDate(), mes = d.getMonth();
+    if (formato === 'corta') return t.fechaCorta(t.diasCortos[dia], n, t.mesesCortos[mes]);
+    if (formato === 'semana') return mayuscula(t.fechaSemana(t.dias[dia], n, t.mesesCortos[mes], semanaIso(d)));
+    return mayuscula(t.fecha(t.dias[dia], n, t.meses[mes]));
+  }
+
   function actualizarReloj() {
     var d = new Date();
     var t = T();
@@ -145,7 +164,7 @@
     var cambio = poner('hm', (formato24 ? dosDigitos(h) : h) + ':' + dosDigitos(d.getMinutes()));
     cambio = poner('ampm', sufijo) || cambio;
     if (window.Relojes) window.Relojes.actualizar(d, { formato24: formato24, pronostico: pronostico });
-    cambio = poner('fecha', mayuscula(t.fecha(t.dias[d.getDay()], d.getDate(), t.meses[d.getMonth()]))) || cambio;
+    cambio = poner('fecha', textoFecha(d, t, relojVisible.formatoFecha)) || cambio;
     if (cambio) { aplicarBrillo(); encuadrar(); } // una vez por minuto
   }
 
@@ -177,6 +196,7 @@
     document.body.classList.toggle('sin-musica', !r.musica);
     actualizarReloj();
     if (r.posicion !== posicionEncuadrada) { posicionEncuadrada = r.posicion; deriva = { x: 0, y: 0 }; }
+    pintarVistaClima(r);
     encuadrar('ya');
     if (escenaActiva.tipo === 'cuadros' && window.Cuadros) window.Cuadros.reubicar();
   }
@@ -202,8 +222,14 @@
     if (!w || !h) return;
     var pos = relojVisible.posicion || 'abajo-izq';
     var menu = document.body.classList.contains('menu-abierto');
-    var ax = menu ? ANCHO_MENU : MARGEN.lados, ay = MARGEN.arriba;
-    var aw = 1920 - MARGEN.lados - ax, ah = 1080 - MARGEN.abajo - ay;
+    // La barra o columna del clima va al lado opuesto del reloj y le quita ese espacio (+ aire).
+    var rz = reservaClima(), AIRE_CLIMA = 40;
+    var mIzq = rz.izq ? rz.izq + AIRE_CLIMA : MARGEN.lados, mDer = rz.der ? rz.der + AIRE_CLIMA : MARGEN.lados;
+    var mArr = rz.arriba ? rz.arriba + AIRE_CLIMA : MARGEN.arriba, mAba = rz.abajo ? rz.abajo + AIRE_CLIMA : MARGEN.abajo;
+    // Con el menú abierto, una columna izquierda se corre a la derecha del menú (660 px).
+    var ax = menu ? (rz.izq ? 660 + rz.izq + AIRE_CLIMA : ANCHO_MENU) : mIzq, ay = mArr;
+    var aw = 1920 - mDer - ax, ah = 1080 - mAba - ay;
+    moverBarraClima(rz, menu, modo);
     var e = window.Relojes && document.body.classList.contains('reloj-analogico') ?
       window.Relojes.desborde() * escalaActual() : 0;
     var k = Math.min(1, aw / w, ah / h, (aw + 2 * SANGRIA) / (w + 2 * e), (ah + 2 * SANGRIA) / (h + 2 * e));
@@ -261,12 +287,13 @@
     lluvia: '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 24h17a7 7 0 0 0 0-14 10 10 0 0 0-19 3 5.5 5.5 0 0 0 2 11z"/><path d="M14 29l-2 5M21 29l-2 5M28 29l-2 5"/></svg>',
     nieve: '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 4v32M6 12l28 16M6 28l28-16"/></svg>',
     tormenta: '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 24h17a7 7 0 0 0 0-14 10 10 0 0 0-19 3 5.5 5.5 0 0 0 2 11z"/><path d="M21 26l-4 6h6l-4 6"/></svg>',
-    niebla: '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 14h28M4 21h32M8 28h24"/></svg>'
+    niebla: '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 14h28M4 21h32M8 28h24"/></svg>',
+    parcial: '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="14" r="5.5"/><path d="M15 3v2.5M4 14h2.5M7.2 6.2l1.8 1.8M22.8 6.2L21 8"/><path d="M15 33h14a6 6 0 0 0 0-12 8.5 8.5 0 0 0-16 2.5 4.8 4.8 0 0 0 2 9.5z"/></svg>'
   };
 
   function describirClima(codigo, esDia) {
     if (codigo === 0) return [esDia ? 'sol' : 'nube', esDia ? 'despejado' : 'nocheDespejada'];
-    if (codigo <= 2) return [esDia ? 'sol' : 'nube', 'parcial'];
+    if (codigo <= 2) return [esDia ? 'parcial' : 'nube', 'parcial'];
     if (codigo === 3) return ['nube', 'nublado'];
     if (codigo === 45 || codigo === 48) return ['niebla', 'niebla'];
     if (codigo >= 51 && codigo <= 57) return ['lluvia', 'llovizna'];
@@ -280,6 +307,27 @@
 
   var ultimoClima = null;
   var pronostico = []; // próximas 12 horas: { hora, temp, icono }
+  var diario = [];      // hoy y los próximos 5 días: { fecha: 'AAAA-MM-DD', dia (0-6), icono, max, min, lluvia }
+
+  function leerDiario(daily) {
+    var lista = [];
+    if (!daily || !daily.time) return lista;
+    for (var i = 0; i < daily.time.length && lista.length < 6; i++) {
+      var p = daily.time[i].split('-');
+      var lluvia = daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : null;
+      lista.push({
+        fecha: daily.time[i],
+        dia: new Date(+p[0], +p[1] - 1, +p[2]).getDay(),
+        icono: describirClima(daily.weather_code[i], true)[0],
+        max: daily.temperature_2m_max[i],
+        min: daily.temperature_2m_min[i],
+        lluvia: typeof lluvia === 'number' ? lluvia : null,
+        amanecer: daily.sunrise ? String(daily.sunrise[i]).slice(11, 16) : '',
+        atardecer: daily.sunset ? String(daily.sunset[i]).slice(11, 16) : ''
+      });
+    }
+    return lista;
+  }
 
   function leerPronostico(hourly, desfaseSeg) {
     var lista = [];
@@ -307,7 +355,86 @@
     var desc = info[1] ? T().clima[info[1]] : '';
     var ciudad = estado.ubicacion && estado.ubicacion.nombre;
     $('clima-desc').textContent = desc + (ciudad ? ' · ' + ciudad : '');
+    pintarVistaClima(relojVisible);
     encuadrar();
+  }
+
+  // ---------- Clima con pronóstico: tarjeta, barra o columna ----------
+  function fechaIso(d) { return d.getFullYear() + '-' + dosDigitos(d.getMonth() + 1) + '-' + dosDigitos(d.getDate()); }
+
+  // Días desde hoy (los ya pasados se descartan: datos en caché o pasada la medianoche).
+  function diasVigentes() {
+    var hoy = fechaIso(new Date());
+    return diario.filter(function (d) { return d.fecha >= hoy; });
+  }
+
+  // El diseño que de verdad se ve: sin pronóstico (aún sin datos o sin red) queda la línea de siempre.
+  function disenoEfectivo(r) {
+    if (!r.clima || !ultimoClima) return 'linea';
+    return r.diseno !== 'linea' && diasVigentes().length >= (r.diseno === 'tarjeta' ? 4 : 6) ? r.diseno : 'linea';
+  }
+
+  // Lado de la barra o columna: siempre opuesto al reloj.
+  function ladoClima(r, diseno) {
+    var pos = r.posicion || 'abajo-izq';
+    if (diseno === 'barra') return pos.indexOf('abajo') === 0 ? 'arriba' : 'abajo';
+    if (diseno === 'columna') return pos.indexOf('-der') > 0 ? 'izq' : 'der';
+    return '';
+  }
+
+  var ALTO_BARRA = 200, ANCHO_COLUMNA = 420;
+  function reservaClima() {
+    var r = relojVisible, d = disenoEfectivo(r), lado = ladoClima(r, d), z = { arriba: 0, abajo: 0, izq: 0, der: 0 };
+    if (lado) z[lado] = d === 'barra' ? ALTO_BARRA : ANCHO_COLUMNA;
+    return z;
+  }
+
+  function hora12(hhmm) {
+    if (!hhmm || relojVisible.tipo !== 'digital12') return hhmm;
+    var p = hhmm.split(':'), h = +p[0];
+    return (h % 12 || 12) + ':' + p[1];
+  }
+
+  var vistaActual = '';
+  function pintarVistaClima(r) {
+    var d = disenoEfectivo(r), lado = ladoClima(r, d);
+    cambiarClase('clima-', d);
+    cambiarClase('lado-', lado || 'ninguno');
+    var clave = d + lado;
+    var cambioLugar = clave !== vistaActual;
+    vistaActual = clave;
+    $('tarjeta-clima').innerHTML = '';
+    $('barra-fila').innerHTML = '';
+    if (d !== 'linea') {
+      var t = T(), dias = diasVigentes(), info = describirClima(ultimoClima.weather_code, ultimoClima.is_day === 1);
+      var hoy = dias[0] && dias[0].fecha === fechaIso(new Date()) ? dias[0] : null;
+      var html = window.ClimaVista.html({
+        diseno: d, t: t, iconos: ICONOS,
+        actual: { icono: info[0], temp: ultimoClima.temperature_2m, desc: info[1] ? t.clima[info[1]] : '' },
+        hoy: hoy,
+        dias: hoy ? dias.slice(1) : dias,
+        ciudad: estado.ubicacion && estado.ubicacion.nombre,
+        sol: hoy && hoy.amanecer ? '↑ ' + hora12(hoy.amanecer) + '   ↓ ' + hora12(hoy.atardecer) : ''
+      });
+      $(d === 'tarjeta' ? 'tarjeta-clima' : 'barra-fila').innerHTML = html;
+    }
+    // Los cuadros de la pared se apartan de la barra o columna nueva.
+    if (cambioLugar && escenaActiva && escenaActiva.tipo === 'cuadros' && window.Cuadros) {
+      setTimeout(function () { window.Cuadros.reubicar(); }, 0);
+    }
+  }
+
+  // La fila de la barra/columna se corre con la deriva anti-quemado; con el menú abierto, la barra se
+  // reduce a la zona libre (vista previa) y la columna izquierda se corre a la derecha del menú (CSS).
+  var ultimaBarra = '';
+  function moverBarraClima(rz, menu, modo) {
+    var fila = $('barra-fila'), t = '';
+    if (rz.arriba || rz.abajo) t = 'translate(' + deriva.x + 'px,0)' + (menu ? ' scale(.66)' : '');
+    else if (rz.izq || rz.der) t = 'translate(0,' + deriva.y + 'px)';
+    if (t === ultimaBarra) return;
+    ultimaBarra = t;
+    fila.style.transition = modo === 'ya' ? 'none' : modo === 'rapido' ? 'transform .35s ease' : 'transform 4s ease';
+    fila.style.transform = t;
   }
 
   var idClima = 0, fallosClima = 0, reintentoClima = null;
@@ -317,7 +444,9 @@
     if (!u || typeof u.lat !== 'number' || typeof u.lon !== 'number') return;
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + u.lat +
       '&longitude=' + u.lon + '&current=temperature_2m,weather_code,is_day' +
-      '&hourly=temperature_2m,weather_code,is_day&forecast_days=2&timezone=auto';
+      '&hourly=temperature_2m,weather_code,is_day' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset' +
+      '&forecast_days=6&timezone=auto';
     var pet = ++idClima; // si se eligen dos ciudades seguidas, solo cuenta la última respuesta
     var fallo = function () {
       if (pet !== idClima) return;
@@ -336,6 +465,8 @@
       fallosClima = 0;
       ultimoClima = datos.current;
       pronostico = leerPronostico(datos.hourly, datos.utc_offset_seconds);
+      diario = leerDiario(datos.daily);
+      guardar('climaCache', { t: Date.now(), lat: u.lat, lon: u.lon, actual: ultimoClima, diario: diario });
       pintarClima();
       actualizarReloj();
     };
@@ -541,6 +672,9 @@
       return;
     }
     if (escenaActiva.tipo !== 'video') return;
+    // El archivo descargado (o el de la PC) no se pudo leer: se intenta en línea antes de rendirse.
+    var enLinea = window.Videos.invalidar(escenaActiva.id);
+    if (enLinea && video.getAttribute('src') !== enLinea) { reproducirVideo(enLinea); return; }
     aviso(T().sinVideo, 5000);
     estado.escena = 'aurora';
     aplicarEscena();
@@ -625,7 +759,8 @@
       }
     }
     if (escenaActiva.tipo === 'video') {
-      reproducirVideo(escenaActiva.src);
+      reproducirVideo(window.Videos.fuente(escenaActiva.id));
+      window.Videos.descargarTodo(escenaActiva.id); // el que se ve, primero
       if (escenaActiva.autor) mostrarCredito({ titulo: escenaActiva.nombre, autor: escenaActiva.autor, fuente: 'Pixabay' }, 15000);
     } else {
       soltarVideo();
@@ -741,6 +876,7 @@
       if (estado.escena === id) aplicarEscena();
     },
     cajaReloj: function () { return document.body.classList.contains('oculto') ? null : cajaReloj; },
+    reservaClima: function () { return document.body.classList.contains('oculto') ? { arriba: 0, abajo: 0, izq: 0, der: 0 } : reservaClima(); },
     borrarAmbiente: function (id) {
       estado.misAmbientes = estado.misAmbientes.filter(function (a) { return a.id !== id; });
       guardar('misAmbientes', estado.misAmbientes);
@@ -803,12 +939,21 @@
 
   // ---------- Arranque ----------
   document.documentElement.lang = estado.idioma;
+  (function () {
+    var c = leer('climaCache', null), u = estado.ubicacion;
+    if (!c || !u || c.lat !== u.lat || c.lon !== u.lon || !(Date.now() - c.t < 24 * 3600000)) return;
+    if (c.actual && Array.isArray(c.diario)) { ultimoClima = c.actual; diario = c.diario; }
+  })();
   aplicarEscena();
   aplicarReloj();
   requestAnimationFrame(dibujar);
   reiniciarInactividad();
   actualizarReloj();
+  pintarClima();
   actualizarClima();
+  // Lista de escenas más reciente (GitHub) y progreso de las descargas en el menú.
+  window.Videos.alCambiar(function () { if (window.Menu) window.Menu.refrescar(); });
+  window.Videos.actualizarCatalogo(function () { if (window.Menu) window.Menu.refrescar(); });
   setInterval(actualizarReloj, 1000);
   setInterval(actualizarClima, 15 * 60 * 1000);
   setInterval(desplazarPanel, 5 * 60 * 1000);

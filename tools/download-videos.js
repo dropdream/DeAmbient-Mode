@@ -1,54 +1,29 @@
-// Downloads the background loops from Pixabay into ambiente/videos/.
-// Descarga los videos de fondo desde Pixabay a ambiente/videos/.
+// Downloads the background loops from Pixabay into ambiente/videos/ (only needed on the PC: for the
+// browser preview and the screenshots; the TV downloads them by itself).
+// Descarga los videos de fondo desde Pixabay a ambiente/videos/ (solo hace falta en la PC: vista
+// previa en el navegador y capturas; la TV los descarga sola).
 //
 //   node tools/download-videos.js
 //
 // The videos are not stored in the repository: the Pixabay Content License does not allow
-// redistributing them as standalone files. If ffmpeg is on the PATH, the audio track is removed
-// and anything larger than 1080p is scaled down so the TV plays it smoothly.
+// redistributing them as standalone files. If ffmpeg is on the PATH, the audio track is removed,
+// anything larger than 1080p is scaled down and heavy files are re-encoded at ~1.3 Mbps: older TVs
+// (The Frame 2020, Tizen 5.5) refuse packages much larger than ~60 MB, and on a slow background the
+// difference is not visible.
 // Los videos no están en el repositorio: la licencia de Pixabay no permite redistribuirlos como
-// archivos sueltos. Si ffmpeg está en el PATH, se quita el audio y se baja a 1080p lo que sea mayor.
+// archivos sueltos. Si ffmpeg está en el PATH, se quita el audio, se baja a 1080p lo que sea mayor y
+// se recomprimen los pesados a ~1,3 Mbps: las TV antiguas (The Frame 2020, Tizen 5.5) rechazan
+// paquetes de mucho más de ~60 MB, y en un fondo lento la diferencia no se nota.
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-// author = Pixabay user, credited in the app and in the README / autor = usuario de Pixabay
-const VIDEOS = [
-  { file: 'cascada.mp4',    author: 'favorisxp',    page: 'https://pixabay.com/videos/cascade-jungle-forest-tropical-127269/',
-    url: 'https://cdn.pixabay.com/video/2022/08/09/127269-738105443_large.mp4' },
-  { file: 'atardecer.mp4',  author: 'favorisxp',    page: 'https://pixabay.com/videos/zen-wellness-sunset-dusk-139439/',
-    url: 'https://cdn.pixabay.com/video/2022/11/17/139439-772291299_large.mp4' },
-  { file: 'navidad.mp4',    author: 'favorisxp',    page: 'https://pixabay.com/videos/christmas-snow-lights-garlands-141512/',
-    url: 'https://cdn.pixabay.com/video/2022/12/03/141512-777708212_large.mp4' },
-  { file: 'bosque.mp4',     author: 'favorisxp',    page: 'https://pixabay.com/videos/trees-forest-cascade-foggy-mist-147103/',
-    url: 'https://cdn.pixabay.com/video/2023/01/19/147103-790883675_large.mp4' },
-  { file: 'niebla.mp4',     author: 'favorisxp',    page: 'https://pixabay.com/videos/cascade-forest-nature-mist-foggy-150725/',
-    url: 'https://cdn.pixabay.com/video/2023/02/14/150725-798877546_large.mp4' },
-  { file: 'arboles.mp4',    author: 'favorisxp',    page: 'https://pixabay.com/videos/trees-atmosphere-loop-fog-cascade-155892/',
-    url: 'https://cdn.pixabay.com/video/2023/03/24/155892-811426871_large.mp4' },
-  { file: 'islandia.mp4',   author: 'favorisxp',    page: 'https://pixabay.com/videos/cascade-iceland-nature-landscape-165701/',
-    url: 'https://cdn.pixabay.com/video/2023/06/04/165701-833149511_large.mp4' },
-  { file: 'galaxia.mp4',    author: 'favorisxp',    page: 'https://pixabay.com/videos/galaxy-milky-way-space-universe-173805/',
-    url: 'https://cdn.pixabay.com/video/2023/07/30/173805-850026202_large.mp4' },
-  { file: 'hexagonos.mp4',  author: 'tommyvideo',   page: 'https://pixabay.com/videos/octagon-abstract-lights-particle-5192/',
-    url: 'https://cdn.pixabay.com/video/2016/09/13/5192-183786490_large.mp4' },
-  { file: 'mar.mp4',        author: 'mario_krimer', page: 'https://pixabay.com/videos/water-dark-background-sea-deep-304019/',
-    url: 'https://cdn.pixabay.com/video/2025/09/14/304019_large.mp4' },
-  { file: 'fluido.mp4',     author: 'amit_artios',  page: 'https://pixabay.com/videos/fluid-gradient-shape-energy-153957/',
-    url: 'https://cdn.pixabay.com/video/2023/03/09/153957-806571952_large.mp4' },
-  { file: 'bokeh.mp4',      author: 'tommyvideo',   page: 'https://pixabay.com/videos/bokeh-lights-particles-background-55859/',
-    url: 'https://cdn.pixabay.com/video/2020/11/07/55859-504238916_large.mp4' },
-  { file: 'polvo.mp4',      author: 'tommyvideo',   page: 'https://pixabay.com/videos/space-galaxy-abstract-lights-5200/',
-    url: 'https://cdn.pixabay.com/video/2016/09/13/5200-183786525_large.mp4' },
-  { file: 'particulas.mp4', author: 'olenchic',     page: 'https://pixabay.com/videos/particles-light-green-wallpaper-202587/',
-    url: 'https://cdn.pixabay.com/video/2024/03/01/202587-918431513_large.mp4' },
-  { file: 'dorado.mp4',     author: 'tommyvideo',   page: 'https://pixabay.com/videos/bokeh-particle-circles-background-4979/',
-    url: 'https://cdn.pixabay.com/video/2016/09/06/4979-181688563_large.mp4' },
-  { file: 'nubes.mp4',      author: 'motionvision', page: 'https://pixabay.com/videos/cloud-cloudscape-weather-sky-48501/',
-    url: 'https://cdn.pixabay.com/video/2020/08/29/48501-454713916_large.mp4' }
-];
+// The list comes from the app's catalog / la lista sale del catálogo de la app (ambiente/data/catalogo.js)
+const catalogText = fs.readFileSync(path.join(__dirname, '..', 'ambiente', 'data', 'catalogo.js'), 'utf8');
+const VIDEOS = JSON.parse(catalogText.slice(catalogText.indexOf('{'), catalogText.lastIndexOf('}') + 1)).videos
+  .map((v) => ({ file: v.id + '.mp4', author: v.autor, page: v.pagina, url: v.url }));
 
 const dir = process.env.VIDEOS_DIR || path.join(__dirname, '..', 'ambiente', 'videos');
 const force = process.argv.includes('--force');
@@ -57,13 +32,15 @@ function hasFfmpeg() {
   try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); return true; } catch (e) { return false; }
 }
 
-function videoHeight(file) {
+// { height, bitrate (bits/s) } of the video stream / alto y tasa de bits del video
+function probe(file) {
   try {
-    const out = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=height',
-      '-of', 'csv=p=0', file]).toString().trim();
-    return parseInt(out, 10) || 0;
-  } catch (e) { return 0; }
+    const out = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=height,bit_rate',
+      '-of', 'csv=p=0', file]).toString().trim().split(',');
+    return { height: parseInt(out[0], 10) || 0, bitrate: parseInt(out[1], 10) || 0 };
+  } catch (e) { return { height: 0, bitrate: 0 }; }
 }
+const MAX_BITRATE = 1600000;
 
 async function main() {
   fs.mkdirSync(dir, { recursive: true });
@@ -81,12 +58,15 @@ async function main() {
     fs.writeFileSync(raw, Buffer.from(await res.arrayBuffer()));
 
     if (ffmpeg) {
-      const big = videoHeight(raw) > 1080;
+      const info = probe(raw);
+      const big = info.height > 1080;
+      const heavy = big || info.bitrate > MAX_BITRATE;
       // Writes to a temporary file first: an interrupted encode must not look finished on the next run.
       // Primero a un archivo temporal: una conversión interrumpida no debe parecer terminada.
       const tmp = dest + '.tmp.mp4';
       const args = ['-v', 'error', '-y', '-i', raw, '-map', '0:v:0', '-an'];
-      if (big) args.push('-vf', 'scale=-2:1080,fps=30', '-c:v', 'libx264', '-crf', '23', '-preset', 'medium', '-pix_fmt', 'yuv420p');
+      if (big) args.push('-vf', 'scale=-2:1080,fps=30');
+      if (heavy) args.push('-c:v', 'libx264', '-crf', '26', '-maxrate', '1300k', '-bufsize', '2600k', '-preset', 'slow', '-pix_fmt', 'yuv420p');
       else args.push('-c:v', 'copy');
       args.push('-movflags', '+faststart', tmp);
       execFileSync('ffmpeg', args, { stdio: 'inherit' });

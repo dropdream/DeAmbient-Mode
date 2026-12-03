@@ -138,6 +138,9 @@ body.tipo-cuadros #cuadros { opacity: 1; }
 body.oculto #credito.visible { opacity: 1; }
 body.menu-abierto #credito.visible { opacity: 0; }
 body.pos-abajo-der #credito, body.pos-arriba-der #credito { right: auto; left: 100px; text-align: left; }
+body.clima-barra.lado-abajo #credito { bottom: 230px; }
+body.clima-columna.lado-der #credito { right: 500px; max-width: 560px; }
+body.clima-columna.lado-izq #credito { left: 500px; max-width: 560px; }
 
 /* Zoom lento sobre cada foto */
 .foto.visible { animation: zoom-lento var(--seg-foto, 60s) linear forwards; }
@@ -228,6 +231,108 @@ body.fuente-bebas #fecha, body.fuente-bebas #clima { letter-spacing: 1px; }
 #clima-temp { margin-right: 14px; font-weight: 400; }
 
 body.sin-fecha #fecha, body.sin-clima #clima { display: none; }
+
+/* ---------- Clima con pronóstico (tarjeta, barra, columna) ---------- */
+/* Sin flex gap (Chrome 69): las separaciones van con márgenes. */
+body.clima-tarjeta #clima, body.clima-barra #clima, body.clima-columna #clima { display: none; }
+#tarjeta-clima, #barra-clima { display: none; }
+#tarjeta-clima svg, #barra-clima svg { display: block; width: 100%; height: 100%; }
+.d-max { font-weight: 400; }
+.d-min { opacity: .55; margin-left: .45em; }
+.d-lluvia { color: #9fd3ff; font-size: .8em; }
+.d-lluvia svg { display: inline-block !important; width: .8em !important; height: .8em !important; vertical-align: -.05em; margin-right: .15em; }
+.d-nombre { letter-spacing: 1px; font-weight: 400; opacity: .9; }
+.h-principal { display: flex; align-items: center; }
+.h-temp { font-weight: 200; line-height: 1; }
+.divisor { background: rgba(255,255,255,.22); }
+
+/* Tarjeta: parte del bloque del reloj (hereda posición, tamaño y deriva) */
+body.clima-tarjeta #tarjeta-clima {
+  display: flex;
+  align-items: center;
+  order: 3;
+  margin-top: calc(30px * var(--escala));
+  padding: calc(28px * var(--escala)) calc(36px * var(--escala));
+  border-radius: calc(24px * var(--escala));
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 40%), rgba(10,12,18,.42);
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 10px 40px rgba(0,0,0,.25);
+  text-shadow: 0 1px 8px rgba(0,0,0,.35);
+  text-align: left;
+  font-weight: 300;
+}
+body.sin-clima #tarjeta-clima { display: none; }
+#tarjeta-clima .hoy { display: flex; align-items: center; min-width: calc(300px * var(--escala)); }
+#tarjeta-clima .h-icono { width: calc(64px * var(--escala)); height: calc(64px * var(--escala)); margin-right: calc(14px * var(--escala)); }
+#tarjeta-clima .h-temp { font-size: calc(64px * var(--escala)); }
+#tarjeta-clima .h-datos { margin-left: calc(22px * var(--escala)); font-size: calc(28px * var(--escala)); line-height: 1.35; }
+#tarjeta-clima .divisor { width: 1px; height: calc(90px * var(--escala)); margin: 0 calc(30px * var(--escala)); }
+#tarjeta-clima .dias { display: flex; }
+#tarjeta-clima .dia { width: calc(140px * var(--escala)); text-align: center; font-size: calc(28px * var(--escala)); line-height: 1.3; }
+#tarjeta-clima .d-nombre { font-size: calc(24px * var(--escala)); }
+#tarjeta-clima .d-icono { width: calc(44px * var(--escala)); height: calc(44px * var(--escala)); margin: calc(8px * var(--escala)) auto; }
+#tarjeta-clima .d-lluvia { display: none; }
+
+/* Barra y columna: fondo en degradé sin bordes (nada que se marque en la pantalla) */
+#barra-clima {
+  position: absolute;
+  pointer-events: none;
+  font-family: var(--fuente);
+  font-weight: 300;
+  white-space: nowrap;
+  text-shadow: 0 2px 16px rgba(0,0,0,.45);
+  transition: opacity 1s ease, transform .35s ease;
+}
+body.oculto #barra-clima { opacity: 0; }
+body.menu-abierto #barra-clima { opacity: 1; }
+body.sin-clima #barra-clima { display: none !important; }
+#barra-fila { position: absolute; display: flex; }
+
+/* Barra · 5 días (arriba o abajo, opuesta al reloj) */
+body.clima-barra #barra-clima { display: block; left: 0; right: 0; height: 200px; }
+body.lado-abajo #barra-clima { bottom: 0; background: linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,.35) 60%, rgba(0,0,0,0)); }
+body.lado-arriba #barra-clima { top: 0; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.35) 60%, rgba(0,0,0,0)); }
+body.clima-barra #barra-fila { left: 140px; width: 1640px; top: 0; bottom: 0; align-items: center; transform-origin: 100% 50%; }
+body.lado-abajo #barra-fila { padding-top: 20px; }
+body.lado-arriba #barra-fila { padding-bottom: 20px; }
+body.clima-barra .hoy { display: flex; align-items: center; width: 600px; }
+body.clima-barra .h-icono { width: 72px; height: 72px; margin-right: 16px; }
+body.clima-barra .h-temp { font-size: 72px; }
+body.clima-barra .h-datos { margin-left: 26px; font-size: 28px; line-height: 1.3; }
+body.clima-barra .h-desc { font-size: 30px; }
+body.clima-barra .h-extra { font-size: 22px; opacity: .7; line-height: 1.3; }
+body.clima-barra .h-ciudad { display: block; max-width: 360px; overflow: hidden; text-overflow: ellipsis; }
+body.clima-barra .divisor { width: 1px; height: 110px; margin: 0 30px; }
+body.clima-barra .dias { display: flex; flex: 1; }
+body.clima-barra .dia { flex: 1; text-align: center; font-size: 32px; line-height: 1.25; position: relative; }
+body.clima-barra .d-nombre { font-size: 24px; }
+body.clima-barra .d-icono { width: 48px; height: 48px; margin: 6px auto; }
+body.clima-barra .d-lluvia { position: absolute; top: 34px; left: 50%; margin-left: 34px; font-size: 20px; }
+
+/* Columna · 5 días (a un costado, opuesta al reloj) */
+body.clima-columna #barra-clima { display: block; top: 0; bottom: 0; width: 420px; }
+body.lado-der #barra-clima { right: 0; background: linear-gradient(to left, rgba(0,0,0,.55), rgba(0,0,0,.35) 70%, rgba(0,0,0,0)); }
+body.lado-izq #barra-clima { left: 0; background: linear-gradient(to right, rgba(0,0,0,.55), rgba(0,0,0,.35) 70%, rgba(0,0,0,0)); }
+body.menu-abierto.lado-izq #barra-clima { transform: translateX(660px); }
+body.clima-columna #barra-fila {
+  top: 0; bottom: 0; left: 0; right: 0;
+  flex-direction: column; justify-content: center;
+  padding: 110px 40px 120px 40px;
+}
+body.lado-der #barra-fila { padding-right: 80px; }
+body.lado-izq #barra-fila { padding-left: 80px; }
+body.clima-columna .hoy { margin-bottom: 10px; }
+body.clima-columna .h-icono { width: 84px; height: 84px; margin-right: 18px; }
+body.clima-columna .h-temp { font-size: 96px; }
+body.clima-columna .h-datos { margin-top: 14px; font-size: 30px; line-height: 1.35; }
+body.clima-columna .h-extra { font-size: 22px; opacity: .7; margin-top: 6px; }
+body.clima-columna .h-ciudad { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
+body.clima-columna .divisor { height: 1px; margin: 26px 0 14px; }
+body.clima-columna .dia { display: flex; align-items: center; height: 84px; font-size: 30px; }
+body.clima-columna .d-nombre { width: 70px; font-size: 24px; }
+body.clima-columna .d-icono { width: 44px; height: 44px; }
+body.clima-columna .d-lluvia { margin-left: 10px; font-size: 18px; }
+body.clima-columna .d-temp { margin-left: auto; text-align: right; }
 
 /* Música que está sonando */
 #musica {
