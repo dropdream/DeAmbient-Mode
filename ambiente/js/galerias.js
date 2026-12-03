@@ -18,7 +18,9 @@
     xhr.timeout = 20000;
     xhr.onload = function () {
       if (xhr.status !== 200) { listo(new Error('HTTP ' + xhr.status)); return; }
-      try { listo(null, JSON.parse(xhr.responseText)); } catch (e) { listo(e); }
+      var datos;
+      try { datos = JSON.parse(xhr.responseText); } catch (e) { listo(e); return; }
+      listo(null, datos); // fuera del try: un error posterior no debe llamar dos veces a listo
     };
     xhr.onerror = xhr.ontimeout = function () { listo(new Error('red')); };
     xhr.send();
@@ -78,15 +80,20 @@
   // Descarta ilustraciones, animaciones, gráficos y fotos de eventos.
   var NO_ESCENICAS = /animation|artist|illustration|concept|diagram|chart|graph|history of|touch|briefing|conference|portrait|logo|poster|patch|model|launch|ceremony/i;
 
-  function nasa(g, listo) {
+  function nasa(g, listo, pagina) {
+    if (!pagina) pagina = 1 + azar(g.paginas || 1);
     var url = 'https://images-api.nasa.gov/search?media_type=image&page_size=100&q=' + enc(g.consulta) +
-      '&page=' + (1 + azar(g.paginas || 1));
+      '&page=' + pagina;
     pedirJSON(url, function (err, r) {
       if (err || !r || !r.collection) { listo(err || new Error('vacio')); return; }
+      // Página al azar fuera de rango (la búsqueda tiene menos resultados): vuelve a la primera.
+      if (!r.collection.items.length && pagina > 1) { nasa(g, listo, 1); return; }
+      var tema = g.filtro ? new RegExp(g.filtro, 'i') : null;
       var obras = r.collection.items.map(function (it) {
         var d = it.data && it.data[0];
         var img = mejorImagenNasa(it.links);
         if (!d || !img || d.center === 'KSC' || NO_ESCENICAS.test(d.title + ' ' + (d.keywords || []).join(' '))) return null;
+        if (tema && !tema.test(d.title + ' ' + (d.keywords || []).join(' ') + ' ' + (d.description || ''))) return null;
         return { src: img.href, titulo: d.title, autor: d.secondary_creator || d.photographer || d.center || '',
           fecha: (d.date_created || '').slice(0, 4), fuente: NOMBRES.nasa };
       }).filter(Boolean);
@@ -98,10 +105,10 @@
 
   // ---------- Caché en la TV para arrancar rápido y no consultar a cada rato ----------
   function leerCache(id) {
-    try { return JSON.parse(localStorage.getItem('ambiente.galeria.' + id)); } catch (e) { return null; }
+    try { return JSON.parse(localStorage.getItem('ambiente.galeria.v2.' + id)); } catch (e) { return null; }
   }
   function guardarCache(id, obras) {
-    try { localStorage.setItem('ambiente.galeria.' + id, JSON.stringify({ t: Date.now(), obras: obras })); } catch (e) { /* lleno */ }
+    try { localStorage.setItem('ambiente.galeria.v2.' + id, JSON.stringify({ t: Date.now(), obras: obras })); } catch (e) { /* lleno */ }
   }
 
   // Entrega la lista de obras de una galería: { src, titulo, autor, fecha, fuente }.

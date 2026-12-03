@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.5.0';
+  var VERSION = '1.7.0';
   var S = window.AMBIENTE || {};
   var $ = function (id) { return document.getElementById(id); };
 
@@ -49,21 +49,59 @@
     idioma: leer('idioma', S.idioma === 'en' ? 'en' : 'es'),
     escena: leer('escena', S.escenaInicial || 'aurora'),
     ubicacion: leer('ubicacion', { nombre: S.ciudad, lat: S.latitud, lon: S.longitud }),
-    brillo: leer('brillo', 1),
-    misAmbientes: leer('misAmbientes', []) || [],
+    brillo: (function (b) { return typeof b === 'number' && b >= 0.2 && b <= 1 ? b : 1; })(leer('brillo', 1)),
+    misAmbientes: (function (a) { return Array.isArray(a) ? a : []; })(leer('misAmbientes', [])),
     panelVisible: true
   };
 
   function T() { return window.TEXTOS[estado.idioma] || window.TEXTOS.es; }
 
+  // ---------- Ambientes propios (fotos y videos del USB) ----------
+  // { id, nombre, uri, items: [{ uri, tipo: 'imagen'|'video' }], modo, paspartu }
+  //   modo: 'pantalla' (pantalla completa), 'cuadro' (una obra enmarcada) o 'galeria' (varias en la pared)
+  //   paspartu: 'blanco', 'crema' o 'negro'
+  // Los creados con la versión 1.5 o anterior solo tienen `fotos` (lista de URIs).
+  var MODOS = ['pantalla', 'cuadro', 'galeria'];
+  var PASPARTUS = ['blanco', 'crema', 'negro'];
+  function normalizarAmbiente(a) {
+    var items = Array.isArray(a.items) ? a.items : (a.fotos || []).map(function (u) { return { uri: u, tipo: 'imagen' }; });
+    return {
+      id: a.id, nombre: a.nombre, uri: a.uri,
+      items: items.filter(function (i) { return i && typeof i.uri === 'string'; }),
+      modo: MODOS.indexOf(a.modo) >= 0 ? a.modo : 'pantalla',
+      paspartu: PASPARTUS.indexOf(a.paspartu) >= 0 ? a.paspartu : 'blanco'
+    };
+  }
+  estado.misAmbientes = estado.misAmbientes.filter(function (a) { return a && a.id; }).map(normalizarAmbiente);
+
+  function resumenAmbiente(a) {
+    var t = T(), f = 0, v = 0;
+    a.items.forEach(function (i) { if (i.tipo === 'video') v++; else f++; });
+    var partes = [t.modos[a.modo]];
+    if (f) partes.push(t.nFotos(f));
+    if (v) partes.push(t.nVideos(v));
+    return partes.join(' · ');
+  }
+
+  function escenaPropia(a) {
+    var e = { id: a.id, nombre: a.nombre, propio: true, detalle: resumenAmbiente(a), modo: a.modo };
+    if (a.modo === 'pantalla') {
+      e.tipo = 'fotos';
+      e.fotos = a.items.map(function (i) { return { src: i.uri, tipo: i.tipo }; });
+    } else {
+      e.tipo = 'cuadros';
+      e.piezas = a.items;
+      e.paspartu = a.paspartu;
+    }
+    return e;
+  }
+
   // ---------- Catálogo de ambientes ----------
   function escenas() {
     var lista = [];
-    estado.misAmbientes.forEach(function (a) {
-      lista.push({ id: a.id, tipo: 'fotos', fotos: a.fotos, nombre: a.nombre, propio: true });
-    });
+    estado.misAmbientes.forEach(function (a) { lista.push(escenaPropia(a)); });
     (S.videos || []).forEach(function (v) {
-      lista.push({ id: v.id, tipo: 'video', src: v.archivo, nombre: v[estado.idioma] || v.es || v.id });
+      lista.push({ id: v.id, tipo: 'video', src: v.archivo, nombre: v[estado.idioma] || v.es || v.id, autor: v.autor });
     });
     (S.galerias || []).forEach(function (g) {
       lista.push({ id: g.id, tipo: 'fotos', galeria: g, nombre: g[estado.idioma] || g.es || g.id,
@@ -84,6 +122,16 @@
   function dosDigitos(n) { return n < 10 ? '0' + n : '' + n; }
   function mayuscula(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
+  // Escribe un texto solo si cambió: reescribir cada segundo la hora (grande y con sombra)
+  // obliga a la TV a repintarla aunque sea igual.
+  var textos = {};
+  function poner(id, texto) {
+    if (textos[id] === texto) return false;
+    textos[id] = texto;
+    $(id).textContent = texto;
+    return true;
+  }
+
   function actualizarReloj() {
     var d = new Date();
     var t = T();
@@ -94,11 +142,11 @@
       sufijo = h < 12 ? t.am : t.pm;
       h = h % 12 || 12;
     }
-    $('hm').textContent = (formato24 ? dosDigitos(h) : h) + ':' + dosDigitos(d.getMinutes());
-    $('ampm').textContent = sufijo;
+    var cambio = poner('hm', (formato24 ? dosDigitos(h) : h) + ':' + dosDigitos(d.getMinutes()));
+    cambio = poner('ampm', sufijo) || cambio;
     if (window.Relojes) window.Relojes.actualizar(d, { formato24: formato24, pronostico: pronostico });
-    $('fecha').textContent = mayuscula(t.fecha(t.dias[d.getDay()], d.getDate(), t.meses[d.getMonth()]));
-    aplicarBrillo();
+    cambio = poner('fecha', mayuscula(t.fecha(t.dias[d.getDay()], d.getDate(), t.meses[d.getMonth()]))) || cambio;
+    if (cambio) { aplicarBrillo(); encuadrar(); } // una vez por minuto
   }
 
   // ---------- Apariencia del reloj, fecha y clima ----------
@@ -128,6 +176,72 @@
     document.body.classList.toggle('sin-clima', !r.clima);
     document.body.classList.toggle('sin-musica', !r.musica);
     actualizarReloj();
+    if (r.posicion !== posicionEncuadrada) { posicionEncuadrada = r.posicion; deriva = { x: 0, y: 0 }; }
+    encuadrar('ya');
+    if (escenaActiva.tipo === 'cuadros' && window.Cuadros) window.Cuadros.reubicar();
+  }
+
+  // ---------- Encuadre del reloj ----------
+  // El bloque del reloj siempre queda dentro de la pantalla: si no cabe (tamaño grande, estilos
+  // analógicos con hora digital, una línea larga, el menú abierto) se reduce, y con el menú abierto
+  // se corre a la zona libre. Todo con transform, que mueve la GPU sin rehacer el diseño cuadro a
+  // cuadro (antes se animaba el padding, lo que tironeaba en las TV más lentas).
+  var MARGEN = { arriba: 110, abajo: 120, lados: 140 };
+  var ANCHO_MENU = 700;  // menú (640 px) + aire
+  var SANGRIA = 60;      // lo que el dibujo de la esfera puede invadir del margen
+  var deriva = { x: 0, y: 0 }, posicionEncuadrada = null, ultimoEncuadre = '', cajaReloj = null;
+
+  function escalaActual() {
+    return parseFloat(getComputedStyle(document.body).getPropertyValue('--escala')) || 1;
+  }
+
+  // modo: 'ya' (sin animación), 'rapido' (menú) o nada (deriva lenta).
+  function encuadrar(modo) {
+    var c = $('contenido');
+    var w = c.offsetWidth, h = c.offsetHeight;
+    if (!w || !h) return;
+    var pos = relojVisible.posicion || 'abajo-izq';
+    var menu = document.body.classList.contains('menu-abierto');
+    var ax = menu ? ANCHO_MENU : MARGEN.lados, ay = MARGEN.arriba;
+    var aw = 1920 - MARGEN.lados - ax, ah = 1080 - MARGEN.abajo - ay;
+    var e = window.Relojes && document.body.classList.contains('reloj-analogico') ?
+      window.Relojes.desborde() * escalaActual() : 0;
+    var k = Math.min(1, aw / w, ah / h, (aw + 2 * SANGRIA) / (w + 2 * e), (ah + 2 * SANGRIA) / (h + 2 * e));
+    var sw = w * k, sh = h * k, se = e * k;
+    var der = pos.indexOf('-der') > 0, centro = pos === 'centro', arriba = pos.indexOf('arriba') === 0;
+    var nx = (der ? ax + aw - sw : centro ? ax + (aw - sw) / 2 : ax) + deriva.x;
+    var ny = (arriba ? ay : centro ? ay + (ah - sh) / 2 : ay + ah - sh) + deriva.y;
+    nx = Math.max(ax - SANGRIA + se, Math.min(nx, ax + aw + SANGRIA - se - sw));
+    ny = Math.max(ay - SANGRIA + se, Math.min(ny, ay + ah + SANGRIA - se - sh));
+    // Dónde queda el reloj sin el menú: los cuadros de la pared se acomodan fuera de esa zona.
+    if (!menu) cajaReloj = { x: nx - se, y: ny - se, w: sw + 2 * se, h: sh + 2 * se };
+    var t = 'translate(' + Math.round(nx - c.offsetLeft) + 'px,' + Math.round(ny - c.offsetTop) + 'px) scale(' +
+      (Math.floor(k * 1000) / 1000) + ')';
+    if (t === ultimoEncuadre) return;
+    ultimoEncuadre = t;
+    c.style.transition = modo === 'ya' ? 'none' : modo === 'rapido' ? 'transform .35s ease' : 'transform 4s ease';
+    c.style.transform = t;
+  }
+
+  function desplazarPanel() {
+    // Corre el reloj unos píxeles de vez en cuando para no dejar imágenes fijas (siempre dentro
+    // de los márgenes). The Frame es QLED: basta con poco.
+    deriva = { x: Math.round((Math.random() - 0.5) * 24), y: Math.round((Math.random() - 0.5) * 20) };
+    encuadrar();
+  }
+
+  // Nada debe desplazar la página: un foco o el teclado de la TV podrían hacerlo y descuadrar el
+  // fondo y el reloj. Solo la lista del menú se desplaza.
+  window.addEventListener('scroll', function (ev) {
+    var el = ev.target;
+    if (el && el.id === 'menu-lista') return;
+    if (el && el.nodeType === 1 && (el.scrollTop || el.scrollLeft)) { el.scrollTop = 0; el.scrollLeft = 0; }
+    if (window.pageXOffset || window.pageYOffset) window.scrollTo(0, 0);
+    var raiz = document.scrollingElement || document.documentElement;
+    if (raiz.scrollTop || raiz.scrollLeft) { raiz.scrollTop = 0; raiz.scrollLeft = 0; }
+  }, true);
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener('loadingdone', function () { ultimoEncuadre = ''; encuadrar('ya'); });
   }
 
   // ---------- Clima (Open-Meteo) ----------
@@ -160,15 +274,14 @@
   function leerPronostico(hourly, desfaseSeg) {
     var lista = [];
     if (!hourly || !hourly.time) return lista;
-    // "Ahora" en la hora local de la ubicación elegida (puede ser otra zona horaria).
-    var ahora = new Date(Date.now() + (desfaseSeg || 0) * 1000);
-    var claveAhora = ahora.getUTCFullYear() + '-' + dosDigitos(ahora.getUTCMonth() + 1) + '-' +
-      dosDigitos(ahora.getUTCDate()) + 'T' + dosDigitos(ahora.getUTCHours());
+    var ahora = Date.now();
     for (var i = 0; i < hourly.time.length && lista.length < 12; i++) {
-      var t = hourly.time[i]; // hora local de la ubicación, p. ej. "2026-12-02T16:00"
-      if (t.slice(0, 13) < claveAhora) continue;
+      // Hora local de la ubicación ("2026-12-02T16:00", puede ser otra zona horaria) → instante
+      // real → hora en el reloj de la TV, que es el que marcan las agujas.
+      var instante = Date.parse(hourly.time[i] + 'Z') - (desfaseSeg || 0) * 1000;
+      if (isNaN(instante) || instante + 3600000 <= ahora) continue;
       lista.push({
-        hora: parseInt(t.slice(11, 13), 10),
+        hora: new Date(instante).getHours(),
         temp: hourly.temperature_2m[i],
         icono: describirClima(hourly.weather_code[i], hourly.is_day ? hourly.is_day[i] === 1 : true)[0]
       });
@@ -184,26 +297,39 @@
     var desc = info[1] ? T().clima[info[1]] : '';
     var ciudad = estado.ubicacion && estado.ubicacion.nombre;
     $('clima-desc').textContent = desc + (ciudad ? ' · ' + ciudad : '');
+    encuadrar();
   }
 
+  var idClima = 0, fallosClima = 0, reintentoClima = null;
   function actualizarClima() {
+    clearTimeout(reintentoClima);
     var u = estado.ubicacion;
     if (!u || typeof u.lat !== 'number' || typeof u.lon !== 'number') return;
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + u.lat +
       '&longitude=' + u.lon + '&current=temperature_2m,weather_code,is_day' +
       '&hourly=temperature_2m,weather_code,is_day&forecast_days=2&timezone=auto';
+    var pet = ++idClima; // si se eligen dos ciudades seguidas, solo cuenta la última respuesta
+    var fallo = function () {
+      if (pet !== idClima) return;
+      // Sin red o servicio caído: se mantiene el último dato y se reintenta en 2, 4… hasta 10 min.
+      fallosClima++;
+      reintentoClima = setTimeout(actualizarClima, Math.min(10, 2 * fallosClima) * 60000);
+    };
     var xhr = new XMLHttpRequest();
     xhr.open('GET', url);
     xhr.timeout = 15000;
     xhr.onload = function () {
-      try {
-        var datos = JSON.parse(xhr.responseText);
-        ultimoClima = datos.current;
-        pronostico = leerPronostico(datos.hourly, datos.utc_offset_seconds);
-        pintarClima();
-        actualizarReloj();
-      } catch (e) { /* se mantiene el último dato */ }
+      if (pet !== idClima) return;
+      var datos = null;
+      try { datos = JSON.parse(xhr.responseText); } catch (e) { /* respuesta inválida */ }
+      if (xhr.status !== 200 || !datos || !datos.current) { fallo(); return; }
+      fallosClima = 0;
+      ultimoClima = datos.current;
+      pronostico = leerPronostico(datos.hourly, datos.utc_offset_seconds);
+      pintarClima();
+      actualizarReloj();
     };
+    xhr.onerror = xhr.ontimeout = fallo;
     xhr.send();
   }
 
@@ -266,11 +392,12 @@
   }
 
   // ---------- Fotos ----------
-  var fotoIdx = -1, capaActiva = 'fotoA', temporizadorFotos = null, intentosFallidos = 0;
+  var fotoIdx = -1, capaActiva = 'fotoA', temporizadorFotos = null, intentosFallidos = 0, cargaFoto = 0;
   var temporizadorCredito = null;
 
   // Crédito de la obra (galerías): título y fecha; autor y origen.
-  function mostrarCredito(item) {
+  // ms: si se indica, el crédito se oculta después de ese tiempo (videos); en galerías queda fijo.
+  function mostrarCredito(item, ms) {
     var el = $('credito');
     el.classList.remove('visible');
     clearTimeout(temporizadorCredito);
@@ -279,61 +406,194 @@
       $('credito-titulo').textContent = item.titulo + (item.fecha ? ', ' + item.fecha : '');
       $('credito-autor').textContent = [item.autor, item.fuente].filter(Boolean).join(' · ');
       el.classList.add('visible');
+      if (ms) temporizadorCredito = setTimeout(function () { el.classList.remove('visible'); }, ms);
     }, 1200);
   }
 
-  // Cada elemento es una URL (fotos propias) o { src, titulo, autor, fecha, fuente } (galerías).
+  // Fondo difuminado de las galerías: la obra se dibuja en un canvas de 32×18 que el CSS estira a
+  // pantalla completa; el estirado suaviza la imagen como un desenfoque, sin filtros (que son muy
+  // costosos en las TV más lentas). Una imagen de otro dominio puede dibujarse y mostrarse aunque
+  // no se pueda leer el canvas.
+  function dibujarFondoDifuminado(capa, img) {
+    var c = capa.querySelector('canvas');
+    if (!c) return;
+    var ctx = c.getContext('2d');
+    var w = img.naturalWidth, h = img.naturalHeight;
+    var escala = Math.max(c.width / w, c.height / h); // recorte tipo "cover"
+    var sw = c.width / escala, sh = c.height / escala;
+    try {
+      ctx.drawImage(img, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+    } catch (e) { ctx.clearRect(0, 0, c.width, c.height); }
+    ctx.fillStyle = 'rgba(0,0,0,.5)';
+    ctx.fillRect(0, 0, c.width, c.height);
+  }
+
+  // Cada elemento es una URL (fotos de settings), { src, tipo } (ambientes propios: foto o video)
+  // o { src, titulo, autor, fecha, fuente } (galerías). Cada foto dura segFoto; un video, lo que dure.
+  var segFoto = 60;
+  function programarSiguiente(ms) {
+    clearTimeout(temporizadorFotos);
+    temporizadorFotos = setTimeout(siguienteFoto, ms);
+  }
+
   function siguienteFoto() {
     var escena = escenaActiva;
     var lista = escena.fotos || [];
     if (!lista.length) return;
     fotoIdx = (fotoIdx + 1) % lista.length;
-    var siguiente = capaActiva === 'fotoA' ? 'fotoB' : 'fotoA';
     var item = lista[fotoIdx];
     var src = typeof item === 'string' ? item : item.src;
+    programarSiguiente(segFoto * 1000); // también avanza si la foto no llega a cargar
+    if (item.tipo === 'video') {
+      cargaFoto++; // una foto anterior que aún esté cargando ya no debe tapar el video
+      mostrarVideoEnPresentacion(src, escena, lista);
+      return;
+    }
+    // Solo cuenta la última carga pedida: si una foto pesada tarda y entretanto se pidió otra (o
+    // se cambió de ambiente), la vieja se descarta en vez de pisar la capa visible y dejar negro.
+    var n = ++cargaFoto;
     var img = new Image();
     img.onload = function () {
-      if (escena !== escenaActiva) return; // se cambió de ambiente mientras cargaba
+      if (n !== cargaFoto || escena !== escenaActiva) return;
       intentosFallidos = 0;
       mostrarCredito(item);
-      var capa = $(siguiente);
+      terminarVideoEnPresentacion();
+      var anterior = $(capaActiva);
+      capaActiva = capaActiva === 'fotoA' ? 'fotoB' : 'fotoA';
+      var capa = $(capaActiva);
       capa.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")';
+      if (escena.galeria) dibujarFondoDifuminado(capa, img);
       // Reinicia el zoom lento para cada foto.
       capa.classList.remove('visible');
+      capa.classList.remove('saliendo');
       void capa.offsetWidth;
       capa.classList.add('visible');
-      $(capaActiva).classList.remove('visible');
-      capaActiva = siguiente;
+      // La que sale conserva su zoom mientras se desvanece (si no, salta de tamaño).
+      anterior.classList.add('saliendo');
+      anterior.classList.remove('visible');
     };
     img.onerror = function () {
       // Foto ilegible (o USB retirado): salta a la siguiente sin quedar en bucle infinito.
-      if (escena === escenaActiva && ++intentosFallidos < lista.length) siguienteFoto();
+      if (n === cargaFoto && escena === escenaActiva && ++intentosFallidos < lista.length) siguienteFoto();
     };
     img.src = src;
   }
 
   // ---------- Videos ----------
   var video = $('video');
-  function reproducirVideo(src) {
+  function reproducirVideo(src, enBucle) {
     video.classList.remove('listo');
+    video.loop = enBucle !== false;
     if (video.getAttribute('src') !== src) video.setAttribute('src', src);
+    else video.currentTime = 0;
     var p = video.play();
     if (p && p.catch) p.catch(function () { /* reintenta cuando el video esté listo */ });
   }
-  video.addEventListener('playing', function () { video.classList.add('listo'); });
-  video.addEventListener('canplay', function () {
-    if (escenaActiva.tipo === 'video' && video.paused) video.play();
+
+  // Un video dentro de una presentación propia: se ve a pantalla completa una vez y sigue la
+  // próxima foto o video. Usa el mismo <video> que los ambientes de video (uno solo a la vez:
+  // las TV más lentas decodifican bien un único video).
+  var videoEnPresentacion = false, soltarTrasFundido = null;
+  function mostrarVideoEnPresentacion(src, escena, lista) {
+    clearTimeout(soltarTrasFundido);
+    videoEnPresentacion = true;
+    document.body.classList.add('presentacion-video');
+    mostrarCredito(null);
+    reproducirVideo(src, lista.length === 1); // si es el único, en bucle
+    // Por si el video no termina nunca (archivo dañado): como mucho 10 minutos.
+    programarSiguiente(lista.length === 1 ? 864e5 : 600000);
+  }
+  function terminarVideoEnPresentacion() {
+    if (!videoEnPresentacion) return;
+    videoEnPresentacion = false;
+    document.body.classList.remove('presentacion-video');
+    // La foto nueva tapa el video mientras aparece; después se libera el decodificador.
+    clearTimeout(soltarTrasFundido);
+    soltarTrasFundido = setTimeout(function () { if (!videoEnPresentacion && escenaActiva.tipo !== 'video') soltarVideo(); }, 3200);
+  }
+  video.addEventListener('playing', function () {
+    if (!videoEnPresentacion) return;
+    // Con el video ya en marcha se desvanece la foto anterior.
+    $('fotoA').classList.remove('visible');
+    $('fotoB').classList.remove('visible');
   });
+  video.addEventListener('ended', function () {
+    if (videoEnPresentacion && escenaActiva.tipo === 'fotos') siguienteFoto();
+  });
+  video.addEventListener('playing', function () { video.classList.add('listo'); });
+  // Video que falta o no se puede leer (p. ej. no se descargaron los videos): en vez de pantalla
+  // negra, avisa y muestra la aurora (sin guardarla: al reabrir se vuelve a intentar).
+  video.addEventListener('error', function () {
+    if (!video.getAttribute('src')) return;
+    if (videoEnPresentacion && escenaActiva.tipo === 'fotos') {
+      // Video ilegible (formato no soportado o USB retirado): pasa al siguiente.
+      if (++intentosFallidos < (escenaActiva.fotos || []).length) siguienteFoto();
+      return;
+    }
+    if (escenaActiva.tipo !== 'video') return;
+    aviso(T().sinVideo, 5000);
+    estado.escena = 'aurora';
+    aplicarEscena();
+  });
+  function soltarVideo() {
+    // Pausar no basta: libera el decodificador para que no compita con las fotos en TV lentas.
+    if (!video.getAttribute('src')) return;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    video.classList.remove('listo');
+  }
+  video.addEventListener('canplay', function () {
+    if (escenaActiva.tipo === 'video' && video.paused) reproducir(video);
+  });
+  function reproducir(medio) {
+    var p = medio.play();
+    if (p && p.catch) p.catch(function () { /* se reintenta en 'canplay' */ });
+  }
 
   // ---------- Aplicar ambiente ----------
   var escenaActiva = { tipo: 'aurora' };
+
+  var avisoCarga = null, reintentoGaleria = null;
+
+  // Pide la lista de obras; sin conexión (p. ej. la TV encendió antes que el Wi-Fi) reintenta en
+  // 30 s, 1 min, 2 min… hasta 10 min, mientras siga elegida esa galería.
+  function cargarGaleria(escena, empezar, intento) {
+    intento = intento || 0;
+    clearTimeout(avisoCarga);
+    if (!intento) avisoCarga = setTimeout(function () { aviso(T().cargandoGaleria, 4000); }, 600);
+    window.Galerias.cargar(escena.galeria, function (obras) {
+      clearTimeout(avisoCarga);
+      if (escena !== escenaActiva) return;
+      if (!obras || !obras.length) {
+        if (!intento) aviso(T().sinGaleria, 5000);
+        reintentoGaleria = setTimeout(function () {
+          if (escena === escenaActiva) cargarGaleria(escena, empezar, intento + 1);
+        }, Math.min(600000, 30000 * Math.pow(2, intento)));
+        return;
+      }
+      escena.fotos = obras;
+      empezar();
+    });
+  }
+  window.addEventListener('online', function () {
+    if (escenaActiva.galeria && !escenaActiva.fotos) aplicarEscena();
+  });
 
   function aplicarEscena() {
     escenaActiva = buscarEscena(estado.escena);
     estado.escena = escenaActiva.id;
     cambiarClase('tipo-', escenaActiva.tipo);
 
-    clearInterval(temporizadorFotos);
+    clearTimeout(temporizadorFotos);
+    clearTimeout(avisoCarga);
+    if (videoEnPresentacion) { videoEnPresentacion = false; document.body.classList.remove('presentacion-video'); }
+    if (window.Cuadros) {
+      if (escenaActiva.tipo === 'cuadros') window.Cuadros.iniciar(escenaActiva, S.segundosPorFoto || 60);
+      else window.Cuadros.detener();
+    }
+    clearTimeout(reintentoGaleria);
+    cargaFoto++; // descarta fotos que aún estén cargando del ambiente anterior
     mostrarCredito(null);
     document.body.classList.toggle('modo-arte', !!escenaActiva.galeria);
     if (escenaActiva.tipo === 'fotos') {
@@ -341,31 +601,24 @@
       var empezar = function () {
         fotoIdx = -1;
         intentosFallidos = 0;
+        segFoto = seg;
         document.documentElement.style.setProperty('--seg-foto', seg + 's');
         siguienteFoto();
-        temporizadorFotos = setInterval(siguienteFoto, seg * 1000);
       };
       if (escenaActiva.galeria) {
         // Mientras llega la lista, quita la obra del ambiente anterior.
         $('fotoA').classList.remove('visible');
         $('fotoB').classList.remove('visible');
-        var escena = escenaActiva;
-        var avisoCarga = setTimeout(function () { aviso(T().cargandoGaleria, 4000); }, 600);
-        window.Galerias.cargar(escena.galeria, function (obras) {
-          clearTimeout(avisoCarga);
-          if (escena !== escenaActiva) return;
-          if (!obras || !obras.length) { aviso(T().sinGaleria, 5000); return; }
-          escena.fotos = obras;
-          empezar();
-        });
+        cargarGaleria(escenaActiva, empezar);
       } else {
         empezar();
       }
     }
     if (escenaActiva.tipo === 'video') {
       reproducirVideo(escenaActiva.src);
+      if (escenaActiva.autor) mostrarCredito({ titulo: escenaActiva.nombre, autor: escenaActiva.autor, fuente: 'Pixabay' }, 15000);
     } else {
-      video.pause();
+      soltarVideo();
     }
   }
 
@@ -392,7 +645,8 @@
   function aplicarBrillo() {
     var b = estado.brillo * (esNoche() ? (S.brilloNoche || 0.35) : 1);
     if (inactivo) b = Math.min(b, typeof S.brilloInactivo === 'number' ? S.brilloInactivo : 0.15);
-    $('atenuador').style.opacity = (1 - b).toFixed(2);
+    var op = (1 - b).toFixed(2);
+    if ($('atenuador').style.opacity !== op) $('atenuador').style.opacity = op;
   }
 
   function cambiarBrillo(paso) {
@@ -400,13 +654,6 @@
     guardar('brillo', estado.brillo);
     aplicarBrillo();
     aviso(T().brillo + ' ' + Math.round(estado.brillo * 100) + '%');
-  }
-
-  function desplazarPanel() {
-    // Mueve el reloj unos píxeles cada minuto para no dejar imágenes fijas.
-    var dx = Math.round((Math.random() - 0.5) * 80);
-    var dy = Math.round((Math.random() - 0.5) * 60);
-    $('contenido').style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
   }
 
   var temporizadorAviso = null;
@@ -457,16 +704,33 @@
       copia[clave] = valor;
       aplicarReloj(copia);
     },
+    encuadrar: encuadrar,
     restaurarReloj: function () {
       if (relojVisible !== estado.reloj) aplicarReloj();
     },
     misAmbientes: function () { return estado.misAmbientes; },
-    crearAmbiente: function (carpeta) {
+    MODOS: MODOS,
+    PASPARTUS: PASPARTUS,
+    resumenAmbiente: resumenAmbiente,
+    // datos: { nombre, uri, items: [{ uri, tipo }], modo, paspartu }
+    crearAmbiente: function (datos) {
       var id = 'mio-' + Date.now();
-      estado.misAmbientes.push({ id: id, nombre: carpeta.nombre, fotos: carpeta.fotos, uri: carpeta.uri });
+      datos.id = id;
+      estado.misAmbientes.push(normalizarAmbiente(datos));
       guardar('misAmbientes', estado.misAmbientes);
       return id;
     },
+    // cambios: { modo } o { paspartu }. Si es el ambiente visible, se vuelve a aplicar.
+    actualizarAmbiente: function (id, cambios) {
+      estado.misAmbientes.forEach(function (a, i) {
+        if (a.id !== id) return;
+        for (var k in cambios) a[k] = cambios[k];
+        estado.misAmbientes[i] = normalizarAmbiente(a);
+      });
+      guardar('misAmbientes', estado.misAmbientes);
+      if (estado.escena === id) aplicarEscena();
+    },
+    cajaReloj: function () { return document.body.classList.contains('oculto') ? null : cajaReloj; },
     borrarAmbiente: function (id) {
       estado.misAmbientes = estado.misAmbientes.filter(function (a) { return a.id !== id; });
       guardar('misAmbientes', estado.misAmbientes);
@@ -524,7 +788,7 @@
 
   // Vuelve a reproducir el video si la app regresa al primer plano.
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && escenaActiva.tipo === 'video') video.play();
+    if (!document.hidden && escenaActiva.tipo === 'video') reproducir(video);
   });
 
   // ---------- Arranque ----------
@@ -537,7 +801,7 @@
   actualizarClima();
   setInterval(actualizarReloj, 1000);
   setInterval(actualizarClima, 15 * 60 * 1000);
-  setInterval(desplazarPanel, 60 * 1000);
+  setInterval(desplazarPanel, 5 * 60 * 1000);
   setTimeout(function () { aviso(T().pistaMenu, 5000); }, 1500);
 
   // Diagnóstico opcional: envía a la PC lo que la app puede leer en la TV.

@@ -3,7 +3,7 @@
 **An open-source replacement for Samsung's discontinued Ambient Mode, for The Frame and other Tizen TVs.**
 **Un reemplazo de código abierto para el Modo Ambiente que Samsung dejó de ofrecer, para The Frame y otras TV Tizen.**
 
-![Version](https://img.shields.io/badge/version-1.5.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-6.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.7.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 [English](#english) · [Español](#español)
 
@@ -24,16 +24,20 @@
 
 DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the screen into a calm ambient display: a looping nature video, a clock, the date, the weather and, if you want, background music. Everything is controlled with the TV remote.
 
-**Current version: 1.5.0** · Tested on a Samsung The Frame 32" (QN32LS03BB, Tizen 6.5).
+**Current version: 1.7.0** · Tested on Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) and 43" (QN43LS03TA, 2020, Tizen 5.5).
 
 ### Features
 
-- **Ambiences**: 8 looping videos (jungle waterfall, misty waterfall, Iceland, cloudy forest, foggy trees, zen sunset, galaxy, Christmas), an animated *Aurora* background and a *Minimal* black screen.
+- **Ambiences**: 16 looping videos (nature: jungle waterfall, misty waterfall, Iceland, cloudy forest, foggy trees, calm sea, cloudy sky, zen sunset, galaxy, stardust; motion backgrounds: hexagon bokeh, bokeh lights, golden bokeh, particle waves, colour flow; and Christmas), each credited on screen, an animated *Aurora* background and a *Minimal* black screen.
 - **Art and space galleries** (no API key, public domain), shown whole over a blurred backdrop, with title, artist, date and source on screen:
   - [National Gallery of Art](https://www.nga.gov/open-access-images.html) (Washington): Landscapes, Impressionism, Sea and rivers, Still lifes and flowers, Cities and architecture.
   - [Cleveland Museum of Art](https://www.clevelandart.org/open-access): Hokusai woodblock prints, Highlighted paintings.
   - [NASA Image Library](https://images.nasa.gov): Nebulae, Galaxies, Earth from space.
-- **Your own photos**: create an ambience from any folder of photos on a USB drive (slow zoom, one photo per minute).
+- **Your own photos and videos**: create an ambience from any folder on a USB drive, choosing which photos and videos to show and how:
+  - *Full screen*: a slideshow (slow zoom on photos, one per minute; each video plays to the end).
+  - *Framed*: one piece at a time in a frame with a white, cream or black mat, on a softly lit wall.
+  - *Gallery wall*: up to three framed pieces that change one at a time (at most one video playing, so slower TVs stay smooth).
+  The frames always sit in the free area of the screen, away from the clock. Presentation and mat can be changed later from *Create ambience → My ambiences*.
 - **12 clock styles**: Digital 24 h, Digital 12 h and 10 analog designs: Porcelain, Forecast (12-hour weather ring), Ring, Chronograph, Sector, Orbital, Numerals, Outline, Soft light and Soft dark.
 - **Clock customization**: 7 fonts, 3 sizes, 5 screen positions, show or hide the date, the weather and the song that's playing. Styles preview live as you move through the menu.
 - **Weather**: current conditions and a 12-hour forecast from [Open-Meteo](https://open-meteo.com) (no API key). Search any city with the on-screen keyboard.
@@ -97,6 +101,7 @@ The app then appears in the TV's app list as **Ambiente**.
 | `ambiente/` | The TV app (plain HTML, CSS and JavaScript, no build step) |
 | `ambiente/js/relojes.js` | Analog clock designs (SVG) |
 | `ambiente/js/musica.js` | Radio and USB music player |
+| `ambiente/js/cuadros.js` | Framed pieces with a mat (framed and gallery wall modes) |
 | `ambiente/js/menu.js` | Side menu |
 | `ambiente/js/i18n.js` | English and Spanish texts |
 | `tools/deploy.ps1` | Package, install and launch on the TV |
@@ -122,16 +127,20 @@ Forks and pull requests are welcome: new clock styles, ambiences, translations, 
 
 DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la pantalla en un ambiente tranquilo: un video de naturaleza en bucle, reloj, fecha, clima y, si quieres, música de fondo. Todo se maneja con el control remoto.
 
-**Versión actual: 1.5.0** · Probada en una Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5).
+**Versión actual: 1.7.0** · Probada en Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5) y 43" (QN43LS03TA, 2020, Tizen 5.5).
 
 ### Funciones
 
-- **Ambientes**: 8 videos en bucle (cascada en la selva, cascada en la niebla, Islandia, bosque nublado, árboles en la bruma, atardecer zen, galaxia, Navidad), un fondo animado *Aurora* y una pantalla negra *Minimal*.
+- **Ambientes**: 16 videos en bucle (naturaleza: cascada en la selva, cascada en la niebla, Islandia, bosque nublado, árboles en la bruma, mar en calma, cielo con nubes, atardecer zen, galaxia, polvo de estrellas; fondos en movimiento: bokeh hexagonal, luces bokeh, bokeh dorado, ondas de partículas, fluido de color; y Navidad), cada uno con su crédito en pantalla, un fondo animado *Aurora* y una pantalla negra *Minimal*.
 - **Galerías de arte y del espacio** (sin API key, dominio público): cada obra se muestra completa sobre un fondo difuminado, con título, autor, fecha y origen en pantalla:
   - [National Gallery of Art](https://www.nga.gov/open-access-images.html) (Washington): Paisajes, Impresionismo, Mar y ríos, Naturalezas muertas y flores, Ciudades y arquitectura.
   - [Cleveland Museum of Art](https://www.clevelandart.org/open-access): Grabados de Hokusai, Pinturas destacadas.
   - [Biblioteca de imágenes de la NASA](https://images.nasa.gov): Nebulosas, Galaxias, La Tierra desde el espacio.
-- **Tus fotos**: crea un ambiente con cualquier carpeta de fotos de una memoria USB (zoom lento, una foto por minuto).
+- **Tus fotos y videos**: crea un ambiente con cualquier carpeta de una memoria USB, eligiendo qué fotos y videos mostrar y cómo:
+  - *Pantalla completa*: presentación (zoom lento en las fotos, una por minuto; cada video se ve completo).
+  - *Cuadro*: una obra a la vez, enmarcada con paspartú blanco, crema o negro, sobre una pared con luz suave.
+  - *Galería*: hasta tres cuadros en la pared que cambian de a uno (como mucho un video a la vez, para que las TV más lentas vayan fluidas).
+  Los cuadros siempre se ubican en la zona libre de la pantalla, fuera del reloj. La presentación y el paspartú se cambian después en *Crear ambiente → Mis ambientes*.
 - **12 estilos de reloj**: Digital 24 h, Digital 12 h y 10 diseños analógicos: Porcelana, Pronóstico (anillo con el clima de las próximas 12 horas), Anillo, Cronógrafo, Sector, Orbital, Números, Contorno, Relieve claro y Relieve oscuro.
 - **Personalización del reloj**: 7 fuentes, 3 tamaños, 5 posiciones, mostrar u ocultar fecha, clima y la canción que suena. Los estilos se previsualizan al recorrer el menú.
 - **Clima**: condiciones actuales y pronóstico de 12 horas de [Open-Meteo](https://open-meteo.com) (sin API key). Busca cualquier ciudad con el teclado de la TV.
@@ -195,6 +204,7 @@ La app aparece en la lista de apps de la TV como **Ambiente**.
 | `ambiente/` | La app de la TV (HTML, CSS y JavaScript, sin compilación) |
 | `ambiente/js/relojes.js` | Diseños de relojes analógicos (SVG) |
 | `ambiente/js/musica.js` | Reproductor de radio y música USB |
+| `ambiente/js/cuadros.js` | Cuadros con paspartú (modos cuadro y galería) |
 | `ambiente/js/menu.js` | Menú lateral |
 | `ambiente/js/i18n.js` | Textos en español e inglés |
 | `tools/deploy.ps1` | Empaqueta, instala y abre la app en la TV |
@@ -219,7 +229,7 @@ Los forks y pull requests son bienvenidos: nuevos relojes, ambientes, traduccion
 ## Credits / Créditos
 
 - Created by / Creado por **ECEDO** · 2026
-- Background videos / Videos de fondo: [Pixabay](https://pixabay.com/videos/) (Pixabay Content License, downloaded separately / se descargan aparte)
+- Background videos / Videos de fondo: [Pixabay](https://pixabay.com/videos/) (Pixabay Content License, downloaded separately / se descargan aparte) by / de [favorisxp](https://pixabay.com/users/favorisxp-7789641/), [tommyvideo](https://pixabay.com/users/tommyvideo-3092371/), [mario_krimer](https://pixabay.com/users/mario_krimer-34815979/), [amit_artios](https://pixabay.com/users/amit_artios-34265881/), [olenchic](https://pixabay.com/users/olenchic-16658974/) and / y [motionvision](https://pixabay.com/users/motionvision-8194567/). Each video's page is listed in / La página de cada video está en `tools/download-videos.js`.
 - Art / Arte: [National Gallery of Art](https://www.nga.gov/open-access-images.html) and [Cleveland Museum of Art](https://www.clevelandart.org/open-access) open access (CC0) · Space / Espacio: [NASA Image and Video Library](https://images.nasa.gov) (NASA does not endorse this project / la NASA no respalda este proyecto)
 - Weather / Clima: [Open-Meteo](https://open-meteo.com) · Radio directory / Directorio de radios: [Radio Browser](https://www.radio-browser.info)
 - Fonts / Fuentes: Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))

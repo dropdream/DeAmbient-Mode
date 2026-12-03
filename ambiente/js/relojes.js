@@ -339,6 +339,8 @@
   window.Relojes = {
     tipos: Object.keys(ESTILOS),
     existe: function (tipo) { return !!ESTILOS[tipo]; },
+    // Píxeles (a escala 1) que el dibujo sobresale de su caja por cada lado (estilo Pronóstico).
+    desborde: function () { return activo ? (activo.estilo.vb || 200) - 200 : 0; },
     tieneDigital: function (tipo) { return !!(ESTILOS[tipo] && ESTILOS[tipo].digital); },
     montar: montar,
     actualizar: actualizar

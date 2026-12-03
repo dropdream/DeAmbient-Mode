@@ -43,43 +43,88 @@ html, body {
 
 body.tipo-minimal #fondo,
 body.tipo-video #fondo,
-body.tipo-fotos #fondo { opacity: 0; }
+body.tipo-fotos #fondo,
+body.tipo-cuadros #fondo { opacity: 0; }
 body.tipo-video #video.listo { opacity: 1; }
+/* Video dentro de una presentación propia de fotos y videos */
+body.presentacion-video #video.listo { opacity: 1; }
 body.tipo-fotos #fotos { opacity: 1; }
 body.tipo-video #sombra,
 body.tipo-fotos #sombra { opacity: 1; }
 
+/* Nada puede asomar fuera de la pantalla: si algo sobresale, la página se vuelve desplazable y un
+   foco o un scroll la mueve, descuadrando fondo y reloj. */
+#fotos, #panel { overflow: hidden; }
+
 /* Galerías de arte y NASA: la obra completa (sin recortar) sobre un fondo difuminado de sí misma.
-   La imagen se hereda en ::before (fondo) y ::after (obra); la capa .foto no la pinta. */
-body.modo-arte .foto { background-size: 0 0; background-repeat: no-repeat; }
-body.modo-arte .foto::before,
+   El fondo es un canvas diminuto (32×18) estirado a pantalla completa (ver main.js), sin filtros
+   CSS: blur/drop-shadow son demasiado costosos en las TV más lentas. La obra va en ::after. */
+.foto-fondo {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+body.modo-arte .foto-fondo { display: block; }
+body.modo-arte .foto { background-size: 0 0; background-repeat: no-repeat; background-color: #05060a; }
 body.modo-arte .foto::after {
   content: "";
   position: absolute;
+  top: 70px;  right: 100px;  bottom: 70px;  left: 100px;
   background-image: inherit;
   background-repeat: no-repeat;
   background-position: center;
-}
-body.modo-arte .foto::before {
-  top: -80px;  right: -80px;  bottom: -80px;  left: -80px;
-  background-size: cover;
-  filter: blur(60px) brightness(.4) saturate(1.2);
-}
-body.modo-arte .foto::after {
-  top: 70px;  right: 100px;  bottom: 70px;  left: 100px;
   background-size: contain;
-  filter: drop-shadow(0 24px 48px rgba(0,0,0,.55));
 }
 body.modo-arte .foto.visible { animation: none; }
+body.modo-arte .foto.saliendo { transform: none; }
+
+/* ---------- Cuadros con paspartú (js/cuadros.js) ----------
+   Una pared tenue con luz cenital; cada cuadro es moldura (borde) + paspartú (relleno) + obra.
+   Sombras fijas (no se animan): en la TV lenta solo se anima la opacidad. */
+#cuadros {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+  background-color: #2a2724;
+  background-image:
+    radial-gradient(ellipse 75% 65% at 50% 30%, rgba(255,243,226,.11), rgba(255,243,226,0) 70%),
+    linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.35) 100%);
+}
+body.tipo-cuadros #cuadros { opacity: 1; }
+.cuadro {
+  position: absolute;
+  box-sizing: content-box;
+  border-style: solid;
+  border-color: #1f1a16;
+  background: #f2efe8;
+  box-shadow: 0 24px 48px rgba(0,0,0,.5), 0 6px 14px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08);
+  opacity: 0;
+  transition: opacity 2.5s ease;
+}
+.cuadro.visible { opacity: 1; }
+/* Corte del paspartú: una línea fina alrededor de la obra */
+.cuadro .obra { line-height: 0; box-shadow: 0 0 0 2px rgba(0,0,0,.12), 0 0 0 3px rgba(255,255,255,.5); }
+.cuadro .pieza { display: block; object-fit: cover; background: #000; }
+#cuadros.paspartu-crema .cuadro { background: #e7dcc5; border-color: #2a211b; }
+#cuadros.paspartu-negro .cuadro { background: #161616; border-color: #070707; }
+#cuadros.paspartu-negro .cuadro .obra { box-shadow: 0 0 0 2px rgba(255,255,255,.08); }
 
 /* Crédito de la obra */
 #credito {
   position: absolute;
   right: 100px;
-  bottom: 34px;
-  max-width: 760px;
+  bottom: 30px;
+  max-width: 820px;
   text-align: right;
-  font-size: 22px;
+  font-size: 26px;
   line-height: 1.35;
   color: rgba(242,239,232,.75);
   text-shadow: 0 1px 8px rgba(0,0,0,.7);
@@ -88,7 +133,7 @@ body.modo-arte .foto.visible { animation: none; }
   pointer-events: none;
 }
 #credito-titulo { font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#credito-autor { font-size: 19px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#credito-autor { font-size: 22px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #credito.visible { opacity: 1; }
 body.oculto #credito.visible { opacity: 1; }
 body.menu-abierto #credito.visible { opacity: 0; }
@@ -97,6 +142,8 @@ body.pos-abajo-der #credito, body.pos-arriba-der #credito { right: auto; left: 1
 /* Zoom lento sobre cada foto */
 .foto.visible { animation: zoom-lento var(--seg-foto, 60s) linear forwards; }
 @keyframes zoom-lento { from { transform: scale(1); } to { transform: scale(1.08); } }
+/* La foto que sale conserva el zoom mientras se desvanece (si no, salta de tamaño). */
+.foto.saliendo { transform: scale(1.08); }
 
 /* ---------- Reloj, fecha y clima ---------- */
 :root { --escala: 1; --ajuste: 1; --peso: 200; --espaciado: -6px; --fuente: "SamsungOne", "Samsung Sans", "Helvetica Neue", Arial, sans-serif; }
@@ -111,18 +158,20 @@ body.pos-abajo-der #credito, body.pos-arriba-der #credito { right: auto; left: 1
   justify-content: flex-start;
   text-align: left;
   pointer-events: none;
-  transition: padding .5s ease, opacity 1s ease;
+  transition: opacity 1s ease;
 }
+/* main.js (encuadrar) lo reduce y lo corre con transform para que siempre quepa en pantalla. */
 #contenido {
   font-family: var(--fuente);
-  transition: transform 4s ease;
+  transform-origin: 0 0;
+  white-space: nowrap;
   text-shadow: 0 2px 24px rgba(0,0,0,.45);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
 body.oculto #panel { opacity: 0; }
-body.menu-abierto #panel { padding-left: 780px; }
+body.menu-abierto #panel { opacity: 1; } /* con el menú abierto se ve la vista previa aunque esté oculto */
 
 /* Posición */
 body.pos-abajo-der #panel { justify-content: flex-end; text-align: right; }
@@ -221,88 +270,212 @@ body.reloj-analogico.con-digital #ampm {
 body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala)); }
 
 /* ---------- Menú lateral ---------- */
+/* Panel oscuro semitransparente sobre el video. Solo se animan transform y opacity
+   (TV lenta): nada de filter, blur ni sombras animadas. */
 #menu {
+  --m-texto: #f2efe8;
+  --m-tenue: rgba(242,239,232,.58);
+  --m-apagado: rgba(242,239,232,.42);
+  --m-acento: #a8bfff;
+  --m-foco: rgba(120,150,255,.26);
+  --m-foco-borde: rgba(168,191,255,.7);
+  --m-linea: rgba(255,255,255,.1);
   position: absolute;
   top: 0;
   left: 0;
   width: 640px;
   height: 1080px;
   box-sizing: border-box;
-  padding: 90px 0 70px;
+  padding: 52px 0 36px;
+  color: var(--m-texto);
   background: rgba(8, 10, 16, .9);
+  border-right: 1px solid var(--m-linea);
   box-shadow: 30px 0 80px rgba(0,0,0,.45);
-  transform: translateX(-680px);
+  transform: translateX(-760px); /* lo bastante afuera para que no asome su sombra */
+  z-index: 2;
   transition: transform .35s ease;
   display: flex;
   flex-direction: column;
 }
 #menu.abierto { transform: translateX(0); }
+#menu svg { display: block; width: 100%; height: 100%; }
 
+/* Cabecera: marca + nombre de la app */
+#menu-cabecera {
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin: 0 48px 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--m-linea);
+}
+#menu-logo {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-right: 22px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, #5f7dff 0%, #9b7bff 100%);
+}
+#menu-app { font-size: 32px; font-weight: 500; letter-spacing: .5px; white-space: nowrap; }
+
+/* Título del nivel (solo en submenús; en la raíz mandan los títulos de sección) */
 #menu-titulo {
-  font-size: 30px;
+  display: flex;
+  align-items: center;
+  flex: none;
+  font-size: 28px;
   font-weight: 400;
   letter-spacing: 3px;
   text-transform: uppercase;
-  opacity: .6;
-  padding: 0 64px 30px;
+  color: var(--m-tenue);
+  padding: 0 48px 18px;
+  white-space: nowrap;
+  overflow: hidden;
 }
-#menu-titulo.con-atras::before { content: "‹  "; }
+#menu-titulo svg { width: 30px; height: 30px; flex: none; margin: 0 10px 0 -6px; }
+#menu.en-raiz #menu-titulo { display: none; }
 
 #menu-lista {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 24px;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 #menu-lista li {
   display: flex;
   align-items: center;
-  min-height: 88px;
-  padding: 0 64px;
-  font-size: 36px;
+  box-sizing: border-box;
+  min-height: 84px;
+  margin-bottom: 6px;
+  padding: 8px 22px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  font-size: 34px;
   font-weight: 300;
   position: relative;
-  transition: background .15s ease;
 }
-#menu-lista li.foco { background: rgba(255,255,255,.14); }
+/* Foco: fondo teñido + borde + barra de acento a la izquierda (único indicador de foco) */
+#menu-lista li.foco {
+  background: var(--m-foco);
+  border-color: var(--m-foco-borde);
+  color: #fff;
+}
 #menu-lista li.foco::before {
   content: "";
   position: absolute;
-  left: 0;
+  left: -26px;
   top: 14px;
   bottom: 14px;
   width: 6px;
   border-radius: 0 4px 4px 0;
-  background: #f2efe8;
+  background: var(--m-acento);
 }
-#menu-lista li.info { opacity: .55; font-size: 30px; min-height: 70px; }
-#menu-lista li.separador { min-height: 0; height: 1px; margin: 10px 64px; padding: 0; background: rgba(255,255,255,.15); }
 
-#menu-lista .texto { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#menu-lista .texto small { display: block; font-size: 24px; opacity: .6; margin-top: 2px; }
+#menu-lista .icono { width: 38px; height: 38px; flex: none; margin-right: 24px; color: var(--m-tenue); }
+#menu-lista li.foco .icono { color: var(--m-acento); }
+/* Muestra del color del paspartú */
+#menu-lista .muestra-color {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-right: 24px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.3), 0 0 0 1px rgba(0,0,0,.4);
+}
+
+#menu-lista li.seccion {
+  min-height: 0;
+  margin: 0;
+  padding: 26px 24px 12px;
+  border: 0;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--m-apagado);
+}
+#menu-lista li.seccion:first-child { padding-top: 0; }
+#menu-lista li.info { color: var(--m-tenue); font-size: 28px; min-height: 64px; }
+#menu-lista li.separador {
+  min-height: 0;
+  height: 1px;
+  margin: 10px 24px 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--m-linea);
+}
+
+#menu-lista .texto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu-lista .texto small {
+  display: block;
+  font-size: 26px;
+  color: var(--m-tenue);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#menu-lista .texto small.activo { color: var(--m-acento); }
 #menu-lista .valor {
-  font-size: 28px;
-  opacity: .6;
-  margin-left: 20px;
-  max-width: 260px;
+  flex: none;
+  font-size: 26px;
+  color: var(--m-tenue);
+  margin-left: 18px;
+  max-width: 230px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#menu-lista li.peligro .texto { color: #ffab9c; }
-#menu-lista li.encendido .valor::before,
-#menu-lista li.apagado .valor::before {
-  content: "";
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  margin-right: 12px;
-  vertical-align: 2px;
-  background: #7ed68a;
+#menu-lista li.foco .valor { color: rgba(255,255,255,.8); }
+#menu-lista .contador {
+  flex: none;
+  min-width: 48px;
+  box-sizing: border-box;
+  margin-left: 16px;
+  padding: 2px 14px;
+  border-radius: 22px;
+  font-size: 26px;
+  font-weight: 400;
+  text-align: center;
+  background: rgba(255,255,255,.1);
 }
-#menu-lista li.apagado .valor::before { background: rgba(255,255,255,.3); }
+#menu-lista li.foco .contador { background: rgba(168,191,255,.3); }
+#menu-lista li.activo .contador { color: var(--m-acento); }
+#menu-lista .chev { width: 30px; height: 30px; flex: none; margin: 0 -6px 0 12px; color: var(--m-apagado); }
+#menu-lista li.foco .chev { color: #fff; }
+#menu-lista .check { width: 34px; height: 34px; flex: none; margin-left: 16px; color: var(--m-acento); }
+#menu-lista li.marcado .texto { font-weight: 400; }
+#menu-lista li.peligro .texto,
+#menu-lista li.peligro .icono { color: #ffab9c; }
+
+/* Interruptor tipo píldora */
+#menu-lista .interruptor {
+  flex: none;
+  position: relative;
+  width: 76px;
+  height: 42px;
+  margin-left: 16px;
+  border-radius: 21px;
+  background: rgba(255,255,255,.2);
+}
+#menu-lista .interruptor::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--m-texto);
+}
+#menu-lista li.encendido .interruptor { background: #6f8dff; }
+#menu-lista li.encendido .interruptor::before { transform: translateX(34px); background: #fff; }
 
 /* Cada fuente se muestra con su propio estilo en el menú */
 .muestra-josefin { font-family: "Josefin Sans", sans-serif; }
@@ -312,34 +485,61 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 .muestra-bebas { font-family: "Bebas Neue", sans-serif; font-size: 40px; letter-spacing: 1px; }
 .muestra-spacemono { font-family: "Space Mono", monospace; font-size: 30px; }
 
-#menu-lista li.con-sub::after { content: "›"; font-size: 44px; opacity: .5; margin-left: 18px; }
-#menu-lista li.marcado::after { content: "✓"; font-size: 32px; margin-left: 18px; }
-
+/* Buscador (ciudades y radios) */
+#menu-lista li.buscar { padding-top: 12px; padding-bottom: 12px; }
+#menu-lista li.buscar .icono { align-self: flex-start; margin-top: 12px; }
+#menu-lista li.buscar .campo { flex: 1; min-width: 0; }
 #menu-lista li.buscar input {
+  display: block;
   width: 100%;
+  box-sizing: border-box;
   font: inherit;
-  font-size: 32px;
+  font-size: 30px;
   color: inherit;
-  background: rgba(255,255,255,.08);
-  border: 2px solid rgba(255,255,255,.18);
-  border-radius: 12px;
-  padding: 12px 20px;
+  background: rgba(255,255,255,.07);
+  border: 2px solid rgba(255,255,255,.16);
+  border-radius: 14px;
+  padding: 10px 18px;
   outline: none;
 }
-#menu-lista li.buscar input:focus { border-color: #f2efe8; background: rgba(255,255,255,.16); }
+#menu-lista li.buscar.foco input { border-color: var(--m-foco-borde); }
+#menu-lista li.buscar input:focus { border-color: var(--m-acento); background: rgba(255,255,255,.14); }
 #menu-lista li.buscar input::placeholder { color: rgba(242,239,232,.5); }
-
-#menu-pie {
-  font-size: 22px;
-  opacity: .4;
-  padding: 24px 64px 0;
+#menu-lista li.buscar .pista {
+  display: block;
+  margin-top: 8px;
+  font-size: 26px;
+  line-height: 1.25;
+  color: var(--m-tenue);
 }
 
+/* Tarjeta del pie: versión y creador (solo en la raíz) */
+#menu-pie {
+  display: none;
+  flex: none;
+  align-items: center;
+  margin: 14px 24px 0;
+  padding: 18px 24px;
+  border-radius: 18px;
+  border: 1px solid var(--m-linea);
+  background: rgba(255,255,255,.05);
+}
+#menu.en-raiz #menu-pie { display: flex; }
+#menu-pie .pie-icono { width: 36px; height: 36px; flex: none; margin-right: 22px; color: var(--m-apagado); }
+#menu-pie .pie-datos { flex: 1; min-width: 0; }
+#menu-pie .pie-fila { display: flex; font-size: 26px; line-height: 1.45; }
+#menu-pie .pie-etiqueta { color: var(--m-apagado); flex: 1; }
+#menu-pie .pie-valor { color: var(--m-tenue); white-space: nowrap; }
+
 /* ---------- Avisos y atenuador ---------- */
+/* Arriba al centro: a la derecha tapaba el reloj en "Arriba a la derecha". */
 #aviso {
   position: absolute;
-  top: 70px;
-  right: 90px;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 2;
   padding: 14px 28px;
   border-radius: 40px;
   background: rgba(0,0,0,.45);
@@ -355,5 +555,6 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
   background: #000;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 2s ease;
+  transition: opacity .6s ease;
+  z-index: 1; /* oscurece fondo y reloj, no el menú ni los avisos */
 }

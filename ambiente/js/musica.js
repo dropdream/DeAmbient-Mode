@@ -39,11 +39,13 @@
     document.body.classList.toggle('con-musica', !!fuente);
     document.body.classList.toggle('musica-pausada', !!fuente && pausada);
     $('musica-nombre').textContent = fuente ? tituloActual() + (pausada ? ' · ' + App.t().pausada : '') : '';
+    if (App.encuadrar) App.encuadrar(); // la línea de música cambia el alto del reloj
     return sonando;
   }
 
   function cargar() {
     clearTimeout(temporizadorReintento);
+    if (!fuente) return;
     var src = fuente.tipo === 'usb' ? fuente.archivos[fuente.indice].uri : fuente.url;
     audio.src = src;
     var p = audio.play();
@@ -51,12 +53,36 @@
     pintar();
   }
 
+  var vigilante = null; // detecta una radio que se quedó cargando sin sonar
+  function vigilar() {
+    clearTimeout(vigilante);
+    if (!fuente || pausada || fuente.tipo !== 'radio') return;
+    vigilante = setTimeout(function () { fallaRadio(); }, 20000);
+  }
+
+  // Radio: una caída de red o del servidor no la apaga; reintenta cada vez más espaciado
+  // (3 s, 6 s, 12 s… hasta 5 min) mientras siga elegida.
+  function fallaRadio() {
+    clearTimeout(vigilante);
+    clearTimeout(temporizadorReintento);
+    if (!fuente || pausada || fuente.tipo !== 'radio') return;
+    reintentos++;
+    if (reintentos === 3) App.aviso(App.t().errorRadio(fuente.nombre), 4000);
+    var espera = Math.min(300000, 3000 * Math.pow(2, reintentos - 1));
+    temporizadorReintento = setTimeout(cargar, espera);
+  }
+
   audio.addEventListener('playing', function () {
+    clearTimeout(vigilante);
     reintentos = 0;
     pintar();
   });
+  audio.addEventListener('waiting', vigilar);
+  audio.addEventListener('stalled', vigilar);
   audio.addEventListener('ended', function () {
-    if (fuente && fuente.tipo === 'usb') siguiente(true);
+    if (!fuente) return;
+    if (fuente.tipo === 'usb') siguiente(true);
+    else fallaRadio(); // el servidor cerró la transmisión
   });
   audio.addEventListener('error', function () {
     if (!fuente || pausada) return;
@@ -66,13 +92,11 @@
       else { App.aviso(App.t().errorRadio(fuente.nombre), 4000); detener(true); }
       return;
     }
-    // Radio: reintenta unas veces (cortes de red), luego avisa y se detiene.
-    if (++reintentos <= 3) {
-      temporizadorReintento = setTimeout(cargar, 3000 * reintentos);
-    } else {
-      App.aviso(App.t().errorRadio(fuente.nombre), 4000);
-      detener(true);
-    }
+    fallaRadio();
+  });
+  // Volvió la red: reconecta de inmediato en vez de esperar el próximo reintento.
+  window.addEventListener('online', function () {
+    if (fuente && !pausada && fuente.tipo === 'radio' && reintentos > 0) cargar();
   });
 
   function reproducir(f, sinAviso) {
@@ -87,6 +111,7 @@
   // conservar: deja guardada la elección para reintentar al volver a abrir la app (p. ej. sin red).
   function detener(conservar) {
     clearTimeout(temporizadorReintento);
+    clearTimeout(vigilante);
     fuente = null;
     pausada = false;
     audio.pause();
@@ -100,6 +125,7 @@
     if (!fuente || pausada) return;
     pausada = true;
     clearTimeout(temporizadorReintento);
+    clearTimeout(vigilante);
     audio.pause();
     pintar();
     App.aviso('❚❚ ' + App.t().pausada);

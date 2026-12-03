@@ -19,17 +19,97 @@
     ciudad: { texto: '', estado: '', resultados: [], nivel: 'ubicacion', pista: 'buscarCiudad' },
     radio: { texto: '', estado: '', resultados: [], nivel: 'musica', pista: 'buscarRadio' }
   };
-  var fotos = { estado: '', carpetas: [] };                 // estado: '', 'buscando', 'listo'
+  var medios = { estado: '', carpetas: [] };                // fotos y videos del USB; estado: '', 'buscando', 'listo'
+  var nuevo = null;     // ambiente que se está creando: { carpeta, elegidos: [bool], modo, paspartu }
+  var editando = null;  // id del ambiente propio que se está editando
+  var confirmarBorrado = false; // borrar pide un segundo OK (un OK de más con el control no debe borrar)
+  var claves = [null];  // junto a `pila`: qué elemento abrió cada nivel (para volver a él con Atrás)
+  var COLOR_PASPARTU = { blanco: '#f2efe8', crema: '#e7dcc5', negro: '#161616' };
   var musicaUsb = { estado: '', carpetas: [] };
   var temporizadorCierre = null;
 
   function nivel() { return pila[pila.length - 1]; }
 
+  // ---------- Iconos (SVG de línea, toman el color del texto) ----------
+  var ICONOS = {
+    ambientes: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    crear: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',
+    musica: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    ubicacion: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    idioma: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
+    paisajes: '<path d="M2.5 19.5l6.5-10 4.5 6.5 3-4 5 7.5z"/><circle cx="16.5" cy="6" r="2"/>',
+    animados: '<path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9z"/><path d="M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/>',
+    arte: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.9-.7-1.3-.7-2.1 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10" cy="7.3" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
+    espacio: '<circle cx="12" cy="12" r="5"/><path d="M7.6 14.6C4.3 16.9 2.6 19 3.3 19.8c1.1 1.2 6.4-1.4 11.4-6.4s7.6-10.3 6.4-11.4c-.7-.7-2.8.9-5.1 4.2"/>',
+    mios: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-10 9"/>',
+    tipo: '<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 9.5V12l1.5 1.5"/>',
+    fuente: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
+    tamano: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+    posicion: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="6" y="12.5" width="7" height="4.5" rx="1"/>',
+    fecha: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    clima: '<path d="M7 19h10a4 4 0 0 0 .6-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 19z"/>',
+    silencio: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/>',
+    usb: '<path d="M12 3v13"/><path d="M9.5 5.5L12 3l2.5 2.5"/><circle cx="12" cy="19" r="2"/><path d="M12 14l-4-2.5V9M12 12l4-2V7.5"/>',
+    buscar: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    borrar: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    carpeta: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+    logo: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 14.5c3-2.4 6-2.4 9 0s6 2.4 9 0"/><circle cx="15.5" cy="8.5" r="1.8"/><path d="M9 21h6"/>',
+    chev: '<path d="M9 5l7 7-7 7"/>',
+    atras: '<path d="M15 5l-7 7 7 7"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    foto: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-10 9"/>',
+    video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/>',
+    pantalla: '<rect x="2.5" y="4.5" width="19" height="13" rx="1.5"/><path d="M8 21h8"/>',
+    cuadro: '<rect x="4" y="3" width="16" height="18" rx="1"/><rect x="7.5" y="6.5" width="9" height="11"/>',
+    galeria: '<rect x="2" y="6" width="6" height="9" rx=".5"/><rect x="9.5" y="4" width="5" height="13" rx=".5"/><rect x="16" y="7" width="6" height="8" rx=".5"/><path d="M2 20.5h20"/>',
+    paspartu: '<rect x="3" y="3" width="18" height="18" rx="1"/><rect x="8" y="8" width="8" height="8"/>',
+    editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'
+  };
+
+  function svg(nombre) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round">' + (ICONOS[nombre] || '') + '</svg>';
+  }
+
+  function span(clase, html) {
+    var el = document.createElement('span');
+    el.className = clase;
+    if (html) el.innerHTML = html;
+    return el;
+  }
+
+  // ---------- Grupos de ambientes ----------
+  var GRUPOS = ['paisajes', 'animados', 'arte', 'espacio', 'mios'];
+
+  function grupoVideo(id) {
+    var v = S.videos || [];
+    for (var i = 0; i < v.length; i++) if (v[i].id === id) return v[i].grupo || 'paisajes';
+    return 'paisajes';
+  }
+
+  function grupoDe(e) {
+    if (e.propio || e.id === 'fotos') return 'mios';
+    if (e.galeria) return e.galeria.grupo === 'espacio' ? 'espacio' : 'arte';
+    if (e.tipo === 'video') return grupoVideo(e.id);
+    return 'animados'; // aurora y minimal
+  }
+
+  function escenasDe(grupo) {
+    return App.escenas().filter(function (e) { return grupoDe(e) === grupo; });
+  }
+
   // ---------- Contenido de cada nivel ----------
-  function nombreEscenaActual() {
+  function escenaActual() {
     var l = App.escenas();
-    for (var i = 0; i < l.length; i++) if (l[i].id === App.escena()) return l[i].nombre;
-    return '';
+    for (var i = 0; i < l.length; i++) if (l[i].id === App.escena()) return l[i];
+    return null;
+  }
+
+  function nombreEscenaActual() {
+    var e = escenaActual();
+    return e ? e.nombre : '';
   }
 
   // Lista de opciones con ✓ para un ajuste del reloj (tipo, fuente, tamaño, posición).
@@ -46,77 +126,229 @@
     });
   }
 
+  function interruptor(t, clave, texto, icono) {
+    var on = !!App.reloj()[clave];
+    items.push({ texto: texto, icono: icono, interruptor: on,
+      accion: function () { App.setReloj(clave, !App.reloj()[clave]); } });
+  }
+
+  // Lista de un grupo de ambientes.
+  function nivelGrupo(grupo) {
+    return function (t) {
+      if (grupo === 'mios') items.push({ texto: t.crearAmbiente, icono: 'crear', sub: 'crear' });
+      var l = escenasDe(grupo);
+      if (grupo === 'mios' && l.length) items.push({ separador: true });
+      l.forEach(function (e) {
+        var detalle = null;
+        if (e.propio) detalle = e.detalle;
+        else if (e.fotos) detalle = t.nFotos(e.fotos.length);
+        if (e.galeria) detalle = window.Galerias ? window.Galerias.nombreFuente(e.galeria.fuente) : e.galeria.fuente;
+        items.push({
+          texto: e.nombre,
+          detalle: detalle,
+          marcado: e.id === App.escena(),
+          accion: function () { App.setEscena(e.id); }
+        });
+      });
+      return t.grupos[grupo];
+    };
+  }
+
   var NIVELES = {
     raiz: function (t) {
       var r = App.reloj();
-      items.push({ texto: t.ambientes, valor: nombreEscenaActual(), sub: 'ambientes' });
-      items.push({ texto: t.crearAmbiente, sub: 'crear' });
-      items.push({ texto: t.musica, valor: nombreMusica(t), sub: 'musica' });
-      items.push({ texto: t.relojClima, valor: t.opciones.tipo[r.tipo], sub: 'reloj' });
-      items.push({ texto: t.ubicacion, valor: App.ubicacion().nombre, sub: 'ubicacion' });
-      items.push({ texto: t.idioma, valor: t.nombreIdioma, sub: 'idioma' });
-      items.push({ texto: t.version, valor: App.VERSION, info: true });
-      items.push({ texto: t.creador, valor: App.CREADOR, info: true });
+      items.push({ seccion: t.seccionAmbiente });
+      items.push({ texto: t.ambientes, icono: 'ambientes', valor: nombreEscenaActual(), sub: 'ambientes' });
+      items.push({ texto: t.crearAmbiente, icono: 'crear', sub: 'crear' });
+      items.push({ texto: t.musica, icono: 'musica', valor: nombreMusica(t), sub: 'musica' });
+      items.push({ seccion: t.seccionAjustes });
+      items.push({ texto: t.relojClima, icono: 'reloj', valor: t.opciones.tipo[r.tipo], sub: 'reloj' });
+      items.push({ texto: t.ubicacion, icono: 'ubicacion', valor: App.ubicacion().nombre, sub: 'ubicacion' });
+      items.push({ texto: t.idioma, icono: 'idioma', valor: t.nombreIdioma, sub: 'idioma' });
       return t.menu;
     },
 
+    // Grupos como submenús: listas cortas, fáciles de recorrer con la cruceta.
     ambientes: function (t) {
-      App.escenas().forEach(function (e) {
+      var actual = escenaActual();
+      var grupoActual = actual ? grupoDe(actual) : '';
+      GRUPOS.forEach(function (g) {
+        var n = escenasDe(g).length;
+        if (!n && g !== 'mios') return; // un grupo vacío no se muestra (Mis fotos sí: ahí se crea)
         items.push({
-          texto: e.nombre,
-          detalle: e.propio ? t.misAmbientes + ' · ' + t.nFotos(e.fotos.length) : (e.detalle || null),
-          marcado: e.id === App.escena(),
-          accion: function () { App.setEscena(e.id); }
+          texto: t.grupos[g],
+          icono: g,
+          detalle: g === grupoActual ? actual.nombre : null,
+          activo: g === grupoActual,
+          contador: String(n),
+          sub: 'ambientes:' + g
         });
       });
       return t.ambientes;
     },
 
+    // 1) Carpetas del USB con fotos y videos; abajo, los ambientes ya creados para editarlos.
     crear: function (t) {
-      if (fotos.estado === 'buscando') items.push({ texto: t.buscandoFotos, info: true });
-      if (fotos.estado === 'listo' && !fotos.carpetas.length) {
+      if (medios.estado === 'buscando') items.push({ texto: t.buscandoFotos, info: true });
+      if (medios.estado === 'listo' && !medios.carpetas.length) {
         items.push({ texto: t.sinFotos, info: true });
         items.push({ texto: typeof tizen === 'undefined' ? t.soloEnTv : t.conectaUsb, info: true });
       }
-      fotos.carpetas.forEach(function (c) {
+      medios.carpetas.forEach(function (c) {
         items.push({
           texto: c.nombre,
-          detalle: t.origen[c.origen] + ' · ' + t.nFotos(c.fotos.length),
-          accion: function () {
-            var id = App.crearAmbiente(c);
-            App.setEscena(id);
-            App.aviso(t.creado(c.nombre));
-            pila = ['raiz', 'ambientes'];
-            foco = 0;
+          icono: 'carpeta',
+          detalle: t.origen[c.origen] + ' · ' + resumenArchivos(t, c.archivos),
+          sub: 'crear:elegir',
+          clave: c.uri,
+          alEntrar: function () {
+            nuevo = { carpeta: c, elegidos: c.archivos.map(function () { return true; }), modo: 'pantalla', paspartu: 'blanco' };
           }
         });
       });
       var mios = App.misAmbientes();
       if (mios.length) {
-        items.push({ separador: true });
+        items.push({ seccion: t.misAmbientes });
         mios.forEach(function (a) {
           items.push({
-            texto: t.eliminar(a.nombre),
-            peligro: true,
-            accion: function () { App.borrarAmbiente(a.id); App.aviso(t.eliminado(a.nombre)); }
+            texto: a.nombre,
+            icono: a.modo,
+            detalle: App.resumenAmbiente(a),
+            sub: 'editar',
+            clave: a.id,
+            alEntrar: function () { editando = a.id; }
           });
         });
       }
       return t.crearAmbiente;
     },
 
+    // 2) Qué fotos y videos de la carpeta se usan (todos, de entrada).
+    'crear:elegir': function (t) {
+      if (!nuevo) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      var c = nuevo.carpeta, n = elegidos().length, todos = n === c.archivos.length;
+      items.push({
+        texto: t.continuar,
+        icono: 'crear',
+        inicio: true,
+        valor: t.nSeleccionados(n),
+        sub: n ? 'crear:modo' : null,
+        accion: n ? null : function () { App.aviso(t.nadaElegido); }
+      });
+      items.push({
+        texto: todos ? t.quitarTodo : t.marcarTodo,
+        icono: 'check',
+        accion: function () {
+          var valor = !todos;
+          nuevo.elegidos = c.archivos.map(function () { return valor; });
+        }
+      });
+      items.push({ seccion: t.elegirArchivos });
+      c.archivos.forEach(function (a, i) {
+        items.push({
+          texto: a.titulo,
+          icono: a.tipo === 'video' ? 'video' : 'foto',
+          detalle: t.tipoArchivo[a.tipo] || '',
+          marcado: nuevo.elegidos[i],
+          accion: function () { nuevo.elegidos[i] = !nuevo.elegidos[i]; }
+        });
+      });
+      return c.nombre;
+    },
+
+    // 3) Cómo se muestra: pantalla completa (se crea ya) o enmarcado (falta elegir el paspartú).
+    'crear:modo': function (t) {
+      if (!nuevo) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      App.MODOS.forEach(function (m) {
+        var enmarcado = m !== 'pantalla';
+        items.push({
+          texto: t.modos[m],
+          icono: m,
+          detalle: t.modosDetalle[m],
+          sub: enmarcado ? 'crear:paspartu' : null,
+          clave: m,
+          alEntrar: function () { nuevo.modo = m; },
+          accion: enmarcado ? null : function () { nuevo.modo = m; crearNuevo(t); }
+        });
+      });
+      return t.presentacion;
+    },
+
+    // 4) Color del paspartú: al elegirlo se crea el ambiente.
+    'crear:paspartu': function (t) {
+      if (!nuevo) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      App.PASPARTUS.forEach(function (p) {
+        items.push({
+          texto: t.paspartus[p],
+          color: COLOR_PASPARTU[p],
+          accion: function () { nuevo.paspartu = p; crearNuevo(t); }
+        });
+      });
+      return t.paspartu;
+    },
+
+    // Editar un ambiente propio: presentación, paspartú o eliminarlo.
+    editar: function (t) {
+      var a = ambienteEditado();
+      if (!a) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      items.push({ texto: t.presentacion, icono: a.modo, valor: t.modos[a.modo], sub: 'editar:modo' });
+      if (a.modo !== 'pantalla') {
+        items.push({ texto: t.paspartu, icono: 'paspartu', valor: t.paspartus[a.paspartu], sub: 'editar:paspartu' });
+      }
+      items.push({ separador: true });
+      items.push({
+        texto: confirmarBorrado ? t.confirmarEliminar : t.eliminarAmbiente,
+        icono: 'borrar',
+        peligro: true,
+        accion: function () {
+          if (!confirmarBorrado) { confirmarBorrado = true; return; }
+          confirmarBorrado = false;
+          App.borrarAmbiente(a.id);
+          App.aviso(t.eliminado(a.nombre));
+          editando = null;
+          atras();
+        }
+      });
+      return a.nombre;
+    },
+    'editar:modo': function (t) {
+      var a = ambienteEditado();
+      if (!a) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      App.MODOS.forEach(function (m) {
+        items.push({
+          texto: t.modos[m],
+          icono: m,
+          detalle: t.modosDetalle[m],
+          marcado: a.modo === m,
+          accion: function () { App.actualizarAmbiente(a.id, { modo: m }); App.setEscena(a.id); }
+        });
+      });
+      return t.presentacion;
+    },
+    'editar:paspartu': function (t) {
+      var a = ambienteEditado();
+      if (!a) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      App.PASPARTUS.forEach(function (p) {
+        items.push({
+          texto: t.paspartus[p],
+          color: COLOR_PASPARTU[p],
+          marcado: a.paspartu === p,
+          accion: function () { App.actualizarAmbiente(a.id, { paspartu: p }); App.setEscena(a.id); }
+        });
+      });
+      return t.paspartu;
+    },
+
     reloj: function (t) {
       var r = App.reloj();
-      items.push({ texto: t.tipoReloj, valor: t.opciones.tipo[r.tipo], sub: 'reloj:tipo' });
-      items.push({ texto: t.fuente, valor: t.opciones.fuente[r.fuente], sub: 'reloj:fuente' });
-      items.push({ texto: t.tamano, valor: t.opciones.tamano[r.tamano], sub: 'reloj:tamano' });
-      items.push({ texto: t.posicion, valor: t.opciones.posicion[r.posicion], sub: 'reloj:posicion' });
-      items.push({ texto: t.mostrarFecha, valor: r.fecha ? t.si : t.no, interruptor: r.fecha,
-        accion: function () { App.setReloj('fecha', !App.reloj().fecha); } });
-      items.push({ texto: t.mostrarClima, valor: r.clima ? t.si : t.no, interruptor: r.clima,
-        accion: function () { App.setReloj('clima', !App.reloj().clima); } });
-      items.push({ texto: t.mostrarMusica, valor: r.musica ? t.si : t.no, interruptor: r.musica,
-        accion: function () { App.setReloj('musica', !App.reloj().musica); } });
+      items.push({ texto: t.tipoReloj, icono: 'tipo', valor: t.opciones.tipo[r.tipo], sub: 'reloj:tipo' });
+      items.push({ texto: t.fuente, icono: 'fuente', valor: t.opciones.fuente[r.fuente], sub: 'reloj:fuente' });
+      items.push({ texto: t.tamano, icono: 'tamano', valor: t.opciones.tamano[r.tamano], sub: 'reloj:tamano' });
+      items.push({ texto: t.posicion, icono: 'posicion', valor: t.opciones.posicion[r.posicion], sub: 'reloj:posicion' });
+      items.push({ seccion: t.enPantalla });
+      interruptor(t, 'fecha', t.mostrarFecha, 'fecha');
+      interruptor(t, 'clima', t.mostrarClima, 'clima');
+      interruptor(t, 'musica', t.mostrarMusica, 'musica');
       return t.relojClima;
     },
     'reloj:tipo': function (t) { opcionesReloj('tipo'); return t.tipoReloj; },
@@ -134,12 +366,13 @@
       var M = window.Musica, actual = M.actual();
       items.push({
         texto: t.sinMusica,
+        icono: 'silencio',
         marcado: !actual,
         accion: function () { M.detener(); }
       });
-      items.push({ texto: t.miMusica, sub: 'musica:usb',
+      items.push({ texto: t.miMusica, icono: 'usb', sub: 'musica:usb',
         valor: actual && actual.tipo === 'usb' ? actual.nombre : '' });
-      items.push({ separador: true });
+      items.push({ seccion: t.radios });
       itemsBusqueda('radio', t, itemRadio);
       M.radios().forEach(function (r) { items.push(itemRadio(r)); });
       return t.musica;
@@ -155,6 +388,7 @@
       musicaUsb.carpetas.forEach(function (c) {
         items.push({
           texto: c.nombre,
+          icono: 'carpeta',
           detalle: t.origen[c.origen] + ' · ' + t.nCanciones(c.archivos.length),
           marcado: !!actual && actual.tipo === 'usb' && actual.uri === c.uri,
           accion: function () { M.reproducirCarpeta(c); }
@@ -174,11 +408,70 @@
       return t.idioma;
     }
   };
+  GRUPOS.forEach(function (g) { NIVELES['ambientes:' + g] = nivelGrupo(g); });
+
+  // ---------- Asistente de ambientes propios ----------
+  function resumenArchivos(t, archivos) {
+    var f = 0, v = 0;
+    archivos.forEach(function (a) { if (a.tipo === 'video') v++; else f++; });
+    return [f ? t.nFotos(f) : '', v ? t.nVideos(v) : ''].filter(Boolean).join(' · ');
+  }
+
+  function elegidos() {
+    return nuevo.carpeta.archivos.filter(function (a, i) { return nuevo.elegidos[i]; });
+  }
+
+  function ambienteEditado() {
+    var l = App.misAmbientes();
+    for (var i = 0; i < l.length; i++) if (l[i].id === editando) return l[i];
+    return null;
+  }
+
+  function crearNuevo(t) {
+    var c = nuevo.carpeta;
+    var lista = elegidos().map(function (a) { return { uri: a.uri, tipo: a.tipo }; });
+    var id = App.crearAmbiente({ nombre: c.nombre, uri: c.uri, items: lista, modo: nuevo.modo, paspartu: nuevo.paspartu });
+    nuevo = null;
+    App.setEscena(id);
+    App.aviso(t.creado(c.nombre));
+    // Muestra el ambiente nuevo dentro de "Mis ambientes", ya marcado.
+    pila = ['raiz', 'ambientes', 'ambientes:mios'];
+    claves = [null, null, null];
+    construir();
+    foco = indiceInicial();
+  }
 
   function construir() {
     items = [];
-    titulo.textContent = NIVELES[nivel()](App.t());
-    titulo.classList.toggle('con-atras', pila.length > 1);
+    var t = App.t();
+    var f = NIVELES[nivel()];
+    if (!f) { pila = ['raiz']; claves = [null]; f = NIVELES.raiz; }
+    var texto = f(t);
+    var raiz = pila.length === 1;
+    titulo.innerHTML = raiz ? '' : svg('atras');
+    titulo.appendChild(document.createTextNode(texto));
+    titulo.classList.toggle('con-atras', !raiz);
+    menu.classList.toggle('en-raiz', raiz);
+  }
+
+  // Cabecera (logo + nombre) y tarjeta del pie (versión y creador).
+  function pintarMarco() {
+    var t = App.t();
+    $('menu-logo').innerHTML = svg('logo');
+    $('menu-app').textContent = t.nombreApp;
+    var pie = $('menu-pie');
+    pie.innerHTML = '';
+    pie.appendChild(span('pie-icono', svg('info')));
+    var datos = span('pie-datos');
+    [[t.version, App.VERSION], [t.creador, App.CREADOR]].forEach(function (par) {
+      var fila = span('pie-fila');
+      fila.appendChild(span('pie-etiqueta'));
+      fila.firstChild.textContent = par[0];
+      fila.appendChild(span('pie-valor'));
+      fila.lastChild.textContent = par[1];
+      datos.appendChild(fila);
+    });
+    pie.appendChild(datos);
   }
 
   // Campo de búsqueda + estado + resultados de un buscador.
@@ -227,64 +520,109 @@
   }
 
   // ---------- Dibujo ----------
-  function enfocable(i) { var it = items[i]; return it && !it.info && !it.separador; }
+  function enfocable(i) { var it = items[i]; return it && !it.info && !it.separador && !it.seccion; }
 
   function primerEnfocable() {
     for (var i = 0; i < items.length; i++) if (enfocable(i)) return i;
     return 0;
   }
 
+  // Al entrar a un nivel: la opción marcada (✓) o el grupo que contiene el ambiente activo.
+  function indiceInicial() {
+    for (var j = 0; j < items.length; j++) if (items[j].inicio) return j; // p. ej. "Continuar"
+    for (var i = 0; i < items.length; i++) if (items[i].marcado || items[i].activo) return i;
+    return primerEnfocable();
+  }
+
+  function pintarItem(it, i) {
+    var li = document.createElement('li');
+    var clases = [];
+    if (it.separador) { li.className = 'separador'; return li; }
+    if (it.seccion) { li.className = 'seccion'; li.textContent = it.seccion; return li; }
+    if (it.info) clases.push('info');
+    if (i === foco) clases.push('foco');
+
+    if (it.buscar) {
+      clases.push('buscar');
+      li.appendChild(span('icono', svg('buscar')));
+      var campo = span('campo');
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.id = 'buscar';
+      input.setAttribute('data-tipo', it.buscar);
+      input.placeholder = App.t()[busquedas[it.buscar].pista];
+      input.value = busquedas[it.buscar].texto;
+      input.setAttribute('autocomplete', 'off');
+      input.addEventListener('input', programarCierre); // el teclado de la TV puede no enviar keydown
+      campo.appendChild(input);
+      var pista = document.createElement('small');
+      pista.className = 'pista';
+      pista.textContent = App.t().pistaEspacio; // el teclado de la TV no tiene barra espaciadora
+      campo.appendChild(pista);
+      li.appendChild(campo);
+      li.className = clases.join(' ');
+      return li;
+    }
+
+    if (it.icono) li.appendChild(span('icono', svg(it.icono)));
+    var texto = span('texto');
+    texto.textContent = it.texto;
+    if (it.fuente) texto.className += ' muestra-' + it.fuente;
+    if (it.detalle) {
+      var det = document.createElement('small');
+      det.textContent = it.detalle;
+      if (it.activo) det.className = 'activo';
+      texto.appendChild(det);
+    }
+    li.appendChild(texto);
+    if (it.valor) {
+      var valor = span('valor');
+      valor.textContent = it.valor;
+      li.appendChild(valor);
+    }
+    if (it.contador) {
+      var cont = span('contador');
+      cont.textContent = it.contador;
+      li.appendChild(cont);
+    }
+    if (typeof it.interruptor === 'boolean') {
+      clases.push(it.interruptor ? 'encendido' : 'apagado');
+      li.appendChild(span('interruptor'));
+    }
+    if (it.color) {
+      var muestra = span('muestra-color');
+      muestra.style.backgroundColor = it.color;
+      li.insertBefore(muestra, li.firstChild);
+    }
+    if (it.marcado) { clases.push('marcado'); li.appendChild(span('check', svg('check'))); }
+    if (it.sub) { clases.push('con-sub'); li.appendChild(span('chev', svg('chev'))); }
+    if (it.activo) clases.push('activo');
+    if (it.peligro) clases.push('peligro');
+    li.className = clases.join(' ');
+    return li;
+  }
+
   function pintar() {
     construir();
+    pintarMarco();
     if (!enfocable(foco)) foco = primerEnfocable();
     lista.innerHTML = '';
-    items.forEach(function (it, i) {
-      var li = document.createElement('li');
-      var clases = [];
-      if (it.separador) { li.className = 'separador'; lista.appendChild(li); return; }
-      if (it.info) clases.push('info');
-      if (i === foco) clases.push('foco');
-
-      if (it.buscar) {
-        clases.push('buscar');
-        var input = document.createElement('input');
-        input.type = 'text';
-        input.id = 'buscar';
-        input.setAttribute('data-tipo', it.buscar);
-        input.placeholder = App.t()[busquedas[it.buscar].pista];
-        input.value = busquedas[it.buscar].texto;
-        input.setAttribute('autocomplete', 'off');
-        li.appendChild(input);
-      } else {
-        var texto = document.createElement('span');
-        texto.className = 'texto';
-        texto.textContent = it.texto;
-        if (it.fuente) texto.className += ' muestra-' + it.fuente;
-        if (it.detalle) {
-          var det = document.createElement('small');
-          det.textContent = it.detalle;
-          texto.appendChild(det);
-        }
-        li.appendChild(texto);
-        if (it.valor) {
-          var valor = document.createElement('span');
-          valor.className = 'valor';
-          valor.textContent = it.valor;
-          li.appendChild(valor);
-        }
-        if (it.sub) clases.push('con-sub');
-        if (it.marcado) clases.push('marcado');
-        if (it.peligro) clases.push('peligro');
-        if (typeof it.interruptor === 'boolean') clases.push(it.interruptor ? 'encendido' : 'apagado');
-      }
-      li.className = clases.join(' ');
-      lista.appendChild(li);
-    });
+    var frag = document.createDocumentFragment();
+    items.forEach(function (it, i) { frag.appendChild(pintarItem(it, i)); });
+    lista.appendChild(frag);
+    // Desplaza solo la lista (scrollIntoView podía mover la página entera y descuadrar el fondo).
     var el = lista.children[foco];
-    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+    if (el) {
+      // Si justo encima hay un título de sección, también se deja a la vista.
+      var tope = el.previousSibling && el.previousSibling.className === 'seccion' ? el.previousSibling : el;
+      var arriba = tope.offsetTop - lista.offsetTop - 8, abajo = el.offsetTop - lista.offsetTop + el.offsetHeight + 8;
+      if (arriba < lista.scrollTop) lista.scrollTop = Math.max(0, arriba);
+      else if (abajo > lista.scrollTop + lista.clientHeight) lista.scrollTop = abajo - lista.clientHeight;
+    }
   }
 
   function mover(paso) {
+    confirmarBorrado = false;
     var i = foco;
     for (var n = 0; n < items.length; n++) {
       i += paso;
@@ -330,17 +668,23 @@
     return primerEnfocable();
   }
 
-  function buscar(tipo, texto) {
+  // El teclado de la TV no tiene espacio: _ + . y - (o varios seguidos) cuentan como un espacio.
+  function normalizar(texto) {
+    return (texto || '').replace(/[_+.\-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function buscar(tipo, escrito) {
     var b = busquedas[tipo];
-    texto = (texto || '').trim();
-    b.texto = texto;
-    if (texto.length < 2) return;
+    escrito = (escrito || '').trim();
+    b.texto = escrito; // el campo sigue mostrando lo que se escribió
+    var consulta = normalizar(escrito);
+    if (consulta.length < 2) return;
     b.estado = 'buscando';
     b.resultados = [];
     foco = 0;
     pintar();
-    BUSCADORES[tipo](texto, function (err, resultados) {
-      if (b.texto !== texto) return; // llegó tarde: ya se buscó otra cosa
+    BUSCADORES[tipo](consulta, function (err, resultados) {
+      if (b.texto !== escrito) return; // llegó tarde: ya se buscó otra cosa
       b.resultados = resultados || [];
       b.estado = err ? 'error' : (b.resultados.length ? '' : 'vacio');
       if (abierto && nivel() === b.nivel) {
@@ -351,13 +695,13 @@
     });
   }
 
-  // ---------- Búsqueda de fotos para "Crear ambiente" ----------
+  // ---------- Búsqueda de fotos y videos para "Crear ambiente" ----------
   function buscarFotos() {
-    fotos.estado = 'buscando';
-    fotos.carpetas = [];
-    window.Fotos.buscarCarpetas(function (carpetas) {
-      fotos.estado = 'listo';
-      fotos.carpetas = carpetas;
+    medios.estado = 'buscando';
+    medios.carpetas = [];
+    window.Fotos.buscarMedios(function (carpetas) {
+      medios.estado = 'listo';
+      medios.carpetas = carpetas;
       if (abierto && nivel() === 'crear') { foco = primerEnfocable(); pintar(); }
     });
   }
@@ -371,8 +715,7 @@
       musicaUsb.carpetas = carpetas;
       if (abierto && nivel() === 'musica:usb') {
         construir();
-        foco = primerEnfocable();
-        for (var i = 0; i < items.length; i++) if (items[i].marcado) { foco = i; break; }
+        foco = indiceInicial();
         pintar();
       }
     });
@@ -381,18 +724,29 @@
   // ---------- Abrir, cerrar y navegar ----------
   function programarCierre() {
     clearTimeout(temporizadorCierre);
-    temporizadorCierre = setTimeout(cerrar, 30000);
+    temporizadorCierre = setTimeout(function () {
+      if (escribiendo()) { programarCierre(); return; } // no cierra mientras se escribe
+      cerrar();
+    }, 30000);
+  }
+
+  function escribiendo() {
+    var input = $('buscar');
+    return !!input && document.activeElement === input;
   }
 
   function abrir() {
     abierto = true;
     pila = ['raiz'];
+    claves = [null];
     foco = 0;
     pintar();
+    lista.scrollTop = 0;
     $('aviso').classList.remove('visible');
     menu.classList.add('abierto');
     menu.setAttribute('aria-hidden', 'false');
     document.body.classList.add('menu-abierto');
+    App.encuadrar('rapido');
     programarCierre();
   }
 
@@ -405,35 +759,49 @@
     menu.classList.remove('abierto');
     menu.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('menu-abierto');
+    App.encuadrar('rapido');
     clearTimeout(temporizadorCierre);
   }
 
-  function entrar(sub) {
+  function entrarEn(it) {
+    if (it.alEntrar) it.alEntrar();
+    entrar(it.sub, it.clave);
+  }
+
+  function entrar(sub, clave) {
+    confirmarBorrado = false;
     pila.push(sub);
+    claves.push(clave === undefined ? null : clave);
     foco = 0;
+    lista.scrollTop = 0;
     if (sub === 'crear') buscarFotos();
     if (sub === 'musica:usb') buscarMusicaUsb();
     // Empieza sobre la opción activa, si la hay.
     construir();
-    for (var i = 0; i < items.length; i++) if (items[i].marcado) { foco = i; break; }
+    foco = indiceInicial();
     pintar();
   }
 
   function atras() {
+    confirmarBorrado = false;
     if (pila.length === 1) { cerrar(); return; }
     var origen = pila.pop();
+    var claveOrigen = claves.pop();
     App.restaurarReloj(); // descarta una vista previa que no se confirmó con OK
     construir();
     foco = 0;
-    for (var i = 0; i < items.length; i++) if (items[i].sub === origen) foco = i;
+    lista.scrollTop = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].sub === origen && (claveOrigen === null || items[i].clave === claveOrigen)) foco = i;
+    }
     pintar();
   }
 
   function activar() {
     var it = items[foco];
     if (!it) return;
-    if (it.sub) { entrar(it.sub); return; }
-    if (it.buscar) { var input = $('buscar'); if (input) input.focus(); return; }
+    if (it.sub) { entrarEn(it); return; }
+    if (it.buscar) { var input = $('buscar'); if (input) input.focus({ preventScroll: true }); return; }
     if (it.accion) { it.accion(); pintar(); }
   }
 
@@ -448,6 +816,12 @@
       busquedas[input.getAttribute('data-tipo')].texto = input.value;
       input.blur();
       mover(k === TECLA.ABAJO ? 1 : -1);
+    } else if (k === TECLA.DER && input.value && input.selectionStart === input.value.length &&
+        input.selectionEnd === input.value.length && input.value.charAt(input.value.length - 1) !== ' ') {
+      // ▶ con el cursor al final agrega un espacio (el teclado de la TV no lo tiene).
+      input.value += ' ';
+      input.setSelectionRange(input.value.length, input.value.length);
+      programarCierre();
     } else {
       return; // deja escribir normalmente
     }
@@ -462,7 +836,7 @@
     switch (ev.keyCode) {
       case TECLA.ARRIBA: mover(-1); break;
       case TECLA.ABAJO: mover(1); break;
-      case TECLA.DER: if (items[foco] && items[foco].sub) entrar(items[foco].sub); break;
+      case TECLA.DER: if (items[foco] && items[foco].sub) entrarEn(items[foco]); break;
       case TECLA.OK: activar(); break;
       case TECLA.IZQ: case TECLA.RETURN: case TECLA.ESC: atras(); break;
       default: return;
@@ -475,6 +849,7 @@
     cerrar: cerrar,
     tecla: tecla,
     abierto: function () { return abierto; },
-    refrescar: function () { if (abierto) pintar(); }
+    // No repinta mientras se escribe: rehacer la lista destruiría el buscador y su teclado.
+    refrescar: function () { if (abierto && !escribiendo()) pintar(); }
   };
 })();

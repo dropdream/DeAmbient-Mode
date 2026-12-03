@@ -26,22 +26,33 @@ window.AMBIENTE = {
   brilloInactivo: 0.15,
 
   // Videos en bucle (carpeta videos/). Fuente: Pixabay, licencia de contenido de Pixabay.
+  // autor: usuario de Pixabay (se muestra como crédito al elegir el ambiente).
+  // grupo: sección del menú Ambientes ('paisajes', 'animados' o 'espacio').
   videos: [
-    { id: 'cascada',   archivo: 'videos/cascada.mp4',   es: 'Cascada en la selva',  en: 'Jungle waterfall' },
-    { id: 'niebla',    archivo: 'videos/niebla.mp4',    es: 'Cascada en la niebla', en: 'Misty waterfall' },
-    { id: 'islandia',  archivo: 'videos/islandia.mp4',  es: 'Islandia',             en: 'Iceland' },
-    { id: 'bosque',    archivo: 'videos/bosque.mp4',    es: 'Bosque nublado',       en: 'Cloudy forest' },
-    { id: 'arboles',   archivo: 'videos/arboles.mp4',   es: 'Árboles en la bruma',  en: 'Foggy trees' },
-    { id: 'atardecer', archivo: 'videos/atardecer.mp4', es: 'Atardecer zen',        en: 'Zen sunset' },
-    { id: 'galaxia',   archivo: 'videos/galaxia.mp4',   es: 'Galaxia',              en: 'Galaxy' },
-    { id: 'navidad',   archivo: 'videos/navidad.mp4',   es: 'Navidad',              en: 'Christmas' }
+    { id: 'cascada',    grupo: 'paisajes', archivo: 'videos/cascada.mp4',      autor: 'favorisxp',    es: 'Cascada en la selva',   en: 'Jungle waterfall' },
+    { id: 'niebla',     grupo: 'paisajes', archivo: 'videos/niebla.mp4',       autor: 'favorisxp',    es: 'Cascada en la niebla',  en: 'Misty waterfall' },
+    { id: 'islandia',   grupo: 'paisajes', archivo: 'videos/islandia.mp4',     autor: 'favorisxp',    es: 'Islandia',              en: 'Iceland' },
+    { id: 'bosque',     grupo: 'paisajes', archivo: 'videos/bosque.mp4',       autor: 'favorisxp',    es: 'Bosque nublado',        en: 'Cloudy forest' },
+    { id: 'arboles',    grupo: 'paisajes', archivo: 'videos/arboles.mp4',      autor: 'favorisxp',    es: 'Árboles en la bruma',   en: 'Foggy trees' },
+    { id: 'mar',        grupo: 'paisajes', archivo: 'videos/mar.mp4',          autor: 'mario_krimer', es: 'Mar en calma',          en: 'Calm sea' },
+    { id: 'nubes',      grupo: 'paisajes', archivo: 'videos/nubes.mp4',        autor: 'motionvision', es: 'Cielo con nubes',       en: 'Cloudy sky' },
+    { id: 'atardecer',  grupo: 'paisajes', archivo: 'videos/atardecer.mp4',    autor: 'favorisxp',    es: 'Atardecer zen',         en: 'Zen sunset' },
+    { id: 'galaxia',    grupo: 'espacio',  archivo: 'videos/galaxia.mp4',      autor: 'favorisxp',    es: 'Galaxia',               en: 'Galaxy' },
+    { id: 'polvo',      grupo: 'espacio',  archivo: 'videos/polvo.mp4',        autor: 'tommyvideo',   es: 'Polvo de estrellas',    en: 'Stardust' },
+    { id: 'hexagonos',  grupo: 'animados', archivo: 'videos/hexagonos.mp4',    autor: 'tommyvideo',   es: 'Bokeh hexagonal',       en: 'Hexagon bokeh' },
+    { id: 'bokeh',      grupo: 'animados', archivo: 'videos/bokeh.mp4',        autor: 'tommyvideo',   es: 'Luces bokeh',           en: 'Bokeh lights' },
+    { id: 'dorado',     grupo: 'animados', archivo: 'videos/dorado.mp4',       autor: 'tommyvideo',   es: 'Bokeh dorado',          en: 'Golden bokeh' },
+    { id: 'particulas', grupo: 'animados', archivo: 'videos/particulas.mp4',   autor: 'olenchic',     es: 'Ondas de partículas',   en: 'Particle waves' },
+    { id: 'fluido',     grupo: 'animados', archivo: 'videos/fluido.mp4',       autor: 'amit_artios',  es: 'Fluido de color',       en: 'Colour flow' },
+    { id: 'navidad',    grupo: 'animados', archivo: 'videos/navidad.mp4',      autor: 'favorisxp',    es: 'Navidad',               en: 'Christmas' }
   ],
 
   // Galerías sin API key (js/galerias.js). fuente: 'nga', 'cleveland' o 'nasa'.
   //   nga:       coleccion de data/nga.js (paisajes, impresionismo, marinas, naturalezas, ciudades);
   //              se regenera con tools/build-galleries.js
   //   cleveland: tipo ('Painting', 'Print'…), consulta, destacadas
-  //   nasa:      consulta, paginas (de 100 resultados, se elige una al azar)
+  //   nasa:      consulta, paginas (de 100 resultados, se elige una al azar), filtro (regex que debe
+  //              aparecer en título, palabras clave o descripción; descarta fotos fuera de tema)
   galerias: [
     { id: 'nga-paisajes',      grupo: 'arte',    fuente: 'nga', coleccion: 'paisajes',
       es: 'Paisajes',                    en: 'Landscapes' },
@@ -57,11 +68,11 @@ window.AMBIENTE = {
       es: 'Grabados de Hokusai',         en: 'Hokusai woodblock prints' },
     { id: 'cma-destacadas',    grupo: 'arte',    fuente: 'cleveland', tipo: 'Painting', destacadas: true,
       es: 'Pinturas destacadas',         en: 'Highlighted paintings' },
-    { id: 'nasa-nebulosas',    grupo: 'espacio', fuente: 'nasa', consulta: 'nebula', paginas: 3,
+    { id: 'nasa-nebulosas',    grupo: 'espacio', fuente: 'nasa', consulta: 'nebula', filtro: 'nebula', paginas: 3,
       es: 'Nebulosas',                   en: 'Nebulae' },
-    { id: 'nasa-galaxias',     grupo: 'espacio', fuente: 'nasa', consulta: 'hubble galaxy', paginas: 6,
+    { id: 'nasa-galaxias',     grupo: 'espacio', fuente: 'nasa', consulta: 'hubble galaxy', filtro: 'galax', paginas: 6,
       es: 'Galaxias',                    en: 'Galaxies' },
-    { id: 'nasa-tierra',       grupo: 'espacio', fuente: 'nasa', consulta: 'earth observation', paginas: 20,
+    { id: 'nasa-tierra',       grupo: 'espacio', fuente: 'nasa', consulta: 'earth observation', filtro: 'earth|island|ocean|river|coast|lake|desert|mountain|volcano|glacier|aurora|cloud|storm|city lights', paginas: 20,
       es: 'La Tierra desde el espacio',  en: 'Earth from space' }
   ],
   segundosPorObra: 90,
@@ -100,7 +111,7 @@ window.AMBIENTE = {
   fotos: [
     // 'photos/playa.jpg',
   ],
-  segundosPorFoto: 60,
+  segundosPorFoto: 60,   // fotos propias y cuadros (un video dura lo que dure)
 
   // Solo para desarrollo: URL donde la app envía un informe técnico al arrancar
   // (ver tools/log-server.js). Déjalo vacío para desactivarlo.
