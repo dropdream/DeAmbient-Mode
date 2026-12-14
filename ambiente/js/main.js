@@ -61,17 +61,25 @@
     minutos: [0, 5, 10, 15, 30, 60],   // 0 = sin atenuar por inactividad
     nivelInactivo: NIVELES_INACTIVO     // 0 = pantalla negra
   };
+  // Los valores de settings.js se ajustan a la opción más cercana del menú (así siempre hay ✓).
+  function masCercano(lista, v) {
+    var mejor = lista[0];
+    lista.forEach(function (op) { if (Math.abs(op - v) < Math.abs(mejor - v)) mejor = op; });
+    return mejor;
+  }
   function atenuacionPorDefecto() {
-    var pct = function (v, def) { return typeof v === 'number' && isFinite(v) ? Math.round(Math.max(0, Math.min(1, v)) * 100) : def; };
-    var hora = function (v) { return Math.round((((v % 24) + 24) % 24) * 2) / 2; };
-    var hay = typeof S.nocheDesde === 'number' && typeof S.nocheHasta === 'number';
+    var num = function (v) { return typeof v === 'number' && isFinite(v); };
+    var O = OPCIONES_ATENUACION;
+    var hora = function (v) { return masCercano(HORAS, ((v % 24) + 24) % 24); };
+    var hay = num(S.nocheDesde) && num(S.nocheHasta);
     return {
       noche: hay,
       desde: hay ? hora(S.nocheDesde) : 23,
       hasta: hay ? hora(S.nocheHasta) : 7,
-      nivelNoche: pct(S.brilloNoche, 35),
-      minutos: typeof S.minutosInactividad === 'number' && S.minutosInactividad > 0 ? Math.round(S.minutosInactividad) : 0,
-      nivelInactivo: pct(S.brilloInactivo, 15)
+      // 0 o sin definir = 35 %, como antes (`S.brilloNoche || 0.35`)
+      nivelNoche: masCercano(O.nivelNoche, S.brilloNoche > 0 && num(S.brilloNoche) ? S.brilloNoche * 100 : 35),
+      minutos: num(S.minutosInactividad) && S.minutosInactividad > 0 ? masCercano(O.minutos.slice(1), S.minutosInactividad) : 0,
+      nivelInactivo: masCercano(O.nivelInactivo, num(S.brilloInactivo) ? S.brilloInactivo * 100 : 15)
     };
   }
   function leerAtenuacion() {
