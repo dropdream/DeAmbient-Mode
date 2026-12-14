@@ -55,7 +55,7 @@ DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the scr
   - Internet radio: 12 built-in stations (SomaFM, Radio Paradise, Radio Swiss Jazz/Classic, lo-fi…) plus a worldwide station search powered by [Radio Browser](https://www.radio-browser.info).
   - Your MP3s: play any folder from a USB drive (MP3, M4A, AAC, OGG, WAV, FLAC).
   - The last choice resumes when the app opens.
-- **Brightness**: adjust with ▲/▼, automatic night dimming (23:00–07:00) and dimming after 10 minutes without using the remote.
+- **Brightness**: adjust with ▲/▼, automatic night dimming (23:00–07:00 by default) and dimming after 10 minutes without using the remote. Both are configurable from the menu (**Dimming**: hours, level, delay and level when idle; 0 % = black screen).
 - **Burn-in care**: the clock shifts a few pixels every minute.
 - **English and Spanish** interface.
 
@@ -166,7 +166,7 @@ DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la
   - Radio por internet: 12 radios incluidas (SomaFM, Radio Paradise, Radio Swiss Jazz/Classic, lo-fi…) y un buscador de radios de todo el mundo con [Radio Browser](https://www.radio-browser.info).
   - Tus MP3: reproduce cualquier carpeta de una memoria USB (MP3, M4A, AAC, OGG, WAV, FLAC).
   - La última elección vuelve a sonar al abrir la app.
-- **Brillo**: se ajusta con ▲/▼, se atenúa solo de noche (23:00–07:00) y tras 10 minutos sin usar el control.
+- **Brillo**: se ajusta con ▲/▼, se atenúa solo de noche (23:00–07:00 por defecto) y tras 10 minutos sin usar el control. Ambos se configuran desde el menú (**Atenuación**: horario, nivel, tiempo y nivel sin uso; 0 % = pantalla negra).
 - **Cuidado de la pantalla**: el reloj se desplaza unos píxeles cada minuto.
 - Interfaz en **español e inglés**.
 
