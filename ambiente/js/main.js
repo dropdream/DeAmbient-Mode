@@ -669,6 +669,7 @@
   // ---------- Videos ----------
   var video = $('video');
   function reproducirVideo(src, enBucle) {
+    vig.ignorarHasta = Date.now() + 2000; // el cambio de video dispara pause/waiting propios
     video.classList.remove('listo');
     video.loop = enBucle !== false;
     if (video.getAttribute('src') !== src) video.setAttribute('src', src);
@@ -728,6 +729,7 @@
   function soltarVideo() {
     // Pausar no basta: libera el decodificador para que no compita con las fotos en TV lentas.
     if (!video.getAttribute('src')) return;
+    vig.ignorarHasta = Date.now() + 2000;
     video.pause();
     video.removeAttribute('src');
     video.load();
@@ -739,6 +741,87 @@
   function reproducir(medio) {
     var p = medio.play();
     if (p && p.catch) p.catch(function () { /* se reintenta en 'canplay' */ });
+  }
+
+  // ---------- Video y música a la vez ----------
+  // Algunas TV (p. ej. The Frame 43" de 2020) dan el decodificador a un solo elemento multimedia:
+  // al empezar la radio o la música del USB, el video de fondo se congela. Si ocurre, se reintenta
+  // una vez y, si el video sigue sin avanzar, se muestra la aurora (sin guardarla) mientras suene
+  // la música; al parar la música vuelve el video elegido.
+  var vig = { espera: null, t0: 0, reintentado: false, ignorarHasta: 0 };
+  var cedido = null; // id del video que se cambió por la aurora por culpa de la música
+
+  function musicaSonando() {
+    var M = window.Musica;
+    return !!(M && M.actual() && !M.pausada());
+  }
+
+  // Informe al log-server (tools/log-server.js), solo si settings.diagnostico tiene una URL.
+  function registrar(que, extra) {
+    if (!S.diagnostico) return;
+    try {
+      var M = window.Musica, m = M ? M.estado() : null;
+      var linea = new Date().toISOString().slice(11, 23) + ' [video] ' + que + (extra ? ' ' + extra : '') +
+        ' | escena=' + escenaActiva.id + ' paused=' + video.paused + ' readyState=' + video.readyState +
+        ' network=' + video.networkState + ' t=' + video.currentTime.toFixed(2) +
+        ' src=' + (video.getAttribute('src') || '').slice(-40) +
+        ' | musica=' + (m ? JSON.stringify({ tipo: m.tipo, pausadaApp: m.pausadaApp, pausado: m.pausado,
+          listo: m.listo, t: Number(m.tiempo).toFixed(2), error: m.error }) : 'sin musica');
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', S.diagnostico);
+      xhr.setRequestHeader('Content-Type', 'text/plain');
+      xhr.send(linea);
+    } catch (e) { /* el diagnóstico nunca debe romper la app */ }
+  }
+
+  function cederAAurora() {
+    registrar('cede a la aurora');
+    vig.reintentado = false;
+    cedido = escenaActiva.id;
+    aviso(T().sinDecodificador, 7000);
+    estado.escena = 'aurora'; // sin guardar: al reabrir se vuelve a intentar con el video elegido
+    aplicarEscena();
+  }
+
+  function comprobarVideo() {
+    vig.espera = null;
+    if (escenaActiva.tipo !== 'video' || !musicaSonando()) { registrar('vigilancia cancelada'); return; }
+    if (!video.paused && Math.abs(video.currentTime - vig.t0) > 0.2) {
+      vig.reintentado = false;
+      registrar('video avanza: sin problema');
+      return;
+    }
+    cederAAurora();
+  }
+
+  // motivo: 'musica' (empezó a sonar), 'escena' (se eligió el video con música sonando) o el evento
+  // del video (pause, waiting, stalled). Una sola vigilancia a la vez; un solo reintento de play().
+  function vigilarVideo(motivo) {
+    if (escenaActiva.tipo !== 'video' || !musicaSonando() || vig.espera) return;
+    vig.t0 = video.currentTime;
+    registrar('vigila (' + motivo + ')');
+    if (video.paused && !vig.reintentado) {
+      vig.reintentado = true;
+      registrar('reintenta play()');
+      reproducir(video);
+    }
+    // Un video que aún no arrancó (archivo en línea, TV recién abierta) tiene más margen.
+    vig.espera = setTimeout(comprobarVideo, video.classList.contains('listo') ? 5000 : 12000);
+  }
+
+  ['pause', 'waiting', 'stalled'].forEach(function (nombre) {
+    video.addEventListener(nombre, function () {
+      registrar('evento ' + nombre);
+      // Las pausas propias (cambio de ambiente, video nuevo) no cuentan.
+      if (Date.now() < vig.ignorarHasta) return;
+      vigilarVideo(nombre);
+    });
+  });
+  if (S.diagnostico) {
+    ['suspend', 'playing', 'error', 'emptied'].forEach(function (nombre) {
+      video.addEventListener(nombre, function () { registrar('evento ' + nombre); });
+    });
+    setInterval(function () { if (escenaActiva.tipo === 'video') registrar('pulso'); }, 5000);
   }
 
   // ---------- Aplicar ambiente ----------
@@ -777,6 +860,9 @@
 
     clearTimeout(temporizadorFotos);
     clearTimeout(avisoCarga);
+    clearTimeout(vig.espera);
+    vig.espera = null;
+    vig.reintentado = false;
     if (videoEnPresentacion) { videoEnPresentacion = false; document.body.classList.remove('presentacion-video'); }
     if (window.Cuadros) {
       if (escenaActiva.tipo === 'cuadros') window.Cuadros.iniciar(escenaActiva, S.segundosPorFoto || 60);
@@ -808,6 +894,7 @@
       reproducirVideo(window.Videos.fuente(escenaActiva.id));
       window.Videos.descargarTodo(escenaActiva.id); // el que se ve, primero
       if (escenaActiva.autor) mostrarCredito({ titulo: escenaActiva.nombre, autor: escenaActiva.autor, fuente: 'Pixabay' }, 15000);
+      vigilarVideo('escena'); // con música ya sonando (también al abrir la app con una radio guardada)
     } else {
       soltarVideo();
     }
@@ -875,6 +962,7 @@
     escenas: escenas,
     escena: function () { return estado.escena; },
     setEscena: function (id) {
+      cedido = null; // eligió a mano: ya no se vuelve solo al video cedido
       estado.escena = id;
       guardar('escena', id);
       aplicarEscena();
@@ -951,6 +1039,7 @@
     cajaReloj: function () { return document.body.classList.contains('oculto') ? null : cajaReloj; },
     reservaClima: function () { return document.body.classList.contains('oculto') ? { arriba: 0, abajo: 0, izq: 0, der: 0 } : reservaClima(); },
     borrarAmbiente: function (id) {
+      if (cedido === id) cedido = null;
       estado.misAmbientes = estado.misAmbientes.filter(function (a) { return a.id !== id; });
       guardar('misAmbientes', estado.misAmbientes);
       if (estado.escena === id) { estado.escena = S.escenaInicial || 'aurora'; guardar('escena', estado.escena); }
@@ -963,7 +1052,23 @@
       $('clima-desc').textContent = u.nombre;
       actualizarClima();
     },
-    aviso: aviso
+    aviso: aviso,
+    // musica.js avisa: 'suena' (empezó a sonar), 'pausa' o 'detenida'.
+    musicaCambio: function (ev) {
+      registrar('musica ' + ev);
+      if (ev === 'suena') { vigilarVideo('musica'); return; }
+      clearTimeout(vig.espera);
+      vig.espera = null;
+      vig.reintentado = false;
+      // Se acabó la música: vuelve el video que se había cambiado por la aurora.
+      if (cedido && estado.escena === 'aurora' && !musicaSonando()) {
+        var id = cedido;
+        cedido = null;
+        registrar('vuelve al video ' + id);
+        estado.escena = id;
+        aplicarEscena();
+      }
+    }
   };
 
   // ---------- Control remoto ----------

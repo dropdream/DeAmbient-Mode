@@ -76,6 +76,7 @@
     clearTimeout(vigilante);
     reintentos = 0;
     pintar();
+    if (App.musicaCambio) App.musicaCambio('suena');
   });
   audio.addEventListener('waiting', vigilar);
   audio.addEventListener('stalled', vigilar);
@@ -119,6 +120,7 @@
     audio.load();
     if (conservar !== true) guardar(null);
     pintar();
+    if (App.musicaCambio) App.musicaCambio('detenida');
   }
 
   function pausar() {
@@ -128,6 +130,7 @@
     clearTimeout(vigilante);
     audio.pause();
     pintar();
+    if (App.musicaCambio) App.musicaCambio('pausa');
     App.aviso('❚❚ ' + App.t().pausada);
   }
 
@@ -245,7 +248,7 @@
     pintar: pintar,
     // Diagnóstico: estado del reproductor.
     estado: function () {
-      return { pausado: audio.paused, listo: audio.readyState, tiempo: audio.currentTime,
+      return { tipo: fuente && fuente.tipo, pausadaApp: pausada, pausado: audio.paused, listo: audio.readyState, tiempo: audio.currentTime,
         error: audio.error && audio.error.code, src: audio.currentSrc };
     }
   };

@@ -110,6 +110,7 @@ window.TEXTOS = {
     cargandoGaleria: 'Cargando galería…',
     sinGaleria: 'No se pudo cargar la galería (sin conexión). Se reintentará.',
     sinVideo: 'No se encontró el video de este ambiente',
+    sinDecodificador: 'Esta TV no puede reproducir el video y la música a la vez: se muestra la aurora mientras suene la música',
     descargandoVideo: function (p) { return 'Descargando a la TV… ' + p + ' %'; },
     videoEnLinea: 'En línea (se descargará a la TV)',
     // Atenuación
@@ -238,6 +239,7 @@ window.TEXTOS = {
     cargandoGaleria: 'Loading gallery…',
     sinGaleria: 'Could not load the gallery (no connection). Retrying.',
     sinVideo: 'The video for this ambience was not found',
+    sinDecodificador: 'This TV cannot play the video and the music at the same time: showing the aurora while music plays',
     descargandoVideo: function (p) { return 'Downloading to the TV… ' + p + '%'; },
     videoEnLinea: 'Streaming (will be saved to the TV)',
     // Dimming

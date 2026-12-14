@@ -4,8 +4,12 @@
 # Usage / Uso:
 #   powershell -ExecutionPolicy Bypass -File tools\deploy.ps1 -TvIp 192.168.1.50
 #   (or save the IP in tools\.tv-ip  /  o guarda la IP en tools\.tv-ip)
+#
+# Optional diagnostics / Diagnóstico opcional (no modifica el repositorio, solo el paquete):
+#   -LogUrl http://192.168.1.10:5181   (the PC running: node tools\log-server.js)
 param(
   [string]$TvIp = '',
+  [string]$LogUrl = '',                             # sets settings.diagnostico in the package only / activa settings.diagnostico solo en el paquete
   [string]$SecurityProfile = 'ambiente',            # Tizen security profile (certificate) / perfil de seguridad
   [string]$TizenHome = 'C:\tizen-studio'
 )
@@ -36,6 +40,16 @@ Copy-Item -Recurse (Join-Path $raiz 'ambiente') $build
 $videosBuild = Join-Path $build 'videos'
 if (Test-Path $videosBuild) { Remove-Item -Recurse -Force $videosBuild }
 Get-ChildItem $build -Recurse -Include *.download, *.tmp.mp4, README.md | Remove-Item -Force
+
+if ($LogUrl) {
+  if ($LogUrl -notmatch '^https?://[^\s''"\$]+$') { throw "Invalid -LogUrl (expected http://<pc-ip>:5181) / -LogUrl invalida (se espera http://<ip-pc>:5181)" }
+  $settings = Join-Path $build 'js\settings.js'
+  $texto = [System.IO.File]::ReadAllText($settings)
+  $nuevo = $texto -replace "diagnostico: ''", "diagnostico: '$LogUrl'"
+  if ($nuevo -eq $texto) { throw 'settings.js has no diagnostico: '''' line / settings.js no tiene la linea diagnostico: ''''' }
+  [System.IO.File]::WriteAllText($settings, $nuevo, (New-Object System.Text.UTF8Encoding($false)))
+  Write-Host "Diagnostics on: the app will report to $LogUrl / Diagnostico activado: la app informara a $LogUrl"
+}
 
 $salida = & $tz package -t wgt -s $SecurityProfile -- $build
 $wgt = (Get-ChildItem $build -Filter *.wgt | Select-Object -First 1).FullName
