@@ -1,0 +1,9 @@
+html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: sans-serif; }
+
+/* Mismo <video> fijo que DeAmbient (ver ambiente/css/style.css): se muestra al recibir 'playing' (clase .listo). Corre siempre, en todas las escenas. */
+#video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; background: #05060a; opacity: 0; }
+#video.listo { opacity: 1; }
+
+#hud { position: absolute; left: 24px; top: 24px; z-index: 50; min-width: 700px; padding: 14px 20px; border-radius: 10px;
+  background: rgba(0, 0, 0, 0.78); color: #fff; font: 24px/1.35 monospace; white-space: pre; transform: translateZ(0); }
+#hud.oculto { display: none; }

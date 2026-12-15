@@ -24,3 +24,7 @@ Thumbs.db
 node_modules/
 .vscode/
 .idea/
+
+# Audio spike: Pixabay clip is generated, not redistributed / El recorte de Pixabay se genera, no se redistribuye
+tools/prueba-audio/assets/clip-pixabay.mp4
+tools/prueba-audio/assets/clip-pc.webm

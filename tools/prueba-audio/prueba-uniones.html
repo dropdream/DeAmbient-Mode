@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Prueba uniones</title></head>
+<body style="font:14px monospace">
+<!-- Solo PC. Comprueba objetivamente las UNIONES entre trozos: decodifica el MP3 largo entero (referencia) y por trozos con el Troceador
+     (solape + trim), y compara muestra a muestra. Se abre en el navegador: http://127.0.0.1:5192/prueba-uniones.html  (resultado en window.RESULTADO) -->
+<pre id="salida">calculando...</pre>
+<script src="js/config.js"></script>
+<script src="js/troceador.js"></script>
+<script>
+(function () {
+  var salida = document.getElementById('salida');
+  function pedir(url, cb) {
+    fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { cb(null, b); }, function (e) { cb(String(e)); });
+  }
+  function decodificar(ctx, buf, cb) {
+    ctx.decodeAudioData(buf, function (b) { cb(null, b); }, function (e) { cb('decode: ' + (e && e.message)); });
+  }
+  function ejecutar(solape, cb) {
+    S.solape = { mp3: solape, aac: solape };
+    pedir(S.largo.url, function (err, datos) {
+      if (err) { cb({ error: err }); return; }
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var bytes = new Uint8Array(datos);
+      decodificar(ctx, datos.slice(0), function (e1, ref) {
+        if (e1) { cb({ error: e1 }); return; }
+        var t = Troceador.crear('mp3'), trozos = [], i, tr;
+        for (i = 0; i < bytes.length; i += 16384) { t.empujar(bytes.subarray(i, Math.min(i + 16384, bytes.length))); while ((tr = t.sacar(S.trozoSeg))) trozos.push(tr); }
+        t.terminar(); while ((tr = t.sacar(0, true))) trozos.push(tr);
+        var salidas = [], pend = trozos.length, fallos = 0;
+        trozos.forEach(function (tr, k) {
+          var meta = { trim: tr.trim, esperado: tr.esperado };
+          decodificar(ctx, tr.bytes.buffer, function (e2, b) {
+            if (e2) fallos++; else salidas[k] = { b: b, trim: meta.trim };
+            if (--pend === 0) comparar();
+          });
+        });
+        function comparar() {
+          var rate = ref.sampleRate, canales = ref.numberOfChannels, partes = [], total = 0, k, c;
+          for (k = 0; k < salidas.length; k++) {
+            if (!salidas[k]) continue;
+            var ini = Math.round(salidas[k].trim * rate), n = salidas[k].b.length - ini;
+            partes.push({ ini: ini, n: n, b: salidas[k].b, desde: total }); total += n;
+          }
+          var concat = [];
+          for (c = 0; c < canales; c++) {
+            var arr = new Float32Array(total);
+            partes.forEach(function (p) { arr.set(p.b.getChannelData(c).subarray(p.ini, p.ini + p.n), p.desde); });
+            concat.push(arr);
+          }
+          var r0 = ref.getChannelData(0), x0 = concat[0], mejor = 0, mejorErr = 1e9, lag;
+          // desfase global (el decodificador de referencia puede recortar el retardo del codificador si hay cabecera LAME)
+          var base = 0, eMax = -1, bl, q;      // se alinea en el segundo mas fuerte (al principio la pieza es casi silencio)
+          for (bl = 48000; bl + 48000 < r0.length; bl += 48000) { var en = 0; for (q = bl; q < bl + 48000; q += 8) en += r0[q] * r0[q]; if (en > eMax) { eMax = en; base = bl; } }
+          for (lag = -6000; lag <= 6000; lag++) {
+            var e = 0, j;
+            for (j = base; j < base + 4000; j++) { var d = (x0[j + lag] || 0) - r0[j]; e += d * d; }
+            if (e < mejorErr) { mejorErr = e; mejor = lag; }
+          }
+          // Por cada union: desfase local (±300 muestras) respecto a la referencia, error relativo en 2000 muestras tras la union y
+          // "salto" = |x[n]-x[n-1]| en la union entre la derivada media de las ±64 muestras vecinas (≈1 si no hay clic).
+          var refEn = 0, k2; for (k2 = 0; k2 < r0.length; k2 += 4) refEn += r0[k2] * r0[k2];
+          var refRms = Math.sqrt(refEn / (r0.length / 4)), lags = [], rel = [], saltos = [], saltosRef = [];
+          partes.forEach(function (p, idx) {
+            if (idx < 2) return;
+            var a0 = p.desde + 200, mejorL = 0, mejorE = 1e18, l, m;
+            for (l = -300; l <= 300; l++) {
+              var ee = 0;
+              for (m = 0; m < 2000; m++) { var g = a0 + m - mejor + l; if (g < 0 || g >= r0.length) { ee = 1e18; break; } var dd = x0[a0 + m] - r0[g]; ee += dd * dd; }
+              if (ee < mejorE) { mejorE = ee; mejorL = l; }
+            }
+            lags.push(mejorL); rel.push(Math.sqrt(mejorE / 2000) / refRms);
+            var der = 0, n = 0, t2;
+            for (t2 = -64; t2 < 64; t2++) { if (t2 === 0) continue; der += Math.abs(x0[p.desde + t2] - x0[p.desde + t2 - 1]); n++; }
+            saltos.push(Math.abs(x0[p.desde] - x0[p.desde - 1]) / (der / n + 1e-9));
+            // mismo calculo en la referencia (decodificada entera, sin uniones) en la posicion equivalente: es el "ruido de fondo" de la metrica
+            var pr = p.desde - mejor, der2 = 0, t3;
+            if (pr > 70 && pr + 70 < r0.length) {
+              for (t3 = -64; t3 < 64; t3++) { if (t3 === 0) continue; der2 += Math.abs(r0[pr + t3] - r0[pr + t3 - 1]); }
+              saltosRef.push(Math.abs(r0[pr] - r0[pr - 1]) / (der2 / 126 + 1e-9));
+            }
+          });
+          function ord(a) { return a.slice().sort(function (u, v) { return u - v; }); }
+          function pct(a, q) { var o = ord(a); return o[Math.min(o.length - 1, Math.floor(q * o.length))]; }
+          var lagsOrd = ord(lags);
+          cb({
+            solape: solape, trozos: trozos.length, fallos: fallos, rate: rate, dur_ref_s: ref.duration, dur_concat_s: total / rate, desfase_global: mejor,
+            uniones: lags.length, lag_local_min: lagsOrd[0], lag_local_max: lagsOrd[lagsOrd.length - 1], lag_local_mediana: pct(lags, 0.5),
+            error_rel_mediana: pct(rel, 0.5), error_rel_p95: pct(rel, 0.95), error_rel_max: pct(rel, 1),
+            salto_mediana: pct(saltos, 0.5), salto_p95: pct(saltos, 0.95), salto_max: pct(saltos, 1),
+            salto_ref_mediana: pct(saltosRef, 0.5), salto_ref_p95: pct(saltosRef, 0.95), salto_ref_max: pct(saltosRef, 1)
+          });
+        }
+      });
+    });
+  }
+  window.RESULTADO = null;
+  ejecutar(Number((location.search.match(/solape=(\d+)/) || [0, 3])[1]), function (r) { window.RESULTADO = r; salida.textContent = JSON.stringify(r, null, 1); });
+})();
+</script>
+</body>
+</html>
