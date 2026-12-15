@@ -1,6 +1,6 @@
-# Prueba · Audio (spike): radio y MP3 por Web Audio con video de fondo
+# Prueba Audio (spike): radio y MP3 por Web Audio con video de fondo
 
-App aparte (id `AmbAudio001.PruebaAudio`, nombre "Prueba · Audio", icono violeta con barras naranjas). **No reemplaza** a DeAmbient (`AmbFrame01`) ni a la prueba de fondos (`AmbFond001`).
+App aparte (id `AmbAudio01.PruebaAudio`, nombre "Prueba Audio", icono violeta con barras naranjas). **No reemplaza** a DeAmbient (`AmbFrame01`) ni a la prueba de fondos (`AmbFond001`).
 Pregunta que responde: en la TV 43" (Tizen 5.5, Chromium 69) el `<audio>` y el `<video>` se quitan el turno; **¿se puede reproducir la música por Web Audio mientras el video de fondo sigue a 60 fps?**
 
 Fondo: recorte real del video `navidad` del catálogo (H.264 High 1080p60, `ffmpeg -c copy`), en bucle, `<video muted>`, **siempre corriendo** y sin que la app intervenga (no hay reintentos ni pausas propias).

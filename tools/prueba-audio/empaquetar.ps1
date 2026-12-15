@@ -1,7 +1,7 @@
 # Packages the "audio over Web Audio" spike into a .wgt and, only with -Instalar, installs it on the TV.
 # Empaqueta el spike de audio por Web Audio en un .wgt y, solo con -Instalar, lo instala en la TV.
-# It is a separate app (package AmbAudio001): it does NOT replace DeAmbient (AmbFrame01) nor the backgrounds spike (AmbFond001).
-# Es otra app (paquete AmbAudio001): NO reemplaza a DeAmbient (AmbFrame01) ni a la prueba de fondos (AmbFond001).
+# It is a separate app (package AmbAudio01): it does NOT replace DeAmbient (AmbFrame01) nor the backgrounds spike (AmbFond001).
+# Es otra app (paquete AmbAudio01): NO reemplaza a DeAmbient (AmbFrame01) ni a la prueba de fondos (AmbFond001).
 #
 # Usage / Uso:
 #   powershell -ExecutionPolicy Bypass -File tools\prueba-audio\empaquetar.ps1                         (solo empaqueta)
@@ -24,7 +24,7 @@ $tools = Split-Path -Parent $PSScriptRoot
 $tz  = Join-Path $TizenHome 'tools\ide\bin\tizen.bat'
 $sdb = Join-Path $TizenHome 'tools\sdb.exe'
 $build = Join-Path $origen 'build'
-$idApp = 'AmbAudio001.PruebaAudio'
+$idApp = 'AmbAudio01.PruebaAudio'
 
 # El recorte real de Pixabay no se versiona (licencia): se genera con ffmpeg -c copy desde el catalogo de DeAmbient.
 if (-not (Test-Path (Join-Path $origen 'assets\clip-pixabay.mp4'))) {
@@ -57,7 +57,7 @@ if ($Duracion -gt 0) {
 $salida = & $tz package -t wgt -s $SecurityProfile -- $build
 $wgt = (Get-ChildItem $build -Filter *.wgt | Select-Object -First 1).FullName
 if ($wgt) {
-  # El nombre visible de la app ("Prueba · Audio") tiene espacios y un caracter no ASCII: el .wgt se renombra sin ellos.
+  # El nombre visible de la app ("Prueba Audio") tiene un espacio: el .wgt se renombra sin él.
   Rename-Item -LiteralPath $wgt -NewName 'PruebaAudio.wgt'
   $wgt = Join-Path $build 'PruebaAudio.wgt'
 }
