@@ -69,7 +69,8 @@
     atenuacion: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
     luna: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
     brillo: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
-    inactivo: '<path d="M6 3h12M6 21h12M7 3v3.5L12 12l-5 5.5V21M17 3v3.5L12 12l5 5.5V21"/>'
+    inactivo: '<path d="M6 3h12M6 21h12M7 3v3.5L12 12l-5 5.5V21M17 3v3.5L12 12l5 5.5V21"/>',
+    descarga: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 20h16"/>'
   };
 
   function svg(nombre) {
@@ -179,7 +180,7 @@
         if (e.galeria) detalle = window.Galerias ? window.Galerias.nombreFuente(e.galeria.fuente) : e.galeria.fuente;
         if (e.tipo === 'video' && window.Videos) {
           var ev = window.Videos.estado(e.id);
-          if (ev) detalle = ev.descargando !== undefined ? t.descargandoVideo(ev.descargando) : t.videoEnLinea;
+          if (ev) detalle = ev.descargando !== undefined ? t.descargandoVideo(ev.descargando) : ev.soloEnLinea ? t.videoSoloEnLinea : t.videoEnLinea;
         }
         items.push({
           texto: e.nombre,
@@ -223,6 +224,11 @@
           sub: 'ambientes:' + g
         });
       });
+      // Guardar los videos en la TV o verlos siempre en línea (para TVs con poco espacio). Va aquí y
+      // no en la raíz para que el menú principal siga cabiendo en pantalla sin desplazarse.
+      items.push({ seccion: t.seccionVideos });
+      items.push({ texto: t.guardarVideos, icono: 'descarga', detalle: t.detalleGuardarVideos, interruptor: App.guardarVideos(),
+        accion: function () { App.setGuardarVideos(!App.guardarVideos()); } });
       return t.ambientes;
     },
 

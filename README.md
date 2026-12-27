@@ -34,7 +34,7 @@ DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the scr
 ### Features
 
 - **Ambiences**: 16 looping videos (nature: jungle waterfall, misty waterfall, Iceland, cloudy forest, foggy trees, calm sea, cloudy sky, zen sunset, galaxy, stardust; motion backgrounds: hexagon bokeh, bokeh lights, golden bokeh, particle waves, colour flow; and Christmas), each credited on screen, an animated *Aurora* background and a *Minimal* black screen.
-  The videos are not inside the app: the TV downloads them the first time it's online (meanwhile they play streaming), so the package is under 1 MB and fits older TVs. The list of ambiences is updated from this repository, so new ones appear without reinstalling.
+  The videos are not inside the app: the TV downloads them the first time it's online (meanwhile they play streaming), so the package is under 1 MB and fits older TVs. On a TV short of space, turn off **Ambiences → Save videos to the TV** in the menu: they always stream and the saved copies are deleted (about 170 MB). The list of ambiences is updated from this repository, so new ones appear without reinstalling.
 - **Art and space galleries** (no API key, public domain), shown whole over a blurred backdrop, with title, artist, date and source on screen:
   - [National Gallery of Art](https://www.nga.gov/open-access-images.html) (Washington): Landscapes, Impressionism, Sea and rivers, Still lifes and flowers, Cities and architecture.
   - [Cleveland Museum of Art](https://www.clevelandart.org/open-access): Hokusai woodblock prints, Highlighted paintings.
@@ -145,7 +145,7 @@ DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la
 ### Funciones
 
 - **Ambientes**: 16 videos en bucle (naturaleza: cascada en la selva, cascada en la niebla, Islandia, bosque nublado, árboles en la bruma, mar en calma, cielo con nubes, atardecer zen, galaxia, polvo de estrellas; fondos en movimiento: bokeh hexagonal, luces bokeh, bokeh dorado, ondas de partículas, fluido de color; y Navidad), cada uno con su crédito en pantalla, un fondo animado *Aurora* y una pantalla negra *Minimal*.
-  Los videos no vienen dentro de la app: la TV los descarga la primera vez que tiene internet (mientras tanto se ven en línea), así el paquete pesa menos de 1 MB y entra en TV antiguas. La lista de ambientes se actualiza desde este repositorio: los nuevos aparecen sin reinstalar.
+  Los videos no vienen dentro de la app: la TV los descarga la primera vez que tiene internet (mientras tanto se ven en línea), así el paquete pesa menos de 1 MB y entra en TV antiguas. En una TV con poco espacio, apaga **Ambientes → Guardar videos en la TV** en el menú: siempre se ven en línea y se borran las copias guardadas (unos 170 MB). La lista de ambientes se actualiza desde este repositorio: los nuevos aparecen sin reinstalar.
 - **Galerías de arte y del espacio** (sin API key, dominio público): cada obra se muestra completa sobre un fondo difuminado, con título, autor, fecha y origen en pantalla:
   - [National Gallery of Art](https://www.nga.gov/open-access-images.html) (Washington): Paisajes, Impresionismo, Mar y ríos, Naturalezas muertas y flores, Ciudades y arquitectura.
   - [Cleveland Museum of Art](https://www.clevelandart.org/open-access): Grabados de Hokusai, Pinturas destacadas.

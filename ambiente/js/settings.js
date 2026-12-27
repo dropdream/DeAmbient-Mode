@@ -27,6 +27,9 @@ window.AMBIENTE = {
 
   // Los videos de los ambientes están en data/catalogo.js (la app busca la versión más nueva en
   // GitHub) y se descargan en la TV la primera vez que hay internet (js/videos.js).
+  // Guardarlos en la TV (true) o verlos siempre en línea sin guardar nada (false), para TVs con
+  // poco espacio. Es el valor inicial: se cambia en el menú, Ambientes → Guardar videos en la TV.
+  descargarVideos: true,
 
 
   // Galerías sin API key (js/galerias.js). fuente: 'nga', 'cleveland' o 'nasa'.
