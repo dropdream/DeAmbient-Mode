@@ -786,6 +786,9 @@
     cargaFoto++; // descarta fotos que aún estén cargando del ambiente anterior
     mostrarCredito(null);
     document.body.classList.toggle('modo-arte', !!escenaActiva.galeria);
+    // El video del ambiente anterior se suelta antes de empezar el nuevo. Soltado después, se llevaba
+    // también el primer video de una presentación propia, y no se veía nada nuevo durante 10 minutos.
+    if (escenaActiva.tipo !== 'video') soltarVideo();
     if (escenaActiva.tipo === 'fotos') {
       var seg = escenaActiva.galeria ? (S.segundosPorObra || 90) : (S.segundosPorFoto || 60);
       var empezar = function () {
@@ -808,8 +811,6 @@
       reproducirVideo(window.Videos.fuente(escenaActiva.id));
       window.Videos.descargarTodo(escenaActiva.id); // el que se ve, primero
       if (escenaActiva.autor) mostrarCredito({ titulo: escenaActiva.nombre, autor: escenaActiva.autor, fuente: 'Pixabay' }, 15000);
-    } else {
-      soltarVideo();
     }
   }
 
