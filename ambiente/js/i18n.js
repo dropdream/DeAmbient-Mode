@@ -455,6 +455,11 @@ window.TEXTOS = {
     sinVideo: 'Il video di questo ambiente non è stato trovato',
     descargandoVideo: function (p) { return 'Download sulla TV… ' + p + ' %'; },
     videoEnLinea: 'In streaming (verrà salvato sulla TV)',
+    // TODO revisión de konqueror81: guardar videos en la TV (1.8.3)
+    videoSoloEnLinea: 'In streaming',
+    seccionVideos: 'Video',
+    guardarVideos: 'Salva i video sulla TV',
+    detalleGuardarVideos: 'No: in streaming, più spazio',
     // TODO revisión de konqueror81: atenuación
     atenuacion: 'Attenuazione',
     noche: 'Notte',
@@ -632,6 +637,10 @@ window.TEXTOS = {
     sinVideo: 'La vidéo de cette ambiance est introuvable',
     descargandoVideo: function (p) { return 'Téléchargement sur la TV… ' + p + ' %'; },
     videoEnLinea: 'En ligne (sera téléchargée sur la TV)',
+    videoSoloEnLinea: 'En streaming',
+    seccionVideos: 'Vidéos',
+    guardarVideos: 'Enregistrer les vidéos sur la TV',
+    detalleGuardarVideos: 'Désactivé : en streaming, plus de place',
     // Atténuation
     atenuacion: 'Atténuation',
     noche: 'Nuit',
@@ -813,6 +822,10 @@ window.TEXTOS = {
     sinVideo: 'Video für diese Szene nicht gefunden',
     descargandoVideo: function (p) { return 'Wird auf den TV geladen… ' + p + ' %'; },
     videoEnLinea: 'Online (wird auf TV gespeichert)',
+    videoSoloEnLinea: 'Streaming',
+    seccionVideos: 'Videos',
+    guardarVideos: 'Videos auf dem Fernseher speichern',
+    detalleGuardarVideos: 'Aus: Streaming, mehr Platz',
     // Dimmen
     atenuacion: 'Dimmen',
     noche: 'Nacht',
@@ -988,6 +1001,10 @@ window.TEXTOS = {
     sinVideo: 'このシーンの動画が見つかりません',
     descargandoVideo: function (p) { return 'TVにダウンロード中… ' + p + '%'; },
     videoEnLinea: 'ストリーミング(TVに保存されます)',
+    videoSoloEnLinea: 'ストリーミング',
+    seccionVideos: '動画',
+    guardarVideos: '動画をテレビに保存',
+    detalleGuardarVideos: 'オフ：ストリーミング、容量を節約',
     // Atenuación = 減光 (Samsung Japan usa 「明るさ」; 減光 es habitual en iluminación/pantallas)
     atenuacion: '減光',
     noche: '夜間',
@@ -1161,6 +1178,10 @@ window.TEXTOS = {
     sinVideo: '이 앰비언트의 동영상을 찾을 수 없어요',
     descargandoVideo: function (p) { return 'TV로 다운로드 중… ' + p + '%'; },
     videoEnLinea: '스트리밍 중 (TV에 저장 예정)',
+    videoSoloEnLinea: '스트리밍',
+    seccionVideos: '동영상',
+    guardarVideos: '동영상을 TV에 저장',
+    detalleGuardarVideos: '꺼짐: 스트리밍, 저장 공간 절약',
     // Atenuación (dimming): 어둡게 하기; revisar términos
     atenuacion: '어둡게 하기',
     noche: '야간',
@@ -1336,6 +1357,10 @@ window.TEXTOS = {
     sinVideo: '未找到此氛围的视频',
     descargandoVideo: function (p) { return '正在下载到电视… ' + p + '%'; },
     videoEnLinea: '在线播放（将下载到电视）',
+    videoSoloEnLinea: '在线播放',
+    seccionVideos: '视频',
+    guardarVideos: '将视频保存到电视',
+    detalleGuardarVideos: '关闭：在线播放，节省空间',
     // Atenuación
     atenuacion: '调暗',
     noche: '夜间',
