@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.8.1';
+  var VERSION = '1.8.2';
   var S = window.AMBIENTE || {};
   var $ = function (id) { return document.getElementById(id); };
 
@@ -741,6 +741,22 @@
     if (p && p.catch) p.catch(function () { /* se reintenta en 'canplay' */ });
   }
 
+  // Con la música por el <audio> normal, algunas TV congelan el video: fondo-quieto.js lo cambia por un
+  // fotograma fijo mientras suene. Estos ganchos le devuelven el video, o le dan la aurora si no hubo fotograma.
+  var cedido = null; // video que se cambió por la aurora (sin guardarla)
+  var ganchosFondo = {
+    reanudar: function () {
+      if (cedido && estado.escena === 'aurora') { var id = cedido; cedido = null; estado.escena = id; aplicarEscena(); }
+      else if (escenaActiva.tipo === 'video') reproducirVideo(window.Videos.fuente(escenaActiva.id));
+    },
+    aurora: function () {
+      cedido = escenaActiva.id;
+      aviso(T().sinDecodificador, 7000);
+      estado.escena = 'aurora'; // sin guardar: al reabrir se vuelve a intentar con el video elegido
+      aplicarEscena();
+    }
+  };
+
   // ---------- Aplicar ambiente ----------
   var escenaActiva = { tipo: 'aurora' };
 
@@ -811,6 +827,7 @@
     } else {
       soltarVideo();
     }
+    if (window.FondoQuieto) window.FondoQuieto.escena(escenaActiva.tipo === 'video', ganchosFondo);
   }
 
   // ---------- Brillo, noche e inactividad ----------
