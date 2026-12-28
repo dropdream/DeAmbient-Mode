@@ -1,6 +1,6 @@
 # DeAmbient Mode
 
-**Un remplaçant open source du mode Ambiance de Samsung, abandonné par la marque, pour The Frame et d’autres TV Tizen.**
+**Une alternative open source au mode Ambiance de Samsung, abandonné par la marque, pour The Frame et d’autres TV Tizen.**
 
 [English](README.md#english) · [Español](README.md#español) · [Italiano](README.it.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
 
@@ -21,10 +21,10 @@
 | ![Carte météo avec prévisions sur 3 jours](docs/screenshots/weather-card.jpg) | ![Barre météo avec prévisions sur 5 jours](docs/screenshots/weather-bar.jpg) |
 | ![Colonne météo avec prévisions sur 5 jours](docs/screenshots/weather-column.jpg) | ![Menu de l’affichage météo avec aperçu en direct](docs/screenshots/menu-weather-layout.jpg) |
 | ![Groupe Art](docs/screenshots/menu-art.jpg) | ![Créer une ambiance : choisir des photos et des vidéos sur une clé USB](docs/screenshots/menu-create.jpg) |
-| ![Créer une ambiance : plein écran, cadre ou mur de cadres](docs/screenshots/menu-frame-style.jpg) | ![Menu du type d’horloge avec aperçu en direct](docs/screenshots/menu-clock-styles.jpg) |
-| ![Menu Musique : recherche de radios et stations](docs/screenshots/menu-music.jpg) | ![Menu Atténuation : horaire et niveau de nuit, atténuation en veille](docs/screenshots/menu-dimming.jpg) |
+| ![Créer une ambiance : plein écran, tableau ou galerie](docs/screenshots/menu-frame-style.jpg) | ![Menu du type d’horloge avec aperçu en direct](docs/screenshots/menu-clock-styles.jpg) |
+| ![Menu Musique : recherche de radios et stations](docs/screenshots/menu-music.jpg) | ![Menu Atténuation : horaire et niveau de nuit, atténuation au repos](docs/screenshots/menu-dimming.jpg) |
 | ![Menu Langue : huit langues, chacune dans sa propre langue](docs/screenshots/menu-language.jpg) | ![Ambiances avec une miniature chacune ; le fond s’affiche en aperçu au fil de la sélection](docs/screenshots/menu-ambience-thumbs.jpg) |
-| ![Panneau ◀ d’une galerie d’art : encadrement, passe-partout, cadre, intervalle et infos sur l’œuvre](docs/screenshots/panel-art.jpg) | ![Panneau ◀ : choix du cadre avec aperçu en direct](docs/screenshots/panel-frame.jpg) |
+| ![Panneau ◀ d’une galerie d’art : encadrement, passe-partout, cadre, intervalle et informations sur l’œuvre](docs/screenshots/panel-art.jpg) | ![Panneau ◀ : choix du cadre avec aperçu en direct](docs/screenshots/panel-frame.jpg) |
 | ![Panneau ◀ pour vos propres photos : passe-partout, cadre, ordre et intervalle](docs/screenshots/panel-photos.jpg) | ![À propos : version, crédits et avis de nouvelle version](docs/screenshots/menu-about.jpg) |
 
 ---
@@ -33,11 +33,11 @@ DeAmbient Mode est une application TV classique (elle n’utilise pas le mode Ar
 
 **Version actuelle : 1.9.0** · Testée sur Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) et 43" (QN43LS03TA, 2020, Tizen 5.5).
 
-### Nouveautés de la 1.9.0
+### Nouveautés de la version 1.9.0
 
 - **◀ ouvre un panneau sur la droite** pour ce qui est à l’écran : couleur et largeur du passe-partout, cadre, présentation, ordre et intervalle de vos photos, et informations sur l’œuvre, avec aperçu en direct (Retour annule, OK enregistre). Les galeries d’art peuvent désormais s’afficher **encadrées** avec un passe-partout, galerie par galerie.
 - **8 langues** (it, fr, de, ja, ko et zh rejoignent es et en), et l’application démarre dans la langue de la TV.
-- **Un menu plus apaisé** : miniatures et aperçu du fond pour les ambiances, plus rien n’est coupé, marges de sécurité, *À propos* avec les crédits.
+- **Un menu plus calme** : miniatures et aperçu du fond pour les ambiances, plus rien n’est coupé, marges de sécurité, *À propos* avec les crédits.
 - **Vos propres photos** : ordre aléatoire et intervalle de changement (de 15 s à 30 min). **Radios favorites.** Un message de luminosité plus clair la nuit.
 - **Avis de nouvelle version** (une fois par jour, sans rien télécharger). Et depuis la 1.8.2 : la musique ne fige plus les fonds vidéo, et l’économiseur d’écran de Samsung reste désactivé.
 
@@ -45,8 +45,8 @@ DeAmbient Mode est une application TV classique (elle n’utilise pas le mode Ar
 
 - **8 langues** : Español, English, Italiano, Français, Deutsch, 日本語, 한국어 et 简体中文. L’application démarre dans la langue de la TV (en anglais si elle ne figure pas parmi celles-ci) et vous pouvez la changer depuis le menu. Le japonais, le coréen et le chinois utilisent les polices de la TV elle-même ; si une TV n’en a pas, ces langues sont masquées dans la liste.
   La traduction italienne est de [konqueror81](https://github.com/konqueror81) ; le français, l’allemand, le japonais, le coréen et le chinois ont été traduits par Claude et **ont besoin d’être relus par des locuteurs natifs** : si vous parlez l’une de ces langues et que quelque chose sonne faux, ouvrez une issue ou une pull request sur `ambiente/js/i18n.js`.
-- **Ambiances** : 16 vidéos en boucle (nature : cascade dans la jungle, cascade dans la brume, Islande, forêt nuageuse, arbres dans la brume, mer calme, ciel nuageux, coucher de soleil zen, galaxie, poussière d’étoiles ; fonds en mouvement : bokeh hexagonal, lumières bokeh, bokeh doré, vagues de particules, flux de couleurs ; et Noël), chacune créditée à l’écran, un fond animé *Aurora* et un écran noir *Minimal*.
-  Les vidéos ne sont pas incluses dans l’application : la TV les télécharge la première fois qu’elle est en ligne (en attendant, elles sont lues en streaming), si bien que le paquet pèse environ 1 Mo et passe sur les TV plus anciennes. La liste des ambiances est mise à jour depuis ce dépôt, les nouvelles apparaissent donc sans réinstallation. Sur une TV à court d'espace, désactivez **Ambiances → Enregistrer les vidéos sur la TV** dans le menu : les vidéos sont alors toujours lues en streaming et les copies enregistrées sont supprimées (environ 170 Mo).
+- **Ambiances** : 16 vidéos en boucle (nature : cascade dans la jungle, cascade dans la brume, Islande, forêt nuageuse, arbres dans la brume, mer calme, ciel nuageux, coucher de soleil zen, galaxie, poussière d’étoiles ; fonds en mouvement : bokeh hexagonal, lumières bokeh, bokeh doré, vagues de particules, flux de couleurs ; et Noël), chacune créditée à l’écran, un fond animé *Aurore* et un écran noir *Minimal*.
+  Les vidéos ne sont pas incluses dans l’application : la TV les télécharge la première fois qu’elle est en ligne (en attendant, elles sont lues en streaming), si bien que le paquet pèse environ 1 Mo et tient sur les TV plus anciennes. La liste des ambiances est mise à jour depuis ce dépôt, les nouvelles apparaissent donc sans réinstallation. Sur une TV à court d’espace, désactivez **Ambiances → Enregistrer les vidéos sur la TV** dans le menu : les vidéos sont alors toujours lues en streaming et les copies enregistrées sont supprimées (environ 170 Mo).
 - **Galeries d’art et de l’espace** (sans clé d’API, domaine public), affichées en entier sur un fond flouté, avec titre, artiste, date et source à l’écran :
   - [National Gallery of Art](https://www.nga.gov/open-access-images.html) (Washington) : Paysages, Impressionnisme, Mers et rivières, Natures mortes et fleurs, Villes et architecture.
   - [Cleveland Museum of Art](https://www.clevelandart.org/open-access) : Estampes d’Hokusai, Peintures à l’honneur.
@@ -54,26 +54,26 @@ DeAmbient Mode est une application TV classique (elle n’utilise pas le mode Ar
   - Appuyez sur ◀ pour voir chaque œuvre **en entier** (sur un fond flouté) ou **encadrée** avec un passe-partout (couleur, largeur et cadre à votre goût), avec son titre, son artiste, sa date, sa source et sa licence en grands caractères.
 - **Vos photos et vidéos** : créez une ambiance à partir de n’importe quel dossier d’une clé USB, en choisissant les photos et vidéos à afficher et la manière de les présenter :
   - *Plein écran* : un diaporama (zoom lent sur les photos, une par minute ; chaque vidéo est lue jusqu’au bout).
-  - *Cadre* : une œuvre à la fois dans un cadre avec un passe-partout blanc, crème ou noir, sur un mur doucement éclairé.
+  - *Tableau* : une œuvre à la fois, encadrée avec un passe-partout blanc, crème ou noir, sur un mur doucement éclairé.
   - *Galerie* : jusqu’à trois œuvres encadrées qui changent une par une (au plus une vidéo en lecture à la fois, pour que les TV les plus lentes restent fluides).
-  Les cadres se placent toujours dans la zone libre de l’écran, à l’écart de l’horloge. La présentation, le passe-partout, l’**ordre** (dans l’ordre ou aléatoire : mélangé à chaque démarrage de l’application et après chaque tour) et la **fréquence de changement** (15 s, 30 s, 1, 2, 5, 10 ou 30 min ; les vidéos sont lues jusqu’au bout) peuvent être modifiés par la suite dans *Ambiances → Mes ambiances → Créer une ambiance → votre ambiance*.
+  Les œuvres encadrées se placent toujours dans la zone libre de l’écran, à l’écart de l’horloge. La présentation, le passe-partout, l’**ordre** (dans l’ordre ou aléatoire : mélangé à chaque démarrage de l’application et après chaque tour) et l’**intervalle** de changement (15 s, 30 s, 1, 2, 5, 10 ou 30 min ; les vidéos sont lues jusqu’au bout) peuvent être modifiés par la suite dans *Ambiances → Mes ambiances → Créer une ambiance → votre ambiance*.
 - **12 styles d’horloge** : Numérique 24 h, Numérique 12 h et 10 modèles analogiques : Porcelaine, Prévisions (anneau météo sur 12 heures), Anneau, Chronographe, Secteur, Orbital, Chiffres, Contour, Relief clair et Relief sombre.
 - **Personnalisation de l’horloge** : 7 polices, 3 tailles, 5 positions à l’écran, 3 formats de date (longue, courte, avec numéro de semaine), possibilité d’afficher ou de masquer la date, la météo et le morceau en cours de lecture. Les styles s’affichent en aperçu en direct pendant que vous parcourez le menu.
 - **Météo** fournie par [Open-Meteo](https://open-meteo.com) (sans clé d’API), en 4 affichages :
   - *Sous l’horloge* : les conditions actuelles sur une ligne.
   - *Carte · 3 jours* : une carte translucide à côté de l’horloge.
-  - *Barre · 5 jours* et *Colonne · 5 jours* : aujourd’hui (avec lever et coucher du soleil) et les 5 jours suivants, avec icônes, maximales/minimales et risque de pluie. Elles se placent toujours du côté opposé à l’horloge.
+  - *Barre · 5 jours* et *Colonne · 5 jours* : aujourd’hui (avec lever et coucher du soleil) et les 5 jours suivants, avec icônes, températures maximales et minimales et risque de pluie. Elles se placent toujours du côté opposé à l’horloge.
   Cherchez n’importe quelle ville avec le clavier à l’écran. Les prévisions sont conservées, elles s’affichent donc dès l’allumage de la TV.
 - **Musique** :
-  - Radio par internet : 12 stations intégrées (SomaFM, Radio Paradise, Radio Swiss Jazz/Classic, lo-fi…) et une recherche de stations dans le monde entier grâce à [Radio Browser](https://www.radio-browser.info).
-  - **Stations favorites** : marquez celle qui joue, ou n’importe quelle station de la liste ou des résultats de recherche (appuyez sur ▶ dessus pour afficher ses options) ; elles apparaissent en premier sous *Favorites*, dans l’ordre de votre choix. Elles sont enregistrées sur la TV, sans compte.
+  - Radio sur Internet : 12 stations intégrées (SomaFM, Radio Paradise, Radio Swiss Jazz/Classic, lo-fi…) et une recherche de stations dans le monde entier grâce à [Radio Browser](https://www.radio-browser.info).
+  - **Stations favorites** : marquez celle qui joue, ou n’importe quelle station de la liste ou des résultats de recherche (appuyez sur ▶ dessus pour afficher ses options) ; elles apparaissent en premier sous *Favoris*, dans l’ordre de votre choix. Elles sont enregistrées sur la TV, sans compte.
   - Vos MP3 : lisez n’importe quel dossier d’une clé USB (MP3, M4A, AAC, OGG, WAV, FLAC).
   - Votre dernier choix reprend à l’ouverture de l’application.
   - La musique ne fige plus les fonds vidéo : la radio et la musique USB passent par Web Audio, et les stations qui exigent le lecteur classique affichent une image fixe de la vidéo (avec un zoom lent) pendant la lecture. L’application empêche aussi l’économiseur d’écran de Samsung de se déclencher.
-- **Luminosité et atténuation** : réglage avec ▲/▼, atténuation automatique la nuit (de 23:00 à 07:00 par défaut) et après 10 minutes sans utiliser la télécommande. Les deux se configurent depuis le menu (**Atténuation** : horaire, niveau, délai et niveau en veille ; 0 % = écran noir). Si l’écran paraît sombre à 100 %, c’est l’atténuation nocturne : le message l’indique (« Luminosité 100 % · nuit 35 % ») et, en appuyant de nouveau sur ▲ à 100 %, elle est désactivée pour le reste de la nuit.
-- **Un menu plus apaisé** : les ambiances s’accompagnent d’une miniature et le fond s’affiche en aperçu lorsque vous vous arrêtez sur chacune (Retour annule) ; chaque libellé tient dans n’importe quelle langue ; les longues listes indiquent qu’il y a une suite au-dessus ou en dessous.
+- **Luminosité et atténuation** : réglage avec ▲/▼, atténuation automatique la nuit (de 23:00 à 07:00 par défaut) et après 10 minutes sans utiliser la télécommande. Les deux se configurent depuis le menu (**Atténuation** : horaire, niveau, délai et niveau au repos ; 0 % = écran noir). Si l’écran paraît sombre à 100 %, c’est l’atténuation nocturne : le message l’indique (« Luminosité 100 % · nuit 35 % ») et, en appuyant de nouveau sur ▲ à 100 %, elle est désactivée pour le reste de la nuit.
+- **Un menu plus calme** : les ambiances s’accompagnent d’une miniature et le fond s’affiche en aperçu lorsque vous vous arrêtez sur chacune (Retour annule) ; chaque libellé tient dans n’importe quelle langue ; les longues listes indiquent qu’il y a une suite au-dessus ou en dessous.
 - **Avis de nouvelle version** : une fois par jour, l’application lit la version publiée dans ce dépôt et, s’il en existe une plus récente, l’indique dans *À propos* et par un message discret (une seule fois par version). Elle ne télécharge ni n’exécute jamais rien : vous mettez à jour avec Apps2Samsung ou depuis votre PC.
-- **Protection de l’écran** : l’horloge se décale de quelques pixels chaque minute.
+- **Protection contre la rémanence** : l’horloge se décale de quelques pixels chaque minute.
 
 ### Télécommande
 
@@ -132,7 +132,7 @@ L’application apparaît ensuite dans la liste des applications de la TV sous l
 | `ambiente/js/audio-web.js` | Diffuse la radio et les MP3/AAC de la clé USB via Web Audio, pour que la vidéo de fond continue de tourner sur les TV qui la figent quand un `<audio>` est en lecture |
 | `ambiente/js/fondo-quieto.js` | Solution de repli quand une station a besoin du `<audio>` classique : la vidéo est remplacée par une image fixe (zoom lent) pendant la lecture |
 | `ambiente/js/pantalla.js` | Désactive l’économiseur d’écran de Samsung tant que l’application est affichée (`webapis.appcommon.setScreenSaver`) |
-| `ambiente/js/cuadros.js` | Œuvres encadrées avec passe-partout (modes cadre et galerie) |
+| `ambiente/js/cuadros.js` | Œuvres encadrées avec passe-partout (modes tableau et galerie) |
 | `ambiente/js/clima.js` | Carte, barre et colonne météo |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | Téléchargement des vidéos sur la TV · liste des ambiances vidéo |
 | `ambiente/js/menu.js` | Menu latéral |
@@ -170,11 +170,11 @@ Les forks et les pull requests sont les bienvenus : nouveaux styles d’horloge
 ## Crédits
 
 - Créé par **ECEDO** · 2026
-- Vidéos de fond : [Pixabay](https://pixabay.com/videos/) (licence de contenu Pixabay, téléchargées séparément) de [favorisxp](https://pixabay.com/users/favorisxp-7789641/), [tommyvideo](https://pixabay.com/users/tommyvideo-3092371/), [mario_krimer](https://pixabay.com/users/mario_krimer-34815979/), [amit_artios](https://pixabay.com/users/amit_artios-34265881/), [olenchic](https://pixabay.com/users/olenchic-16658974/) et [motionvision](https://pixabay.com/users/motionvision-8194567/). La page de chaque vidéo est indiquée dans `ambiente/data/catalogo.js`.
+- Vidéos de fond : [Pixabay](https://pixabay.com/videos/) (licence de contenu Pixabay, téléchargées séparément) réalisées par [favorisxp](https://pixabay.com/users/favorisxp-7789641/), [tommyvideo](https://pixabay.com/users/tommyvideo-3092371/), [mario_krimer](https://pixabay.com/users/mario_krimer-34815979/), [amit_artios](https://pixabay.com/users/amit_artios-34265881/), [olenchic](https://pixabay.com/users/olenchic-16658974/) et [motionvision](https://pixabay.com/users/motionvision-8194567/). La page de chaque vidéo est indiquée dans `ambiente/data/catalogo.js`.
 - Art : [National Gallery of Art](https://www.nga.gov/open-access-images.html) et [Cleveland Museum of Art](https://www.clevelandart.org/open-access), accès libre (CC0) · Espace : [NASA Image and Video Library](https://images.nasa.gov) (la NASA ne cautionne pas ce projet)
 - Météo : [Open-Meteo](https://open-meteo.com) · Annuaire de radios : [Radio Browser](https://www.radio-browser.info)
 - Polices : Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))
 
-DeAmbient Mode est un projet indépendant, sans lien avec Samsung ni soutenu par Samsung. « Samsung », « The Frame » et « Tizen » sont des marques déposées de leurs propriétaires respectifs.
+DeAmbient Mode est un projet indépendant, qui n’est ni affilié à Samsung ni approuvé par Samsung. « Samsung », « The Frame » et « Tizen » sont des marques déposées de leurs propriétaires respectifs.
 
 Licence du code : [MIT](LICENSE).

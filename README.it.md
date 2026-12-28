@@ -18,11 +18,11 @@
 | ![Orologio Previsioni](docs/screenshots/clock-forecast.jpg) | ![Orologio Anello](docs/screenshots/clock-ring.jpg) |
 | ![Orologio Rilievo scuro](docs/screenshots/clock-soft-dark.jpg) | ![Orologio Cronografo](docs/screenshots/clock-chronograph.jpg) |
 | ![Menu laterale](docs/screenshots/menu.jpg) | ![Ambienti raggruppati: paesaggi, sfondi animati, arte, spazio e i tuoi](docs/screenshots/menu-ambiences.jpg) |
-| ![Scheda meteo con previsioni a 3 giorni](docs/screenshots/weather-card.jpg) | ![Barra meteo con previsioni a 5 giorni](docs/screenshots/weather-bar.jpg) |
+| ![Card meteo con previsioni a 3 giorni](docs/screenshots/weather-card.jpg) | ![Barra meteo con previsioni a 5 giorni](docs/screenshots/weather-bar.jpg) |
 | ![Colonna meteo con previsioni a 5 giorni](docs/screenshots/weather-column.jpg) | ![Menu del layout del meteo con anteprima in tempo reale](docs/screenshots/menu-weather-layout.jpg) |
 | ![Gruppo Arte](docs/screenshots/menu-art.jpg) | ![Crea un ambiente: scegli foto e video da una chiavetta USB](docs/screenshots/menu-create.jpg) |
 | ![Crea un ambiente: schermo intero, quadro o parete di quadri](docs/screenshots/menu-frame-style.jpg) | ![Menu dello stile dell'orologio con anteprima in tempo reale](docs/screenshots/menu-clock-styles.jpg) |
-| ![Menu Musica: ricerca e elenco delle radio](docs/screenshots/menu-music.jpg) | ![Menu Attenuazione: orario e livello notturni, attenuazione a riposo](docs/screenshots/menu-dimming.jpg) |
+| ![Menu Musica: ricerca ed elenco delle radio](docs/screenshots/menu-music.jpg) | ![Menu Attenuazione: orario e livello notturni, attenuazione a riposo](docs/screenshots/menu-dimming.jpg) |
 | ![Menu Lingua: otto lingue, ciascuna nella propria](docs/screenshots/menu-language.jpg) | ![Ambienti con una miniatura ciascuno; lo sfondo si vede in anteprima mentre ci si sposta](docs/screenshots/menu-ambience-thumbs.jpg) |
 | ![Pannello ◀ di una galleria d'arte: incorniciata, passepartout, cornice, intervallo e informazioni sull'opera](docs/screenshots/panel-art.jpg) | ![Pannello ◀: scelta della cornice con anteprima in tempo reale](docs/screenshots/panel-frame.jpg) |
 | ![Pannello ◀ per le tue foto: passepartout, cornice, ordine e intervallo](docs/screenshots/panel-photos.jpg) | ![Informazioni: versione, ringraziamenti e avviso di nuova versione](docs/screenshots/menu-about.jpg) |
@@ -33,35 +33,35 @@ DeAmbient Mode è una normale app per la TV (non usa la modalità Art) che trasf
 
 **Versione attuale: 1.9.0** · Testata su Samsung The Frame da 32" (QN32LS03BB, Tizen 6.5) e da 43" (QN43LS03TA, 2020, Tizen 5.5).
 
-### Novità della 1.9.0
+### Novità della versione 1.9.0
 
 - **◀ apre un pannello a destra** con le impostazioni di ciò che è sullo schermo: colore e spessore del passepartout, cornice, presentazione, ordine e intervallo delle tue foto e le informazioni sull'opera, con anteprima in tempo reale (Indietro annulla, OK salva). Le gallerie d'arte ora possono essere mostrate **incorniciate** con passepartout, galleria per galleria.
-- **8 lingue** (it, fr, de, ja, ko e zh si aggiungono a es e en) e l'app si avvia nella lingua della TV.
+- **8 lingue** (italiano, francese, tedesco, giapponese, coreano e cinese si aggiungono a spagnolo e inglese) e l'app si avvia nella lingua della TV.
 - **Un menu più sereno**: miniature e anteprima dello sfondo per gli ambienti, niente più testo tagliato, margini di sicurezza, *Informazioni* con i ringraziamenti.
-- **Le tue foto**: ordine casuale e intervallo di cambio (da 15 s a 30 min). **Radio preferite.** Un messaggio sulla luminosità più chiaro di notte.
+- **Le tue foto**: ordine casuale e intervallo di cambio (da 15 s a 30 min). **Radio preferite.** Un avviso sulla luminosità più chiaro di notte.
 - **Avviso di nuova versione** (una volta al giorno, non scarica mai nulla). E dalla 1.8.2: la musica non blocca più gli sfondi video e lo screensaver di Samsung resta disattivato.
 
 ### Funzioni
 
-- **8 lingue**: Español, English, Italiano, Français, Deutsch, 日本語, 한국어 e 简体中文. L'app si avvia nella lingua della TV (in inglese se non è tra queste) e si può cambiare dal menu. Giapponese, coreano e cinese usano i caratteri della TV stessa; se una TV non li ha, queste lingue non compaiono nell'elenco.
+- **8 lingue**: Español, English, Italiano, Français, Deutsch, 日本語, 한국어 e 简体中文. L'app si avvia nella lingua della TV (in inglese se non è tra queste) e si può cambiare dal menu. Giapponese, coreano e cinese usano i caratteri della TV; se una TV non li ha, queste lingue non compaiono nell'elenco.
   La traduzione italiana è di [konqueror81](https://github.com/konqueror81); francese, tedesco, giapponese, coreano e cinese sono stati tradotti da Claude e **hanno bisogno della revisione di madrelingua**: se parli una di queste lingue e qualcosa suona strano, apri una issue o una pull request su `ambiente/js/i18n.js`.
-- **Ambienti**: 16 video in loop (natura: cascata nella giungla, cascata nella nebbia, Islanda, foresta nuvolosa, alberi nella foschia, mare calmo, cielo nuvoloso, tramonto zen, galassia, polvere di stelle; sfondi in movimento: bokeh esagonale, luci bokeh, bokeh dorato, onde di particelle, flusso di colore; e Natale), ciascuno con i crediti sullo schermo, uno sfondo animato *Aurora* e uno schermo nero *Minimal*.
+- **Ambienti**: 16 video in loop (natura: cascata nella giungla, cascata nella nebbia, Islanda, foresta tra le nuvole, alberi nella foschia, mare calmo, cielo nuvoloso, tramonto zen, galassia, polvere di stelle; sfondi in movimento: bokeh esagonale, luci bokeh, bokeh dorato, onde di particelle, flusso di colore; e Natale), ciascuno con i crediti sullo schermo, uno sfondo animato *Aurora* e uno schermo nero *Minimal*.
   I video non sono inclusi nell'app: la TV li scarica la prima volta che è online (nel frattempo li riproduce in streaming), così il pacchetto pesa circa 1 MB ed è adatto anche alle TV più vecchie. L'elenco degli ambienti si aggiorna da questo repository, quindi i nuovi compaiono senza reinstallare. Su una TV con poco spazio, disattiva **Ambienti → Salva i video sulla TV** nel menu: i video verranno sempre riprodotti in streaming e le copie salvate vengono eliminate (circa 170 MB).
 - **Gallerie d'arte e dello spazio** (senza chiave API, di pubblico dominio), mostrate per intero su uno sfondo sfocato, con titolo, artista, data e fonte sullo schermo:
   - [National Gallery of Art](https://www.nga.gov/open-access-images.html) (Washington): Paesaggi, Impressionismo, Mare e fiumi, Nature morte e fiori, Città e architettura.
   - [Cleveland Museum of Art](https://www.clevelandart.org/open-access): Xilografie di Hokusai, Dipinti in evidenza.
-  - [NASA Image Library](https://images.nasa.gov): Nebulose, Galassie, La Terra vista dallo spazio.
+  - [NASA Image Library](https://images.nasa.gov): Nebulose, Galassie, La Terra dallo spazio.
   - Premi ◀ per vedere ogni opera **intera** (su uno sfondo sfocato) oppure **incorniciata** con passepartout (colore, spessore e cornice a tua scelta), con titolo, artista, data, fonte e licenza a caratteri grandi.
 - **Le tue foto e i tuoi video**: crea un ambiente a partire da una qualsiasi cartella di una chiavetta USB, scegliendo quali foto e video mostrare e come:
   - *Schermo intero*: una presentazione (zoom lento sulle foto, una al minuto; ogni video viene riprodotto fino alla fine).
-  - *Quadro*: un'opera alla volta in una cornice con passepartout bianco, crema o nero, su una parete illuminata da una luce soffusa.
+  - *Quadro*: un'opera alla volta in una cornice con passepartout bianco, crema o nero, su una parete con luce soffusa.
   - *Galleria*: fino a tre quadri alla parete che cambiano uno alla volta (al massimo un video in riproduzione, così le TV meno potenti restano fluide).
-  I quadri si dispongono sempre nell'area libera dello schermo, lontano dall'orologio. Presentazione, passepartout, **ordine** (in sequenza o casuale: rimescolato a ogni avvio dell'app e al termine di ogni giro) e **frequenza di cambio** (15 s, 30 s, 1, 2, 5, 10 o 30 min; i video vengono riprodotti fino alla fine) si possono modificare in seguito da *Ambienti → I miei ambienti → Crea ambiente → il tuo ambiente*.
+  I quadri si dispongono sempre nell'area libera dello schermo, lontano dall'orologio. Presentazione, passepartout, **ordine** (in ordine o casuale: rimescolato a ogni avvio dell'app e al termine di ogni giro) e **intervallo di cambio** (*Cambia ogni*: 15 s, 30 s, 1, 2, 5, 10 o 30 min; i video vengono riprodotti fino alla fine) si possono modificare in seguito da *Ambienti → I miei ambienti → Crea ambiente → il tuo ambiente*.
 - **12 stili di orologio**: Digitale 24 h, Digitale 12 h e 10 modelli analogici: Porcellana, Previsioni (anello con il meteo delle prossime 12 ore), Anello, Cronografo, Settore, Orbitale, Numeri, Contorno, Rilievo chiaro e Rilievo scuro.
 - **Personalizzazione dell'orologio**: 7 caratteri, 3 dimensioni, 5 posizioni sullo schermo, 3 formati di data (estesa, breve, con numero della settimana), con la possibilità di mostrare o nascondere la data, il meteo e il brano in riproduzione. Gli stili si vedono in anteprima in tempo reale mentre scorri il menu.
 - **Meteo** da [Open-Meteo](https://open-meteo.com) (senza chiave API), in 4 layout:
   - *Sotto l'orologio*: le condizioni attuali su una riga.
-  - *Scheda · 3 giorni*: una scheda traslucida accanto all'orologio.
+  - *Card · 3 giorni*: una card traslucida accanto all'orologio.
   - *Barra · 5 giorni* e *Colonna · 5 giorni*: oggi (con alba e tramonto) e i 5 giorni successivi con icone, massima/minima e probabilità di pioggia. Si trovano sempre sul lato opposto all'orologio.
   Cerca qualsiasi città con la tastiera su schermo. La previsione viene salvata, quindi compare subito all'accensione della TV.
 - **Musica**:
@@ -70,8 +70,8 @@ DeAmbient Mode è una normale app per la TV (non usa la modalità Art) che trasf
   - I tuoi MP3: riproduci qualsiasi cartella di una chiavetta USB (MP3, M4A, AAC, OGG, WAV, FLAC).
   - All'apertura dell'app riparte l'ultima scelta.
   - La musica non blocca più gli sfondi video: radio e musica da USB passano per Web Audio, e le stazioni che richiedono il lettore normale mostrano un fotogramma fisso del video (con uno zoom lento) finché suonano. L'app impedisce inoltre che compaia lo screensaver di Samsung.
-- **Luminosità e attenuazione**: si regola con ▲/▼, c'è l'attenuazione notturna automatica (23:00–07:00 per impostazione predefinita) e l'attenuazione dopo 10 minuti senza usare il telecomando. Entrambe si configurano dal menu (**Attenuazione**: orario, livello, tempo di attesa e livello a riposo; 0 % = schermo nero). Se lo schermo appare scuro al 100 %, è l'attenuazione notturna: il messaggio lo dice («Luminosità 100% · notte 35%») e, premendo ancora ▲ al 100 %, viene disattivata per il resto della notte.
-- **Un menu più sereno**: gli ambienti hanno una miniatura e lo sfondo si vede in anteprima quando ti fermi su ciascuno (Indietro annulla); ogni voce sta nello spazio disponibile in qualsiasi lingua; le liste lunghe indicano che c'è altro sopra o sotto.
+- **Luminosità e attenuazione**: la luminosità si regola con ▲/▼; l'attenuazione notturna è automatica (dalle 23:00 alle 07:00 per impostazione predefinita) e scatta anche dopo 10 minuti senza usare il telecomando. Entrambe si configurano dal menu (**Attenuazione**: orario, livello, tempo di attesa e luminosità a riposo; 0% = schermo nero). Se lo schermo appare scuro al 100%, è l'attenuazione notturna: l'avviso lo dice («Luminosità 100% · notte 35%») e, premendo ancora ▲ al 100%, viene disattivata per il resto della notte.
+- **Un menu più sereno**: gli ambienti hanno una miniatura e lo sfondo si vede in anteprima quando ti fermi su ciascuno (Indietro annulla); ogni voce entra nello spazio disponibile in qualsiasi lingua; le liste lunghe indicano che c'è altro sopra o sotto.
 - **Avviso di nuova versione**: una volta al giorno l'app legge la versione pubblicata in questo repository e, se ce n'è una più recente, lo segnala in *Informazioni* e con un messaggio discreto (una sola volta per versione). Non scarica né esegue mai nulla: si aggiorna con Apps2Samsung o dal PC.
 - **Protezione dello schermo**: l'orologio si sposta di qualche pixel ogni minuto per evitare il burn-in.
 
@@ -81,18 +81,18 @@ DeAmbient Mode è una normale app per la TV (non usa la modalità Art) che trasf
 |---|---|
 | ▶ (destra) | Apre il menu laterale |
 | ◀ (sinistra) | Apre il pannello a destra: impostazioni e informazioni su ciò che è sullo schermo |
-| ▲ / ▼ | Luminosità (▲ di nuovo al 100 % di notte: disattiva l'attenuazione notturna per questa notte) |
+| ▲ / ▼ | Luminosità (▲ ancora al 100% di notte: disattiva l'attenuazione notturna per questa notte) |
 | OK | Mostra / nasconde l'orologio |
 | Play/Pausa | Mette in pausa o riprende la musica |
 | CH+ / CH- (o ⏭ / ⏮) | Stazione o brano successivo / precedente |
 | Stop | Spegne la musica |
-| Return | Esce dall'app |
+| Indietro | Esce dall'app |
 
-Nel menu: ▲/▼ per spostarsi, OK o ▶ per entrare o scegliere, ◀ o Return per tornare indietro (su una stazione radio, ▶ ne apre le opzioni). Il menu si chiude da solo dopo 30 secondi.
+Nel menu: ▲/▼ per spostarsi, OK o ▶ per entrare o scegliere, ◀ o il tasto Indietro per tornare indietro (su una stazione radio, ▶ ne apre le opzioni). Il menu si chiude da solo dopo 30 secondi.
 
 ### Installazione sulla TV
 
-Ti servono una TV Samsung con Tizen nella stessa rete del tuo PC, [Node.js](https://nodejs.org) 18+ e la CLI di [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download). Basta un normale certificato d'autore Tizen (non serve quello di Samsung). [ffmpeg](https://ffmpeg.org) è facoltativo.
+Ti servono una TV Samsung con Tizen sulla stessa rete del tuo PC, [Node.js](https://nodejs.org) 18+ e la CLI di [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download). Basta un normale certificato d'autore Tizen (non serve quello di Samsung). [ffmpeg](https://ffmpeg.org) è facoltativo.
 
 1. **Scarica il codice**
    ```bash
@@ -133,7 +133,7 @@ L'app compare poi nell'elenco delle app della TV con il nome **Ambiente**.
 | `ambiente/js/fondo-quieto.js` | Soluzione di riserva quando una stazione richiede il normale `<audio>`: il video viene sostituito da un fotogramma fisso (con zoom lento) finché suona |
 | `ambiente/js/pantalla.js` | Disattiva lo screensaver di Samsung mentre l'app è in primo piano (`webapis.appcommon.setScreenSaver`) |
 | `ambiente/js/cuadros.js` | Quadri con passepartout (modalità quadro e galleria) |
-| `ambiente/js/clima.js` | Scheda, barra e colonna del meteo |
+| `ambiente/js/clima.js` | Card, barra e colonna del meteo |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | Download dei video sulla TV · elenco degli ambienti video |
 | `ambiente/js/menu.js` | Menu laterale |
 | `ambiente/js/i18n.js` | Testi in 8 lingue |

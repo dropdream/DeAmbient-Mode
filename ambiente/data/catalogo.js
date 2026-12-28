@@ -2,7 +2,7 @@
 // GitHub (ambiente/data/catalogo.js en la rama main): para agregar o cambiar escenas basta editar este
 // archivo, sin reinstalar la app. El cuerpo debe ser JSON válido (se lee también como texto).
 // Video scene catalog. Bundled with the app and refreshed from GitHub when online. The body must be valid JSON.
-// Nombres en otros idiomas (claves it, fr, de, ja, ko, zh): traducción de Claude, TODO revisión nativa.
+// Nombres en otros idiomas (claves it, fr, de, ja, ko, zh): revisados por hablantes nativos (it: pendiente de konqueror81).
 window.CATALOGO = {
   "version": 2,
   "actualizado": "2026-12-28",
@@ -106,9 +106,9 @@ window.CATALOGO = {
       "it": "Cielo nuvoloso",
       "fr": "Ciel nuageux",
       "de": "Wolkenhimmel",
-      "ja": "雲の空",
+      "ja": "曇り空",
       "ko": "구름 낀 하늘",
-      "zh": "云天",
+      "zh": "多云的天空",
       "url": "https://cdn.pixabay.com/video/2020/08/29/48501-454713916_large.mp4",
       "pagina": "https://pixabay.com/videos/cloud-cloudscape-weather-sky-48501/"
     },
@@ -149,7 +149,7 @@ window.CATALOGO = {
       "es": "Polvo de estrellas",
       "en": "Stardust",
       "it": "Polvere di stelle",
-      "fr": "Poussière d'étoiles",
+      "fr": "Poussière d’étoiles",
       "de": "Sternenstaub",
       "ja": "星屑",
       "ko": "별가루",

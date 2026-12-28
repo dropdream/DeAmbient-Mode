@@ -350,21 +350,21 @@ window.TEXTOS = {
     dias: ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'],
     meses: ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto',
       'settembre', 'ottobre', 'novembre', 'dicembre'],
-    fecha: function (dia, n, mes) { return dia + ' ' + n + ' ' + mes; },
+    fecha: function (dia, n, mes) { return dia + ' ' + (n === 1 ? '1°' : n) + ' ' + mes; },
     diasCortos: ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'],
     mesesCortos: ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'],
-    fechaCorta: function (dia, n, mes) { return dia + ' ' + n + ' ' + mes; },
-    fechaSemana: function (dia, n, mes, sem) { return dia + ' ' + n + ' ' + mes + ' · sett. ' + sem; },
+    fechaCorta: function (dia, n, mes) { return dia + ' ' + (n === 1 ? '1°' : n) + ' ' + mes; },
+    fechaSemana: function (dia, n, mes, sem) { return dia + ' ' + (n === 1 ? '1°' : n) + ' ' + mes + ' · sett. ' + sem; },
     diasAbrev: ['DOM', 'LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB'],
     am: 'AM', pm: 'PM',
     clima: {
       despejado: 'Sereno', nocheDespejada: 'Notte serena', parcial: 'Parzialmente nuvoloso',
-      nublado: 'Nuvoloso', niebla: 'Nebbia', llovizna: 'Pioggerella', lluvia: 'Pioggia', nieve: 'Neve',
-      chubascos: 'Rovesci', nevadas: 'Nevicate', tormenta: 'Temporale'
+      nublado: 'Nuvoloso', niebla: 'Nebbia', llovizna: 'Pioviggine', lluvia: 'Pioggia', nieve: 'Neve',
+      chubascos: 'Rovesci', nevadas: 'Rovesci di neve', tormenta: 'Temporale'
     },
     menu: 'Menu',
     ambientes: 'Ambienti',
-    ubicacion: 'Posizione',
+    ubicacion: 'Località',
     idioma: 'Lingua',
     version: 'Versione',
     creador: 'Autore',
@@ -396,15 +396,15 @@ window.TEXTOS = {
       tamano: { pequeno: 'Piccolo', mediano: 'Medio', grande: 'Grande' },
       posicion: { 'abajo-izq': 'In basso a sinistra', 'abajo-der': 'In basso a destra',
         'arriba-izq': 'In alto a sinistra', 'arriba-der': 'In alto a destra', centro: 'Centro' },
-      formatoFecha: { larga: 'Estesa', corta: 'Breve', semana: 'Con numero della settimana' },
-      diseno: { linea: "Sotto l'orologio", tarjeta: 'Scheda · 3 giorni', barra: 'Barra · 5 giorni', columna: 'Colonna · 5 giorni' }
+      formatoFecha: { larga: 'Estesa', corta: 'Breve', semana: 'Con settimana' },
+      diseno: { linea: "Sotto l'orologio", tarjeta: 'Card · 3 giorni', barra: 'Barra · 5 giorni', columna: 'Colonna · 5 giorni' }
     },
     detalleDiseno: { linea: 'Meteo attuale, su una riga', tarjeta: "Accanto all'orologio",
       barra: "In alto o in basso, opposta all'orologio", columna: "Su un lato, opposta all'orologio" },
     crearAmbiente: 'Crea ambiente',
     buscandoFotos: 'Ricerca di foto e video…',
     sinFotos: 'Nessuna foto o video trovato',
-    conectaUsb: 'Collega una chiavetta USB con foto o video',
+    conectaUsb: 'Collega una USB con foto o video',
     soloEnTv: 'Disponibile solo sulla TV',
     origen: { usb: 'USB', tv: 'TV' },
     nFotos: function (n) { return n + ' foto'; },
@@ -430,7 +430,7 @@ window.TEXTOS = {
     misAmbientes: 'I miei ambienti',
     editar: 'Modifica',
     eliminarAmbiente: 'Elimina ambiente',
-    confirmarEliminar: 'Premi di nuovo OK per eliminare',
+    confirmarEliminar: 'Premi ancora OK per eliminare',
     creado: function (n) { return 'Ambiente creato: ' + n; },
     eliminado: function (n) { return 'Eliminato: ' + n; },
     musica: 'Musica',
@@ -451,15 +451,15 @@ window.TEXTOS = {
     enPantalla: 'Sullo schermo',
     pistaEspacio: 'Usa _ o . come spazio · ▶ alla fine ne aggiunge uno',
     cargandoGaleria: 'Caricamento della galleria…',
-    sinGaleria: 'Impossibile caricare la galleria (nessuna connessione). Riproverò.',
+    sinGaleria: 'Impossibile caricare la galleria (nessuna connessione). Nuovo tentativo a breve.',
     sinVideo: 'Il video di questo ambiente non è stato trovato',
-    descargandoVideo: function (p) { return 'Download sulla TV… ' + p + ' %'; },
+    descargandoVideo: function (p) { return 'Download sulla TV… ' + p + '%'; },
     videoEnLinea: 'In streaming (verrà salvato sulla TV)',
     // TODO revisión de konqueror81: guardar videos en la TV (1.8.3)
     videoSoloEnLinea: 'In streaming',
     seccionVideos: 'Video',
     guardarVideos: 'Salva i video sulla TV',
-    detalleGuardarVideos: 'No: in streaming, più spazio',
+    detalleGuardarVideos: 'Off: in streaming, più spazio',
     // TODO revisión de konqueror81: atenuación
     atenuacion: 'Attenuazione',
     noche: 'Notte',
@@ -474,10 +474,10 @@ window.TEXTOS = {
     desactivada: 'Disattivata',
     pantallaNegra: 'Schermo nero',
     minutos: function (n) { return n === 60 ? '1 h' : n + ' min'; },
-    porcentaje: function (p) { return p + ' %'; },
+    porcentaje: function (p) { return p + '%'; },
     // TODO revisión de konqueror81: aviso de luminosità
     brilloNoche: 'notte',
-    quitarAtenuacionNoche: "Premi ▲ ancora per togliere l'attenuazione per questa notte",
+    quitarAtenuacionNoche: "Premi ancora ▲ per disattivare l'attenuazione per stanotte",
     // TODO revisión de konqueror81: ordine e intervallo degli ambienti personali
     orden: 'Ordine',
     ordenes: { ordenado: 'In ordine', aleatorio: 'Casuale' },
@@ -503,10 +503,10 @@ window.TEXTOS = {
     buscarDeNuevo: 'Cerca di nuovo',
     // TODO revisión de konqueror81: panel de la obra (◀), marco e información
     modosArte: { completa: 'Intera', enmarcada: 'Incorniciata' },
-    grosorPaspartu: 'Spessore passepartout',
+    grosorPaspartu: 'Spessore del passepartout',
     grosores: { fino: 'Sottile', medio: 'Medio', grueso: 'Spesso' },
     marco: 'Cornice',
-    marcos: { ninguno: 'Nessuna cornice', negro: 'Nera', blanco: 'Bianca', madera: 'Legno', dorado: 'Dorata' },
+    marcos: { ninguno: 'Senza cornice', negro: 'Nera', blanco: 'Bianca', madera: 'Legno', dorado: 'Dorata' },
     infoObra: 'Informazioni sull\'opera',
     infoAutor: 'Autore',
     infoFecha: 'Data',
@@ -516,10 +516,9 @@ window.TEXTOS = {
     sinAjustes: 'Questo ambiente non ha impostazioni',
     licencias: { cc0: 'Pubblico dominio (CC0)', nasa: 'Pubblico dominio (NASA)', pixabay: 'Licenza dei contenuti Pixabay' },
     // TODO revisión de konqueror81: aviso de fondo-quieto.js (1.8.2)
-    sinDecodificador: 'Questa TV non può riprodurre il video e questa stazione insieme: mostro l\'aurora finché suona'
+    sinDecodificador: 'La TV non può riprodurre insieme il video e la stazione: finché suona, si vede l\'aurora'
   },
   fr: {
-    // TODO revisión nativa
     // Fechas: "Lundi 5 janvier" (la app pone la primera en mayúscula); 1er para el día 1; sin Intl
     dias: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
     meses: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août',
@@ -532,11 +531,11 @@ window.TEXTOS = {
     diasAbrev: ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'],
     // En francés se usa el formato 24 h; AM/PM solo en el modo 12 h
     am: 'AM', pm: 'PM',
-    // Clima: "Dégagé" en lugar de "Ensoleillé" porque también cubre la noche en otras claves
+    // Clima: "Dégagé" de día y "Nuit claire" de noche (pareja habitual en las apps de météo)
     clima: {
-      despejado: 'Dégagé', nocheDespejada: 'Nuit dégagée', parcial: 'Partiellement nuageux',
+      despejado: 'Dégagé', nocheDespejada: 'Nuit claire', parcial: 'Partiellement nuageux',
       nublado: 'Nuageux', niebla: 'Brouillard', llovizna: 'Bruine', lluvia: 'Pluie', nieve: 'Neige',
-      chubascos: 'Averses', nevadas: 'Chutes de neige', tormenta: 'Orage'
+      chubascos: 'Averses', nevadas: 'Averses de neige', tormenta: 'Orage'
     },
     menu: 'Menu',
     // "Ambiance" para ambiente (ambiente = atmósfera decorativa)
@@ -545,14 +544,14 @@ window.TEXTOS = {
     idioma: 'Langue',
     version: 'Version',
     creador: 'Créateur',
-    buscarCiudad: 'Chercher une ville…',
+    buscarCiudad: 'Rechercher une ville…',
     escribeCiudad: 'Saisir une ville',
     buscando: 'Recherche…',
     sinResultados: 'Aucun résultat',
     sinConexion: 'Pas de connexion',
     brillo: 'Luminosité',
     pistaMenu: 'Appuyez sur ▶ pour ouvrir le menu',
-    escenas: { aurora: 'Aurora', minimal: 'Minimal', fotos: 'Photos' },
+    escenas: { aurora: 'Aurore', minimal: 'Minimal', fotos: 'Photos' },
     nombreIdioma: 'Français',
     relojClima: 'Horloge et météo',
     tipoReloj: 'Type d’horloge',
@@ -566,7 +565,7 @@ window.TEXTOS = {
     // Sí/No (como en español); en inglés es On/Off
     si: 'Oui', no: 'Non',
     opciones: {
-      tipo: { digital: 'Numérique 24 h', digital12: 'Numérique 12 h', porcelana: 'Porcelaine', pronostico: 'Prévisions',
+      tipo: { digital: 'Numérique 24 h', digital12: 'Numérique 12 h', porcelana: 'Porcelaine', pronostico: 'Prévisions',
         anillo: 'Anneau', cronografo: 'Chronographe', sector: 'Secteur', orbital: 'Orbital', numeros: 'Chiffres',
         contorno: 'Contour', neumorfico: 'Relief clair', 'neumorfico-oscuro': 'Relief sombre' },
       fuente: { sistema: 'Samsung', josefin: 'Géométrique', cormorant: 'Élégante', playfair: 'Classique',
@@ -578,7 +577,7 @@ window.TEXTOS = {
       diseno: { linea: 'Sous l’horloge', tarjeta: 'Carte · 3 jours', barra: 'Barre · 5 jours', columna: 'Colonne · 5 jours' }
     },
     detalleDiseno: { linea: 'Météo actuelle, sur une ligne', tarjeta: 'À côté de l’horloge',
-      barra: 'En haut ou en bas, à l’opposé de l’horloge', columna: 'Sur un côté, à l’opposé de l’horloge' },
+      barra: 'En haut ou en bas, loin de l’horloge', columna: 'Sur un côté, loin de l’horloge' },
     crearAmbiente: 'Créer une ambiance',
     buscandoFotos: 'Recherche de photos et vidéos…',
     sinFotos: 'Aucune photo ni vidéo trouvée',
@@ -591,15 +590,15 @@ window.TEXTOS = {
     // Comillas francesas con espacio insecable
     eliminar: function (n) { return 'Supprimer « ' + n + ' »'; },
     // Créer et modifier ses propres ambiances
-    elegirArchivos: 'Choisir quoi afficher',
+    elegirArchivos: 'Éléments à afficher',
     continuar: 'Continuer',
     nSeleccionados: function (n) { return n + (n < 2 ? ' sélectionné' : ' sélectionnés'); },
     nadaElegido: 'Choisissez au moins une photo ou vidéo',
     marcarTodo: 'Tout sélectionner',
-    quitarTodo: 'Tout retirer',
+    quitarTodo: 'Tout désélectionner',
     tipoArchivo: { imagen: 'Photo', video: 'Vidéo' },
     presentacion: 'Présentation',
-    modos: { pantalla: 'Plein écran', cuadro: 'Cadre', galeria: 'Galerie' },
+    modos: { pantalla: 'Plein écran', cuadro: 'Tableau', galeria: 'Galerie' },
     modosDetalle: {
       pantalla: 'Photos et vidéos en plein écran',
       cuadro: 'Une œuvre encadrée avec passe-partout',
@@ -610,9 +609,9 @@ window.TEXTOS = {
     misAmbientes: 'Mes ambiances',
     editar: 'Modifier',
     eliminarAmbiente: 'Supprimer l’ambiance',
-    confirmarEliminar: 'Appuyez de nouveau sur OK pour supprimer',
+    confirmarEliminar: 'Appuyez encore sur OK pour supprimer',
     creado: function (n) { return 'Ambiance créée : ' + n; },
-    eliminado: function (n) { return 'Supprimé : ' + n; },
+    eliminado: function (n) { return 'Ambiance supprimée : ' + n; },
     musica: 'Musique',
     musicaApagada: 'Désactivée',
     sinMusica: 'Pas de musique',
@@ -621,7 +620,7 @@ window.TEXTOS = {
     buscandoMusica: 'Recherche de musique…',
     noHayMusica: 'Aucune musique trouvée',
     conectaUsbMusica: 'Branchez une clé USB avec des MP3',
-    buscarRadio: 'Chercher une radio…',
+    buscarRadio: 'Rechercher une radio…',
     radios: 'Radios',
     // "morceau" (más habitual que "titre" para archivos de música)
     nCanciones: function (n) { return n + (n < 2 ? ' morceau' : ' morceaux'); },
@@ -629,18 +628,17 @@ window.TEXTOS = {
     mostrarMusica: 'Musique à l’écran',
     grupos: { paisajes: 'Paysages', animados: 'Fonds animés', arte: 'Art', espacio: 'Espace', mios: 'Mes ambiances' },
     nombreApp: 'DeAmbient Mode',
-    // "Paramètres" es el término de Samsung TV en francés
     enPantalla: 'À l’écran',
     pistaEspacio: 'Utilisez _ ou . comme espace · ▶ à la fin en ajoute un',
     cargandoGaleria: 'Chargement de la galerie…',
     sinGaleria: 'Impossible de charger la galerie (pas de connexion). Nouvelle tentative.',
     sinVideo: 'La vidéo de cette ambiance est introuvable',
     descargandoVideo: function (p) { return 'Téléchargement sur la TV… ' + p + ' %'; },
-    videoEnLinea: 'En ligne (sera téléchargée sur la TV)',
+    videoEnLinea: 'En streaming (sera téléchargée sur la TV)',
     videoSoloEnLinea: 'En streaming',
     seccionVideos: 'Vidéos',
     guardarVideos: 'Enregistrer les vidéos sur la TV',
-    detalleGuardarVideos: 'Désactivé : en streaming, plus de place',
+    detalleGuardarVideos: 'Désactivé : streaming, plus de place',
     // Atténuation
     atenuacion: 'Atténuation',
     noche: 'Nuit',
@@ -650,40 +648,40 @@ window.TEXTOS = {
     hasta: 'À',
     nivel: 'Niveau',
     nivelNoche: 'Luminosité de nuit',
-    nivelInactivo: 'Luminosité en veille',
-    // Forma corta: "Sans télécommande" en lugar de "Sans utiliser la télécommande"
-    sinUsarMando: 'Sans télécommande',
+    nivelInactivo: 'Luminosité au repos',
+    // Forma corta: "En cas d’inactivité" (la sección habla de no tocar el mando un rato)
+    sinUsarMando: 'En cas d’inactivité',
     despuesDe: 'Atténuer après',
     desactivada: 'Désactivée',
     pantallaNegra: 'Écran noir',
-    minutos: function (n) { return n === 60 ? '1 h' : n + ' min'; },
+    minutos: function (n) { return n === 60 ? '1 h' : n + ' min'; },
     // Espacio insecable antes de % (norma francesa)
     porcentaje: function (p) { return p + ' %'; },
     // Aviso de luminosité : "Luminosité 100 % · nuit 35 %"
     brilloNoche: 'nuit',
-    quitarAtenuacionNoche: 'Appuyez encore sur ▲ pour retirer l’atténuation ce soir',
+    quitarAtenuacionNoche: 'Appuyez encore sur ▲ pour retirer l’atténuation cette nuit',
     // Ordre et intervalle des ambiances personnelles
     orden: 'Ordre',
     ordenes: { ordenado: 'Dans l’ordre', aleatorio: 'Aléatoire' },
     // "Intervalle" en lugar de "Changer toutes les" (el valor se muestra a la derecha)
     cambiarCada: 'Intervalle',
-    intervalo: function (s) { return s % 60 ? s + ' s' : (s / 60) + ' min'; },
+    intervalo: function (s) { return s % 60 ? s + ' s' : (s / 60) + ' min'; },
     // Radios favorites
-    favoritas: 'Favorites',
+    favoritas: 'Favoris',
     anadirFavorita: 'Ajouter aux favoris',
     quitarFavorita: 'Retirer des favoris',
-    favoritaAnadida: function (n) { return 'Ajoutée aux favoris : ' + n; },
-    favoritaQuitada: function (n) { return 'Retirée des favoris : ' + n; },
+    favoritaAnadida: function (n) { return 'Ajouté aux favoris : ' + n; },
+    favoritaQuitada: function (n) { return 'Retiré des favoris : ' + n; },
     reproducir: 'Lire',
     subir: 'Monter',
     bajar: 'Descendre',
     // Acerca de, agradecimientos y versión nueva
     acercaDe: 'À propos',
     agradecimientos: 'Remerciements',
-    graciasApps2Samsung: 'A ajouté DeAmbient Mode au catalogue communautaire d\'Apps2Samsung',
+    graciasApps2Samsung: 'A ajouté DeAmbient Mode au catalogue communautaire d’Apps2Samsung',
     graciasItaliano: 'Traduction italienne',
     graciasCodigo: 'Contributions au code',
-    versionNueva: function (v) { return 'Une nouvelle version est disponible : ' + v; },
+    versionNueva: function (v) { return 'Une nouvelle version est disponible : ' + v; },
     comoActualizar: 'Mise à jour via Apps2Samsung ou depuis le PC',
     buscarDeNuevo: 'Rechercher à nouveau',
     // Panel de la obra (◀): ajustes del paspartú, marco e información
@@ -692,19 +690,18 @@ window.TEXTOS = {
     grosores: { fino: 'Fin', medio: 'Moyen', grueso: 'Épais' },
     marco: 'Cadre',
     marcos: { ninguno: 'Sans cadre', negro: 'Noir', blanco: 'Blanc', madera: 'Bois', dorado: 'Doré' },
-    infoObra: 'Infos sur l\'œuvre',
-    infoAutor: 'Auteur',
+    infoObra: 'Informations sur l’œuvre',
+    infoAutor: 'Artiste',
     infoFecha: 'Date',
     infoLicencia: 'Licence',
     infoProcedencia: 'Source',
-    sinInfo: 'Pas d\'infos sur cette œuvre',
-    sinAjustes: 'Cette ambiance n\'a pas de réglages',
+    sinInfo: 'Aucune information sur cette œuvre',
+    sinAjustes: 'Cette ambiance n’a pas de réglages',
     licencias: { cc0: 'Domaine public (CC0)', nasa: 'Domaine public (NASA)', pixabay: 'Licence de contenu Pixabay' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'Cette TV ne peut pas lire la vidéo et cette station en même temps : l\'aurore s\'affiche pendant l\'écoute'
+    sinDecodificador: 'Cette TV ne peut pas lire vidéo et radio à la fois : l’aurore s’affiche pendant l’écoute'
   },
   de: {
-    // TODO revisión nativa
     dias: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
     meses: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August',
       'September', 'Oktober', 'November', 'Dezember'],
@@ -719,10 +716,10 @@ window.TEXTOS = {
     clima: {
       despejado: 'Klar', nocheDespejada: 'Klare Nacht', parcial: 'Teils bewölkt',
       nublado: 'Bewölkt', niebla: 'Nebel', llovizna: 'Nieselregen', lluvia: 'Regen', nieve: 'Schnee',
-      chubascos: 'Schauer', nevadas: 'Schneefall', tormenta: 'Gewitter'
+      chubascos: 'Regenschauer', nevadas: 'Schneeschauer', tormenta: 'Gewitter'
     },
     menu: 'Menü',
-    // "ambiente" = fondo/escena de la pantalla. En alemán "Ambiente" suena a decoración; se usa "Szene" (revisar)
+    // "ambiente" = fondo/escena de la pantalla. En alemán "Ambiente" suena a decoración; se usa "Szene" (corto, como en Philips Hue y domótica)
     ambientes: 'Szenen',
     ubicacion: 'Standort',
     idioma: 'Sprache',
@@ -739,7 +736,7 @@ window.TEXTOS = {
     nombreIdioma: 'Deutsch',
     relojClima: 'Uhr & Wetter',
     tipoReloj: 'Uhrenstil',
-    fuente: 'Schrift',
+    fuente: 'Schriftart',
     tamano: 'Größe',
     posicion: 'Position',
     mostrarFecha: 'Datum',
@@ -749,9 +746,9 @@ window.TEXTOS = {
     // en usa On/Off; en alemán Ein/Aus es lo natural en menús de TV
     si: 'Ein', no: 'Aus',
     opciones: {
-      // neumorfico = estilo "soft UI": "Relief hell/dunkel" (revisar)
+      // neumorfico = estilo "soft UI": "Relief hell/dunkel"
       tipo: { digital: 'Digital 24 h', digital12: 'Digital 12 h', porcelana: 'Porzellan', pronostico: 'Vorhersage',
-        anillo: 'Ring', cronografo: 'Chronograph', sector: 'Sektor', orbital: 'Orbital', numeros: 'Zahlen',
+        anillo: 'Ring', cronografo: 'Chronograph', sector: 'Sektor', orbital: 'Orbital', numeros: 'Ziffern',
         contorno: 'Kontur', neumorfico: 'Relief hell', 'neumorfico-oscuro': 'Relief dunkel' },
       fuente: { sistema: 'Samsung', josefin: 'Geometrisch', cormorant: 'Elegant', playfair: 'Klassisch',
         quicksand: 'Rund', bebas: 'Schmal', spacemono: 'Schreibmaschine' },
@@ -762,7 +759,7 @@ window.TEXTOS = {
       diseno: { linea: 'Unter der Uhr', tarjeta: 'Karte · 3 Tage', barra: 'Leiste · 5 Tage', columna: 'Spalte · 5 Tage' }
     },
     detalleDiseno: { linea: 'Aktuelles Wetter, eine Zeile', tarjeta: 'Neben der Uhr',
-      barra: 'Oben oder unten, gegenüber der Uhr', columna: 'Seitlich, gegenüber der Uhr' },
+      barra: 'Oben/unten, gegenüber der Uhr', columna: 'Seitlich, gegenüber der Uhr' },
     crearAmbiente: 'Szene erstellen',
     buscandoFotos: 'Suche nach Fotos und Videos…',
     sinFotos: 'Keine Fotos oder Videos gefunden',
@@ -777,18 +774,18 @@ window.TEXTOS = {
     continuar: 'Weiter',
     // "ausgewählt" es invariable en alemán
     nSeleccionados: function (n) { return n + ' ausgewählt'; },
-    nadaElegido: 'Mindestens ein Foto oder Video wählen',
+    nadaElegido: 'Mindestens ein Foto oder Video auswählen',
     marcarTodo: 'Alle auswählen',
     quitarTodo: 'Alle abwählen',
     tipoArchivo: { imagen: 'Foto', video: 'Video' },
-    // presentacion = cómo se muestra el contenido (Anzeige)
-    presentacion: 'Anzeige',
-    // cuadro = una obra enmarcada: "Rahmen" (corto; revisar si se entiende)
-    modos: { pantalla: 'Vollbild', cuadro: 'Rahmen', galeria: 'Galerie' },
+    // presentacion = cómo se muestra el contenido (Darstellung; "Anzeige" queda para Wetteranzeige)
+    presentacion: 'Darstellung',
+    // cuadro = una obra enmarcada: "Gerahmt" ("Rahmen" queda para el marco)
+    modos: { pantalla: 'Vollbild', cuadro: 'Gerahmt', galeria: 'Galerie' },
     modosDetalle: {
       pantalla: 'Fotos und Videos im Vollbild',
-      cuadro: 'Ein Werk, gerahmt mit Passepartout',
-      galeria: 'Mehrere gerahmte Werke an der Wand'
+      cuadro: 'Ein Werk mit Passepartout',
+      galeria: 'Mehrere Werke an der Wand'
     },
     paspartu: 'Passepartout',
     paspartus: { blanco: 'Weiß', crema: 'Creme', negro: 'Schwarz', gris: 'Grau', verde: 'Grün', azul: 'Blau' },
@@ -811,20 +808,19 @@ window.TEXTOS = {
     // "Titel" es invariable en plural
     nCanciones: function (n) { return n + ' Titel'; },
     errorRadio: function (n) { return n + ' konnte nicht abgespielt werden'; },
-    // "Im Bild" = en pantalla (corto)
-    mostrarMusica: 'Musik im Bild',
-    grupos: { paisajes: 'Landschaften', animados: 'Animiert', arte: 'Kunst', espacio: 'Weltraum', mios: 'Meine Szenen' },
+    mostrarMusica: 'Musik auf dem Bildschirm',
+    grupos: { paisajes: 'Landschaften', animados: 'Animierte Hintergründe', arte: 'Kunst', espacio: 'Weltraum', mios: 'Meine Szenen' },
     nombreApp: 'DeAmbient Mode',
-    enPantalla: 'Im Bild',
-    pistaEspacio: 'Leerzeichen: _ oder . · ▶ am Ende fügt eins an',
+    enPantalla: 'Auf dem Bildschirm',
+    pistaEspacio: '_ oder . = Leerzeichen · ▶ am Ende fügt eins hinzu',
     cargandoGaleria: 'Galerie wird geladen…',
-    sinGaleria: 'Galerie nicht geladen (offline). Neuer Versuch folgt.',
+    sinGaleria: 'Galerie konnte nicht geladen werden (offline). Neuer Versuch folgt.',
     sinVideo: 'Video für diese Szene nicht gefunden',
-    descargandoVideo: function (p) { return 'Wird auf den TV geladen… ' + p + ' %'; },
-    videoEnLinea: 'Online (wird auf TV gespeichert)',
+    descargandoVideo: function (p) { return 'Wird gespeichert… ' + p + ' %'; },
+    videoEnLinea: 'Streaming (wird gespeichert)',
     videoSoloEnLinea: 'Streaming',
     seccionVideos: 'Videos',
-    guardarVideos: 'Videos auf dem Fernseher speichern',
+    guardarVideos: 'Videos auf dem TV speichern',
     detalleGuardarVideos: 'Aus: Streaming, mehr Platz',
     // Dimmen
     atenuacion: 'Dimmen',
@@ -834,22 +830,21 @@ window.TEXTOS = {
     hasta: 'Bis',
     nivel: 'Stufe',
     nivelNoche: 'Helligkeit nachts',
-    nivelInactivo: 'Helligkeit im Leerlauf',
+    nivelInactivo: 'Helligkeit bei Inaktivität',
     sinUsarMando: 'Ohne Fernbedienung',
     despuesDe: 'Dimmen nach',
     desactivada: 'Aus',
-    // pantallaNegra: "Schwarzbild" (corto; alternativa "Schwarzer Bildschirm")
-    pantallaNegra: 'Schwarzbild',
+    pantallaNegra: 'Schwarzer Bildschirm',
     minutos: function (n) { return n === 60 ? '1 h' : n + ' min'; },
     porcentaje: function (p) { return p + ' %'; },
     // Aviso de brillo: "Helligkeit 100 % · Nacht 35 %" (sustantivo con mayúscula)
     brilloNoche: 'Nacht',
-    quitarAtenuacionNoche: 'Erneut ▲ drücken: Dimmen diese Nacht aus',
+    quitarAtenuacionNoche: 'Erneut ▲ drücken, um das Dimmen für diese Nacht auszuschalten',
     // Reihenfolge und Intervall eigener Szenen
     orden: 'Reihenfolge',
     ordenes: { ordenado: 'Nacheinander', aleatorio: 'Zufällig' },
-    // cambiarCada: "Intervall" (el valor "30 s" aparece a la derecha)
-    cambiarCada: 'Intervall',
+    // cambiarCada: "Wechselintervall" (el valor "30 s" aparece a la derecha)
+    cambiarCada: 'Wechselintervall',
     intervalo: function (s) { return s % 60 ? s + ' s' : (s / 60) + ' min'; },
     // Favoriten
     favoritas: 'Favoriten',
@@ -858,8 +853,8 @@ window.TEXTOS = {
     favoritaAnadida: function (n) { return 'Zu Favoriten hinzugefügt: ' + n; },
     favoritaQuitada: function (n) { return 'Aus Favoriten entfernt: ' + n; },
     reproducir: 'Abspielen',
-    subir: 'Nach oben',
-    bajar: 'Nach unten',
+    subir: 'Nach oben verschieben',
+    bajar: 'Nach unten verschieben',
     // Acerca de, agradecimientos y versión nueva
     acercaDe: 'Info',
     agradecimientos: 'Danksagung',
@@ -870,7 +865,7 @@ window.TEXTOS = {
     comoActualizar: 'Update über Apps2Samsung oder vom PC',
     buscarDeNuevo: 'Erneut suchen',
     // Panel de la obra (◀): ajustes del paspartú, marco e información
-    modosArte: { completa: 'Ganz', enmarcada: 'Gerahmt' },
+    modosArte: { completa: 'Vollständig', enmarcada: 'Gerahmt' },
     grosorPaspartu: 'Passepartout-Breite',
     grosores: { fino: 'Schmal', medio: 'Mittel', grueso: 'Breit' },
     marco: 'Rahmen',
@@ -884,10 +879,9 @@ window.TEXTOS = {
     sinAjustes: 'Diese Szene hat keine Einstellungen',
     licencias: { cc0: 'Gemeinfrei (CC0)', nasa: 'Gemeinfrei (NASA)', pixabay: 'Pixabay-Inhaltslizenz' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'Dieser Fernseher kann Video und Sender nicht gleichzeitig abspielen: Solange der Sender läuft, wird die Aurora gezeigt'
+    sinDecodificador: 'Dieser TV kann Video und Radio nicht gleichzeitig wiedergeben: Es wird die Aurora gezeigt'
   },
   ja: {
-    // TODO revisión nativa
     // Fechas: "1月5日 月曜日"; corta "1月5日(月)"; semana "1月5日(月) · 第2週"
     dias: ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'],
     meses: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
@@ -895,12 +889,12 @@ window.TEXTOS = {
     diasCortos: ['日', '月', '火', '水', '木', '金', '土'],
     mesesCortos: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
     fechaCorta: function (dia, n, mes) { return mes + n + '日(' + dia + ')'; },
-    fechaSemana: function (dia, n, mes, sem) { return mes + n + '日(' + dia + ') · 第' + sem + '週'; },
+    fechaSemana: function (dia, n, mes, sem) { return mes + n + '日(' + dia.charAt(0) + ') · 第' + sem + '週'; },
     diasAbrev: ['日', '月', '火', '水', '木', '金', '土'],
     am: '午前', pm: '午後',
-    // Clima: "parcial" = 晴れ時々くもり; "nevadas" = にわか雪; "nocheDespejada" = 晴れた夜 (dudoso)
+    // Clima: "parcial" = 晴れ時々くもり; "nevadas" = にわか雪; "nocheDespejada" = 晴れ (la luna la distingue el icono)
     clima: {
-      despejado: '晴れ', nocheDespejada: '晴れた夜', parcial: '晴れ時々くもり',
+      despejado: '晴れ', nocheDespejada: '晴れ', parcial: '晴れ時々くもり',
       nublado: 'くもり', niebla: '霧', llovizna: '霧雨', lluvia: '雨', nieve: '雪',
       chubascos: 'にわか雨', nevadas: 'にわか雪', tormenta: '雷雨'
     },
@@ -915,13 +909,13 @@ window.TEXTOS = {
     escribeCiudad: '都市名を入力',
     buscando: '検索中…',
     sinResultados: '該当なし',
-    sinConexion: '接続なし',
+    sinConexion: '接続できません',
     brillo: '明るさ',
-    pistaMenu: '▶でメニューを開く',
+    pistaMenu: '▶を押すとメニューを開きます',
     escenas: { aurora: 'オーロラ', minimal: 'ミニマル', fotos: '写真' },
     nombreIdioma: '日本語',
     relojClima: '時計と天気',
-    tipoReloj: '時計の種類',
+    tipoReloj: '時計のスタイル',
     fuente: 'フォント',
     tamano: 'サイズ',
     posicion: '位置',
@@ -930,17 +924,17 @@ window.TEXTOS = {
     formatoFecha: '日付の形式',
     disenoClima: '天気のレイアウト',
     si: 'オン', no: 'オフ',
-    // Estilos de reloj: nombres de diseño; porcelana = 白磁, neumórfico = ソフト(明/暗)
+    // Estilos de reloj: nombres de diseño; porcelana = 白磁, neumórfico = ソフト（明/暗）
     opciones: {
       tipo: { digital: 'デジタル24時間', digital12: 'デジタル12時間', porcelana: '白磁', pronostico: '予報',
         anillo: 'リング', cronografo: 'クロノグラフ', sector: 'セクター', orbital: 'オービタル', numeros: '数字',
-        contorno: 'アウトライン', neumorfico: 'ソフト(明)', 'neumorfico-oscuro': 'ソフト(暗)' },
+        contorno: 'アウトライン', neumorfico: 'ソフト（明）', 'neumorfico-oscuro': 'ソフト（暗）' },
       fuente: { sistema: 'Samsung', josefin: 'ジオメトリック', cormorant: 'エレガント', playfair: 'クラシック',
         quicksand: '丸ゴシック', bebas: 'コンデンスド', spacemono: 'タイプライター' },
       tamano: { pequeno: '小', mediano: '中', grande: '大' },
       posicion: { 'abajo-izq': '左下', 'abajo-der': '右下',
         'arriba-izq': '左上', 'arriba-der': '右上', centro: '中央' },
-      formatoFecha: { larga: '長い', corta: '短い', semana: '週番号つき' },
+      formatoFecha: { larga: '長い形式', corta: '短い形式', semana: '週番号つき' },
       // Valores largos (9 caracteres) frente al límite de ~6
       diseno: { linea: '時計の下', tarjeta: 'カード · 3日間', barra: 'バー · 5日間', columna: '縦並び · 5日間' }
     },
@@ -950,7 +944,7 @@ window.TEXTOS = {
     buscandoFotos: '写真と動画を検索中…',
     sinFotos: '写真も動画も見つかりません',
     conectaUsb: '写真か動画の入ったUSBメモリを接続',
-    soloEnTv: 'TVでのみ利用できます',
+    soloEnTv: 'テレビでのみ利用できます',
     origen: { usb: 'USB', tv: 'TV' },
     nFotos: function (n) { return '写真' + n + '枚'; },
     nVideos: function (n) { return '動画' + n + '本'; },
@@ -959,48 +953,48 @@ window.TEXTOS = {
     elegirArchivos: '表示するものを選択',
     continuar: '次へ',
     nSeleccionados: function (n) { return n + '件選択中'; },
-    nadaElegido: '写真か動画を1つ以上選択',
+    nadaElegido: '写真か動画を1つ以上選んでください',
     marcarTodo: 'すべて選択',
     quitarTodo: 'すべて解除',
     tipoArchivo: { imagen: '写真', video: '動画' },
     presentacion: '表示方法',
-    // cuadro = 額縁 (obra enmarcada con paspartú)
-    modos: { pantalla: '全画面', cuadro: '額縁', galeria: 'ギャラリー' },
+    // cuadro = 額装 (obra enmarcada con paspartú; 額縁 sería el objeto marco); galeria = 壁面ギャラリー (ギャラリー a secas = galerías de arte)
+    modos: { pantalla: '全画面', cuadro: '額装', galeria: '壁面ギャラリー' },
     modosDetalle: {
       pantalla: '写真と動画を全画面で表示',
       cuadro: 'マット付きの額に作品を1点',
       galeria: '壁に複数の額を並べて表示'
     },
     paspartu: 'マット',
-    paspartus: { blanco: '白', crema: 'クリーム', negro: '黒', gris: 'グレー', verde: 'グリーン', azul: 'ブルー' },
+    paspartus: { blanco: 'ホワイト', crema: 'クリーム', negro: 'ブラック', gris: 'グレー', verde: 'グリーン', azul: 'ブルー' },
     misAmbientes: 'マイシーン',
     editar: '編集',
     eliminarAmbiente: 'シーンを削除',
     confirmarEliminar: 'もう一度OKを押すと削除',
-    creado: function (n) { return 'シーンを作成しました：' + n; },
-    eliminado: function (n) { return '削除しました：' + n; },
+    creado: function (n) { return 'シーン「' + n + '」を作成しました'; },
+    eliminado: function (n) { return '「' + n + '」を削除しました'; },
     musica: '音楽',
     musicaApagada: 'オフ',
     sinMusica: '音楽なし',
     pausada: '一時停止中',
-    miMusica: 'マイ音楽(USB)',
+    miMusica: 'USBの音楽',
     buscandoMusica: '音楽を検索中…',
     noHayMusica: '音楽が見つかりません',
     conectaUsbMusica: 'MP3の入ったUSBメモリを接続',
     buscarRadio: 'ラジオを検索…',
-    radios: 'ラジオ',
+    radios: 'ラジオ局',
     nCanciones: function (n) { return n + '曲'; },
-    errorRadio: function (n) { return n + 'を再生できません'; },
-    mostrarMusica: '画面に音楽を表示',
+    errorRadio: function (n) { return '「' + n + '」を再生できません'; },
+    mostrarMusica: '再生中の曲',
     grupos: { paisajes: '風景', animados: '動く背景', arte: 'アート', espacio: '宇宙', mios: 'マイシーン' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: '画面表示',
-    pistaEspacio: '空白は _ か . を使用 · 末尾の▶で空白を追加',
+    pistaEspacio: 'スペースは _ か . で入力 · 末尾で▶を押すと追加',
     cargandoGaleria: 'ギャラリーを読み込み中…',
-    sinGaleria: 'ギャラリーを読み込めません(接続なし)。再試行します。',
+    sinGaleria: 'ネットワークに接続できないため、ギャラリーを読み込めません。あとで再試行します。',
     sinVideo: 'このシーンの動画が見つかりません',
-    descargandoVideo: function (p) { return 'TVにダウンロード中… ' + p + '%'; },
-    videoEnLinea: 'ストリーミング(TVに保存されます)',
+    descargandoVideo: function (p) { return 'テレビにダウンロード中… ' + p + '%'; },
+    videoEnLinea: 'ストリーミング（保存予定）',
     videoSoloEnLinea: 'ストリーミング',
     seccionVideos: '動画',
     guardarVideos: '動画をテレビに保存',
@@ -1008,21 +1002,21 @@ window.TEXTOS = {
     // Atenuación = 減光 (Samsung Japan usa 「明るさ」; 減光 es habitual en iluminación/pantallas)
     atenuacion: '減光',
     noche: '夜間',
-    atenuarDeNoche: '夜は減光',
+    atenuarDeNoche: '夜間に減光',
     desde: '開始',
     hasta: '終了',
     nivel: 'レベル',
     nivelNoche: '夜間の明るさ',
     nivelInactivo: '待機時の明るさ',
-    sinUsarMando: 'リモコン操作なし',
+    sinUsarMando: 'リモコン無操作時',
     despuesDe: '減光までの時間',
     desactivada: 'オフ',
-    pantallaNegra: '黒画面',
+    pantallaNegra: '黒い画面',
     minutos: function (n) { return n === 60 ? '1時間' : n + '分'; },
     porcentaje: function (p) { return p + '%'; },
     // Aviso de brillo: "明るさ 100% · 夜間 35%" y cómo quitar la atenuación nocturna
     brilloNoche: '夜間',
-    quitarAtenuacionNoche: '▲をもう一度押すと今夜の減光を解除',
+    quitarAtenuacionNoche: '▲をもう一度押すと、今夜は減光を解除します',
     // Orden e intervalo de los ambientes propios
     orden: '順序',
     ordenes: { ordenado: '順番どおり', aleatorio: 'ランダム' },
@@ -1032,24 +1026,24 @@ window.TEXTOS = {
     favoritas: 'お気に入り',
     anadirFavorita: 'お気に入りに追加',
     quitarFavorita: 'お気に入りから削除',
-    favoritaAnadida: function (n) { return 'お気に入りに追加：' + n; },
-    favoritaQuitada: function (n) { return 'お気に入りから削除：' + n; },
+    favoritaAnadida: function (n) { return '「' + n + '」をお気に入りに追加しました'; },
+    favoritaQuitada: function (n) { return '「' + n + '」をお気に入りから削除しました'; },
     reproducir: '再生',
     subir: '上へ移動',
     bajar: '下へ移動',
     // Acerca de, agradecimientos y versión nueva
     acercaDe: 'このアプリについて',
-    agradecimientos: '謝辞',
+    agradecimientos: 'スペシャルサンクス',
     graciasApps2Samsung: 'Apps2SamsungのコミュニティカタログにDeAmbient Modeを追加',
     graciasItaliano: 'イタリア語翻訳',
-    graciasCodigo: 'コードの貢献',
+    graciasCodigo: 'コードへの貢献',
     versionNueva: function (v) { return '新しいバージョンがあります：' + v; },
     comoActualizar: 'Apps2Samsungまたはパソコンから更新できます',
     buscarDeNuevo: '再検索',
     // Panel de la obra (◀): ajustes del paspartú, marco e información
-    modosArte: { completa: '全体表示', enmarcada: '額縁' },
+    modosArte: { completa: '全体表示', enmarcada: '額装' },
     grosorPaspartu: 'マットの幅',
-    grosores: { fino: '細い', medio: '標準', grueso: '太い' },
+    grosores: { fino: '狭い', medio: '標準', grueso: '広い' },
     marco: 'フレーム',
     marcos: { ninguno: 'なし', negro: 'ブラック', blanco: 'ホワイト', madera: '木目', dorado: 'ゴールド' },
     infoObra: '作品情報',
@@ -1059,32 +1053,31 @@ window.TEXTOS = {
     infoProcedencia: '出典',
     sinInfo: 'この作品の情報はありません',
     sinAjustes: 'このシーンに設定はありません',
-    licencias: { cc0: 'パブリックドメイン(CC0)', nasa: 'パブリックドメイン(NASA)', pixabay: 'Pixabayコンテンツライセンス' },
+    licencias: { cc0: 'パブリックドメイン（CC0）', nasa: 'パブリックドメイン（NASA）', pixabay: 'Pixabayコンテンツライセンス' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'このテレビでは動画とこの放送局を同時に再生できません。再生中はオーロラを表示します'
+    sinDecodificador: 'このテレビでは動画とこのラジオ局を同時に再生できません。再生中はオーロラを表示します'
   },
   ko: {
-    // TODO revisión nativa
-    // Fechas: "1월 5일 월요일"; semana: "1월 5일 (월) · 2주차"
+    // Fechas: "1월 5일 월요일"; semana: "1월 5일 월요일 · 2주차"
     dias: ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'],
     meses: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
     fecha: function (dia, n, mes) { return mes + ' ' + n + '일 ' + dia; },
     diasCortos: ['일', '월', '화', '수', '목', '금', '토'],
     mesesCortos: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
     fechaCorta: function (dia, n, mes) { return mes + ' ' + n + '일 (' + dia + ')'; },
-    fechaSemana: function (dia, n, mes, sem) { return mes + ' ' + n + '일 (' + dia + ') · ' + sem + '주차'; },
+    fechaSemana: function (dia, n, mes, sem) { return mes + ' ' + n + '일 ' + dia + ' · ' + sem + '주차'; },
     diasAbrev: ['일', '월', '화', '수', '목', '금', '토'],
     am: '오전', pm: '오후',
-    // parcial: 구름 조금; nevadas (aguanieve/nevadas fuertes): 소낙눈
+    // parcial: 구름 조금; nevadas (aguanieve/nevadas fuertes): 한때 눈
     clima: {
       despejado: '맑음', nocheDespejada: '맑은 밤', parcial: '구름 조금',
       nublado: '흐림', niebla: '안개', llovizna: '이슬비', lluvia: '비', nieve: '눈',
-      chubascos: '소나기', nevadas: '소낙눈', tormenta: '뇌우'
+      chubascos: '소나기', nevadas: '한때 눈', tormenta: '뇌우'
     },
     menu: '메뉴',
     // "ambiente" = escena/ambiente: se usa 앰비언트 (como en Samsung "앰비언트 모드")
     ambientes: '앰비언트',
-    ubicacion: '위치',
+    ubicacion: '지역',
     idioma: '언어',
     version: '버전',
     creador: '제작자',
@@ -1092,13 +1085,13 @@ window.TEXTOS = {
     escribeCiudad: '도시를 입력하세요',
     buscando: '검색 중…',
     sinResultados: '결과 없음',
-    sinConexion: '연결 안 됨',
+    sinConexion: '인터넷 연결 안 됨',
     brillo: '밝기',
-    pistaMenu: '▶를 눌러 메뉴 열기',
+    pistaMenu: '▶ 버튼을 눌러 메뉴를 여세요',
     escenas: { aurora: '오로라', minimal: '미니멀', fotos: '사진' },
     nombreIdioma: '한국어',
     relojClima: '시계 및 날씨',
-    tipoReloj: '시계 종류',
+    tipoReloj: '시계 스타일',
     fuente: '글꼴',
     tamano: '크기',
     posicion: '위치',
@@ -1107,25 +1100,25 @@ window.TEXTOS = {
     formatoFecha: '날짜 형식',
     disenoClima: '날씨 레이아웃',
     si: '켜짐', no: '꺼짐',
-    // Valores a la derecha: "디지털 24시간" (9) excede ~7; revisar. Fuentes por estilo, no por nombre
+    // Fuentes por estilo, no por nombre
     opciones: {
       tipo: { digital: '디지털 24시간', digital12: '디지털 12시간', porcelana: '도자기', pronostico: '예보',
         anillo: '링', cronografo: '크로노그래프', sector: '부채꼴', orbital: '궤도', numeros: '숫자',
         contorno: '윤곽선', neumorfico: '밝은 입체', 'neumorfico-oscuro': '어두운 입체' },
-      fuente: { sistema: 'Samsung', josefin: '기하학체', cormorant: '우아한체', playfair: '클래식체',
+      fuente: { sistema: 'Samsung', josefin: '기하학체', cormorant: '엘레강트', playfair: '클래식체',
         quicksand: '둥근체', bebas: '좁은체', spacemono: '타자기체' },
       tamano: { pequeno: '작게', mediano: '보통', grande: '크게' },
       posicion: { 'abajo-izq': '왼쪽 아래', 'abajo-der': '오른쪽 아래',
         'arriba-izq': '왼쪽 위', 'arriba-der': '오른쪽 위', centro: '가운데' },
       formatoFecha: { larga: '길게', corta: '짧게', semana: '주차 포함' },
-      diseno: { linea: '시계 아래', tarjeta: '카드 · 3일', barra: '바 · 5일', columna: '세로 · 5일' }
+      diseno: { linea: '시계 아래', tarjeta: '카드 · 3일', barra: '가로 · 5일', columna: '세로 · 5일' }
     },
     detalleDiseno: { linea: '현재 날씨를 한 줄로', tarjeta: '시계 옆에',
       barra: '시계 반대편 위 또는 아래', columna: '시계 반대편 측면' },
     crearAmbiente: '앰비언트 만들기',
     buscandoFotos: '사진과 동영상 찾는 중…',
-    sinFotos: '사진이나 동영상이 없어요',
-    conectaUsb: '사진·동영상이 든 USB를 연결해 주세요',
+    sinFotos: '사진이나 동영상을 찾지 못했어요',
+    conectaUsb: '사진·동영상 USB를 연결하세요',
     soloEnTv: 'TV에서만 사용할 수 있어요',
     origen: { usb: 'USB', tv: 'TV' },
     nFotos: function (n) { return '사진 ' + n + '장'; },
@@ -1133,7 +1126,7 @@ window.TEXTOS = {
     eliminar: function (n) { return '“' + n + '” 삭제'; },
     // Crear y editar ambientes propios
     elegirArchivos: '표시할 항목 선택',
-    continuar: '계속',
+    continuar: '다음',
     nSeleccionados: function (n) { return n + '개 선택됨'; },
     nadaElegido: '사진이나 동영상을 1개 이상 선택해 주세요',
     marcarTodo: '모두 선택',
@@ -1141,65 +1134,65 @@ window.TEXTOS = {
     tipoArchivo: { imagen: '사진', video: '동영상' },
     // presentacion: modo de mostrar (pantalla completa / cuadro / galería)
     presentacion: '표시 방식',
-    modos: { pantalla: '전체 화면', cuadro: '액자', galeria: '갤러리' },
+    modos: { pantalla: '전체 화면', cuadro: '액자', galeria: '갤러리 월' },
     modosDetalle: {
       pantalla: '사진과 동영상을 전체 화면으로',
-      cuadro: '매트가 있는 액자 작품 1점',
+      cuadro: '매트를 두른 액자 작품 1점',
       galeria: '벽에 걸린 여러 액자 작품'
     },
     // paspartú = 매트 (mat de enmarcado)
     paspartu: '매트',
-    paspartus: { blanco: '흰색', crema: '크림', negro: '검정', gris: '회색', verde: '초록', azul: '파랑' },
+    paspartus: { blanco: '흰색', crema: '크림색', negro: '검은색', gris: '회색', verde: '초록색', azul: '파란색' },
     misAmbientes: '내 앰비언트',
     editar: '편집',
     eliminarAmbiente: '앰비언트 삭제',
-    confirmarEliminar: 'OK를 한 번 더 누르면 삭제돼요',
-    creado: function (n) { return '앰비언트 생성됨: ' + n; },
+    confirmarEliminar: 'OK를 다시 누르면 삭제돼요',
+    creado: function (n) { return '앰비언트를 만들었어요: ' + n; },
     eliminado: function (n) { return '삭제됨: ' + n; },
     musica: '음악',
     musicaApagada: '꺼짐',
-    sinMusica: '음악 없음',
+    sinMusica: '음악 끄기',
     pausada: '일시정지',
     miMusica: '내 음악 (USB)',
     buscandoMusica: '음악 찾는 중…',
-    noHayMusica: '음악이 없어요',
+    noHayMusica: '음악을 찾지 못했어요',
     conectaUsbMusica: 'MP3가 있는 USB를 연결해 주세요',
     buscarRadio: '라디오 검색…',
     radios: '라디오',
     nCanciones: function (n) { return n + '곡'; },
     errorRadio: function (n) { return '재생할 수 없어요: ' + n; },
-    mostrarMusica: '화면에 음악 표시',
+    mostrarMusica: '음악 정보',
     grupos: { paisajes: '풍경', animados: '움직이는 배경', arte: '아트', espacio: '우주', mios: '내 앰비언트' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: '화면 표시',
-    pistaEspacio: '공백은 _ 또는 . 로 입력 · 끝에서 ▶는 공백 추가',
+    pistaEspacio: '띄어쓰기는 _ 또는 . · 끝에서 ▶로도 추가',
     cargandoGaleria: '갤러리 불러오는 중…',
-    sinGaleria: '갤러리를 불러오지 못했어요 (연결 없음). 다시 시도할게요.',
+    sinGaleria: '갤러리를 불러오지 못했어요(인터넷 연결 없음). 다시 시도할게요.',
     sinVideo: '이 앰비언트의 동영상을 찾을 수 없어요',
-    descargandoVideo: function (p) { return 'TV로 다운로드 중… ' + p + '%'; },
+    descargandoVideo: function (p) { return 'TV에 저장 중… ' + p + '%'; },
     videoEnLinea: '스트리밍 중 (TV에 저장 예정)',
     videoSoloEnLinea: '스트리밍',
     seccionVideos: '동영상',
     guardarVideos: '동영상을 TV에 저장',
     detalleGuardarVideos: '꺼짐: 스트리밍, 저장 공간 절약',
-    // Atenuación (dimming): 어둡게 하기; revisar términos
+    // Atenuación (dimming): 어둡게 하기
     atenuacion: '어둡게 하기',
     noche: '야간',
     atenuarDeNoche: '밤에 어둡게',
-    desde: '시작',
-    hasta: '종료',
+    desde: '시작 시간',
+    hasta: '종료 시간',
     nivel: '단계',
     nivelNoche: '야간 밝기',
     nivelInactivo: '대기 시 밝기',
-    sinUsarMando: '리모컨 미사용 시',
-    despuesDe: '경과 후 어둡게',
+    sinUsarMando: '리모컨을 쓰지 않을 때',
+    despuesDe: '어둡게 하기까지',
     desactivada: '사용 안 함',
     pantallaNegra: '검은 화면',
     minutos: function (n) { return n === 60 ? '1시간' : n + '분'; },
     porcentaje: function (p) { return p + '%'; },
     // Aviso de brillo: "밝기 100% · 야간 35%" y cómo quitar la atenuación nocturna
     brilloNoche: '야간',
-    quitarAtenuacionNoche: '▲를 다시 누르면 오늘 밤 어둡게 하기 해제',
+    quitarAtenuacionNoche: '▲를 한 번 더 누르면 오늘 밤에는 어둡게 하지 않아요',
     // Orden e intervalo de los ambientes propios
     orden: '순서',
     ordenes: { ordenado: '순서대로', aleatorio: '무작위' },
@@ -1217,7 +1210,7 @@ window.TEXTOS = {
     // Acerca de, agradecimientos y versión nueva
     acercaDe: '정보',
     agradecimientos: '감사의 말',
-    graciasApps2Samsung: 'Apps2Samsung 커뮤니티 카탈로그에 DeAmbient Mode 추가',
+    graciasApps2Samsung: 'Apps2Samsung 커뮤니티 카탈로그에 DeAmbient Mode를 추가했어요',
     graciasItaliano: '이탈리아어 번역',
     graciasCodigo: '코드 기여',
     versionNueva: function (v) { return '새 버전이 있어요: ' + v; },
@@ -1228,20 +1221,19 @@ window.TEXTOS = {
     grosorPaspartu: '매트 두께',
     grosores: { fino: '얇게', medio: '보통', grueso: '두껍게' },
     marco: '프레임',
-    marcos: { ninguno: '없음', negro: '검정', blanco: '흰색', madera: '나무', dorado: '금색' },
+    marcos: { ninguno: '없음', negro: '검은색', blanco: '흰색', madera: '나무', dorado: '금색' },
     infoObra: '작품 정보',
     infoAutor: '작가',
     infoFecha: '제작 연도',
     infoLicencia: '라이선스',
     infoProcedencia: '출처',
-    sinInfo: '이 작품 정보가 없어요',
+    sinInfo: '이 작품의 정보가 없어요',
     sinAjustes: '이 앰비언트에는 설정이 없어요',
     licencias: { cc0: '퍼블릭 도메인(CC0)', nasa: '퍼블릭 도메인(NASA)', pixabay: 'Pixabay 콘텐츠 라이선스' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: '이 TV는 동영상과 이 방송을 동시에 재생할 수 없어요. 재생하는 동안 오로라를 표시해요'
+    sinDecodificador: '이 TV에서는 동영상과 이 방송국을 함께 재생할 수 없어요. 재생 중에는 오로라를 보여 드려요'
   },
   zh: {
-    // TODO revisión nativa
     // Fechas: main.js pasa nombres completos a fecha/fechaSemana y cortos a fechaCorta.
     // diasAbrev usa 周X (2 caracteres) en el pronóstico.
     dias: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
@@ -1255,21 +1247,22 @@ window.TEXTOS = {
     am: '上午', pm: '下午',
     clima: {
       // parcial = 多云 (parcialmente nublado), nublado = 阴 (cubierto); tormenta: 雷阵雨 (también 雷暴)
-      despejado: '晴', nocheDespejada: '晴夜', parcial: '多云',
+      despejado: '晴', nocheDespejada: '晴', parcial: '多云',
       nublado: '阴', niebla: '雾', llovizna: '毛毛雨', lluvia: '雨', nieve: '雪',
       chubascos: '阵雨', nevadas: '阵雪', tormenta: '雷阵雨'
     },
     menu: '菜单',
     // "Ambiente" = 氛围 (Samsung usa 氛围模式 para Ambient Mode)
+    // Glosario: docs/glosario-zh.md (画框 = marco físico; 单幅装框 = modo Cuadro; 画廊墙 = modo Galería; 画廊 = galerías de arte/espacio)
     ambientes: '氛围',
     ubicacion: '位置',
     idioma: '语言',
     version: '版本',
-    creador: '作者',
+    creador: '开发者',
     buscarCiudad: '搜索城市…',
     escribeCiudad: '输入城市名称',
     buscando: '搜索中…',
-    sinResultados: '无结果',
+    sinResultados: '未找到结果',
     sinConexion: '无网络连接',
     brillo: '亮度',
     pistaMenu: '按 ▶ 打开菜单',
@@ -1279,7 +1272,7 @@ window.TEXTOS = {
     tipoReloj: '时钟样式',
     fuente: '字体',
     tamano: '大小',
-    posicion: '位置',
+    posicion: '屏幕位置',
     mostrarFecha: '日期',
     mostrarClima: '天气',
     formatoFecha: '日期格式',
@@ -1287,7 +1280,7 @@ window.TEXTOS = {
     si: '开', no: '关',
     opciones: {
       // digital = 电子 (reloj digital) para no chocar con numeros = 数字刻度; porcelana = 白瓷 (esfera de porcelana)
-      tipo: { digital: '电子 24h', digital12: '电子 12h', porcelana: '白瓷', pronostico: '预报',
+      tipo: { digital: '电子 24h', digital12: '电子 12h', porcelana: '白瓷', pronostico: '天气预报',
         anillo: '圆环', cronografo: '计时码表', sector: '扇形', orbital: '轨道', numeros: '数字刻度',
         contorno: '轮廓', neumorfico: '浅色浮雕', 'neumorfico-oscuro': '深色浮雕' },
       fuente: { sistema: 'Samsung', josefin: '几何', cormorant: '优雅', playfair: '经典',
@@ -1299,11 +1292,11 @@ window.TEXTOS = {
       diseno: { linea: '时钟下方', tarjeta: '卡片 · 3 天', barra: '横条 · 5 天', columna: '竖列 · 5 天' }
     },
     detalleDiseno: { linea: '当前天气，单行显示', tarjeta: '显示在时钟旁边',
-      barra: '在顶部或底部，与时钟相对', columna: '在一侧，与时钟相对' },
+      barra: '位于顶部或底部，与时钟相对', columna: '位于一侧，与时钟相对' },
     crearAmbiente: '创建氛围',
     buscandoFotos: '正在查找照片和视频…',
     sinFotos: '未找到照片或视频',
-    conectaUsb: '请插入存有照片或视频的 USB 闪存盘',
+    conectaUsb: '请插入存有照片或视频的U盘',
     soloEnTv: '仅在电视上可用',
     origen: { usb: 'USB', tv: '电视' },
     nFotos: function (n) { return n + ' 张照片'; },
@@ -1318,8 +1311,8 @@ window.TEXTOS = {
     quitarTodo: '取消全选',
     tipoArchivo: { imagen: '照片', video: '视频' },
     presentacion: '展示方式',
-    // galeria = 画廊 (varias obras enmarcadas en la pared)
-    modos: { pantalla: '全屏', cuadro: '画框', galeria: '画廊' },
+    // cuadro = 单幅装框 (una obra enmarcada; 画框 es solo el marco); galeria = 画廊墙 (varias obras en la pared; 画廊 son las galerías de arte)
+    modos: { pantalla: '全屏', cuadro: '单幅装框', galeria: '画廊墙' },
     modosDetalle: {
       pantalla: '照片和视频全屏显示',
       cuadro: '单幅装框作品，配卡纸',
@@ -1334,33 +1327,32 @@ window.TEXTOS = {
     confirmarEliminar: '再按一次 OK 删除',
     creado: function (n) { return '已创建氛围：' + n; },
     eliminado: function (n) { return '已删除：' + n; },
-    misAmbientes: '我的氛围',
     musica: '音乐',
     musicaApagada: '已关闭',
-    sinMusica: '无音乐',
+    sinMusica: '关闭音乐',
     pausada: '已暂停',
     miMusica: '我的音乐（USB）',
     buscandoMusica: '正在查找音乐…',
     noHayMusica: '未找到音乐',
-    conectaUsbMusica: '请插入含 MP3 的 USB 闪存盘',
+    conectaUsbMusica: '请插入存有 MP3 的U盘',
     buscarRadio: '搜索电台…',
     radios: '电台',
-    nCanciones: function (n) { return n + ' 首歌曲'; },
-    errorRadio: function (n) { return '无法播放' + n; },
-    mostrarMusica: '屏幕显示音乐',
+    nCanciones: function (n) { return n + ' 首歌'; },
+    errorRadio: function (n) { return '无法播放：' + n; },
+    mostrarMusica: '音乐',
     grupos: { paisajes: '风景', animados: '动态背景', arte: '艺术', espacio: '太空', mios: '我的氛围' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: '屏幕显示',
     pistaEspacio: '用 _ 或 . 代替空格 · 末尾按 ▶ 添加空格',
-    cargandoGaleria: '正在加载图库…',
-    sinGaleria: '无法加载图库（无网络），稍后将重试',
+    cargandoGaleria: '正在加载画廊…',
+    sinGaleria: '无网络连接，无法加载画廊，稍后重试',
     sinVideo: '未找到此氛围的视频',
     descargandoVideo: function (p) { return '正在下载到电视… ' + p + '%'; },
     videoEnLinea: '在线播放（将下载到电视）',
     videoSoloEnLinea: '在线播放',
     seccionVideos: '视频',
     guardarVideos: '将视频保存到电视',
-    detalleGuardarVideos: '关闭：在线播放，节省空间',
+    detalleGuardarVideos: '关闭后在线播放，节省空间',
     // Atenuación
     atenuacion: '调暗',
     noche: '夜间',
@@ -1411,10 +1403,10 @@ window.TEXTOS = {
     infoObra: '作品信息',
     infoAutor: '作者',
     infoFecha: '年代',
-    infoLicencia: '许可',
+    infoLicencia: '许可协议',
     infoProcedencia: '来源',
-    sinInfo: '暂无此作品信息',
-    sinAjustes: '此氛围没有设置',
+    sinInfo: '暂无该作品的信息',
+    sinAjustes: '此氛围无可调设置',
     licencias: { cc0: '公有领域（CC0）', nasa: '公有领域（NASA）', pixabay: 'Pixabay 内容许可' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
     sinDecodificador: '此电视无法同时播放视频和该电台：播放期间将显示极光'

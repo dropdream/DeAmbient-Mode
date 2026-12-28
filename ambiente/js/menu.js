@@ -160,7 +160,11 @@
   function textoHora(t, h) {
     var hh = Math.floor(h), mm = (h - hh) ? '30' : '00';
     if (App.reloj().tipo !== 'digital12') return (hh < 10 ? '0' : '') + hh + ':' + mm;
-    return (hh % 12 || 12) + ':' + mm + ' ' + (hh < 12 ? t.am : t.pm);
+    var hora = (hh % 12 || 12) + ':' + mm, marca = hh < 12 ? t.am : t.pm, l = App.idioma();
+    // En japonés, coreano y chino la marca va antes de la hora ("午後11:30", "오후 11:30").
+    if (l === 'ja' || l === 'zh') return marca + hora;
+    if (l === 'ko') return marca + ' ' + hora;
+    return hora + ' ' + marca;
   }
 
   function textoAtenuacion(t, clave, v) {

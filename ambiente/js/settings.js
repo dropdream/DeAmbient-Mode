@@ -39,7 +39,7 @@ window.AMBIENTE = {
   //   cleveland: tipo ('Painting', 'Print'…), consulta, destacadas
   //   nasa:      consulta, paginas (de 100 resultados, se elige una al azar), filtro (regex que debe
   //              aparecer en título, palabras clave o descripción; descarta fotos fuera de tema)
-  // Nombres en otros idiomas (it, fr, de, ja, ko, zh): traducción de Claude, TODO revisión nativa.
+  // Nombres en otros idiomas (it, fr, de, ja, ko, zh): revisados por hablantes nativos (it: pendiente de konqueror81).
   galerias: [
     { id: 'nga-paisajes',      grupo: 'arte',    fuente: 'nga', coleccion: 'paisajes',
       es: 'Paisajes',                    en: 'Landscapes', it: 'Paesaggi',
@@ -61,7 +61,7 @@ window.AMBIENTE = {
       fr: 'Estampes de Hokusai', de: 'Hokusai-Holzschnitte', ja: '北斎の浮世絵', ko: '호쿠사이 판화', zh: '北斋版画' },
     { id: 'cma-destacadas',    grupo: 'arte',    fuente: 'cleveland', tipo: 'Painting', destacadas: true,
       es: 'Pinturas destacadas',         en: 'Highlighted paintings', it: 'Dipinti in evidenza',
-      fr: 'Peintures à l\'honneur', de: 'Ausgewählte Gemälde', ja: '注目の絵画', ko: '추천 회화', zh: '精选绘画' },
+      fr: 'Peintures à l’honneur', de: 'Ausgewählte Gemälde', ja: '注目の絵画', ko: '추천 회화', zh: '精选绘画' },
     { id: 'nasa-nebulosas',    grupo: 'espacio', fuente: 'nasa', consulta: 'nebula', filtro: 'nebula', paginas: 3,
       es: 'Nebulosas',                   en: 'Nebulae', it: 'Nebulose',
       fr: 'Nébuleuses', de: 'Nebel', ja: '星雲', ko: '성운', zh: '星云' },
@@ -70,7 +70,7 @@ window.AMBIENTE = {
       fr: 'Galaxies', de: 'Galaxien', ja: '銀河', ko: '은하', zh: '星系' },
     { id: 'nasa-tierra',       grupo: 'espacio', fuente: 'nasa', consulta: 'earth observation', filtro: 'earth|island|ocean|river|coast|lake|desert|mountain|volcano|glacier|aurora|cloud|storm|city lights', paginas: 20,
       es: 'La Tierra desde el espacio',  en: 'Earth from space', it: 'La Terra dallo spazio',
-      fr: 'La Terre vue de l\'espace', de: 'Die Erde aus dem All', ja: '宇宙から見た地球', ko: '우주에서 본 지구', zh: '太空看地球' }
+      fr: 'La Terre vue de l’espace', de: 'Die Erde aus dem All', ja: '宇宙から見た地球', ko: '우주에서 본 지구', zh: '从太空看地球' }
   ],
   segundosPorObra: 90,
 
