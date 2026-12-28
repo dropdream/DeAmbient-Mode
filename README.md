@@ -23,7 +23,7 @@
 | ![Create an ambience: full screen, framed or gallery wall](docs/screenshots/menu-frame-style.jpg) | ![Clock style menu with live preview](docs/screenshots/menu-clock-styles.jpg) |
 | ![Music menu: radio search and stations](docs/screenshots/menu-music.jpg) | ![Dimming menu: night schedule and level, and dimming when idle](docs/screenshots/menu-dimming.jpg) |
 | ![Language menu: eight languages, each in its own language](docs/screenshots/menu-language.jpg) | ![Ambiences with a thumbnail each; the background previews as you move](docs/screenshots/menu-ambience-thumbs.jpg) |
-| ![Your own photos: order and how often they change](docs/screenshots/menu-photo-settings.jpg) | ![About: version, credits and new-version notice](docs/screenshots/menu-about.jpg) |
+| ![◀ panel for your own photos: mat, frame, order and interval](docs/screenshots/panel-photos.jpg) | ![About: version, credits and new-version notice](docs/screenshots/menu-about.jpg) |
 
 ---
 
@@ -152,6 +152,7 @@ Forks and pull requests are welcome: new clock styles, ambiences, translations (
 
 - [PatrickSt1991](https://github.com/PatrickSt1991): added DeAmbient Mode to the Apps2Samsung community catalogue.
 - [konqueror81](https://github.com/konqueror81): Italian translation.
+- [raby](https://github.com/raby): code contributions.
 
 ---
 
@@ -280,6 +281,7 @@ Los forks y pull requests son bienvenidos: nuevos relojes, ambientes, traduccion
 
 - [PatrickSt1991](https://github.com/PatrickSt1991): añadió DeAmbient Mode al catálogo comunitario de Apps2Samsung.
 - [konqueror81](https://github.com/konqueror81): traducción al italiano.
+- [raby](https://github.com/raby): aportes de código.
 
 ---
 
