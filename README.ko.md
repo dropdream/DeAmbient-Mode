@@ -147,6 +147,7 @@ PC와 같은 네트워크에 연결된 Samsung Tizen TV, [Node.js](https://nodej
 | `tools/screenshots.js` | README 스크린샷 다시 생성 |
 | `tools/make-thumbs.js` | 메뉴 썸네일 다시 생성 |
 | `tools/check-menu.js` | 모든 언어에서 메뉴가 화면에 맞는지 확인 |
+| `tools/check-width.js` | ◀ 패널과 메뉴를 열고 닫아도 페이지 너비가 1920px로 유지되는지 확인 |
 
 ## 알려진 제한 사항
 

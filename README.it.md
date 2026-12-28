@@ -147,6 +147,7 @@ L'app compare poi nell'elenco delle app della TV con il nome **Ambiente**.
 | `tools/screenshots.js` | Rigenera le schermate del README |
 | `tools/make-thumbs.js` | Rigenera le miniature del menu |
 | `tools/check-menu.js` | Verifica che il menu stia nello spazio disponibile in ogni lingua |
+| `tools/check-width.js` | Verifica che la pagina resti larga 1920 px quando il pannello ◀ e il menu si aprono e si chiudono |
 
 ### Limitazioni note
 
