@@ -107,6 +107,7 @@
     progreso[v.id] = 0;
     avisar();
     var terminar = function (ok) {
+      cancelada = false; // la cancelación propia ya se leyó en oncanceled; si no llegó, no debe quedar pendiente
       delete progreso[v.id];
       actual = null;
       descargaActual = null;

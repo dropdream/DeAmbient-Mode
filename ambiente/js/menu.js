@@ -227,7 +227,7 @@
       // Guardar los videos en la TV o verlos siempre en línea (para TVs con poco espacio). Va aquí y
       // no en la raíz para que el menú principal siga cabiendo en pantalla sin desplazarse.
       items.push({ seccion: t.seccionVideos });
-      items.push({ texto: t.guardarVideos, icono: 'descarga', detalle: t.detalleGuardarVideos, interruptor: App.guardarVideos(),
+      items.push({ texto: t.guardarVideos, icono: 'descarga', detalle: App.guardarVideos() ? null : t.detalleGuardarVideos, interruptor: App.guardarVideos(),
         accion: function () { App.setGuardarVideos(!App.guardarVideos()); } });
       return t.ambientes;
     },
