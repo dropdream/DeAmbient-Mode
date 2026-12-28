@@ -505,9 +505,17 @@
       deriva: e.pared_avance_s > 1 ? r2(e.ctx_avance_s / e.pared_avance_s) : null, tramas_perdidas: e.tramas_perdidas, bytes: e.bytes
     };
     if (v && v.getAttribute('src')) {
-      var tv = v.currentTime, p = ahora();
-      if (ultimaVentana && p > ultimaVentana.p) o.video_avance = r2((tv - ultimaVentana.t) / ((p - ultimaVentana.p) / 1000));
-      ultimaVentana = { t: tv, p: p };
+      var tv = v.currentTime, p = ahora(), src = v.getAttribute('src');
+      if (ultimaVentana && ultimaVentana.src === src && p > ultimaVentana.p) {
+        // El video está en bucle: si volvió a empezar, a lo avanzado se le suman las vueltas (se deducen del tiempo real, a ~1x).
+        var pared = (p - ultimaVentana.p) / 1000, dur = v.duration, avance = tv - ultimaVentana.t;
+        if (dur > 0 && isFinite(dur)) {
+          avance = ((avance % dur) + dur) % dur;
+          avance += dur * Math.max(0, Math.round((pared - avance) / dur));
+        }
+        o.video_avance = r2(avance / pared);
+      }
+      ultimaVentana = { t: tv, p: p, src: src };
       o.video = { pausado: v.paused, rs: v.readyState, t: r1(tv) };
     } else ultimaVentana = null;
     registrar('ventana', o);
