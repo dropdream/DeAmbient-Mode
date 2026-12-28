@@ -74,6 +74,11 @@ const SHOTS = [
     keys: [39, 40, 13, 'wait', 13, 13, 40] },
   { name: 'menu-music', idioma: 'es', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [39, 40, 40, 13, 38, 38, 38, 38, 38, 38, 38] },
   { name: 'menu-dimming', idioma: 'en', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 40, 40, 40, 40, 13] },
+  { name: 'menu-language', idioma: 'de', escena: 'islandia', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 40, 40, 40, 40, 40, 13] },
+  { name: 'menu-ambience-thumbs', idioma: 'en', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 13, 13] },
+  { name: 'menu-photo-settings', idioma: 'en', escena: 'mio-galeria', reloj: reloj({ tipo: 'porcelana', posicion: 'abajo-der' }), demo: true,
+    mios: [propio('mio-galeria', 'Living room wall', 'galeria', 'blanco', 'impresionismo', 6)], keys: [39, 13, 13, 13, 'wait', 40, 13] },
+  { name: 'menu-about', idioma: 'ja', escena: 'galaxia', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 40, 40, 40, 40, 40, 40, 13] },
   { name: 'menu-clock-styles', idioma: 'en', escena: 'arboles', reloj: reloj({ posicion: 'centro' }),
     keys: [39, 40, 40, 40, 13, 13, 40, 40, 40, 40, 40, 40, 40] }
 ];
