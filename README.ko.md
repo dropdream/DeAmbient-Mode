@@ -1,0 +1,180 @@
+# DeAmbient Mode
+
+**Samsung이 더 이상 제공하지 않는 앰비언트 모드를 대신하는 오픈 소스 앱으로, The Frame과 그 밖의 Tizen TV에서 사용할 수 있습니다.**
+
+[English](README.md#english) · [Español](README.md#español) · [Italiano](README.it.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
+
+*이 번역은 Claude가 작성했습니다. 커뮤니티의 검수를 환영합니다(풀 리퀘스트 또는 이슈).*
+
+![Version](https://img.shields.io/badge/version-1.9.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+![Samsung The Frame에서 실행 중인 DeAmbient Mode](docs/screenshots/home.jpg)
+
+| | |
+|---|---|
+| ![갤러리 월: 흰색 매트를 두른 내 사진 액자](docs/screenshots/frames-gallery.jpg) | ![크림색 매트를 두른 액자 작품 한 점](docs/screenshots/frames-single.jpg) |
+| ![검은색 매트를 두른 내 동영상 액자](docs/screenshots/frames-video.jpg) | ![아트 갤러리: National Gallery of Art](docs/screenshots/gallery-art.jpg) |
+| ![우주 갤러리: NASA](docs/screenshots/gallery-space.jpg) | ![도자기 시계](docs/screenshots/clock-porcelain.jpg) |
+| ![예보 시계](docs/screenshots/clock-forecast.jpg) | ![링 시계](docs/screenshots/clock-ring.jpg) |
+| ![어두운 입체 시계](docs/screenshots/clock-soft-dark.jpg) | ![크로노그래프 시계](docs/screenshots/clock-chronograph.jpg) |
+| ![사이드 메뉴](docs/screenshots/menu.jpg) | ![그룹별 앰비언트: 풍경, 움직이는 배경, 아트, 우주, 내 앰비언트](docs/screenshots/menu-ambiences.jpg) |
+| ![3일 예보가 있는 날씨 카드](docs/screenshots/weather-card.jpg) | ![5일 예보가 있는 가로형 날씨](docs/screenshots/weather-bar.jpg) |
+| ![5일 예보가 있는 날씨 세로 배치](docs/screenshots/weather-column.jpg) | ![실시간 미리보기가 있는 날씨 레이아웃 메뉴](docs/screenshots/menu-weather-layout.jpg) |
+| ![아트 그룹](docs/screenshots/menu-art.jpg) | ![앰비언트 만들기: USB 메모리에서 사진과 동영상 선택](docs/screenshots/menu-create.jpg) |
+| ![앰비언트 만들기: 전체 화면, 액자 또는 갤러리 월](docs/screenshots/menu-frame-style.jpg) | ![실시간 미리보기가 있는 시계 스타일 메뉴](docs/screenshots/menu-clock-styles.jpg) |
+| ![음악 메뉴: 라디오 검색과 방송국](docs/screenshots/menu-music.jpg) | ![어둡게 하기 메뉴: 야간 시간대와 밝기 단계, 대기 시 어둡게 하기](docs/screenshots/menu-dimming.jpg) |
+| ![언어 메뉴: 8개 언어를 각 언어로 표시](docs/screenshots/menu-language.jpg) | ![앰비언트마다 썸네일이 있고, 이동하면 배경이 미리 표시됨](docs/screenshots/menu-ambience-thumbs.jpg) |
+| ![아트 갤러리용 ◀ 패널: 액자, 매트, 프레임, 전환 간격, 작품 정보](docs/screenshots/panel-art.jpg) | ![◀ 패널: 실시간 미리보기로 프레임 선택](docs/screenshots/panel-frame.jpg) |
+| ![내 사진용 ◀ 패널: 매트, 프레임, 순서, 전환 간격](docs/screenshots/panel-photos.jpg) | ![정보: 버전, 크레딧, 새 버전 알림](docs/screenshots/menu-about.jpg) |
+
+---
+
+DeAmbient Mode는 일반 TV 앱(아트 모드를 사용하지 않음)으로, 화면을 차분한 앰비언트 디스플레이로 바꿔 줍니다. 반복 재생되는 자연 영상, 시계, 날짜, 날씨, 그리고 원하면 배경 음악까지 보여 줍니다. 모든 조작은 TV 리모컨으로 합니다.
+
+**현재 버전: 1.9.0** · Samsung The Frame 32인치(QN32LS03BB, Tizen 6.5)와 43인치(QN43LS03TA, 2020년형, Tizen 5.5)에서 테스트했습니다.
+
+## 1.9.0의 새 기능
+
+- **◀를 누르면 오른쪽에 패널이 열립니다.** 지금 화면에 나오는 항목의 설정을 바꿀 수 있습니다. 매트 색상과 두께, 프레임, 표시 방식, 내 사진의 순서와 전환 간격, 작품 정보를 실시간 미리보기와 함께 조정합니다(뒤로 버튼은 취소, OK는 저장). 아트 갤러리도 이제 갤러리별로 매트를 두른 **액자** 형태로 볼 수 있습니다.
+- **8개 언어 지원**: 기존 스페인어와 영어에 이탈리아어, 프랑스어, 독일어, 일본어, 한국어, 중국어가 추가되었으며, 앱은 TV에 설정된 언어로 시작합니다.
+- **더 차분해진 메뉴**: 앰비언트마다 썸네일과 배경 미리보기가 표시되고, 잘리는 항목이 없으며, 안전 여백을 적용했고, 크레딧이 담긴 *정보* 화면이 생겼습니다.
+- **내 사진**: 무작위 순서와 전환 간격(15초~30분)을 지원합니다. **즐겨찾기 라디오 방송국**도 추가되었습니다. 밤에 표시되는 밝기 안내 메시지가 더 알기 쉬워졌습니다.
+- **새 버전 알림**(하루에 한 번이며, 아무것도 다운로드하지 않습니다). 1.8.2부터는 음악이 재생되어도 동영상 배경이 멈추지 않으며, Samsung 화면 보호기도 꺼진 상태로 유지됩니다.
+
+## 기능
+
+- **8개 언어**: Español, English, Italiano, Français, Deutsch, 日本語, 한국어, 简体中文. 앱은 TV의 언어로 시작하며(이 중에 없으면 영어), 메뉴에서 바꿀 수 있습니다. 일본어, 한국어, 중국어는 TV에 내장된 글꼴을 사용하며, TV에 해당 글꼴이 없으면 언어 목록에서 숨겨집니다.
+  이탈리아어 번역은 [konqueror81](https://github.com/konqueror81)이 작성했습니다. 프랑스어, 독일어, 일본어, 한국어, 중국어는 Claude가 번역했으며 **원어민의 검수가 필요합니다**. 해당 언어를 사용하시는 분이 어색한 표현을 발견하시면 `ambiente/js/i18n.js`에 대한 이슈나 풀 리퀘스트로 알려 주세요.
+- **앰비언트**: 반복 재생되는 영상 16종(자연: 정글 폭포, 안개 낀 폭포, 아이슬란드, 구름 낀 숲, 안개 속 나무, 잔잔한 바다, 구름 낀 하늘, 선(禪) 노을, 은하, 별먼지. 움직이는 배경: 육각형 보케, 보케 조명, 황금빛 보케, 입자 물결, 컬러 플로우. 그리고 크리스마스)이 있으며, 각 영상의 출처가 화면에 표시됩니다. 여기에 움직이는 *오로라* 배경과 검은 화면 *미니멀*이 있습니다.
+  영상은 앱에 들어 있지 않습니다. TV가 처음 인터넷에 연결될 때 영상을 내려받으며(그동안에는 스트리밍으로 재생), 덕분에 패키지 크기가 약 1MB에 불과해 오래된 TV에도 설치할 수 있습니다. 앰비언트 목록은 이 저장소에서 갱신되므로, 새 앰비언트는 앱을 다시 설치하지 않아도 나타납니다. 저장 공간이 부족한 TV에서는 메뉴의 **앰비언트 → 동영상을 TV에 저장**을 끄세요. 동영상을 항상 스트리밍으로 재생하며 저장된 사본은 삭제됩니다(약 170MB).
+- **아트 및 우주 갤러리**(API 키 불필요, 퍼블릭 도메인): 작품 전체를 흐린 배경 위에 표시하고, 제목, 작가, 연도, 출처를 화면에 보여 줍니다.
+  - [National Gallery of Art](https://www.nga.gov/open-access-images.html)(워싱턴): 풍경, 인상주의, 바다와 강, 정물과 꽃, 도시와 건축.
+  - [Cleveland Museum of Art](https://www.clevelandart.org/open-access): 호쿠사이 목판화, 주요 회화.
+  - [NASA Image Library](https://images.nasa.gov): 성운, 은하, 우주에서 본 지구.
+  - ◀를 누르면 각 작품을 흐린 배경 위에 **전체**로 보거나, 매트(색상, 두께, 프레임은 원하는 대로)를 두른 **액자**로 볼 수 있으며, 제목, 작가, 연도, 출처, 라이선스를 큰 글씨로 확인할 수 있습니다.
+- **내 사진과 동영상**: USB 메모리의 아무 폴더로나 앰비언트를 만들 수 있으며, 표시할 사진과 동영상, 그리고 표시 방식을 직접 고릅니다.
+  - *전체 화면*: 슬라이드쇼입니다(사진은 천천히 확대되며 1분에 한 장씩, 동영상은 끝까지 재생).
+  - *액자*: 은은한 조명이 비치는 벽에, 흰색, 크림색, 검은색 중 원하는 매트를 두른 액자 작품을 한 번에 한 점씩 보여 줍니다.
+  - *갤러리 월*: 액자 작품을 최대 3점까지 걸어 두고 한 점씩 차례로 바꿉니다(동시에 재생되는 동영상은 최대 1개이므로 성능이 낮은 TV에서도 부드럽게 동작합니다).
+  액자는 항상 시계를 피해 화면의 빈 영역에 놓입니다. 표시 방식, 매트, **순서**(순서대로 또는 무작위: 앱을 시작할 때마다, 그리고 한 바퀴를 다 돌 때마다 다시 섞습니다), **전환 간격**(15초, 30초, 1분, 2분, 5분, 10분, 30분. 동영상은 끝까지 재생)은 나중에 *앰비언트 → 내 앰비언트 → 앰비언트 만들기 → 해당 앰비언트*에서 바꿀 수 있습니다.
+- **시계 스타일 12종**: 디지털 24시간, 디지털 12시간, 그리고 아날로그 디자인 10종(도자기, 예보(12시간 날씨 링), 링, 크로노그래프, 부채꼴, 궤도, 숫자, 윤곽선, 밝은 입체, 어두운 입체).
+- **시계 맞춤 설정**: 글꼴 7종, 크기 3단계, 화면 위치 5곳, 날짜 형식 3가지(길게, 짧게, 주차 포함)를 지원하며, 날짜, 날씨, 재생 중인 곡을 표시하거나 숨길 수 있습니다. 스타일은 메뉴를 이동하는 동안 실시간으로 미리 볼 수 있습니다.
+- **날씨**는 [Open-Meteo](https://open-meteo.com)에서 가져오며(API 키 불필요), 레이아웃은 4가지입니다.
+  - *시계 아래*: 현재 날씨를 한 줄로 표시합니다.
+  - *카드 · 3일*: 시계 옆에 반투명 카드를 표시합니다.
+  - *가로 · 5일*, *세로 · 5일*: 오늘(일출과 일몰 포함)과 이후 5일을 아이콘, 최고/최저 기온, 강수 확률과 함께 표시합니다. 항상 시계의 반대편에 놓입니다.
+  화면 키보드로 원하는 도시를 검색할 수 있습니다. 예보는 저장되므로 TV를 켜면 바로 표시됩니다.
+- **음악**:
+  - 인터넷 라디오: 기본 방송국 12곳(SomaFM, Radio Paradise, Radio Swiss Jazz/Classic, lo-fi 등)과, [Radio Browser](https://www.radio-browser.info)를 이용한 전 세계 방송국 검색을 제공합니다.
+  - **즐겨찾기 방송국**: 재생 중인 방송국이나 목록 또는 검색 결과에 있는 방송국을 즐겨찾기로 표시할 수 있습니다(해당 방송국에서 ▶를 누르면 옵션이 나타납니다). 즐겨찾기한 방송국은 *즐겨찾기*에 지정한 순서대로 맨 위에 표시됩니다. TV에 저장되며 계정은 필요하지 않습니다.
+  - 내 MP3: USB 메모리의 아무 폴더나 재생합니다(MP3, M4A, AAC, OGG, WAV, FLAC).
+  - 앱을 열면 마지막으로 선택한 음악이 다시 재생됩니다.
+  - 음악이 재생되어도 동영상 배경이 멈추지 않습니다. 라디오와 USB 음악은 Web Audio로 재생하며, 일반 플레이어가 필요한 방송국은 재생하는 동안 동영상의 정지 화면(천천히 확대)을 보여 줍니다. 또한 앱이 실행 중일 때는 Samsung 화면 보호기가 나타나지 않도록 합니다.
+- **밝기와 어둡게 하기**: ▲/▼로 밝기를 조절합니다. 야간 자동 어둡게 하기(기본값 23:00~07:00)와, 리모컨을 10분간 사용하지 않았을 때 어둡게 하기도 지원합니다. 두 기능 모두 메뉴의 **어둡게 하기**에서 설정할 수 있습니다(시간대, 단계, 대기 시간, 대기 시 밝기. 0% = 검은 화면). 밝기 100%인데도 화면이 어두워 보인다면 야간 어둡게 하기 때문입니다. 안내 메시지에 그렇게 표시되며("밝기 100% · 야간 35%"), 100%에서 ▲를 한 번 더 누르면 오늘 밤에는 어둡게 하지 않습니다.
+- **더 차분해진 메뉴**: 앰비언트마다 썸네일이 있고, 항목에 머물면 배경이 미리 표시됩니다(뒤로 버튼으로 취소). 모든 언어에서 레이블이 잘리지 않으며, 긴 목록은 위나 아래에 더 있는 항목이 있음을 표시합니다.
+- **새 버전 알림**: 하루에 한 번 이 저장소에 게시된 버전을 확인하고, 더 새로운 버전이 있으면 *정보* 화면과 눈에 띄지 않는 메시지로 알려 줍니다(버전당 한 번만). 아무것도 다운로드하거나 실행하지 않으며, 업데이트는 Apps2Samsung 또는 PC에서 직접 합니다.
+- **번인 방지**: 시계가 1분마다 몇 픽셀씩 위치를 옮깁니다.
+
+## 리모컨
+
+| 버튼 | 동작 |
+|---|---|
+| ▶ (오른쪽) | 사이드 메뉴 열기 |
+| ◀ (왼쪽) | 오른쪽 패널 열기: 지금 화면에 나오는 항목의 설정과 정보 |
+| ▲ / ▼ | 밝기 (밤에 100%에서 ▲를 한 번 더 누르면 오늘 밤에는 어둡게 하지 않음) |
+| OK | 시계 표시 / 숨기기 |
+| Play/Pause | 음악 일시정지 또는 재개 |
+| CH+ / CH- (또는 ⏭ / ⏮) | 다음 / 이전 방송국 또는 곡 |
+| Stop | 음악 끄기 |
+| Return (뒤로) | 앱 종료 |
+
+메뉴에서는 ▲/▼로 이동하고, OK 또는 ▶로 들어가거나 선택하며, ◀ 또는 Return으로 뒤로 갑니다(라디오 방송국에서 ▶를 누르면 옵션이 열립니다). 메뉴는 30초 후에 자동으로 닫힙니다.
+
+## TV에 설치하기
+
+PC와 같은 네트워크에 연결된 Samsung Tizen TV, [Node.js](https://nodejs.org) 18 이상, [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download) CLI가 필요합니다. 일반 Tizen 작성자 인증서만 있으면 되며(Samsung 인증서는 필요 없음), [ffmpeg](https://ffmpeg.org)는 선택 사항입니다.
+
+1. **코드 받기**
+   ```bash
+   git clone https://github.com/dropdream/DeAmbient-Mode.git
+   cd DeAmbient-Mode
+   ```
+   영상은 TV가 직접 내려받습니다. `node tools/download-videos.js`는 PC에서 미리보기를 할 때만 필요합니다.
+2. **TV에서 개발자 모드 켜기**: *앱*을 열고 리모컨으로 `1 2 3 4 5`를 입력합니다(일부 모델에서는 앱 화면의 ⚙ 설정 아이콘을 통해). *개발자 모드*를 **켜기**로 바꾸고, PC의 IP 주소를 입력한 뒤 TV를 다시 시작합니다.
+3. **인증서와 보안 프로필 만들기**(한 번만 하면 됩니다):
+   ```bash
+   tizen certificate -a ambiente -p <password> -n DeAmbient -f ambiente -- <folder>
+   tizen security-profiles add -n ambiente -a <folder>/ambiente.p12 -p <password>
+   ```
+   `.p12` 파일과 비밀번호를 잘 보관하세요. 나중에 앱을 업데이트할 때 같은 인증서가 필요합니다.
+4. **설치**(Windows):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\deploy.ps1 -TvIp 192.168.1.50
+   ```
+   IP는 `tools/.tv-ip`에 저장해 둘 수도 있습니다. macOS/Linux에서는 같은 단계를 직접 실행하세요: `sdb connect <ip>`, `tizen package -t wgt -s ambiente -- <copy of ambiente/>`, `tizen install -n DeAmbient.wgt -s <ip>:26101`, `tizen run -p AmbFrame01.Ambiente -s <ip>:26101`.
+
+설치가 끝나면 TV의 앱 목록에 **Ambiente**라는 이름으로 나타납니다.
+
+## 사용자 설정
+
+- `ambiente/data/catalogo.js`: 영상 앰비언트(Pixabay 링크, 크레딧, 이름)입니다. TV는 GitHub에서 최신 버전을 가져옵니다.
+- `ambiente/js/settings.js`: 기본 도시, 기본 야간 시간대, 사용하지 않을 때의 대기 시간(메뉴에서 변경 가능), 갤러리(NASA나 Cleveland 검색을 직접 추가 가능), 빠른 도시 목록, 라디오 방송국을 설정합니다.
+- 메뉴에서 선택한 내용은 모두 TV에 저장됩니다.
+- PC에서 미리보기: `node tools/serve.js` → http://localhost:5180 (방향키, Enter, Esc가 리모컨 역할을 합니다).
+
+## 프로젝트 구조
+
+| 경로 | 설명 |
+|---|---|
+| `ambiente/` | TV 앱(순수 HTML, CSS, JavaScript이며 빌드 과정 없음) |
+| `ambiente/js/relojes.js` | 아날로그 시계 디자인(SVG) |
+| `ambiente/js/musica.js` | 라디오 및 USB 음악 플레이어 |
+| `ambiente/js/audio-web.js` | 라디오와 USB의 MP3/AAC를 Web Audio로 재생하여, `<audio>`가 재생될 때 동영상이 멈추는 TV에서도 배경 동영상이 계속 재생되도록 함 |
+| `ambiente/js/fondo-quieto.js` | 방송국에서 일반 `<audio>`가 필요할 때의 대체 수단: 재생하는 동안 동영상을 정지 화면(천천히 확대)으로 대체 |
+| `ambiente/js/pantalla.js` | 앱이 화면에 표시되는 동안 Samsung 화면 보호기를 끔(`webapis.appcommon.setScreenSaver`) |
+| `ambiente/js/cuadros.js` | 매트를 두른 액자 작품(액자 및 갤러리 월 모드) |
+| `ambiente/js/clima.js` | 날씨 카드, 가로 배치, 세로 배치 |
+| `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | TV에서의 영상 다운로드 · 영상 앰비언트 목록 |
+| `ambiente/js/menu.js` | 사이드 메뉴 |
+| `ambiente/js/i18n.js` | 8개 언어의 문구 |
+| `ambiente/js/novedades.js` | 새 버전 알림(게시된 버전 번호를 읽음) |
+| `ambiente/thumbs/` | 메뉴 썸네일(`tools/make-thumbs.js`) |
+| `tools/deploy.ps1` | TV에 패키징, 설치, 실행 |
+| `tools/download-videos.js` | PC 미리보기용 배경 영상 다운로드 |
+| `ambiente/js/galerias.js` · `ambiente/data/nga.js` | 아트 및 우주 갤러리 · National Gallery of Art 선별 목록 |
+| `tools/build-galleries.js` | National Gallery of Art 오픈 데이터로 `nga.js` 다시 생성 |
+| `tools/serve.js` | 로컬 미리보기 서버 |
+| `tools/screenshots.js` | README 스크린샷 다시 생성 |
+| `tools/make-thumbs.js` | 메뉴 썸네일 다시 생성 |
+| `tools/check-menu.js` | 모든 언어에서 메뉴가 화면에 맞는지 확인 |
+
+## 알려진 제한 사항
+
+- 아트 모드에 저장된 사진("내 사진")은 앱에서 접근할 수 없으므로 USB 메모리를 사용하세요.
+- Spotify, YouTube Music 등의 스트리밍 서비스는 앱 안에서 재생할 수 없습니다.
+- TV 브라우저는 Chromium 85입니다. 최신 CSS/JS 기능은 동작하지 않을 수 있습니다([CONTRIBUTING](CONTRIBUTING.md) 참고).
+- 일본어, 한국어, 중국어는 TV에 설치된 글꼴을 사용합니다. TV에 해당 글꼴이 없으면 언어 목록에 나타나지 않습니다.
+
+## 기여하기
+
+포크와 풀 리퀘스트를 환영합니다. 새로운 시계 스타일, 앰비언트, 번역(및 번역 수정), 다른 TV 모델에서의 테스트 결과를 보내 주세요. 자세한 내용은 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요.
+
+## 감사의 말
+
+- [PatrickSt1991](https://github.com/PatrickSt1991): DeAmbient Mode를 Apps2Samsung 커뮤니티 카탈로그에 추가했습니다.
+- [konqueror81](https://github.com/konqueror81): 이탈리아어 번역.
+- [raby](https://github.com/raby): 코드 기여.
+
+---
+
+## 크레딧
+
+- 제작: **ECEDO** · 2026
+- 배경 영상: [Pixabay](https://pixabay.com/videos/)(Pixabay Content License, 별도로 다운로드됨). 제작자: [favorisxp](https://pixabay.com/users/favorisxp-7789641/), [tommyvideo](https://pixabay.com/users/tommyvideo-3092371/), [mario_krimer](https://pixabay.com/users/mario_krimer-34815979/), [amit_artios](https://pixabay.com/users/amit_artios-34265881/), [olenchic](https://pixabay.com/users/olenchic-16658974/), [motionvision](https://pixabay.com/users/motionvision-8194567/). 각 영상의 페이지는 `ambiente/data/catalogo.js`에 나와 있습니다.
+- 아트: [National Gallery of Art](https://www.nga.gov/open-access-images.html) 및 [Cleveland Museum of Art](https://www.clevelandart.org/open-access) 오픈 액세스(CC0) · 우주: [NASA Image and Video Library](https://images.nasa.gov)(NASA는 이 프로젝트를 보증하지 않습니다)
+- 날씨: [Open-Meteo](https://open-meteo.com) · 라디오 디렉터리: [Radio Browser](https://www.radio-browser.info)
+- 글꼴: Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))
+
+DeAmbient Mode는 독립 프로젝트이며 Samsung과 제휴하거나 Samsung의 보증을 받은 것이 아닙니다. "Samsung", "The Frame", "Tizen"은 각 소유자의 상표입니다.
+
+코드 라이선스: [MIT](LICENSE).

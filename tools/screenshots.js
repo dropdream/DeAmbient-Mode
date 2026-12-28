@@ -74,6 +74,11 @@ const SHOTS = [
     keys: [39, 40, 13, 'wait', 13, 13, 40] },
   { name: 'menu-music', idioma: 'es', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [39, 40, 40, 13, 38, 38, 38, 38, 38, 38, 38] },
   { name: 'menu-dimming', idioma: 'en', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 40, 40, 40, 40, 13] },
+  { name: 'menu-language', idioma: 'de', escena: 'islandia', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 40, 40, 40, 40, 40, 13] },
+  { name: 'menu-ambience-thumbs', idioma: 'en', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 13, 13] },
+  { name: 'panel-photos', idioma: 'en', escena: 'mio-galeria', reloj: reloj({ tipo: 'porcelana', posicion: 'abajo-izq' }),
+    mios: [propio('mio-galeria', 'Living room wall', 'galeria', 'blanco', 'impresionismo', 6)], keys: [37] },
+  { name: 'menu-about', idioma: 'ja', escena: 'galaxia', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 40, 40, 40, 40, 40, 40, 13] },
   { name: 'menu-clock-styles', idioma: 'en', escena: 'arboles', reloj: reloj({ posicion: 'centro' }),
     keys: [39, 40, 40, 40, 13, 13, 40, 40, 40, 40, 40, 40, 40] }
 ];
@@ -135,6 +140,8 @@ async function main() {
         set('reloj', ${JSON.stringify(s.reloj)});
         set('musica', ${JSON.stringify(s.musica || null)});
         set('brillo', 1);
+        if (${JSON.stringify(s.name)} !== 'menu-dimming') set('atenuacion', { noche: false, minutos: 0 }); // que la hora no oscurezca la captura
+        set('ajustesGaleria', ${JSON.stringify(s.ajustes || {})});
         const nga = (col, n) => ((window.GALERIAS_NGA || {})[col] || []).slice(0, n)
           .map((o) => ({ uri: 'https://api.nga.gov/iiif/' + o[0] + '/full/!1200,1200/0/default.jpg', tipo: 'imagen' }));
         set('misAmbientes', ${JSON.stringify(s.mios || [])}.map((a) => ({ id: a.id, nombre: a.nombre, uri: 'demo', modo: a.modo,

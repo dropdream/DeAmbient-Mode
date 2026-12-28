@@ -1,0 +1,55 @@
+# Glosario coreano (ko) de DeAmbient Mode
+
+Para futuros traductores del coreano. Revisión nativa de 1.9.0 aplicada a `ambiente/js/i18n.js` (bloque `ko`) y `README.ko.md`. Los términos de abajo están fijados: usar el mismo en la app y en el README.
+
+Registro: 해요체. Peticiones con -세요, avisos con -어요, rótulos en sustantivo (sin verbo). Los símbolos ▶ ▲ ▼ ★ · … y las marcas (DeAmbient Mode, USB, OK, MP3, Samsung, Apps2Samsung) no se traducen.
+
+## Términos fijados
+
+| Concepto (es/en) | Término en coreano | Dónde se usa | Notas |
+|---|---|---|---|
+| ambiente / ambience | 앰비언트 | `ambientes`, `grupos.mios` (내 앰비언트), `crearAmbiente` (앰비언트 만들기), `creado` | Como «앰비언트 모드» de Samsung. En el README igual. |
+| ubicación (ciudad) / location | 지역 | `ubicacion` | Samsung usa 지역 para la ciudad del tiempo. No usar 위치 (ver colisiones). |
+| posición del reloj / position | 위치 | `posicion` | Solo para la posición del reloj en pantalla. |
+| estilo de reloj / clock style | 시계 스타일 | `tipoReloj`, README | No 시계 종류. |
+| paspartú / mat | 매트 | `paspartu`, `grosorPaspartu` (매트 두께), `modosDetalle.cuadro` (매트를 두른) | «Con paspartú» = 매트를 두른, igual en app y README. |
+| modo Cuadro / framed | 액자 (작품) | `modos.cuadro`, `modosArte.enmarcada` | Una obra enmarcada. |
+| marco / frame | 프레임 | `marco`, `marcos.*` | Solo el marco del cuadro. |
+| modo Galería / gallery wall | 갤러리 월 | `modos.galeria` | Distinto de las galerías de arte. |
+| galerías de arte / espacio | 아트 갤러리 / 우주 갤러리 | README, ambientes | Nunca solo «갤러리» para el modo de pared. |
+| presentación / presentation | 표시 방식 | `presentacion` | No confundir con la pantalla del clima (ver colisiones). |
+| atenuación / dimming | 어둡게 하기 | `atenuacion`, `quitarAtenuacionNoche`, `despuesDe` (어둡게 하기까지) | De noche: 야간. |
+| brillo de noche / en reposo | 야간 밝기 / 대기 시 밝기 | `nivelNoche`, `nivelInactivo` | |
+| barra / columna (clima) | 가로 / 세로 | `opciones.diseno.barra` (가로 · 5일), `columna` (세로 · 5일), README | No 바 (suena a «bar»). |
+| en línea / streaming | 스트리밍 | `videoEnLinea`, `videoSoloEnLinea` | No 온라인. |
+| guardar en la TV | TV에 저장 | `guardarVideos`, `descargandoVideo` (TV에 저장 중…) | No «TV로 다운로드». |
+| TV / televisor | TV | Todo el texto | «이 TV» en avisos. Samsung dice TV, no 텔레비전. |
+| emisora (radio) | 방송국 | `sinDecodificador`, README | Sección: 라디오. No 방송 a secas. |
+| favoritas | 즐겨찾기 | `favoritas` y derivadas | |
+| espacio al escribir | 띄어쓰기 | `pistaEspacio` | No 공백. |
+| tipografía / font | 글꼴 | `fuente` | Opciones por estilo: 기하학체, 엘레강트, 클래식체, 둥근체, 좁은체, 타자기체. |
+| mayúsculas | — | — | El coreano no tiene mayúsculas: no hay que cuidarlas. |
+| colores | siempre -색: 흰색, 크림색, 검은색, 회색, 초록색, 파란색, 금색 | `paspartus.*`, `marcos.*` | Excepción: 나무 (madera). |
+| encendido / apagado | 켜짐 / 꺼짐 | `si`, `no`, `musicaApagada` | Desactivado: 사용 안 함. En el README, el interruptor de la TV: 켜기 / 끄기. |
+| fechas | «1월 5일 월요일» | `fecha`, `fechaCorta` («1월 5일 (월)»), `fechaSemana` («1월 5일 월요일 · 2주차») | Sin paréntesis cuando recibe el día completo. |
+| am / pm | 오전 / 오후 | `am`, `pm` | Van **delante** de la hora («오후 11:30»). |
+| plurales | sin plural | `nFotos` (사진 3장), `nVideos` (동영상 3개), `nSeleccionados` (3개 선택됨), `nCanciones` (3곡) | Contadores: 장 (fotos), 개 (videos/elementos), 곡 (canciones). 0 queda bien. |
+| continuar (asistente) | 다음 | `continuar` | Como el botón de los asistentes de Samsung. |
+| no se encontró | …을/를 찾지 못했어요 | `sinFotos`, `noHayMusica` | Resultado de una búsqueda, no «no hay». |
+| con conexión | 인터넷 연결 | `sinConexion`, `sinGaleria` | Mismo término en los dos. |
+
+## Colisiones señaladas por el revisor y cómo se resolvieron
+
+| Colisión | Resolución |
+|---|---|
+| **위치 doble**: ubicación (ciudad) y posición (reloj) usaban 위치 | Ciudad = **지역**; posición del reloj = **위치**. |
+| **바 / 세로**: «barra» sonaba a «bar» y no formaba pareja con «columna» | **가로 · 5일** / **세로 · 5일** (también en el README, en la tabla de capturas y en `clima.js`). |
+| **갤러리 modo vs galerías de arte**: el modo de pared y las galerías de arte eran ambos «갤러리» | Modo = **갤러리 월** (como el README); galerías = **아트 갤러리 / 우주 갤러리**. |
+| **Cuadro vs Marco**: 액자 / 프레임 | **액자** = la obra enmarcada con mat (modo Cuadro); **프레임** = solo el marco (panel ◀). `modosDetalle.cuadro` usa 매트를 두른 (igual que el README). |
+| **Presentación vs pantalla del clima**: ambas hablan de cómo se muestra algo | Presentación (modo de mostrar fotos) = **표시 방식**; la sección «En pantalla» = **화면 표시**; el clima = **날씨 레이아웃**. Por eso `mostrarMusica` pasa a **음악 정보** (ya está bajo 화면 표시, no repetir «화면에 … 표시»). |
+| **TV / televisor y «descargar»**: «TV로 다운로드» indica dirección | **TV에 저장**, la misma palabra (저장) que `videoEnLinea` y `guardarVideos`. |
+| **En línea / streaming**: | **스트리밍** en todo; nunca 온라인. |
+| **Emisora**: 방송 / 방송국 | **방송국** siempre (también en `sinDecodificador`). |
+| **우아한체** («hacerse el elegante») | Error de sentido: ahora **엘레강트** (préstamo habitual en diseño). |
+| **Colores** sin -색 (크림, 검정, 초록, 파랑) | Todos con -색; `marcos.negro` también (검은색). |
+| **am/pm detrás de la hora** (`menu.js` `textoHora`) | Fallo de código, no de traducción: en ko/ja/zh va delante, como ya hace el reloj con `AMPM_ANTES` (`main.js`). Aviso aparte para quien toque `menu.js`. |

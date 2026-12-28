@@ -12,7 +12,7 @@ Thanks for helping! Bug reports, new clock styles, translations, new ambiences a
 Guidelines:
 - **The TV runs an old browser (Chromium 85 on Tizen 6.5).** Avoid newer CSS/JS: no `inset`, `aspect-ratio`, `:is()`, optional chaining `?.` or `??`. Plain ES5/ES2017 like the existing code.
 - No build step and no dependencies: plain HTML, CSS and JavaScript in `ambiente/`.
-- Every visible text goes in `ambiente/js/i18n.js` in **both** English and Spanish (add another language if you like).
+- Every visible text goes in `ambiente/js/i18n.js` in **every** language (es, en, it, fr, de, ja, ko, zh; at least Spanish and English, and say which ones you couldn't do). Run `node tools/check-menu.js` to check the menu still fits in all of them.
 - Do not commit videos, photos or music you don't have the right to redistribute.
 - Remove personal data (IP addresses, certificates, passwords) before committing.
 
@@ -30,6 +30,6 @@ Guidelines:
 Pautas:
 - **La TV usa un navegador antiguo (Chromium 85 en Tizen 6.5).** Evita CSS/JS recientes: nada de `inset`, `aspect-ratio`, `:is()`, ni `?.` o `??`. JavaScript simple como el del proyecto.
 - Sin compilación ni dependencias: HTML, CSS y JavaScript directos en `ambiente/`.
-- Todo texto visible va en `ambiente/js/i18n.js` en inglés **y** español (puedes sumar otro idioma).
+- Todo texto visible va en `ambiente/js/i18n.js` en **todos** los idiomas (es, en, it, fr, de, ja, ko, zh; al menos español e inglés, y avisa de cuáles no pudiste hacer). Corre `node tools/check-menu.js` para comprobar que el menú sigue cabiendo en todos.
 - No subas videos, fotos ni música que no puedas redistribuir.
 - Quita datos personales (IPs, certificados, contraseñas) antes de hacer commit.

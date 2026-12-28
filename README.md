@@ -3,9 +3,11 @@
 **An open-source replacement for Samsung's discontinued Ambient Mode, for The Frame and other Tizen TVs.**
 **Un reemplazo de código abierto para el Modo Ambiente que Samsung dejó de ofrecer, para The Frame y otras TV Tizen.**
 
-![Version](https://img.shields.io/badge/version-1.8.3-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.9.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-[English](#english) · [Español](#español)
+[English](#english) · [Español](#español) · [Italiano](README.it.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
+
+<sub>The translated READMEs were made with Claude and are **waiting for review by native speakers**: corrections are welcome (pull request or issue). / Los README traducidos los hizo Claude y **esperan la revisión de hablantes nativos**: se agradecen correcciones.</sub>
 
 ![DeAmbient Mode on a Samsung The Frame](docs/screenshots/home.jpg)
 
@@ -22,6 +24,9 @@
 | ![Art group](docs/screenshots/menu-art.jpg) | ![Create an ambience: choose photos and videos from a USB stick](docs/screenshots/menu-create.jpg) |
 | ![Create an ambience: full screen, framed or gallery wall](docs/screenshots/menu-frame-style.jpg) | ![Clock style menu with live preview](docs/screenshots/menu-clock-styles.jpg) |
 | ![Music menu: radio search and stations](docs/screenshots/menu-music.jpg) | ![Dimming menu: night schedule and level, and dimming when idle](docs/screenshots/menu-dimming.jpg) |
+| ![Language menu: eight languages, each in its own language](docs/screenshots/menu-language.jpg) | ![Ambiences with a thumbnail each; the background previews as you move](docs/screenshots/menu-ambience-thumbs.jpg) |
+| ![◀ panel for an art gallery: framed, mat, frame, interval and work information](docs/screenshots/panel-art.jpg) | ![◀ panel: choosing the frame with a live preview](docs/screenshots/panel-frame.jpg) |
+| ![◀ panel for your own photos: mat, frame, order and interval](docs/screenshots/panel-photos.jpg) | ![About: version, credits and new-version notice](docs/screenshots/menu-about.jpg) |
 
 ---
 
@@ -29,21 +34,32 @@
 
 DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the screen into a calm ambient display: a looping nature video, a clock, the date, the weather and, if you want, background music. Everything is controlled with the TV remote.
 
-**Current version: 1.8.3** · Tested on Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) and 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Current version: 1.9.0** · Tested on Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) and 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### What's new in 1.9.0
+
+- **◀ opens a panel on the right** for whatever is on screen: mat colour and width, frame, presentation, order and interval of your photos, and the work's information, with a live preview (Back undoes it, OK saves). Art galleries can now be shown **framed** with a mat, gallery by gallery.
+- **8 languages** (it, fr, de, ja, ko, zh join es and en) and the app starts in the TV's language.
+- **A calmer menu**: thumbnails and background preview for ambiences, nothing is cut off, safe margins, *About* with credits.
+- **Your own photos**: random order and change interval (15 s to 30 min). **Favourite radio stations.** A clearer brightness message at night.
+- **New-version notice** (once a day, it never downloads anything). Also from 1.8.2: music no longer freezes video backgrounds, and Samsung's screensaver stays off.
 
 ### Features
 
+- **8 languages**: Español, English, Italiano, Français, Deutsch, 日本語, 한국어 and 简体中文. The app starts in the TV's language (English if it isn't one of these) and you can change it in the menu. Japanese, Korean and Chinese use the TV's own fonts; if a TV has none for them, those languages are hidden from the list.
+  The Italian translation is by [konqueror81](https://github.com/konqueror81); French, German, Japanese, Korean and Chinese were translated by Claude and **need review by native speakers**: if you speak one of them and something sounds odd, please open an issue or a pull request on `ambiente/js/i18n.js`.
 - **Ambiences**: 16 looping videos (nature: jungle waterfall, misty waterfall, Iceland, cloudy forest, foggy trees, calm sea, cloudy sky, zen sunset, galaxy, stardust; motion backgrounds: hexagon bokeh, bokeh lights, golden bokeh, particle waves, colour flow; and Christmas), each credited on screen, an animated *Aurora* background and a *Minimal* black screen.
-  The videos are not inside the app: the TV downloads them the first time it's online (meanwhile they play streaming), so the package is under 1 MB and fits older TVs. On a TV short of space, turn off **Ambiences → Save videos to the TV** in the menu: they always stream and the saved copies are deleted (about 170 MB). The list of ambiences is updated from this repository, so new ones appear without reinstalling.
+  The videos are not inside the app: the TV downloads them the first time it's online (meanwhile they play streaming), so the package is about 1 MB and fits older TVs. On a TV short of space, turn off **Ambiences → Save videos to the TV** in the menu: they always stream and the saved copies are deleted (about 170 MB). The list of ambiences is updated from this repository, so new ones appear without reinstalling.
 - **Art and space galleries** (no API key, public domain), shown whole over a blurred backdrop, with title, artist, date and source on screen:
   - [National Gallery of Art](https://www.nga.gov/open-access-images.html) (Washington): Landscapes, Impressionism, Sea and rivers, Still lifes and flowers, Cities and architecture.
   - [Cleveland Museum of Art](https://www.clevelandart.org/open-access): Hokusai woodblock prints, Highlighted paintings.
   - [NASA Image Library](https://images.nasa.gov): Nebulae, Galaxies, Earth from space.
+  - Press ◀ to see each work **entire** (over a blurred backdrop) or **framed** with a mat (colour, width and frame of your choice), and its title, artist, date, source and licence in large type.
 - **Your own photos and videos**: create an ambience from any folder on a USB drive, choosing which photos and videos to show and how:
   - *Full screen*: a slideshow (slow zoom on photos, one per minute; each video plays to the end).
   - *Framed*: one piece at a time in a frame with a white, cream or black mat, on a softly lit wall.
   - *Gallery wall*: up to three framed pieces that change one at a time (at most one video playing, so slower TVs stay smooth).
-  The frames always sit in the free area of the screen, away from the clock. Presentation and mat can be changed later from *Create ambience → My ambiences*.
+  The frames always sit in the free area of the screen, away from the clock. Presentation, mat, **order** (in order or random: reshuffled every time the app starts and after every round) and **how often it changes** (15 s, 30 s, 1, 2, 5, 10 or 30 min; videos play to the end) can be changed later from *Ambiences → My ambiences → Create ambience → your ambience*.
 - **12 clock styles**: Digital 24 h, Digital 12 h and 10 analog designs: Porcelain, Forecast (12-hour weather ring), Ring, Chronograph, Sector, Orbital, Numerals, Outline, Soft light and Soft dark.
 - **Clock customization**: 7 fonts, 3 sizes, 5 screen positions, 3 date formats (long, short, with week number), show or hide the date, the weather and the song that's playing. Styles preview live as you move through the menu.
 - **Weather** from [Open-Meteo](https://open-meteo.com) (no API key), in 4 layouts:
@@ -53,26 +69,29 @@ DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the scr
   Search any city with the on-screen keyboard. The forecast is kept, so it shows right away when the TV turns on.
 - **Music**:
   - Internet radio: 12 built-in stations (SomaFM, Radio Paradise, Radio Swiss Jazz/Classic, lo-fi…) plus a worldwide station search powered by [Radio Browser](https://www.radio-browser.info).
+  - **Favourite stations**: mark the one that's playing, or any station in the list or in the search results (press ▶ on it for its options), and they show up first under *Favourites*, in the order you choose. They're saved on the TV, no account needed.
   - Your MP3s: play any folder from a USB drive (MP3, M4A, AAC, OGG, WAV, FLAC).
   - The last choice resumes when the app opens.
   - Music no longer freezes video backgrounds: radio and USB music play through Web Audio, and stations that need the regular player show a still frame of the video (with a slow zoom) while they play. The app also keeps Samsung's screensaver from appearing.
-- **Brightness and dimming**: adjust with ▲/▼, automatic night dimming (23:00–07:00 by default) and dimming after 10 minutes without using the remote. Both are configurable from the menu (**Dimming**: hours, level, delay and level when idle; 0 % = black screen).
+- **Brightness and dimming**: adjust with ▲/▼, automatic night dimming (23:00–07:00 by default) and dimming after 10 minutes without using the remote. Both are configurable from the menu (**Dimming**: hours, level, delay and level when idle; 0 % = black screen). If the screen looks dark at 100 %, it's the night dimming: the message says so ("Brightness 100% · night 35%"), and pressing ▲ again at 100 % turns it off for the rest of the night.
+- **A calmer menu**: ambiences come with a thumbnail and the background previews as you rest on each one (Back undoes it); every label fits in any language; long lists show there's more above or below.
+- **New-version notice**: once a day the app reads the version published in this repository and, if there's a newer one, says so in *About* and with a discreet message (only once per version). It never downloads or runs anything: you update with Apps2Samsung or from your PC.
 - **Burn-in care**: the clock shifts a few pixels every minute.
-- **English and Spanish** interface.
 
 ### Remote control
 
 | Key | Action |
 |---|---|
 | ▶ (right) | Open the side menu |
-| ▲ / ▼ | Brightness |
+| ◀ (left) | Open the panel on the right: settings and information of what's on screen |
+| ▲ / ▼ | Brightness (▲ again at 100 % at night: turn off night dimming for tonight) |
 | OK | Show / hide the clock |
 | Play/Pause | Pause or resume music |
 | CH+ / CH- (or ⏭ / ⏮) | Next / previous station or song |
 | Stop | Turn music off |
 | Return | Exit the app |
 
-In the menu: ▲/▼ to move, OK or ▶ to enter or choose, ◀ or Return to go back. The menu closes by itself after 30 seconds.
+In the menu: ▲/▼ to move, OK or ▶ to enter or choose, ◀ or Return to go back (on a radio station, ▶ opens its options). The menu closes by itself after 30 seconds.
 
 ### Install on your TV
 
@@ -120,23 +139,35 @@ The app then appears in the TV's app list as **Ambiente**.
 | `ambiente/js/clima.js` | Weather card, bar and column |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | Video downloads on the TV · list of video ambiences |
 | `ambiente/js/menu.js` | Side menu |
-| `ambiente/js/i18n.js` | English and Spanish texts |
+| `ambiente/js/i18n.js` | Texts in 8 languages |
+| `ambiente/js/novedades.js` | New-version notice (reads the published version number) |
+| `ambiente/thumbs/` | Menu thumbnails (`tools/make-thumbs.js`) |
 | `tools/deploy.ps1` | Package, install and launch on the TV |
 | `tools/download-videos.js` | Download the background videos for the PC preview |
 | `ambiente/js/galerias.js` · `ambiente/data/nga.js` | Art and space galleries · curated National Gallery of Art list |
 | `tools/build-galleries.js` | Rebuild `nga.js` from the National Gallery of Art open data |
 | `tools/serve.js` | Local preview server |
 | `tools/screenshots.js` | Regenerate the README screenshots |
+| `tools/make-thumbs.js` | Regenerate the menu thumbnails |
+| `ambiente/js/autoprueba.js` | Self-test for test packages only: `tools/deploy.ps1 -Autoprueba -LogUrl …` makes the app walk its menus by itself and report (off in the repository) |
+| `tools/check-menu.js` | Check that the menu fits in every language |
 
 ### Known limitations
 
 - Photos stored in Art Mode ("My Photos") are not accessible to apps; use a USB drive.
 - Spotify, YouTube Music and other streaming services can't be played inside the app.
 - The TV browser is Chromium 85: new CSS/JS features may not work (see [CONTRIBUTING](CONTRIBUTING.md)).
+- Japanese, Korean and Chinese use the fonts installed on the TV. If a TV has none, those languages don't appear in the language list.
 
 ### Contributing
 
-Forks and pull requests are welcome: new clock styles, ambiences, translations, and reports from other TV models. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Forks and pull requests are welcome: new clock styles, ambiences, translations (and corrections to them), and reports from other TV models. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Thanks
+
+- [PatrickSt1991](https://github.com/PatrickSt1991): added DeAmbient Mode to the Apps2Samsung community catalogue.
+- [konqueror81](https://github.com/konqueror81): Italian translation.
+- [raby](https://github.com/raby): code contributions.
 
 ---
 
@@ -144,21 +175,32 @@ Forks and pull requests are welcome: new clock styles, ambiences, translations, 
 
 DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la pantalla en un ambiente tranquilo: un video de naturaleza en bucle, reloj, fecha, clima y, si quieres, música de fondo. Todo se maneja con el control remoto.
 
-**Versión actual: 1.8.3** · Probada en Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5) y 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Versión actual: 1.9.0** · Probada en Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5) y 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### Novedades de la 1.9.0
+
+- **◀ abre un panel a la derecha** con lo que se ve: color y grosor del paspartú, marco, presentación, orden e intervalo de tus fotos, y la información de la obra, con vista previa en vivo (Atrás la deshace, OK guarda). Las galerías de arte ahora pueden verse **enmarcadas** con paspartú, galería por galería.
+- **8 idiomas** (it, fr, de, ja, ko y zh se suman a es y en) y la app arranca en el idioma de la TV.
+- **Un menú más tranquilo**: miniaturas y vista previa del fondo en los ambientes, nada se corta, márgenes seguros, *Acerca de* con los créditos.
+- **Tus fotos**: orden aleatorio e intervalo de cambio (de 15 s a 30 min). **Radios favoritas.** Un aviso de brillo más claro de noche.
+- **Aviso de versión nueva** (una vez al día, nunca descarga nada). Y desde la 1.8.2: la música ya no congela los fondos de video y el protector de pantalla de Samsung queda apagado.
 
 ### Funciones
 
+- **8 idiomas**: Español, English, Italiano, Français, Deutsch, 日本語, 한국어 y 简体中文. La app arranca en el idioma de la TV (inglés si no es uno de estos) y se cambia desde el menú. Japonés, coreano y chino usan las fuentes de la propia TV; si una TV no las tiene, esos idiomas no aparecen en la lista.
+  La traducción al italiano es de [konqueror81](https://github.com/konqueror81); el francés, alemán, japonés, coreano y chino los tradujo Claude y **necesitan la revisión de hablantes nativos**: si hablas alguno y algo suena raro, abre un issue o un pull request sobre `ambiente/js/i18n.js`.
 - **Ambientes**: 16 videos en bucle (naturaleza: cascada en la selva, cascada en la niebla, Islandia, bosque nublado, árboles en la bruma, mar en calma, cielo con nubes, atardecer zen, galaxia, polvo de estrellas; fondos en movimiento: bokeh hexagonal, luces bokeh, bokeh dorado, ondas de partículas, fluido de color; y Navidad), cada uno con su crédito en pantalla, un fondo animado *Aurora* y una pantalla negra *Minimal*.
-  Los videos no vienen dentro de la app: la TV los descarga la primera vez que tiene internet (mientras tanto se ven en línea), así el paquete pesa menos de 1 MB y entra en TV antiguas. En una TV con poco espacio, apaga **Ambientes → Guardar videos en la TV** en el menú: siempre se ven en línea y se borran las copias guardadas (unos 170 MB). La lista de ambientes se actualiza desde este repositorio: los nuevos aparecen sin reinstalar.
+  Los videos no vienen dentro de la app: la TV los descarga la primera vez que tiene internet (mientras tanto se ven en línea), así el paquete pesa alrededor de 1 MB y entra en TV antiguas. En una TV con poco espacio, apaga **Ambientes → Guardar videos en la TV** en el menú: siempre se ven en línea y se borran las copias guardadas (unos 170 MB). La lista de ambientes se actualiza desde este repositorio: los nuevos aparecen sin reinstalar.
 - **Galerías de arte y del espacio** (sin API key, dominio público): cada obra se muestra completa sobre un fondo difuminado, con título, autor, fecha y origen en pantalla:
   - [National Gallery of Art](https://www.nga.gov/open-access-images.html) (Washington): Paisajes, Impresionismo, Mar y ríos, Naturalezas muertas y flores, Ciudades y arquitectura.
   - [Cleveland Museum of Art](https://www.clevelandart.org/open-access): Grabados de Hokusai, Pinturas destacadas.
   - [Biblioteca de imágenes de la NASA](https://images.nasa.gov): Nebulosas, Galaxias, La Tierra desde el espacio.
+  - Con ◀ ves cada obra **entera** (sobre un fondo difuminado) o **enmarcada** con paspartú (color, grosor y marco a tu gusto), y su título, autor, fecha, origen y licencia en letra grande.
 - **Tus fotos y videos**: crea un ambiente con cualquier carpeta de una memoria USB, eligiendo qué fotos y videos mostrar y cómo:
   - *Pantalla completa*: presentación (zoom lento en las fotos, una por minuto; cada video se ve completo).
   - *Cuadro*: una obra a la vez, enmarcada con paspartú blanco, crema o negro, sobre una pared con luz suave.
   - *Galería*: hasta tres cuadros en la pared que cambian de a uno (como mucho un video a la vez, para que las TV más lentas vayan fluidas).
-  Los cuadros siempre se ubican en la zona libre de la pantalla, fuera del reloj. La presentación y el paspartú se cambian después en *Crear ambiente → Mis ambientes*.
+  Los cuadros siempre se ubican en la zona libre de la pantalla, fuera del reloj. La presentación, el paspartú, el **orden** (en orden o aleatorio: se baraja cada vez que arranca la app y al completar cada vuelta) y **cada cuánto cambia** (15 s, 30 s, 1, 2, 5, 10 o 30 min; los videos siguen hasta el final) se cambian después en *Ambientes → Mis ambientes → Crear ambiente → tu ambiente*.
 - **12 estilos de reloj**: Digital 24 h, Digital 12 h y 10 diseños analógicos: Porcelana, Pronóstico (anillo con el clima de las próximas 12 horas), Anillo, Cronógrafo, Sector, Orbital, Números, Contorno, Relieve claro y Relieve oscuro.
 - **Personalización del reloj**: 7 fuentes, 3 tamaños, 5 posiciones, 3 formatos de fecha (larga, corta, con número de semana), mostrar u ocultar fecha, clima y la canción que suena. Los estilos se previsualizan al recorrer el menú.
 - **Clima** de [Open-Meteo](https://open-meteo.com) (sin API key), en 4 diseños:
@@ -168,26 +210,29 @@ DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la
   Busca cualquier ciudad con el teclado de la TV. El pronóstico queda guardado y se ve apenas se enciende la TV.
 - **Música**:
   - Radio por internet: 12 radios incluidas (SomaFM, Radio Paradise, Radio Swiss Jazz/Classic, lo-fi…) y un buscador de radios de todo el mundo con [Radio Browser](https://www.radio-browser.info).
+  - **Radios favoritas**: marca la que suena, o cualquiera de la lista o de los resultados de la búsqueda (pulsa ▶ sobre ella para ver sus opciones), y aparecen primero en *Favoritas*, en el orden que elijas. Se guardan en la TV, sin cuenta.
   - Tus MP3: reproduce cualquier carpeta de una memoria USB (MP3, M4A, AAC, OGG, WAV, FLAC).
   - La última elección vuelve a sonar al abrir la app.
   - La música ya no congela los fondos de video: la radio y la música USB suenan por Web Audio, y las emisoras que necesitan el reproductor normal muestran un fotograma fijo del video (con un zoom lento) mientras suenan. La app también evita que aparezca el protector de pantalla de Samsung.
-- **Brillo y atenuación**: se ajusta con ▲/▼, se atenúa solo de noche (23:00–07:00 por defecto) y tras 10 minutos sin usar el control. Ambos se configuran desde el menú (**Atenuación**: horario, nivel, tiempo y nivel sin uso; 0 % = pantalla negra).
+- **Brillo y atenuación**: se ajusta con ▲/▼, se atenúa solo de noche (23:00–07:00 por defecto) y tras 10 minutos sin usar el control. Ambos se configuran desde el menú (**Atenuación**: horario, nivel, tiempo y nivel sin uso; 0 % = pantalla negra). Si la pantalla se ve oscura al 100 %, es la atenuación nocturna: el aviso lo dice («Brillo 100 % · noche 35 %») y, con ▲ otra vez al 100 %, se quita por el resto de la noche.
+- **Un menú más tranquilo**: los ambientes llevan miniatura y el fondo se previsualiza al detenerte en cada uno (Atrás lo deshace); todas las etiquetas caben en cualquier idioma; las listas largas indican que hay más arriba o abajo.
+- **Aviso de versión nueva**: una vez al día la app lee la versión publicada en este repositorio y, si hay una más nueva, lo indica en *Acerca de* y con un aviso discreto (una sola vez por versión). Nunca descarga ni ejecuta nada: se actualiza con Apps2Samsung o desde el PC.
 - **Cuidado de la pantalla**: el reloj se desplaza unos píxeles cada minuto.
-- Interfaz en **español e inglés**.
 
 ### Control remoto
 
 | Tecla | Acción |
 |---|---|
 | ▶ (derecha) | Abre el menú lateral |
-| ▲ / ▼ | Brillo |
+| ◀ (izquierda) | Abre el panel de la derecha: ajustes e información de lo que se ve |
+| ▲ / ▼ | Brillo (▲ otra vez al 100 % de noche: quita la atenuación nocturna de esta noche) |
 | OK | Muestra u oculta el reloj |
 | Play/Pausa | Pausa o reanuda la música |
 | CH+ / CH- (o ⏭ / ⏮) | Radio o canción siguiente / anterior |
 | Stop | Apaga la música |
 | Return | Sale de la app |
 
-En el menú: ▲/▼ para moverse, OK o ▶ para entrar o elegir, ◀ o Return para volver. El menú se cierra solo a los 30 segundos.
+En el menú: ▲/▼ para moverse, OK o ▶ para entrar o elegir, ◀ o Return para volver (sobre una radio, ▶ abre sus opciones). El menú se cierra solo a los 30 segundos.
 
 ### Instalar en tu TV
 
@@ -235,23 +280,35 @@ La app aparece en la lista de apps de la TV como **Ambiente**.
 | `ambiente/js/clima.js` | Tarjeta, barra y columna del clima |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | Descarga de videos en la TV · lista de ambientes de video |
 | `ambiente/js/menu.js` | Menú lateral |
-| `ambiente/js/i18n.js` | Textos en español e inglés |
+| `ambiente/js/i18n.js` | Textos en 8 idiomas |
+| `ambiente/js/novedades.js` | Aviso de versión nueva (lee el número de versión publicado) |
+| `ambiente/thumbs/` | Miniaturas del menú (`tools/make-thumbs.js`) |
 | `tools/deploy.ps1` | Empaqueta, instala y abre la app en la TV |
 | `tools/download-videos.js` | Descarga los videos de fondo para la vista previa en la PC |
 | `ambiente/js/galerias.js` · `ambiente/data/nga.js` | Galerías de arte y espacio · lista curada de la National Gallery of Art |
 | `tools/build-galleries.js` | Regenera `nga.js` desde los datos abiertos de la National Gallery of Art |
 | `tools/serve.js` | Servidor de vista previa |
 | `tools/screenshots.js` | Vuelve a generar las capturas del README |
+| `tools/make-thumbs.js` | Vuelve a generar las miniaturas del menú |
+| `ambiente/js/autoprueba.js` | Autoprueba solo para paquetes de prueba: `tools/deploy.ps1 -Autoprueba -LogUrl …` hace que la app recorra sola sus menús e informe (apagada en el repositorio) |
+| `tools/check-menu.js` | Comprueba que el menú cabe en todos los idiomas |
 
 ### Limitaciones conocidas
 
 - Las fotos guardadas en el Modo Arte ("Mis fotos") no son accesibles para las apps; usa una memoria USB.
 - Spotify, YouTube Music y otros servicios de streaming no se pueden reproducir dentro de la app.
 - El navegador de la TV es Chromium 85: funciones nuevas de CSS/JS pueden no funcionar (ver [CONTRIBUTING](CONTRIBUTING.md)).
+- Japonés, coreano y chino usan las fuentes instaladas en la TV. Si una TV no las tiene, esos idiomas no aparecen en la lista.
 
 ### Colaborar
 
-Los forks y pull requests son bienvenidos: nuevos relojes, ambientes, traducciones y pruebas en otros modelos de TV. Lee [CONTRIBUTING.md](CONTRIBUTING.md).
+Los forks y pull requests son bienvenidos: nuevos relojes, ambientes, traducciones (y correcciones de ellas) y pruebas en otros modelos de TV. Lee [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Agradecimientos
+
+- [PatrickSt1991](https://github.com/PatrickSt1991): añadió DeAmbient Mode al catálogo comunitario de Apps2Samsung.
+- [konqueror81](https://github.com/konqueror81): traducción al italiano.
+- [raby](https://github.com/raby): aportes de código.
 
 ---
 

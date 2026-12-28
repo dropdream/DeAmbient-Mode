@@ -1,9 +1,62 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.8.3';
+  var VERSION = '1.9.0';
   var S = window.AMBIENTE || {};
   var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- Diagnóstico (settings.diagnostico) ----------
+  // Errores de JavaScript: se guardan (los primeros 50) y, con el diagnóstico activo, se envían a la PC.
+  var erroresJs = [], diagEnviar = null;
+  // Envía un objeto al servidor de diagnóstico (settings.diagnostico), si lo hay.
+  function informar(obj) {
+    if (!S.diagnostico) return;
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', S.diagnostico);
+      xhr.setRequestHeader('Content-Type', 'text/plain');
+      xhr.send(JSON.stringify(obj));
+    } catch (e) { /* sin red */ }
+  }
+  var onerrorPrevio = window.onerror;
+  window.onerror = function (mensaje, archivo, linea, col) {
+    var e = { mensaje: String(mensaje), archivo: String(archivo || '').split('/').pop(), linea: linea, col: col, t: new Date().toISOString() };
+    if (erroresJs.length < 50) erroresJs.push(e);
+    if (diagEnviar) diagEnviar({ tipo: 'error', version: VERSION, error: e });
+    return typeof onerrorPrevio === 'function' ? onerrorPrevio.apply(this, arguments) : false;
+  };
+
+  // ¿Puede esta TV dibujar japonés, coreano y chino? Se compara con un carácter inexistente (U+FFFF): si
+  // la fuente no tiene los glifos sale el "cuadro" de siempre, del mismo ancho y con el mismo dibujo.
+  var cjkMedido = null;
+  function medirCjk() {
+    if (cjkMedido) return cjkMedido;
+    var r = { ja: true, ko: true, zh: true, detalle: {} };
+    try {
+      var cv = document.createElement('canvas');
+      cv.width = 240; cv.height = 60;
+      var x = cv.getContext('2d');
+      x.font = '40px ' + getComputedStyle(document.body).fontFamily;
+      var tinta = function (txt) {
+        x.clearRect(0, 0, 240, 60);
+        x.fillText(txt, 4, 45);
+        var d = x.getImageData(0, 0, 240, 60).data, h = 0;
+        for (var i = 3; i < d.length; i += 4) h = (h * 31 + d[i]) % 1000003;
+        return h;
+      };
+      var muestras = { ja: '日本語', ko: '한국어', zh: '简体中文' };
+      for (var l in muestras) {
+        var txt = muestras[l], tofu = new Array(txt.length + 1).join('\uFFFF');
+        var ancho = x.measureText(txt).width, anchoTofu = x.measureText(tofu).width;
+        var otroDibujo = tinta(txt) !== tinta(tofu);
+        r.detalle[l] = { ancho: Math.round(ancho * 10) / 10, anchoCuadros: Math.round(anchoTofu * 10) / 10, dibujoDistinto: otroDibujo };
+        r[l] = ancho !== anchoTofu || otroDibujo;
+      }
+    } catch (e) { r.error = String(e); } // sin canvas: se supone que hay fuentes
+    cjkMedido = r;
+    return r;
+  }
+  function cjkDisponible(l) { return l === 'ja' || l === 'ko' || l === 'zh' ? !!medirCjk()[l] : true; }
 
   // ---------- Preferencias guardadas en la TV ----------
   function leer(clave, porDefecto) {
@@ -93,33 +146,68 @@
     return out;
   }
 
+  // Idiomas de la interfaz (los textos están en i18n.js).
+  var IDIOMAS = ['es', 'en', 'it', 'fr', 'de', 'ja', 'ko', 'zh'];
+  // Idioma de la TV (navigator.language: "es-CL", "ja-JP", "zh-CN"…) si es uno de los ocho; si no, inglés.
+  // Chino: solo el simplificado (zh, zh-CN, zh-Hans…); el tradicional (zh-TW, zh-HK, zh-Hant) no está.
+  function idiomaDeLaTv() {
+    var lista = [].concat(navigator.languages || [], navigator.language || navigator.userLanguage || []);
+    for (var i = 0; i < lista.length; i++) {
+      var p = String(lista[i]).toLowerCase().split(/[-_]/), l = p[0];
+      if (IDIOMAS.indexOf(l) < 0 || !cjkDisponible(l)) continue; // sin fuentes para ja/ko/zh: no se elige solo
+      var tradicional = l === 'zh' && (p.indexOf('hant') >= 0 || ['tw', 'hk', 'mo'].indexOf(p[p.length - 1]) >= 0);
+      if (!tradicional) return l;
+    }
+    return 'en';
+  }
+  // Lo elegido en el menú se guarda y manda; luego settings.js (idioma: 'es'…) y por último el de la TV.
+  var IDIOMA_INICIAL = IDIOMAS.indexOf(S.idioma) >= 0 ? S.idioma : idiomaDeLaTv();
+  // El atributo lang ayuda al navegador a elegir la fuente CJK correcta.
+  function codigoLang(l) { return l === 'zh' ? 'zh-Hans' : l; }
   var estado = {
     reloj: leerReloj(),
-    idioma: leer('idioma', S.idioma === 'en' ? 'en' : 'es'),
+    idioma: (function (l) { return IDIOMAS.indexOf(l) >= 0 && window.TEXTOS[l] ? l : IDIOMA_INICIAL; })(leer('idioma', IDIOMA_INICIAL)),
     escena: leer('escena', S.escenaInicial || 'aurora'),
     ubicacion: leer('ubicacion', { nombre: S.ciudad, lat: S.latitud, lon: S.longitud }),
     brillo: (function (b) { return typeof b === 'number' && b >= 0.2 && b <= 1 ? b : 1; })(leer('brillo', 1)),
     atenuacion: leerAtenuacion(),
     misAmbientes: (function (a) { return Array.isArray(a) ? a : []; })(leer('misAmbientes', [])),
+    // Ajustes de cada galería de arte: { id: { presentacion, paspartu, grosor, marco, cadaSeg } }
+    ajustesGaleria: (function (o) { return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; })(leer('ajustesGaleria', {})),
     panelVisible: true
   };
 
   function T() { return window.TEXTOS[estado.idioma] || window.TEXTOS.es; }
 
   // ---------- Ambientes propios (fotos y videos del USB) ----------
-  // { id, nombre, uri, items: [{ uri, tipo: 'imagen'|'video' }], modo, paspartu }
+  // { id, nombre, uri, items: [{ uri, tipo: 'imagen'|'video' }], modo, paspartu, orden, cadaSeg }
   //   modo: 'pantalla' (pantalla completa), 'cuadro' (una obra enmarcada) o 'galeria' (varias en la pared)
   //   paspartu: 'blanco', 'crema' o 'negro'
-  // Los creados con la versión 1.5 o anterior solo tienen `fotos` (lista de URIs).
+  //   orden: 'ordenado' (como están en la carpeta) o 'aleatorio' (se baraja al arrancar y en cada vuelta)
+  //   cadaSeg: segundos que dura cada foto o cuadro (un video dura lo que dure)
+  // Los creados con la versión 1.5 o anterior solo tienen `fotos` (lista de URIs); los anteriores a la
+  // 1.9 no tienen orden ni cadaSeg y siguen como siempre: en orden y con segundosPorFoto (1 min).
   var MODOS = ['pantalla', 'cuadro', 'galeria'];
-  var PASPARTUS = ['blanco', 'crema', 'negro'];
+  var PASPARTUS = ['blanco', 'crema', 'negro', 'gris', 'verde', 'azul'];
+  var GROSORES = ['fino', 'medio', 'grueso'];
+  var MARCOS = ['ninguno', 'negro', 'blanco', 'madera', 'dorado'];
+  var PRESENTACIONES_ARTE = ['completa', 'enmarcada']; // galerías de arte: entera sobre fondo difuminado, o enmarcada
+  var ORDENES = ['ordenado', 'aleatorio'];
+  var INTERVALOS = [15, 30, 60, 120, 300, 600, 1800];
+  function intervaloPorDefecto() {
+    return masCercano(INTERVALOS, typeof S.segundosPorFoto === 'number' && S.segundosPorFoto > 0 ? S.segundosPorFoto : 60);
+  }
   function normalizarAmbiente(a) {
     var items = Array.isArray(a.items) ? a.items : (a.fotos || []).map(function (u) { return { uri: u, tipo: 'imagen' }; });
     return {
       id: a.id, nombre: a.nombre, uri: a.uri,
       items: items.filter(function (i) { return i && typeof i.uri === 'string'; }),
       modo: MODOS.indexOf(a.modo) >= 0 ? a.modo : 'pantalla',
-      paspartu: PASPARTUS.indexOf(a.paspartu) >= 0 ? a.paspartu : 'blanco'
+      paspartu: PASPARTUS.indexOf(a.paspartu) >= 0 ? a.paspartu : 'blanco',
+      orden: ORDENES.indexOf(a.orden) >= 0 ? a.orden : 'ordenado',
+      cadaSeg: INTERVALOS.indexOf(a.cadaSeg) >= 0 ? a.cadaSeg : intervaloPorDefecto(),
+      grosor: GROSORES.indexOf(a.grosor) >= 0 ? a.grosor : 'medio',
+      marco: MARCOS.indexOf(a.marco) >= 0 ? a.marco : 'negro'
     };
   }
   estado.misAmbientes = estado.misAmbientes.filter(function (a) { return a && a.id; }).map(normalizarAmbiente);
@@ -134,28 +222,68 @@
   }
 
   function escenaPropia(a) {
-    var e = { id: a.id, nombre: a.nombre, propio: true, detalle: resumenAmbiente(a), modo: a.modo };
+    var e = { id: a.id, nombre: a.nombre, propio: true, detalle: resumenAmbiente(a), modo: a.modo,
+      aleatorio: a.orden === 'aleatorio', cadaSeg: a.cadaSeg };
     if (a.modo === 'pantalla') {
       e.tipo = 'fotos';
       e.fotos = a.items.map(function (i) { return { src: i.uri, tipo: i.tipo }; });
     } else {
       e.tipo = 'cuadros';
-      e.piezas = a.items;
+      e.piezas = a.items.slice(); // Cuadros puede barajarla: no debe tocar la lista guardada
       e.paspartu = a.paspartu;
+      e.grosor = a.grosor;
+      e.marco = a.marco;
     }
     return e;
+  }
+
+  // ---------- Ajustes de la obra (panel de la derecha, ◀) ----------
+  // previaAj: { id, cambios } = ajustes que se ven al recorrer el panel, sin guardarlos.
+  var previaAj = null;
+  function fusionar(a, b) {
+    var c = {}, k;
+    for (k in a) c[k] = a[k];
+    for (k in b) c[k] = b[k];
+    return c;
+  }
+  function normalizarGaleria(g) {
+    g = g || {};
+    return {
+      presentacion: PRESENTACIONES_ARTE.indexOf(g.presentacion) >= 0 ? g.presentacion : 'completa',
+      paspartu: PASPARTUS.indexOf(g.paspartu) >= 0 ? g.paspartu : 'blanco',
+      grosor: GROSORES.indexOf(g.grosor) >= 0 ? g.grosor : 'medio',
+      marco: MARCOS.indexOf(g.marco) >= 0 ? g.marco : 'negro',
+      cadaSeg: INTERVALOS.indexOf(g.cadaSeg) >= 0 ? g.cadaSeg : (S.segundosPorObra || 90)
+    };
+  }
+  function ajustesGaleria(id, sinPrevia) {
+    var g = estado.ajustesGaleria[id];
+    if (!sinPrevia && previaAj && previaAj.id === id) g = fusionar(g, previaAj.cambios);
+    return normalizarGaleria(g);
+  }
+  function conPrevia(a) {
+    return previaAj && previaAj.id === a.id ? normalizarAmbiente(fusionar(a, previaAj.cambios)) : a;
+  }
+  var CAMBIOS_DE_ESTILO = ['paspartu', 'grosor', 'marco'];
+  function soloEstilo(cambios) {
+    for (var k in cambios) if (CAMBIOS_DE_ESTILO.indexOf(k) < 0) return false;
+    return true;
   }
 
   // ---------- Catálogo de ambientes ----------
   function escenas() {
     var lista = [];
-    estado.misAmbientes.forEach(function (a) { lista.push(escenaPropia(a)); });
+    estado.misAmbientes.forEach(function (a) { lista.push(escenaPropia(conPrevia(a))); });
     (window.Videos ? window.Videos.lista() : []).forEach(function (v) {
-      lista.push({ id: v.id, tipo: 'video', grupo: v.grupo, nombre: v[estado.idioma] || v.es || v.id, autor: v.autor });
+      lista.push({ id: v.id, tipo: 'video', grupo: v.grupo, nombre: v[estado.idioma] || v.en || v.es || v.id, autor: v.autor });
     });
     (S.galerias || []).forEach(function (g) {
-      lista.push({ id: g.id, tipo: 'fotos', galeria: g, nombre: g[estado.idioma] || g.es || g.id,
-        detalle: (T().grupos[g.grupo] || '') + ' · ' + (window.Galerias ? window.Galerias.nombreFuente(g.fuente) : g.fuente) });
+      var aj = ajustesGaleria(g.id), enmarcada = aj.presentacion === 'enmarcada';
+      var e = { id: g.id, tipo: enmarcada ? 'cuadros' : 'fotos', galeria: g, nombre: g[estado.idioma] || g.en || g.es || g.id,
+        detalle: (T().grupos[g.grupo] || '') + ' · ' + (window.Galerias ? window.Galerias.nombreFuente(g.fuente) : g.fuente),
+        paspartu: aj.paspartu, grosor: aj.grosor, marco: aj.marco, cadaSeg: aj.cadaSeg };
+      if (enmarcada) e.modo = 'cuadro'; // una obra a la vez, con paspartú
+      lista.push(e);
     });
     lista.push({ id: 'aurora', tipo: 'aurora', nombre: T().escenas.aurora });
     lista.push({ id: 'minimal', tipo: 'minimal', nombre: T().escenas.minimal });
@@ -195,6 +323,15 @@
     if (formato === 'corta') return t.fechaCorta(t.diasCortos[dia], n, t.mesesCortos[mes]);
     if (formato === 'semana') return mayuscula(t.fechaSemana(t.dias[dia], n, t.mesesCortos[mes], semanaIso(d)));
     return mayuscula(t.fecha(t.dias[dia], n, t.meses[mes]));
+  }
+
+  // En japonés, coreano y chino la marca va antes de la hora ("午後 3:20").
+  var AMPM_ANTES = { ja: true, ko: true, zh: true };
+  function ubicarAmpm() {
+    var hora = $('hora'), ampm = $('ampm'), antes = !!AMPM_ANTES[estado.idioma];
+    document.body.classList.toggle('ampm-antes', antes);
+    if (antes && hora.firstChild !== ampm) hora.insertBefore(ampm, hora.firstChild);
+    else if (!antes && hora.lastChild !== ampm) hora.appendChild(ampm);
   }
 
   function actualizarReloj() {
@@ -270,7 +407,8 @@
     var menu = document.body.classList.contains('menu-abierto');
     // La barra o columna del clima va al lado opuesto del reloj y le quita ese espacio (+ aire).
     var rz = reservaClima(), AIRE_CLIMA = 40;
-    var mIzq = rz.izq ? rz.izq + AIRE_CLIMA : MARGEN.lados, mDer = rz.der ? rz.der + AIRE_CLIMA : MARGEN.lados;
+    var panel = document.body.classList.contains('panel-abierto'); // panel de la obra a la derecha: el reloj cede ese lado
+    var mIzq = rz.izq ? rz.izq + AIRE_CLIMA : MARGEN.lados, mDer = panel ? ANCHO_MENU : (rz.der ? rz.der + AIRE_CLIMA : MARGEN.lados);
     var mArr = rz.arriba ? rz.arriba + AIRE_CLIMA : MARGEN.arriba, mAba = rz.abajo ? rz.abajo + AIRE_CLIMA : MARGEN.abajo;
     // Con el menú abierto, una columna izquierda se corre a la derecha del menú (660 px).
     var ax = menu ? (rz.izq ? 660 + rz.izq + AIRE_CLIMA : ANCHO_MENU) : mIzq, ay = mArr;
@@ -286,7 +424,7 @@
     nx = Math.max(ax - SANGRIA + se, Math.min(nx, ax + aw + SANGRIA - se - sw));
     ny = Math.max(ay - SANGRIA + se, Math.min(ny, ay + ah + SANGRIA - se - sh));
     // Dónde queda el reloj sin el menú: los cuadros de la pared se acomodan fuera de esa zona.
-    if (!menu) {
+    if (!menu && !panel) {
       var antes = cajaReloj;
       cajaReloj = { x: nx - se, y: ny - se, w: sw + 2 * se, h: sh + 2 * se };
       // El bloque cambió de tamaño (llegó el clima, cargó la fuente…): los cuadros se apartan.
@@ -618,6 +756,24 @@
   // Cada elemento es una URL (fotos de settings), { src, tipo } (ambientes propios: foto o video)
   // o { src, titulo, autor, fecha, fuente } (galerías). Cada foto dura segFoto; un video, lo que dure.
   var segFoto = 60;
+
+  // Copia de la lista en orden aleatorio (Fisher-Yates). `evitar`: la obra que se vio al final de la
+  // vuelta anterior; no debe repetirse justo al empezar la siguiente.
+  function barajar(lista, evitar) {
+    var r = lista.slice();
+    for (var i = r.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), x = r[i];
+      r[i] = r[j];
+      r[j] = x;
+    }
+    if (r.length > 1 && evitar !== undefined && r[0] === evitar) {
+      var k = 1 + Math.floor(Math.random() * (r.length - 1));
+      r[0] = r[k];
+      r[k] = evitar;
+    }
+    return r;
+  }
+
   function programarSiguiente(ms) {
     clearTimeout(temporizadorFotos);
     temporizadorFotos = setTimeout(siguienteFoto, ms);
@@ -628,7 +784,12 @@
     var lista = escena.fotos || [];
     if (!lista.length) return;
     fotoIdx = (fotoIdx + 1) % lista.length;
+    // Orden aleatorio: se baraja al empezar y cada vez que se completa una vuelta.
+    if (fotoIdx === 0 && escena.aleatorio && lista.length > 1) {
+      lista = escena.fotos = barajar(lista, escena.ultimaFoto);
+    }
     var item = lista[fotoIdx];
+    escena.ultimaFoto = item;
     var src = typeof item === 'string' ? item : item.src;
     programarSiguiente(segFoto * 1000); // también avanza si la foto no llega a cargar
     if (item.tipo === 'video') {
@@ -721,6 +882,7 @@
     // El archivo descargado (o el de la PC) no se pudo leer: se intenta en línea antes de rendirse.
     var enLinea = window.Videos.invalidar(escenaActiva.id);
     if (enLinea && video.getAttribute('src') !== enLinea) { reproducirVideo(enLinea); return; }
+    if (idPrevia) { idPrevia = null; aplicarEscena(); return; } // vista previa fallida: vuelve al ambiente de siempre
     aviso(T().sinVideo, 5000);
     estado.escena = 'aurora';
     aplicarEscena();
@@ -759,6 +921,8 @@
 
   // ---------- Aplicar ambiente ----------
   var escenaActiva = { tipo: 'aurora' };
+  // Ambiente que se ve de vista previa mientras se recorre la lista del menú (sin guardarlo).
+  var idPrevia = null;
 
   var avisoCarga = null, reintentoGaleria = null;
 
@@ -787,26 +951,35 @@
   });
 
   function aplicarEscena() {
-    escenaActiva = buscarEscena(estado.escena);
-    estado.escena = escenaActiva.id;
+    escenaActiva = buscarEscena(idPrevia || estado.escena);
+    if (!idPrevia) estado.escena = escenaActiva.id;
     cambiarClase('tipo-', escenaActiva.tipo);
 
     clearTimeout(temporizadorFotos);
     clearTimeout(avisoCarga);
     if (videoEnPresentacion) { videoEnPresentacion = false; document.body.classList.remove('presentacion-video'); }
     if (window.Cuadros) {
-      if (escenaActiva.tipo === 'cuadros') window.Cuadros.iniciar(escenaActiva, S.segundosPorFoto || 60);
-      else window.Cuadros.detener();
+      if (escenaActiva.tipo === 'cuadros' && !escenaActiva.galeria) window.Cuadros.iniciar(escenaActiva, escenaActiva.cadaSeg || S.segundosPorFoto || 60);
+      else window.Cuadros.detener(); // (una galería enmarcada empieza cuando llegan sus obras, más abajo)
     }
     clearTimeout(reintentoGaleria);
     cargaFoto++; // descarta fotos que aún estén cargando del ambiente anterior
     mostrarCredito(null);
-    document.body.classList.toggle('modo-arte', !!escenaActiva.galeria);
+    document.body.classList.toggle('modo-arte', !!escenaActiva.galeria && escenaActiva.tipo === 'fotos');
     // El video del ambiente anterior se suelta antes de empezar el nuevo. Soltado después, se llevaba
     // también el primer video de una presentación propia, y no se veía nada nuevo durante 10 minutos.
     if (escenaActiva.tipo !== 'video') soltarVideo();
+    if (escenaActiva.tipo === 'cuadros' && escenaActiva.galeria && window.Cuadros) {
+      // Galería enmarcada: las obras de la galería, una a la vez con paspartú; el crédito se muestra aparte.
+      cargarGaleria(escenaActiva, function () {
+        var e = escenaActiva;
+        e.piezas = e.fotos.map(function (o) { return { uri: o.src, tipo: 'imagen', titulo: o.titulo, autor: o.autor, fecha: o.fecha, fuente: o.fuente }; });
+        e.alMostrar = function (p) { mostrarCredito(p); };
+        window.Cuadros.iniciar(e, e.cadaSeg);
+      });
+    }
     if (escenaActiva.tipo === 'fotos') {
-      var seg = escenaActiva.galeria ? (S.segundosPorObra || 90) : (S.segundosPorFoto || 60);
+      var seg = escenaActiva.galeria ? (escenaActiva.cadaSeg || S.segundosPorObra || 90) : (escenaActiva.cadaSeg || S.segundosPorFoto || 60);
       var empezar = function () {
         fotoIdx = -1;
         intentosFallidos = 0;
@@ -825,7 +998,7 @@
     }
     if (escenaActiva.tipo === 'video') {
       reproducirVideo(window.Videos.fuente(escenaActiva.id));
-      window.Videos.descargarTodo(escenaActiva.id); // el que se ve, primero
+      if (!idPrevia) window.Videos.descargarTodo(escenaActiva.id); // el que se ve, primero (una vista previa no descarga)
       if (escenaActiva.autor) mostrarCredito({ titulo: escenaActiva.nombre, autor: escenaActiva.autor, fuente: 'Pixabay' }, 15000);
     }
     if (window.FondoQuieto) window.FondoQuieto.escena(escenaActiva.tipo === 'video', ganchosFondo);
@@ -837,6 +1010,14 @@
     if (!a.noche) return false;
     var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
     return a.desde > a.hasta ? (h >= a.desde || h < a.hasta) : (h >= a.desde && h < a.hasta);
+  }
+
+  // Con ▲ en 100 % durante la noche, una segunda ▲ quita la atenuación nocturna hasta que termine
+  // la noche (no cambia lo guardado). Se limpia sola al llegar el día o al tocar la atenuación en el menú.
+  var nocheQuitada = false;
+  function nocheAtenuando() {
+    if (!esNoche()) { nocheQuitada = false; return false; }
+    return !nocheQuitada;
   }
 
   var inactivo = false, temporizadorInactividad = null;
@@ -858,18 +1039,44 @@
     var a = estado.atenuacion, p = previaBrillo || {};
     var b = estado.brillo;
     if (p.nivelNoche !== undefined) b *= p.nivelNoche / 100;
-    else if (esNoche()) b *= a.nivelNoche / 100;
+    else if (nocheAtenuando()) b *= a.nivelNoche / 100;
     if (p.nivelInactivo !== undefined) b = Math.min(b, p.nivelInactivo / 100);
     else if (inactivo) b = Math.min(b, a.nivelInactivo / 100);
     var op = (1 - b).toFixed(2);
     if ($('atenuador').style.opacity !== op) $('atenuador').style.opacity = op;
   }
 
+  // "Brillo 100 % · noche 35 %": con la atenuación nocturna puesta, el ajuste y lo que se ve difieren.
+  // (La de inactividad no entra aquí: la primera tecla solo despierta la pantalla.)
+  function textoBrillo() {
+    var t = T(), texto = t.brillo + ' ' + t.porcentaje(Math.round(estado.brillo * 100));
+    if (nocheAtenuando()) texto += ' · ' + t.brilloNoche + ' ' + t.porcentaje(estado.atenuacion.nivelNoche);
+    return texto;
+  }
+
+  var quitarNochePendiente = false, temporizadorQuitarNoche = null;
   function cambiarBrillo(paso) {
+    clearTimeout(temporizadorQuitarNoche);
+    var pendiente = quitarNochePendiente;
+    quitarNochePendiente = false;
+    // Ya en 100 % de noche, ▲ no cambia nada y la pantalla sigue oscura: la primera avisa por qué y la
+    // segunda (dentro de 5 s) quita la atenuación de esta noche.
+    if (paso > 0 && estado.brillo >= 1 && nocheAtenuando()) {
+      if (pendiente) {
+        nocheQuitada = true;
+        aplicarBrillo();
+        aviso(textoBrillo());
+      } else {
+        quitarNochePendiente = true;
+        temporizadorQuitarNoche = setTimeout(function () { quitarNochePendiente = false; }, 5000);
+        aviso(T().quitarAtenuacionNoche, 5000);
+      }
+      return;
+    }
     estado.brillo = Math.round(Math.max(0.2, Math.min(1, estado.brillo + paso)) * 10) / 10;
     guardar('brillo', estado.brillo);
     aplicarBrillo();
-    aviso(T().brillo + ' ' + Math.round(estado.brillo * 100) + '%');
+    aviso(textoBrillo());
   }
 
   var temporizadorAviso = null;
@@ -893,15 +1100,34 @@
     escenas: escenas,
     escena: function () { return estado.escena; },
     setEscena: function (id) {
+      var yaSeVe = idPrevia === id; // se eligió el ambiente que ya estaba de vista previa: no se reinicia
+      idPrevia = null;
       estado.escena = id;
       guardar('escena', id);
+      if (!yaSeVe) aplicarEscena();
+    },
+    // Vista previa: muestra un ambiente sin guardarlo; restaurarEscena() vuelve al elegido.
+    previewEscena: function (id) {
+      if (id === estado.escena) { window.App.restaurarEscena(); return; }
+      if (id === idPrevia) return;
+      idPrevia = id;
       aplicarEscena();
     },
+    restaurarEscena: function () {
+      if (!idPrevia) return;
+      idPrevia = null;
+      aplicarEscena();
+    },
+    IDIOMAS: IDIOMAS,
+    cjkDisponible: cjkDisponible,
+    informar: informar,                          // para la autoprueba (js/autoprueba.js)
+    errores: function () { return erroresJs; },
     idioma: function () { return estado.idioma; },
     setIdioma: function (l) {
       estado.idioma = l;
       guardar('idioma', l);
-      document.documentElement.lang = l;
+      document.documentElement.lang = codigoLang(l);
+      ubicarAmpm();
       actualizarReloj();
       pintarClima();
       if (window.Musica) window.Musica.pintar();
@@ -921,6 +1147,7 @@
       aplicarReloj(copia);
     },
     encuadrar: encuadrar,
+    barajar: barajar,
     restaurarReloj: function () {
       if (relojVisible !== estado.reloj) aplicarReloj();
     },
@@ -930,6 +1157,7 @@
       estado.atenuacion[clave] = valor;
       guardar('atenuacion', estado.atenuacion);
       previaBrillo = null;
+      nocheQuitada = false;
       if (clave === 'minutos') reiniciarInactividad();
       aplicarBrillo();
     },
@@ -952,8 +1180,79 @@
     misAmbientes: function () { return estado.misAmbientes; },
     MODOS: MODOS,
     PASPARTUS: PASPARTUS,
+    ORDENES: ORDENES,
+    INTERVALOS: INTERVALOS,
+    GROSORES: GROSORES,
+    MARCOS: MARCOS,
+    PRESENTACIONES_ARTE: PRESENTACIONES_ARTE,
+    // ---- Panel de la obra ----
+    // Los ajustes guardados del ambiente que se ve: { clase: 'propio' | 'arte' | 'video' | 'otro', nombre, … }
+    ajustesEscena: function () {
+      var e = escenaActiva, base = { id: e.id, nombre: e.nombre };
+      if (e.propio) {
+        var a = null;
+        estado.misAmbientes.forEach(function (x) { if (x.id === e.id) a = x; });
+        if (a) return fusionar(base, { clase: 'propio', modo: a.modo, paspartu: a.paspartu, grosor: a.grosor, marco: a.marco, orden: a.orden, cadaSeg: a.cadaSeg });
+      }
+      if (e.galeria) return fusionar(base, fusionar({ clase: 'arte' }, ajustesGaleria(e.id, true)));
+      return fusionar(base, { clase: e.tipo === 'video' ? 'video' : 'otro' });
+    },
+    // Muestra un cambio sin guardarlo (al recorrer el panel); restaurarAjustes() lo deshace.
+    previewAjustes: function (cambios) {
+      var id = escenaActiva.id;
+      previaAj = { id: id, cambios: fusionar(previaAj && previaAj.id === id ? previaAj.cambios : {}, cambios) };
+      if (soloEstilo(cambios) && escenaActiva.tipo === 'cuadros' && window.Cuadros) {
+        for (var k in cambios) escenaActiva[k] = cambios[k];
+        window.Cuadros.estilo(escenaActiva); // sin recargar las obras
+      } else {
+        aplicarEscena();
+      }
+    },
+    restaurarAjustes: function () {
+      if (!previaAj) return;
+      previaAj = null;
+      aplicarEscena();
+    },
+    // Guarda un cambio (OK en el panel).
+    setAjustes: function (cambios) {
+      var id = escenaActiva.id, propio = false;
+      previaAj = null;
+      estado.misAmbientes.forEach(function (a, i) {
+        if (a.id !== id) return;
+        propio = true;
+        estado.misAmbientes[i] = normalizarAmbiente(fusionar(a, cambios));
+      });
+      if (propio) {
+        guardar('misAmbientes', estado.misAmbientes);
+      } else if (escenaActiva.galeria) {
+        estado.ajustesGaleria[id] = normalizarGaleria(fusionar(estado.ajustesGaleria[id], cambios));
+        guardar('ajustesGaleria', estado.ajustesGaleria);
+      } else {
+        return;
+      }
+      if (soloEstilo(cambios) && escenaActiva.tipo === 'cuadros' && window.Cuadros) {
+        for (var k in cambios) escenaActiva[k] = cambios[k];
+        window.Cuadros.estilo(escenaActiva);
+      } else {
+        aplicarEscena();
+      }
+    },
+    // Título, autor, fecha, procedencia y licencia de la obra que se ve (null si no hay datos).
+    infoObra: function () {
+      var t = T(), e = escenaActiva, it = null;
+      if (e.tipo === 'video') {
+        return { titulo: e.nombre, autor: e.autor || '', fecha: '', procedencia: e.autor ? 'Pixabay' : '', licencia: e.autor ? t.licencias.pixabay : '' };
+      }
+      if (e.galeria) {
+        it = e.tipo === 'cuadros' ? (window.Cuadros && window.Cuadros.actual()) : (e.fotos || [])[fotoIdx];
+        if (!it || !it.titulo) return null;
+        return { titulo: it.titulo, autor: it.autor || '', fecha: String(it.fecha || ''), procedencia: it.fuente || '',
+          licencia: e.galeria.fuente === 'nasa' ? t.licencias.nasa : t.licencias.cc0 };
+      }
+      return null;
+    },
     resumenAmbiente: resumenAmbiente,
-    // datos: { nombre, uri, items: [{ uri, tipo }], modo, paspartu }
+    // datos: { nombre, uri, items: [{ uri, tipo }], modo, paspartu } (orden y cadaSeg son opcionales)
     crearAmbiente: function (datos) {
       var id = 'mio-' + Date.now();
       datos.id = id;
@@ -961,7 +1260,7 @@
       guardar('misAmbientes', estado.misAmbientes);
       return id;
     },
-    // cambios: { modo } o { paspartu }. Si es el ambiente visible, se vuelve a aplicar.
+    // cambios: { modo }, { paspartu }, { orden } o { cadaSeg }. Si es el ambiente visible, se vuelve a aplicar.
     actualizarAmbiente: function (id, cambios) {
       estado.misAmbientes.forEach(function (a, i) {
         if (a.id !== id) return;
@@ -974,6 +1273,7 @@
     cajaReloj: function () { return document.body.classList.contains('oculto') ? null : cajaReloj; },
     reservaClima: function () { return document.body.classList.contains('oculto') ? { arriba: 0, abajo: 0, izq: 0, der: 0 } : reservaClima(); },
     borrarAmbiente: function (id) {
+      idPrevia = null;
       estado.misAmbientes = estado.misAmbientes.filter(function (a) { return a.id !== id; });
       guardar('misAmbientes', estado.misAmbientes);
       if (estado.escena === id) { estado.escena = S.escenaInicial || 'aurora'; guardar('escena', estado.escena); }
@@ -1016,6 +1316,7 @@
 
     switch (ev.keyCode) {
       case TECLA.DER: window.Menu.abrir(); break;
+      case TECLA.IZQ: window.Menu.abrirPanel(); break;
       case TECLA.ARRIBA: cambiarBrillo(0.1); break;
       case TECLA.ABAJO: cambiarBrillo(-0.1); break;
       case TECLA.OK:
@@ -1034,7 +1335,8 @@
   });
 
   // ---------- Arranque ----------
-  document.documentElement.lang = estado.idioma;
+  document.documentElement.lang = codigoLang(estado.idioma);
+  ubicarAmpm();
   (function () {
     var c = leer('climaCache', null), u = estado.ubicacion;
     if (!c || !u || c.lat !== u.lat || c.lon !== u.lon || !(Date.now() - c.t < 24 * 3600000)) return;
@@ -1055,15 +1357,20 @@
   setInterval(desplazarPanel, 5 * 60 * 1000);
   setTimeout(function () { aviso(T().pistaMenu, 5000); }, 1500);
 
-  // Diagnóstico opcional: envía a la PC lo que la app puede leer en la TV.
+  // Diagnóstico opcional: envía a la PC lo que la app puede leer en la TV, los errores de JavaScript y si la
+  // TV tiene fuentes para japonés, coreano y chino (detalle.*.dibujoDistinto o ancho distinto = hay glifos).
   if (S.diagnostico && window.Fotos) {
+    var enviar = informar;
     setTimeout(function () {
       window.Fotos.diagnostico(function (info) {
+        info.tipo = 'diagnostico';
         info.version = VERSION;
-        var xhr = new XMLHttpRequest();
-        xhr.open('POST', S.diagnostico);
-        xhr.setRequestHeader('Content-Type', 'text/plain');
-        xhr.send(JSON.stringify(info));
+        info.idioma = estado.idioma;
+        info.idiomaDeLaTv = (navigator.languages || [navigator.language]).join(',');
+        info.fuentesCjk = medirCjk();
+        info.errores = erroresJs;
+        enviar(info);
+        diagEnviar = enviar; // desde ahora cada error nuevo se envía al momento
       });
     }, 3000);
   }
