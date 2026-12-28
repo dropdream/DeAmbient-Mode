@@ -3,7 +3,7 @@
 **An open-source replacement for Samsung's discontinued Ambient Mode, for The Frame and other Tizen TVs.**
 **Un reemplazo de código abierto para el Modo Ambiente que Samsung dejó de ofrecer, para The Frame y otras TV Tizen.**
 
-![Version](https://img.shields.io/badge/version-1.8.2-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.8.3-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 [English](#english) · [Español](#español)
 
@@ -29,7 +29,7 @@
 
 DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the screen into a calm ambient display: a looping nature video, a clock, the date, the weather and, if you want, background music. Everything is controlled with the TV remote.
 
-**Current version: 1.8.2** · Tested on Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) and 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Current version: 1.8.3** · Tested on Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) and 43" (QN43LS03TA, 2020, Tizen 5.5).
 
 ### Features
 
@@ -144,7 +144,7 @@ Forks and pull requests are welcome: new clock styles, ambiences, translations, 
 
 DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la pantalla en un ambiente tranquilo: un video de naturaleza en bucle, reloj, fecha, clima y, si quieres, música de fondo. Todo se maneja con el control remoto.
 
-**Versión actual: 1.8.2** · Probada en Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5) y 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Versión actual: 1.8.3** · Probada en Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5) y 43" (QN43LS03TA, 2020, Tizen 5.5).
 
 ### Funciones
 
