@@ -1253,6 +1253,8 @@
       }
       return null;
     },
+    // ¿El ambiente que se ve muestra el crédito de la obra (galerías de arte y videos con autor)?
+    tieneCredito: function () { return !!(escenaActiva.galeria || (escenaActiva.tipo === 'video' && escenaActiva.autor)); },
     resumenAmbiente: resumenAmbiente,
     // datos: { nombre, uri, items: [{ uri, tipo }], modo, paspartu } (orden y cadaSeg son opcionales)
     crearAmbiente: function (datos) {

@@ -94,7 +94,7 @@
     // ---- 4. Tarjeta en cada posición del reloj y diseño del clima ----
     paso('mis equipos: tarjeta en cada posición y diseño del clima', function (fin) {
       E.demo('hoy,vivo,final');
-      var posiciones = App.OPCIONES_RELOJ.posicion, disenos = App.OPCIONES_RELOJ.diseno, combos = [], fallos = [], i = 0, k;
+      var posiciones = App.OPCIONES_RELOJ.posicion, disenos = App.OPCIONES_RELOJ.diseno, combos = [], fallos = [], i = 0, k, pildoras = 0, ocultas = 0;
       posiciones.forEach(function (p) { disenos.forEach(function (d) { combos.push([p, d]); }); });
       function rect(el) { var b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; }
       function choca(a, b) { return a.x < b.x + b.w - 1 && a.x + a.w > b.x + 1 && a.y < b.y + b.h - 1 && a.y + a.h > b.y + 1; }
@@ -102,15 +102,18 @@
         if (i >= combos.length) {
           for (k in relojOriginal) App.setReloj(k, relojOriginal[k]);
           ponerRaw('reloj', previo.reloj);
-          fin(!fallos.length, fallos.slice(0, 6).join('; ') || (combos.length + ' combinaciones sin choques'));
+          fin(!fallos.length, fallos.slice(0, 6).join('; ') || (combos.length + ' combinaciones sin choques (' + pildoras + ' con la píldora EN VIVO, ' + ocultas + ' con la tarjeta oculta por falta de sitio)'));
           return;
         }
         var c = combos[i++];
         App.setReloj('posicion', c[0]);
         App.setReloj('diseno', c[1]);
         espera(4300, function () {   // el reloj se mueve con una transición de 4 s
-          var t = document.getElementById('equipos');
-          if (!t || t.className.indexOf('visible') < 0) { fallos.push(c.join('/') + ': tarjeta oculta'); siguiente(); return; }
+          var t = document.getElementById('equipos'), dg = E.diagnostico();
+          // Sin sitio a ningún tamaño: píldora con lo EN VIVO (hay un partido en juego en la demostración) y, si ni así cabe, oculta.
+          if (dg.oculta) { ocultas++; siguiente(); return; }
+          if (!t || t.className.indexOf('visible') < 0) { fallos.push(c.join('/') + ': tarjeta sin mostrar'); siguiente(); return; }
+          if (dg.modo === 'pildora') pildoras++;
           var q = rect(t), malos = [], hijos = document.getElementById('contenido').children, j;
           for (j = 0; j < hijos.length; j++) if (hijos[j].offsetWidth && choca(q, rect(hijos[j]))) malos.push(hijos[j].id);
           var fila = document.getElementById('barra-fila');

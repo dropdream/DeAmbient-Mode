@@ -28,7 +28,7 @@
   var DURACION_MAX_MS = 5 * 3600000;   // y hasta 5 h después de su inicio, como mucho
   var FINAL_MS = 4 * 3600000;          // el resultado final se ve 4 h
   var SONDEO_MS = 60000;
-  var ANCHO = 720, AIRE = 40, MX = 140, MT = 110, MB = 120;
+  var ANCHO = 720, ANCHO_PILDORA = 660, AIRE = 70, MX = 140, MT = 130, MB = 120;
   var enTv = typeof tizen !== 'undefined';
 
   // ---------- Guardado ----------
@@ -343,70 +343,110 @@
     return ev.periodo ? String(ev.periodo) : '';
   }
 
-  function fila(t, e, f) {
+  // Texto de la segunda línea según cuánto sitio hay (S9): 0 rival y competición completos · 1 rival con nombre
+  // corto · 2 además la competición abreviada · 3 solo el rival.
+  function compAbreviada(e, ev) {
+    var liga = buscarLiga(e.deporte, e.liga), c = ev.comp || '', cl = c.toLowerCase();
+    if (liga && liga.corto && (cl === liga.nombre.toLowerCase() || liga.nombre.toLowerCase().indexOf(cl) >= 0 || cl.indexOf(liga.corto.toLowerCase()) >= 0)) return liga.corto;
+    return c.length > 16 ? c.slice(0, 15) + '…' : c;
+  }
+
+  function fila(t, e, f, nivel, cambio) {
     var ev = f.ev, yo = ev.eq[0].id === e.id ? 0 : 1;
     var a = ev.eq[yo], b = ev.eq[1 - yo];
     if (ev.eq[0].id !== e.id && ev.eq[1].id !== e.id) return '';
-    var medio, l1, l2 = esc(b.nombre) + (ev.comp ? ' · ' + esc(ev.comp) : '');
+    nivel = nivel || 0;
+    var rival = nivel >= 1 ? b.corto : b.nombre;
+    var comp = nivel === 0 || nivel === 1 ? ev.comp : nivel === 2 ? compAbreviada(e, ev) : '';
+    var medio, l1, l2 = esc(rival) + (comp ? ' · ' + esc(comp) : '');
     var img = function (x) { return '<span class="eq-escudo">' + (x.escudo ? '<img alt="" src="' + esc(x.escudo) + '" onerror="this.style.visibility=\'hidden\'">' : '') + '</span>'; };
     if (f.tipo === 'pre') {
       medio = '<span class="eq-vs">' + t.vs + '</span>';
       var d = new Date(ev.fecha);
       l1 = esAplazado(ev) ? t.aplazado : esc(textoDia(t, ev.fecha)) + (ev.sinHora ? '' : ' · <b>' + esc(textoHora(t, d)) + '</b>');
     } else {
-      medio = '<span class="eq-marcador">' + esc(a.pts === null ? '–' : a.pts) + '<i>–</i>' + esc(b.pts === null ? '–' : b.pts) + '</span>';
+      medio = '<span class="eq-marcador' + ((a.pts || '').length + (b.pts || '').length > 4 ? ' eq-largo' : '') + '">' + esc(a.pts === null ? '–' : a.pts) + '<i>–</i>' + esc(b.pts === null ? '–' : b.pts) + '</span>';
       l1 = f.tipo === 'vivo' ? '<span class="eq-envivo">' + t.enVivo + '</span> ' + esc(textoVivo(t, e, ev)) :
         '<b>' + t.finalPartido + '</b>' + (new Date(ev.fecha).toDateString() === new Date().toDateString() ? '' : ' · ' + esc(textoDia(t, ev.fecha)));
     }
-    return '<div class="eq-fila eq-' + f.tipo + '">' + img(a) + medio + img(b) +
+    // Rejilla fija: escudo · centro de ancho fijo («vs» o marcador) · escudo · texto. Nada salta al pasar a EN VIVO.
+    return '<div class="eq-fila eq-' + f.tipo + (cambio ? ' eq-cambio' : '') + '">' + img(a) + '<span class="eq-centro">' + medio + '</span>' + img(b) +
       '<span class="eq-texto"><span class="eq-l1">' + l1 + '</span><span class="eq-l2">' + l2 + '</span></span></div>';
   }
 
   // ---------- Tarjeta ----------
-  var ESCALAS = [1, 0.85, 0.7];
-  var escalaTarjeta = 1, tarjeta = null, htmlActual = '', visible = false, cajaActual = null, ultimaCajaCuadros = '', derivaTarjeta = { x: 0, y: 0 };
+  var tarjeta = null, claveActual = '', filasVista = [], visible = false, decision = null, ultimaEntrada = '', ultimaCajaCuadros = '', cajaVista = null;
+  var derivaTarjeta = { x: 0, y: 0 };
+  var marcadores = {}, realce = {};   // último marcador de cada equipo y hasta cuándo brilla el que acaba de cambiar (S8)
 
   function crearTarjeta() {
     if (tarjeta) return tarjeta;
     tarjeta = document.createElement('div');
     tarjeta.id = 'equipos';
     tarjeta.setAttribute('aria-hidden', 'true');
-    var ref = $('aviso');
-    document.body.insertBefore(tarjeta, ref);   // debajo del atenuador y de los avisos
+    document.body.insertBefore(tarjeta, $('aviso'));   // debajo del atenuador y de los avisos
     return tarjeta;
   }
 
-  function pintar() {
-    var ahora = Date.now(), t = App.t(), html = '', n = 0;
+  // Las filas que hay ahora: lo que está EN VIVO va primero (S8); el resto, en el orden elegido.
+  function filasAhora() {
+    var ahora = Date.now(), t = App.t(), vivas = [], otras = [];
     if (activa()) {
       lista().forEach(function (e) {
-        var f = filaDe(e, ahora), h = f ? fila(t, e, f) : '';
-        if (h) { html += h; n++; }
+        var f = filaDe(e, ahora);
+        if (!f || !fila(t, e, f, 0)) return;
+        var k = claveEquipo(e), a = f.ev.eq[f.ev.eq[0].id === e.id ? 0 : 1], b = f.ev.eq[f.ev.eq[0].id === e.id ? 1 : 0];
+        var m = f.tipo === 'pre' ? null : a.pts + '-' + b.pts;
+        if (m !== null && marcadores[k] !== undefined && marcadores[k] !== null && marcadores[k] !== m && f.tipo === 'vivo') realce[k] = ahora + 4000;   // gol, canasta, carrera…
+        marcadores[k] = m;
+        (f.tipo === 'vivo' ? vivas : otras).push({ e: e, f: f, cambio: !!realce[k] && ahora < realce[k] });
       });
     }
-    if (!n) { quitarTarjeta(); return; }
+    return vivas.concat(otras);
+  }
+
+  function pintar() {
+    var t = App.t(), filas = filasAhora();
+    if (!filas.length) { quitarTarjeta(); return; }
     crearTarjeta();
-    if (html !== htmlActual) { htmlActual = html; tarjeta.innerHTML = html; cajaActual = null; }
+    var clave = App.idioma() + '|' + (App.reloj().tipo === 'digital12') + '|' + filas.map(function (r) { return fila(t, r.e, r.f, 0, r.cambio); }).join('');
+    filasVista = filas;
+    if (clave !== claveActual) { claveActual = clave; ultimaEntrada = ''; }
     visible = true;
-    tarjeta.className = 'visible';
     ubicar();
   }
   function quitarTarjeta() {
-    htmlActual = '';
-    if (!tarjeta) { avisarCuadros(null); return; }
+    claveActual = '';
+    filasVista = [];
     visible = false;
+    decision = null;
+    ultimaEntrada = '';
+    if (!tarjeta) { avisarCuadros(null); return; }
     tarjeta.className = '';
     tarjeta.innerHTML = '';
-    cajaActual = null;
     avisarCuadros(null);
   }
 
-  // a contra uno o varios rectángulos b
-  function solape(a, b) {
-    if (!b) return 0;
-    if (Array.isArray(b)) return b.reduce(function (n, x) { return n + solape(a, x); }, 0);
-    return Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  // Dibuja las filas (todas, o solo la primera EN VIVO en la píldora). Si el rival o la competición no caben en la
+  // línea, esa fila pasa a nombre corto, competición abreviada o solo el rival (D8 / S9).
+  function renderizar(modo) {
+    var t = App.t(), filas = modo === 'pildora' ? [filasVista[0]] : filasVista, i, nivel, el, cont = document.createElement('div');
+    tarjeta.classList.toggle('pildora', modo === 'pildora');
+    tarjeta.style.width = (modo === 'pildora' ? ANCHO_PILDORA : ANCHO) + 'px';
+    tarjeta.innerHTML = '';
+    for (i = 0; i < filas.length; i++) {
+      for (nivel = 0; nivel < 4; nivel++) {
+        cont.innerHTML = fila(t, filas[i].e, filas[i].f, nivel, filas[i].cambio);
+        el = cont.firstChild;
+        tarjeta.appendChild(el);
+        var l2 = el.getElementsByClassName('eq-l2')[0], l1 = el.getElementsByClassName('eq-l1')[0];
+        if (nivel === 3 || (l2.scrollWidth <= l2.clientWidth + 1 && l1.scrollWidth <= l1.clientWidth + 1)) break;
+        tarjeta.removeChild(el);
+      }
+    }
   }
+
+  // a contra uno o varios rectángulos b
   function choca(a, b, m) {
     if (Array.isArray(b)) return b.some(function (x) { return choca(a, x, m); });
     return a.x < b.x + b.w + m && a.x + a.w + m > b.x && a.y < b.y + b.h + m && a.y + a.h + m > b.y;
@@ -414,7 +454,7 @@
 
   // Zona que ocupa el crédito de la obra (cuando el ambiente lo tiene): ver `#credito` en style.css.
   function zonaCredito() {
-    if (!App.infoObra || !App.infoObra()) return null;
+    if (!(App.tieneCredito ? App.tieneCredito() : App.infoObra && App.infoObra())) return null;
     var c = document.body.classList, ancho = 820, x, abajo = 30;
     if (c.contains('clima-barra') && c.contains('lado-abajo')) abajo = 230;
     if (c.contains('clima-columna') && c.contains('lado-der')) { ancho = 560; x = 1920 - 500 - ancho; }
@@ -423,57 +463,82 @@
     return { x: x, y: 1080 - abajo - 72, w: ancho, h: 72 };
   }
 
-  // Lo que ocupa el reloj de verdad: cada línea del bloque (hora, fecha, clima…) y no su caja entera, que
-  // es más ancha que casi todas sus líneas. Posiciones finales (el bloque aún se está moviendo).
+  // Lo que ocupa el reloj de verdad (S2): cada línea del bloque (hora, fecha, clima…), y en los analógicos el dibujo
+  // de la esfera (con lo que sobresale) y no la caja entera del bloque. Posiciones finales: el bloque aún se mueve.
   function cajasReloj(caja) {
     if (!caja) return [];
     var c = $('contenido');
-    if (!c || !c.offsetWidth || document.body.classList.contains('reloj-analogico')) return [caja];
-    var k = caja.w / c.offsetWidth, r = [];
+    if (!c || !c.offsetWidth) return [caja];
+    var analogico = document.body.classList.contains('reloj-analogico');
+    var e = analogico && window.Relojes ? window.Relojes.desborde() * (parseFloat(getComputedStyle(document.body).getPropertyValue('--escala')) || 1) : 0;
+    var k = caja.w / (c.offsetWidth + 2 * e), ox = caja.x + e * k, oy = caja.y + e * k, r = [];
     for (var i = 0; i < c.children.length; i++) {
-      var e = c.children[i];
-      if (e.offsetWidth && e.offsetHeight) r.push({ x: caja.x + e.offsetLeft * k, y: caja.y + e.offsetTop * k, w: e.offsetWidth * k, h: e.offsetHeight * k });
+      var h = c.children[i];
+      if (!h.offsetWidth || !h.offsetHeight) continue;
+      var m = analogico && h.id === 'analogico' ? e : 0;   // el dibujo de la esfera sobresale de su caja
+      // La hora: algunas fuentes (Bebas, Space Mono) dibujan fuera de su línea; se le da un 10 % de holgura arriba y abajo y un 5 % a los lados.
+      var gx = h.id === 'hora' ? h.offsetWidth * 0.05 : 0, gy = h.id === 'hora' ? h.offsetHeight * 0.1 : 0;
+      r.push({ x: ox + (h.offsetLeft - m - gx) * k, y: oy + (h.offsetTop - m - gy) * k, w: (h.offsetWidth + 2 * m + 2 * gx) * k, h: (h.offsetHeight + 2 * m + 2 * gy) * k });
     }
     return r.length ? r : [caja];
   }
 
-  // Dónde va: el rincón opuesto al reloj, fuera de la barra o columna del clima, del reloj y del crédito.
+  function aplicarPosicion(d, duracion) {
+    var s = tarjeta.style;
+    s.transition = duracion === 'ninguna' ? 'none' : 'opacity 1s ease, transform ' + (duracion || '1.2s') + ' ease';
+    s.transform = 'translate(' + Math.round(d.x + derivaTarjeta.x) + 'px,' + Math.round(d.y + derivaTarjeta.y) + 'px) scale(' + d.k + ')';
+    if (duracion === 'ninguna') { void tarjeta.offsetWidth; s.transition = ''; }
+  }
+
+  // Dónde va: el rincón opuesto al reloj, fuera de la barra o columna del clima, del reloj y del crédito. Si no cabe
+  // nada a ningún tamaño: píldora de una línea solo con lo EN VIVO (S1) y, si tampoco hay nada en vivo o ni la píldora
+  // cabe, la tarjeta se oculta. Nunca se pone encima de algo (D1).
   function ubicar() {
-    if (!tarjeta || !visible && !htmlActual) return;
+    if (!tarjeta || !visible || !filasVista.length) return;
     var b = document.body.classList;
     if (b.contains('menu-abierto') || b.contains('panel-abierto')) { avisarCuadros(null); return; }
     var rz = App.reservaClima(), cajas = cajasReloj(App.cajaReloj()), credito = zonaCredito();
-    var x0 = rz.izq ? rz.izq + AIRE : MX, x1 = 1920 - (rz.der ? rz.der + AIRE : MX);
-    var y0 = rz.arriba ? rz.arriba + AIRE : MT, y1 = 1080 - (rz.abajo ? rz.abajo + AIRE : MB);
-    var w = ANCHO, h = tarjeta.offsetHeight || 100;
     var pos = App.reloj().posicion || 'abajo-izq';
-    var v = pos.indexOf('abajo') === 0 ? 'abajo' : pos.indexOf('arriba') === 0 ? 'arriba' : 'centro';
-    var hz = pos.indexOf('-izq') > 0 ? 'izq' : pos.indexOf('-der') > 0 ? 'der' : 'centro';
-    var ov = v === 'abajo' ? 'arriba' : 'abajo', oh = hz === 'izq' ? 'der' : 'izq';
-    var candidatas = v === 'centro' ? [['arriba', 'der'], ['arriba', 'izq'], ['abajo', 'der'], ['abajo', 'izq']] :
-      [[ov, oh], [ov, hz], [v, oh], [v, hz]];
-    // Si no cabe sin tapar nada (reloj grande o en el centro), la tarjeta se reduce hasta un 70 %.
-    var elegida = null, i, j, k, mejor = null;
-    for (j = 0; j < ESCALAS.length && !elegida; j++) {
-      k = ESCALAS[j];
-      for (i = 0; i < candidatas.length && !elegida; i++) {
-        var cw = w * k, ch = h * k;
-        var r = { x: candidatas[i][1] === 'izq' ? x0 : x1 - cw, y: candidatas[i][0] === 'arriba' ? y0 : y1 - ch, w: cw, h: ch, k: k };
-        r.s = solape(r, cajas) + solape(r, credito);
-        if (!choca(r, cajas, 30) && !(credito && choca(r, credito, 20))) elegida = r;
-        else if (!mejor || r.s < mejor.s) mejor = r;
-      }
+    var k0 = 0.5 + 0.5 * (parseFloat(getComputedStyle(document.body).getPropertyValue('--escala')) || 1);   // S3: sigue el tamaño del reloj (Pequeño .8 · Mediano 1 · Grande 1,18), sin volver ilegible el texto
+    var entrada = [JSON.stringify(rz), JSON.stringify(cajas.map(function (x) { return [Math.round(x.x), Math.round(x.y), Math.round(x.w), Math.round(x.h)]; })),
+      JSON.stringify(credito), pos, k0, claveActual].join('|');
+    if (entrada !== ultimaEntrada) {
+      ultimaEntrada = entrada;
+      var x0 = rz.izq ? rz.izq + AIRE : MX, x1 = 1920 - (rz.der ? rz.der + AIRE : MX);
+      var y0 = rz.arriba ? rz.arriba + AIRE : MT, y1 = 1080 - (rz.abajo ? rz.abajo + AIRE : MB);
+      var v = pos.indexOf('abajo') === 0 ? 'abajo' : pos.indexOf('arriba') === 0 ? 'arriba' : 'centro';
+      var hz = pos.indexOf('-izq') > 0 ? 'izq' : pos.indexOf('-der') > 0 ? 'der' : 'centro';
+      var ov = v === 'abajo' ? 'arriba' : 'abajo', oh = hz === 'izq' ? 'der' : 'izq';
+      var candidatas = v === 'centro' ? [['arriba', 'der'], ['arriba', 'izq'], ['abajo', 'der'], ['abajo', 'izq']] :
+        [[ov, oh], [ov, hz], [v, oh], [v, hz]];
+      var intentar = function (modo) {
+        renderizar(modo);
+        var w = modo === 'pildora' ? ANCHO_PILDORA : ANCHO;
+        var h = tarjeta.offsetHeight || 100, escalas = modo === 'pildora' ? [k0, k0 * 0.88] : [k0, k0 * 0.88, k0 * 0.78], j, i;
+        for (j = 0; j < escalas.length; j++) {
+          if (escalas[j] < 0.68) continue;
+          for (i = 0; i < candidatas.length; i++) {
+            var cw = w * escalas[j], ch = h * escalas[j];
+            var r = { x: candidatas[i][1] === 'izq' ? x0 : x1 - cw, y: candidatas[i][0] === 'arriba' ? y0 : y1 - ch, w: cw, h: ch, k: escalas[j], modo: modo };
+            if (!choca(r, cajas, 30) && !(credito && choca(r, credito, 20))) return r;
+          }
+        }
+        return null;
+      };
+      var anterior = decision;
+      decision = intentar('completa') || (filasVista[0].f.tipo === 'vivo' ? intentar('pildora') : null);
+      if (decision) decision.animar = !!anterior && anterior.modo === decision.modo;
     }
-    if (!elegida) elegida = mejor;   // nada cabe del todo: el rincón que menos tapa
-    var clave = [elegida.x, elegida.y, elegida.k, h].join(',');
-    if (clave !== cajaActual) {
-      cajaActual = clave;
-      tarjeta.style.left = Math.round(elegida.x) + 'px';
-      tarjeta.style.top = Math.round(elegida.y) + 'px';
-      escalaTarjeta = elegida.k;
+    if (!decision) {
+      tarjeta.classList.remove('visible');
+      avisarCuadros(null);
+      return;
     }
-    tarjeta.style.transform = 'translate(' + derivaTarjeta.x + 'px,' + derivaTarjeta.y + 'px) scale(' + escalaTarjeta + ')';
-    avisarCuadros(visible && !b.contains('oculto') ? elegida : null);
+    var primera = !tarjeta.classList.contains('visible');
+    tarjeta.classList.add('visible');
+    aplicarPosicion(decision, decision.animar && !primera ? undefined : 'ninguna');
+    decision.animar = true;
+    avisarCuadros(b.contains('oculto') ? null : decision);
   }
 
   // Los cuadros de la pared se apartan de la tarjeta.
@@ -484,12 +549,11 @@
     cajaVista = caja;
     if (document.body.classList.contains('tipo-cuadros') && window.Cuadros) window.Cuadros.reubicar();
   }
-  var cajaVista = null;
 
   // Corre la tarjeta unos píxeles de vez en cuando (como el reloj) para no dejar imágenes fijas.
   function derivar() {
     derivaTarjeta = { x: Math.round((Math.random() - 0.5) * 20), y: Math.round((Math.random() - 0.5) * 16) };
-    if (tarjeta && visible) tarjeta.style.transform = 'translate(' + derivaTarjeta.x + 'px,' + derivaTarjeta.y + 'px) scale(' + escalaTarjeta + ')';
+    if (tarjeta && visible && decision) aplicarPosicion(decision, '4s');
   }
 
   // ---------- Reloj de trabajo ----------
@@ -684,9 +748,14 @@
     tic: tic,
     reiniciar: reiniciar,
     // Zona que ocupa la tarjeta (null si no se ve): los cuadros de la pared la esquivan.
+    zonaCredito: zonaCredito,
     caja: function () { return document.body.classList.contains('oculto') ? null : cajaVista; },
     // Para la autoprueba: estado interno resumido.
-    diagnostico: function () { return { visible: visible, filas: tarjeta ? tarjeta.getElementsByClassName('eq-fila').length : 0, caja: cajaVista, peticiones: peticiones.length }; },
+    diagnostico: function () {
+      var mostrada = !!tarjeta && tarjeta.classList.contains('visible');
+      return { visible: mostrada, oculta: visible && !mostrada, modo: decision ? decision.modo : null, escala: decision ? decision.k : null,
+        filas: mostrada ? tarjeta.getElementsByClassName('eq-fila').length : 0, caja: cajaVista, peticiones: peticiones.length };
+    },
     _marcador: function (equipo, ev) { var d = datos[claveEquipo(equipo)]; if (d) { aplicarMarcador(d, ev); pintar(); } },
     _datos: function () { return datos; },
     _compactar: compactar

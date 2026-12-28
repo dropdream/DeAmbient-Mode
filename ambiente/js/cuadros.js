@@ -81,13 +81,16 @@
     return quitarEquipos(zonas.length ? zonas : [pantalla]);
   }
 
-  // La tarjeta de Mis equipos (js/equipos.js) también ocupa un rincón: a cada zona se le recorta ese
-  // rectángulo, quedándose con el trozo mayor.
+  // La tarjeta de Mis equipos (js/equipos.js) y el título de la obra (crédito) también ocupan sitio: a cada zona se le
+  // recorta ese rectángulo, quedándose con el trozo mayor (solo a las zonas que lo tocan).
   function quitarEquipos(zonas) {
-    var q = window.Equipos && window.Equipos.caja && window.Equipos.caja();
+    var E = window.Equipos;
+    zonas = quitarRect(zonas, E && E.caja && E.caja(), 30);
+    return quitarRect(zonas, E && E.zonaCredito && E.zonaCredito(), 16);
+  }
+  function quitarRect(zonas, q, m) {
     if (!q) return zonas;
-    var m = 30;
-    return zonas.map(function (z) {
+    var r = zonas.map(function (z) {
       if (z.x >= q.x + q.w + m || z.x + z.w <= q.x - m || z.y >= q.y + q.h + m || z.y + z.h <= q.y - m) return z;
       var partes = [
         { x: z.x, y: z.y, w: q.x - m - z.x, h: z.h },
@@ -95,9 +98,10 @@
         { x: z.x, y: z.y, w: z.w, h: q.y - m - z.y },
         { x: z.x, y: q.y + q.h + m, w: z.w, h: z.y + z.h - (q.y + q.h + m) }
       ].filter(function (p) { return p.w >= 320 && p.h >= 260; });
-      partes.sort(function (a, b) { return b.w * b.h - a.w * a.h; });
+      partes.sort(function (p1, p2) { return p2.w * p2.h - p1.w * p1.h; });
       return partes[0] || null;
     }).filter(Boolean);
+    return r.length ? r : zonas;   // no queda sitio: más vale una obra que roza la tarjeta que ninguna
   }
 
   // Tamaño y posición de un cuadro (obra + paspartú + moldura) centrado en una caja.
