@@ -509,7 +509,7 @@
       if (ultimaVentana && ultimaVentana.src === src && p > ultimaVentana.p) {
         // El video está en bucle: si volvió a empezar, a lo avanzado se le suman las vueltas (se deducen del tiempo real, a ~1x).
         var pared = (p - ultimaVentana.p) / 1000, dur = v.duration, avance = tv - ultimaVentana.t;
-        if (dur > 0 && isFinite(dur)) {
+        if (dur > 0 && isFinite(dur) && Math.abs(avance) >= 0.05) {   // currentTime igual que antes = video detenido (no se cuentan vueltas)
           avance = ((avance % dur) + dur) % dur;
           avance += dur * Math.max(0, Math.round((pared - avance) / dur));
         }
