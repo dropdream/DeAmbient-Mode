@@ -114,6 +114,7 @@ The app then appears in the TV's app list as **Ambiente**.
 | `ambiente/js/musica.js` | Radio and USB music player |
 | `ambiente/js/audio-web.js` | Streams radio and USB MP3/AAC through Web Audio, so the background video keeps playing on TVs that freeze it when an `<audio>` plays |
 | `ambiente/js/fondo-quieto.js` | Fallback when a station needs the normal `<audio>`: the video is replaced by a still frame (slow zoom) while it plays |
+| `ambiente/js/pantalla.js` | Turns off Samsung's screensaver while the app is in view (`webapis.appcommon.setScreenSaver`) |
 | `ambiente/js/cuadros.js` | Framed pieces with a mat (framed and gallery wall modes) |
 | `ambiente/js/clima.js` | Weather card, bar and column |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | Video downloads on the TV · list of video ambiences |
@@ -227,6 +228,7 @@ La app aparece en la lista de apps de la TV como **Ambiente**.
 | `ambiente/js/musica.js` | Reproductor de radio y música USB |
 | `ambiente/js/audio-web.js` | Reproduce radio y MP3/AAC de la USB por Web Audio, para que el video de fondo siga corriendo en las TV que lo congelan cuando suena un `<audio>` |
 | `ambiente/js/fondo-quieto.js` | Respaldo cuando una emisora necesita el `<audio>` normal: el video se cambia por un fotograma fijo (con zoom lento) mientras suena |
+| `ambiente/js/pantalla.js` | Apaga el protector de pantalla de Samsung mientras la app está a la vista (`webapis.appcommon.setScreenSaver`) |
 | `ambiente/js/cuadros.js` | Cuadros con paspartú (modos cuadro y galería) |
 | `ambiente/js/clima.js` | Tarjeta, barra y columna del clima |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | Descarga de videos en la TV · lista de ambientes de video |

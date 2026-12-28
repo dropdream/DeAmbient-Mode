@@ -210,6 +210,24 @@ const escenarios = {
     if (m === 'audio') { const rec = await p.ev("localStorage.getItem('ambiente.radioNormal')"); ok(rec && rec.indexOf('/aac') > 0, 'AAC no decodificable: queda recordada', rec); }
   },
 
+  // Protector de pantalla de Samsung: webapis simulado (la PC no lo tiene).
+  async 'protector'(p) {
+    const llamadas = "window.__pp";
+    ok(await p.ev(`${llamadas}.length>=1 && ${llamadas}[0]===0`), 'al arrancar: SCREEN_SAVER_OFF', await p.ev(llamadas));
+    const ocultar = (h) => p.ev(`Object.defineProperty(document,'hidden',{configurable:true,get:function(){return ${h}}}); document.dispatchEvent(new Event('visibilitychange')); 1`);
+    await ocultar(true);
+    ok(await p.ev(`${llamadas}[${llamadas}.length-1]`) === 1, 'al ocultarse: SCREEN_SAVER_ON');
+    await ocultar(false);
+    ok(await p.ev(`${llamadas}[${llamadas}.length-1]`) === 0, 'al volver a primer plano: SCREEN_SAVER_OFF');
+    const n = await p.ev(`${llamadas}.length`);
+    await p.ev('window.__c5.forEach(function(f){f()}); 1');
+    ok(await p.ev(`${llamadas}.length`) === n + 1 && await p.ev(`${llamadas}[${llamadas}.length-1]`) === 0, 'cada 5 min: OFF otra vez', [n, await p.ev(llamadas)]);
+    ok(await p.ev('window.__periodo') === 300000, 'el temporizador es de 5 min', await p.ev('window.__periodo'));
+    await p.ev('window.__falla = true; 1');                    // setScreenSaver lanza / llama a onerror: la app sigue
+    await ocultar(true); await ocultar(false);
+    ok(await p.ev('typeof App === "object" && !!document.getElementById("video")'), 'si webapis falla, la app sigue funcionando');
+  },
+
   // Interruptor de emergencia: settings.audioWeb = false manda todo al <audio> normal (con el fotograma fijo).
   async 'sin-web-audio'(p) {
     await p.ev('AMBIENTE.audioWeb = false; 1');
@@ -315,7 +333,12 @@ const escenarios = {
         sem['ambiente.musica'] = { tipo: 'radio', nombre: 'Sin CORS', detalle: '', url: RADIO + '/mp3-sin-cors' };
         sem['ambiente.radioNormal'] = { [RADIO + '/mp3-sin-cors']: Date.now() };
       }
-      const p = await pestana(DEBUG, APP + '/index.html', semilla(sem));
+      let extra = '';
+      if (nombre === 'protector') extra = `window.__pp=[];window.__falla=false;
+        window.webapis={appcommon:{AppCommonScreenSaverState:{SCREEN_SAVER_OFF:0,SCREEN_SAVER_ON:1},
+          setScreenSaver:function(s,ok,err){ if(window.__falla){ err({name:'Error'}); throw new Error('x'); } window.__pp.push(s); ok(); }}};
+        var __si=window.setInterval; window.setInterval=function(f,t){ if(t===300000){(window.__c5=window.__c5||[]).push(f);window.__periodo=t;} return __si.apply(window,arguments); };`;
+      const p = await pestana(DEBUG, APP + '/index.html', semilla(sem) + extra);
       try {
         await p.esperar(`${VID}.readyState>=3 && !${VID}.paused`, 20000, 'el video de fondo arranca').catch(() => {});
         await escenarios[nombre](p);
