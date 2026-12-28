@@ -1,4 +1,11 @@
 // Música de fondo: radios por internet y MP3 desde una memoria USB.
+//
+// Dos motores:
+//  - Web Audio (audio-web.js): el video de fondo sigue corriendo (en algunas TV, p. ej. The Frame 43" 2020,
+//    un <audio> deja congelado el <video>). Se usa para las radios y los MP3/AAC de la USB.
+//  - <audio> normal: respaldo para lo que Web Audio no puede reproducir (emisora sin CORS, AAC+, otros formatos).
+//    Mientras suena, el video de fondo se cambia por un fotograma fijo (fondo-quieto.js).
+// Una emisora que Web Audio no puede reproducir se recuerda ("usa el reproductor normal") durante 30 días.
 (function () {
   'use strict';
 
@@ -13,15 +20,41 @@
     try { localStorage.setItem('ambiente.musica', JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ }
   }
 
+  var volumen = typeof S.volumenMusica === 'number' ? S.volumenMusica : 0.8;
   var audio = new Audio();
   audio.preload = 'none';
-  audio.volume = typeof S.volumenMusica === 'number' ? S.volumenMusica : 0.8;
+  audio.volume = volumen;
+  if (window.AudioWeb) window.AudioWeb.volumen(volumen);
 
   // fuente: { tipo: 'radio', nombre, detalle, url }
   //       | { tipo: 'usb', nombre, uri, archivos: [{ uri, titulo }], indice }
   var fuente = null;
   var pausada = false;
   var reintentos = 0, temporizadorReintento = null;
+  var motor = null;          // 'web' | 'audio' | null: quién reproduce la fuente actual
+  var cargas = 0;            // cada carga nueva invalida las pendientes (respaldo esperando el fotograma, avisos de Web Audio)
+  var fallosWeb = 0;         // fallos seguidos de Web Audio sin llegar a sonar
+  var soloNormal = false;    // esta radio, por esta vez, por el <audio> normal
+  var archivosNormales = {}; // pistas de la USB que Web Audio no pudo leer (solo en esta sesión)
+
+  // Emisoras que Web Audio no puede reproducir: { url: ms }. Caducan a los 30 días por si la emisora cambia.
+  var CADUCA = 30 * 24 * 3600 * 1000;
+  function leerNormales() {
+    try { return JSON.parse(localStorage.getItem('ambiente.radioNormal')) || {}; } catch (e) { return {}; }
+  }
+  function esNormal(url) {
+    var t = leerNormales()[url];
+    return !!t && Date.now() - t < CADUCA;
+  }
+  function marcarNormal(url) {
+    var m = leerNormales(), k;
+    for (k in m) if (Date.now() - m[k] >= CADUCA) delete m[k];
+    m[url] = Date.now();
+    try { localStorage.setItem('ambiente.radioNormal', JSON.stringify(m)); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  // Registro de diagnóstico (solo con settings.diagnostico, ver audio-web.js).
+  function diag(que, extra) { if (window.AudioWeb) window.AudioWeb.registrar('musica ' + que, extra); }
 
   function radios() { return S.radios || []; }
 
@@ -43,17 +76,100 @@
     return sonando;
   }
 
-  function cargar() {
+  function pistaActual() { return fuente.archivos[fuente.indice]; }
+
+  function usarWeb() {
+    if (!window.AudioWeb || !window.AudioWeb.soportado()) return false;
+    if (fuente.tipo === 'radio') return !soloNormal && !esNormal(fuente.url);
+    var uri = pistaActual().uri;
+    return /\.(mp3|aac)([?#]|$)/i.test(uri) && !archivosNormales[uri];
+  }
+
+  function pararAudio() {
+    audio.pause();
+    if (audio.getAttribute('src')) { audio.removeAttribute('src'); audio.load(); }
+  }
+
+  // empalmar: reconexión de una radio por Web Audio (lo que ya estaba programado sigue sonando).
+  function cargar(empalmar) {
     clearTimeout(temporizadorReintento);
+    clearTimeout(vigilante);
+    var id = ++cargas;
     if (!fuente) return;
-    var src = fuente.tipo === 'usb' ? fuente.archivos[fuente.indice].uri : fuente.url;
-    audio.src = src;
-    var p = audio.play();
-    if (p && p.catch) p.catch(function () { /* el error lo maneja el evento 'error' */ });
+    if (usarWeb()) iniciarWeb(id, empalmar);
+    else iniciarNormal(id);
     pintar();
   }
 
-  var vigilante = null; // detecta una radio que se quedó cargando sin sonar
+  function iniciarWeb(id, empalmar) {
+    pararAudio();
+    motor = 'web';
+    if (window.FondoQuieto) window.FondoQuieto.respaldo(false); // si el video estaba en fotograma fijo, vuelve
+    var desc = fuente.tipo === 'radio' ? { nombre: fuente.nombre, tipo: 'radio', url: fuente.url } :
+      { nombre: tituloActual(), tipo: 'archivo', uri: pistaActual().uri };
+    diag('web', { nombre: desc.nombre, tipo: desc.tipo });
+    window.AudioWeb.reproducir(desc, function (ev, datos) {
+      if (id === cargas) eventoWeb(ev, datos);
+    }, !!empalmar);
+  }
+
+  function iniciarNormal(id) {
+    if (window.AudioWeb) window.AudioWeb.parar();
+    motor = 'audio';
+    var src = fuente.tipo === 'usb' ? pistaActual().uri : fuente.url;
+    diag('normal', { nombre: tituloActual() });
+    var arrancar = function () {
+      if (id !== cargas || !fuente) return;
+      audio.src = src;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { /* el error lo maneja el evento 'error' */ });
+    };
+    // El video pasa a fotograma fijo ANTES de arrancar el <audio> (si no, la TV lo congela).
+    if (window.FondoQuieto) window.FondoQuieto.respaldo(true, arrancar);
+    else arrancar();
+  }
+
+  // Web Audio no pudo con esto: lo reproduce el <audio> normal (con el video en fotograma fijo).
+  function pasarANormal(motivo) {
+    diag('pasa al reproductor normal', { motivo: motivo, nombre: tituloActual() });
+    if (fuente.tipo === 'radio') soloNormal = true;
+    reintentos = 0;
+    cargar();
+  }
+
+  function eventoWeb(ev, d) {
+    if (!fuente) return;
+    if (ev === 'suena') {
+      reintentos = 0; fallosWeb = 0;
+      pintar();
+    } else if (ev === 'fin') {
+      if (fuente.tipo === 'usb') siguiente(true);
+      else fallaRadio();                        // el servidor cerró la transmisión
+    } else if (ev === 'error') {
+      fallaWeb(d || {});
+    }
+  }
+
+  function fallaWeb(d) {
+    if (pausada) return;
+    fallosWeb++;
+    if (d.tipo === 'cors' || d.tipo === 'formato') {
+      // Falla segura de Web Audio con esta emisora/archivo: se recuerda para no reintentar cada vez.
+      if (fuente.tipo === 'radio') marcarNormal(fuente.url); else archivosNormales[pistaActual().uri] = true;
+      pasarANormal(d.tipo + ': ' + d.msg);
+    } else if (fuente.tipo === 'usb') {
+      archivosNormales[pistaActual().uri] = true; // ilegible por Web Audio (o USB retirado): que lo intente el <audio>
+      pasarANormal(d.tipo + ': ' + d.msg);
+    } else if (fallosWeb >= 3 && d.tipo !== 'red' && navigator.onLine !== false) {
+      // Error repetido sin ser falta de red (con la TV recién encendida y sin Wi-Fi no se cambia de motor).
+      // Solo por esta vez: puede ser la emisora y no Web Audio.
+      pasarANormal('error repetido (' + d.tipo + '): ' + d.msg);
+    } else {
+      fallaRadio(true);
+    }
+  }
+
+  var vigilante = null; // detecta una radio que se quedó cargando sin sonar (<audio> normal)
   function vigilar() {
     clearTimeout(vigilante);
     if (!fuente || pausada || fuente.tipo !== 'radio') return;
@@ -62,31 +178,34 @@
 
   // Radio: una caída de red o del servidor no la apaga; reintenta cada vez más espaciado
   // (3 s, 6 s, 12 s… hasta 5 min) mientras siga elegida.
-  function fallaRadio() {
+  // empalmar: por Web Audio, mientras se reconecta sigue sonando lo que quedaba en el colchón.
+  function fallaRadio(empalmar) {
     clearTimeout(vigilante);
     clearTimeout(temporizadorReintento);
     if (!fuente || pausada || fuente.tipo !== 'radio') return;
     reintentos++;
     if (reintentos === 3) App.aviso(App.t().errorRadio(fuente.nombre), 4000);
     var espera = Math.min(300000, 3000 * Math.pow(2, reintentos - 1));
-    temporizadorReintento = setTimeout(cargar, espera);
+    // Una radio por Web Audio que se corta en pleno uso: el primer reintento es casi inmediato para que
+    // la reconexión llegue mientras aún suena el colchón (si falla, vuelve la espera creciente).
+    if (empalmar === true && reintentos === 1) espera = 500;
+    temporizadorReintento = setTimeout(function () { cargar(empalmar === true); }, espera);
   }
 
   audio.addEventListener('playing', function () {
     clearTimeout(vigilante);
     reintentos = 0;
     pintar();
-    if (App.musicaCambio) App.musicaCambio('suena');
   });
   audio.addEventListener('waiting', vigilar);
   audio.addEventListener('stalled', vigilar);
   audio.addEventListener('ended', function () {
-    if (!fuente) return;
+    if (!fuente || motor !== 'audio') return;
     if (fuente.tipo === 'usb') siguiente(true);
     else fallaRadio(); // el servidor cerró la transmisión
   });
   audio.addEventListener('error', function () {
-    if (!fuente || pausada) return;
+    if (!fuente || pausada || motor !== 'audio') return;
     if (fuente.tipo === 'usb') {
       // Archivo ilegible (o USB retirado): salta, pero sin dar vueltas infinitas.
       if (++reintentos < fuente.archivos.length) siguiente(true);
@@ -97,13 +216,15 @@
   });
   // Volvió la red: reconecta de inmediato en vez de esperar el próximo reintento.
   window.addEventListener('online', function () {
-    if (fuente && !pausada && fuente.tipo === 'radio' && reintentos > 0) cargar();
+    if (fuente && !pausada && fuente.tipo === 'radio' && reintentos > 0) cargar(motor === 'web');
   });
 
   function reproducir(f, sinAviso) {
     fuente = f;
     pausada = false;
     reintentos = 0;
+    fallosWeb = 0;
+    soloNormal = false;
     guardar(f);
     cargar();
     if (!sinAviso) App.aviso('♪ ' + tituloActual(), 3000);
@@ -113,24 +234,32 @@
   function detener(conservar) {
     clearTimeout(temporizadorReintento);
     clearTimeout(vigilante);
+    cargas++;
     fuente = null;
     pausada = false;
-    audio.pause();
-    audio.removeAttribute('src');
-    audio.load();
+    motor = null;
+    if (window.AudioWeb) window.AudioWeb.parar();
+    pararAudio();
+    if (window.FondoQuieto) window.FondoQuieto.respaldo(false); // vuelve el video si estaba en fotograma fijo
     if (conservar !== true) guardar(null);
     pintar();
-    if (App.musicaCambio) App.musicaCambio('detenida');
   }
 
   function pausar() {
     if (!fuente || pausada) return;
     pausada = true;
+    var seguiraWeb = motor === 'web' && fuente.tipo === 'usb';  // la misma sesión de Web Audio sigue al reanudar
+    if (!seguiraWeb) cargas++;
     clearTimeout(temporizadorReintento);
     clearTimeout(vigilante);
-    audio.pause();
+    if (motor === 'web') {
+      // Una radio en vivo se corta (al reanudar se reconecta); un archivo congela el reloj de audio y sigue donde iba.
+      if (fuente.tipo === 'radio') window.AudioWeb.parar(); else window.AudioWeb.pausar();
+    } else {
+      audio.pause();
+    }
+    if (window.FondoQuieto) window.FondoQuieto.respaldo(false); // sin <audio> sonando, vuelve el video
     pintar();
-    if (App.musicaCambio) App.musicaCambio('pausa');
     App.aviso('❚❚ ' + App.t().pausada);
   }
 
@@ -142,8 +271,19 @@
     }
     if (!pausada) return;
     pausada = false;
-    if (fuente.tipo === 'radio') cargar(); // una radio en vivo se reconecta para no quedar atrasada
-    else { var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
+    if (fuente.tipo === 'radio') {
+      cargar(); // una radio en vivo se reconecta para no quedar atrasada
+    } else if (motor === 'web') {
+      window.AudioWeb.reanudar();
+    } else {
+      var id = ++cargas;
+      var seguir = function () {
+        if (id !== cargas || !fuente) return;
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () {});
+      };
+      if (window.FondoQuieto) window.FondoQuieto.respaldo(true, seguir); else seguir();
+    }
     pintar();
     App.aviso('♪ ' + tituloActual(), 3000);
   }
@@ -239,6 +379,12 @@
       reproducir({ tipo: 'usb', nombre: c.nombre, uri: c.uri, archivos: c.archivos, indice: 0 });
     },
     detener: detener,
+    volumen: function (v) {
+      volumen = Math.max(0, Math.min(1, v));
+      audio.volume = volumen;
+      if (window.AudioWeb) window.AudioWeb.volumen(volumen);
+      return volumen;
+    },
     alternar: alternar,
     siguiente: function () { siguiente(false, 1); },
     anterior: function () { siguiente(false, -1); },
@@ -246,9 +392,14 @@
     buscarRadios: buscarRadios,
     radios: radios,
     pintar: pintar,
-    // Diagnóstico: estado del reproductor.
+    // Diagnóstico: estado del reproductor (mismos campos con cualquiera de los dos motores; "motor" dice cuál suena).
     estado: function () {
-      return { tipo: fuente && fuente.tipo, pausadaApp: pausada, pausado: audio.paused, listo: audio.readyState, tiempo: audio.currentTime,
+      if (motor === 'web' && window.AudioWeb) {
+        var w = window.AudioWeb.estado();
+        return { motor: 'web', pausado: pausada, listo: w.suena ? 4 : 0, tiempo: w.ctx_t || 0,
+          error: w.error || null, src: (w.info && (w.info.url_final || w.info.url || w.info.uri)) || '' };
+      }
+      return { motor: motor, pausado: audio.paused, listo: audio.readyState, tiempo: audio.currentTime,
         error: audio.error && audio.error.code, src: audio.currentSrc };
     }
   };

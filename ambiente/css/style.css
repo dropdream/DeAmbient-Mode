@@ -663,3 +663,20 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
   transition: opacity .6s ease;
   z-index: 1; /* oscurece fondo y reloj, no el menú ni los avisos */
 }
+
+/* Fotograma fijo del video mientras la música suena por el <audio> normal (ver fondo-quieto.js).
+   Va en una caja con overflow oculto: el zoom no debe asomar fuera de la pantalla. */
+#quieto {
+  position: absolute;
+  top: 0;  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+#quieto.activo { opacity: 1; transition: none; } /* entra sin fundido: es el mismo cuadro que el video */
+#video-quieto { display: block; width: 100%; height: 100%; }
+#quieto.activo #video-quieto { animation: zoom-quieto 180s ease-in-out infinite alternate; }
+@keyframes zoom-quieto { from { transform: scale(1); } to { transform: scale(1.08); } }
