@@ -303,11 +303,11 @@ async function main() {
     await irA('Ambientes'); await tecla(13); await wait(150);
     await irA('Mis ambientes'); await tecla(13); await wait(200);
     f = await filas();
-    ok(f.some((x) => x.indexOf('Crear álbum') === 0) && f.some((x) => x.indexOf('Mis fotos') === 0), 'Mis ambientes: Crear álbum y Mis fotos', f);
-    await irA('Mis fotos'); await tecla(13); await wait(1200);
-    ok((await titulo()) === 'Mis fotos', 'nivel Mis fotos');
+    ok(f.some((x) => x.indexOf('Crear álbum') === 0) && f.some((x) => x.indexOf('Administrar fotos') === 0) && !f.some((x) => x.indexOf('Mis fotos') === 0), 'Mis ambientes: Crear álbum y Administrar fotos (no «Mis fotos»)', f);
+    await irA('Administrar fotos'); await tecla(13); await wait(1200);
+    ok((await titulo()) === 'Administrar fotos', 'nivel Administrar fotos');
     f = (await filas()).join(' | ');
-    ok(/Crear álbum/.test(f) && /Favoritas/.test(f) && /Descargadas/.test(f) && /Vacaciones/.test(f), 'Mis fotos lista álbum, favoritas, descargadas y carpetas del USB', f);
+    ok(/Crear álbum/.test(f) && /Favoritas/.test(f) && /Descargadas/.test(f) && /Vacaciones/.test(f), 'Administrar fotos lista álbum, favoritas, descargadas y carpetas del USB', f);
     await irA('Vacaciones'); await tecla(13); await wait(150);
     await irA('Playa'); await tecla(13); await wait(100);   // OK marca la favorita
     ok(await run(`Descargas.esFavorita('icon.png?a')`), 'OK marca una foto del USB como favorita');

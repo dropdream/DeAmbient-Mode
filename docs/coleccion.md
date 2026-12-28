@@ -72,7 +72,7 @@ https://raw.githubusercontent.com/dropdream/DeAmbient-Mode/main/docs/ejemplos/co
 https://cdn.jsdelivr.net/gh/dropdream/DeAmbient-Mode@main/docs/ejemplos/coleccion-ejemplo.json
 ```
 
-in **Ambiences → Download content**. The photos appear in *Art → My photos* (and in *My ambiences → My photos* to mark favourites or make albums), the Lottie in *Animated backgrounds*.
+in **Ambiences → Download content**. The photos appear in *Art → My photos* (and in *My ambiences → Manage photos* to mark favourites or make albums), the Lottie in *Animated backgrounds*.
 
 ---
 
@@ -133,4 +133,4 @@ https://raw.githubusercontent.com/dropdream/DeAmbient-Mode/main/docs/ejemplos/co
 https://cdn.jsdelivr.net/gh/dropdream/DeAmbient-Mode@main/docs/ejemplos/coleccion-ejemplo.json
 ```
 
-en **Ambientes → Descargar contenido**. Las fotos aparecen en *Arte → Mis fotos* (y en *Mis ambientes → Mis fotos* para marcar favoritas o crear álbumes) y la Lottie en *Fondos animados*.
+en **Ambientes → Descargar contenido**. Las fotos aparecen en *Arte → Mis fotos* (y en *Mis ambientes → Administrar fotos* para marcar favoritas o crear álbumes) y la Lottie en *Fondos animados*.

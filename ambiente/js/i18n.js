@@ -174,6 +174,7 @@ window.TEXTOS = {
     // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ----
     misFotos: 'Mis fotos',
     misFotosDetalle: 'Favoritas, álbumes y descargadas',
+    administrarFotos: 'Administrar fotos',
     crearAlbum: 'Crear álbum',
     albumDetalle: 'Fotos del USB y descargadas',
     album: 'Álbum',
@@ -411,6 +412,7 @@ window.TEXTOS = {
     // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ----
     misFotos: 'My photos',
     misFotosDetalle: 'Favourites, albums and downloaded',
+    administrarFotos: 'Manage photos',
     crearAlbum: 'Create album',
     albumDetalle: 'Mixes USB and downloaded photos',
     album: 'Album',
@@ -650,6 +652,7 @@ window.TEXTOS = {
     // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ---- // TODO revisión
     misFotos: 'Le mie foto', // TODO revisión
     misFotosDetalle: 'Preferite, album e scaricate', // TODO revisión
+    administrarFotos: 'Gestisci foto', // TODO revisión
     crearAlbum: 'Crea album', // TODO revisión
     albumDetalle: 'Unisce foto della USB e scaricate', // TODO revisión
     album: 'Album', // TODO revisión
@@ -898,6 +901,7 @@ window.TEXTOS = {
     // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ---- // TODO revisión
     misFotos: 'Mes photos', // TODO revisión
     misFotosDetalle: 'Favoris, albums et téléchargées', // TODO revisión
+    administrarFotos: 'Gérer les photos', // TODO revisión
     crearAlbum: 'Créer un album', // TODO revisión
     albumDetalle: 'Mêle photos de la clé USB et téléchargées', // TODO revisión
     album: 'Album', // TODO revisión
@@ -1143,6 +1147,7 @@ window.TEXTOS = {
     // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ---- // TODO revisión
     misFotos: 'Meine Fotos', // TODO revisión
     misFotosDetalle: 'Favoriten, Alben und Heruntergeladenes', // TODO revisión
+    administrarFotos: 'Fotos verwalten', // TODO revisión
     crearAlbum: 'Album erstellen', // TODO revisión
     albumDetalle: 'Fotos vom USB-Stick und heruntergeladene mischen', // TODO revisión
     album: 'Album', // TODO revisión
@@ -1384,6 +1389,7 @@ window.TEXTOS = {
     // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ---- // TODO revisión
     misFotos: 'マイ写真', // TODO revisión
     misFotosDetalle: 'お気に入り・アルバム・ダウンロード済み', // TODO revisión
+    administrarFotos: '写真の管理', // TODO revisión
     crearAlbum: 'アルバムを作成', // TODO revisión
     albumDetalle: 'USBとダウンロードした写真をまとめる', // TODO revisión
     album: 'アルバム', // TODO revisión
@@ -1625,6 +1631,7 @@ window.TEXTOS = {
     // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ---- // TODO revisión
     misFotos: '내 사진', // TODO revisión
     misFotosDetalle: '즐겨찾기, 앨범, 다운로드한 사진', // TODO revisión
+    administrarFotos: '사진 관리', // TODO revisión
     crearAlbum: '앨범 만들기', // TODO revisión
     albumDetalle: 'USB 사진과 다운로드한 사진을 함께', // TODO revisión
     album: '앨범', // TODO revisión
@@ -1868,6 +1875,7 @@ window.TEXTOS = {
     // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ---- // TODO revisión
     misFotos: '我的照片', // TODO revisión
     misFotosDetalle: '收藏、相册和已下载', // TODO revisión
+    administrarFotos: '管理照片', // TODO revisión
     crearAlbum: '创建相册', // TODO revisión
     albumDetalle: '合并U盘和已下载的照片', // TODO revisión
     album: '相册', // TODO revisión

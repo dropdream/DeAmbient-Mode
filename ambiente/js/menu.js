@@ -236,7 +236,7 @@
         items.push({ texto: t.crearAmbiente, mini: { icono: 'crear' }, sub: 'crear' });
         items.push({ texto: t.crearAlbum, detalle: t.albumDetalle, mini: { icono: 'album' }, sub: 'crear:elegir', clave: 'album',
           alEntrar: function () { albumNuevo(); } });
-        items.push({ texto: t.misFotos, detalle: t.misFotosDetalle, mini: { icono: 'foto' }, sub: 'fotos' });
+        items.push({ texto: t.administrarFotos, detalle: t.misFotosDetalle, mini: { icono: 'foto' }, sub: 'fotos' });
       }
       var l = escenasDe(grupo);
       if (grupo === 'mios' && l.length) items.push({ separador: true });
@@ -717,7 +717,7 @@
         items.push({ texto: c.nombre, icono: 'carpeta', detalle: t.origen[c.origen] + ' · ' + t.nFotos(c.fotos.length), sub: 'fotos:lista', clave: c.uri,
           alEntrar: function () { listaFotos = { carpeta: c }; } });
       });
-      return t.misFotos;
+      return t.administrarFotos;
     },
     'fotos:lista': function (t) {
       var D = window.Descargas, l = listaFotos, filas = [];
