@@ -6,8 +6,9 @@ window.AMBIENTE = {
   latitud: -33.4489,
   longitud: -70.6693,
 
-  // Idioma inicial: 'es' o 'en'
-  idioma: 'es',
+  // Idioma inicial: 'es', 'en', 'it', 'fr', 'de', 'ja', 'ko' o 'zh'. Con 'auto' se usa el de la TV si es
+  // uno de esos y, si no, inglés. Lo que se elige en el menú se guarda y tiene prioridad.
+  idioma: 'auto',
 
   // Formato de hora: true = 24 h, false = 12 h
   formato24h: true,
@@ -38,27 +39,38 @@ window.AMBIENTE = {
   //   cleveland: tipo ('Painting', 'Print'…), consulta, destacadas
   //   nasa:      consulta, paginas (de 100 resultados, se elige una al azar), filtro (regex que debe
   //              aparecer en título, palabras clave o descripción; descarta fotos fuera de tema)
+  // Nombres en otros idiomas (it, fr, de, ja, ko, zh): traducción de Claude, TODO revisión nativa.
   galerias: [
     { id: 'nga-paisajes',      grupo: 'arte',    fuente: 'nga', coleccion: 'paisajes',
-      es: 'Paisajes',                    en: 'Landscapes' },
+      es: 'Paisajes',                    en: 'Landscapes', it: 'Paesaggi',
+      fr: 'Paysages', de: 'Landschaften', ja: '風景画', ko: '풍경화', zh: '风景画' },
     { id: 'nga-impresionismo', grupo: 'arte',    fuente: 'nga', coleccion: 'impresionismo',
-      es: 'Impresionismo',               en: 'Impressionism' },
+      es: 'Impresionismo',               en: 'Impressionism', it: 'Impressionismo',
+      fr: 'Impressionnisme', de: 'Impressionismus', ja: '印象派', ko: '인상주의', zh: '印象派' },
     { id: 'nga-marinas',       grupo: 'arte',    fuente: 'nga', coleccion: 'marinas',
-      es: 'Mar y ríos',                  en: 'Sea and rivers' },
+      es: 'Mar y ríos',                  en: 'Sea and rivers', it: 'Mare e fiumi',
+      fr: 'Mers et rivières', de: 'Meer und Flüsse', ja: '海と川', ko: '바다와 강', zh: '海与河' },
     { id: 'nga-naturalezas',   grupo: 'arte',    fuente: 'nga', coleccion: 'naturalezas',
-      es: 'Naturalezas muertas y flores', en: 'Still lifes and flowers' },
+      es: 'Naturalezas muertas y flores', en: 'Still lifes and flowers', it: 'Nature morte e fiori',
+      fr: 'Natures mortes et fleurs', de: 'Stillleben und Blumen', ja: '静物画と花', ko: '정물화와 꽃', zh: '静物与花卉' },
     { id: 'nga-ciudades',      grupo: 'arte',    fuente: 'nga', coleccion: 'ciudades',
-      es: 'Ciudades y arquitectura',     en: 'Cities and architecture' },
+      es: 'Ciudades y arquitectura',     en: 'Cities and architecture', it: 'Città e architettura',
+      fr: 'Villes et architecture', de: 'Städte und Architektur', ja: '都市と建築', ko: '도시와 건축', zh: '城市与建筑' },
     { id: 'cma-hokusai',       grupo: 'arte',    fuente: 'cleveland', tipo: 'Print', consulta: 'Hokusai',
-      es: 'Grabados de Hokusai',         en: 'Hokusai woodblock prints' },
+      es: 'Grabados de Hokusai',         en: 'Hokusai woodblock prints', it: 'Xilografie di Hokusai',
+      fr: 'Estampes de Hokusai', de: 'Hokusai-Holzschnitte', ja: '北斎の浮世絵', ko: '호쿠사이 판화', zh: '北斋版画' },
     { id: 'cma-destacadas',    grupo: 'arte',    fuente: 'cleveland', tipo: 'Painting', destacadas: true,
-      es: 'Pinturas destacadas',         en: 'Highlighted paintings' },
+      es: 'Pinturas destacadas',         en: 'Highlighted paintings', it: 'Dipinti in evidenza',
+      fr: 'Peintures à l\'honneur', de: 'Ausgewählte Gemälde', ja: '注目の絵画', ko: '추천 회화', zh: '精选绘画' },
     { id: 'nasa-nebulosas',    grupo: 'espacio', fuente: 'nasa', consulta: 'nebula', filtro: 'nebula', paginas: 3,
-      es: 'Nebulosas',                   en: 'Nebulae' },
+      es: 'Nebulosas',                   en: 'Nebulae', it: 'Nebulose',
+      fr: 'Nébuleuses', de: 'Nebel', ja: '星雲', ko: '성운', zh: '星云' },
     { id: 'nasa-galaxias',     grupo: 'espacio', fuente: 'nasa', consulta: 'hubble galaxy', filtro: 'galax', paginas: 6,
-      es: 'Galaxias',                    en: 'Galaxies' },
+      es: 'Galaxias',                    en: 'Galaxies', it: 'Galassie',
+      fr: 'Galaxies', de: 'Galaxien', ja: '銀河', ko: '은하', zh: '星系' },
     { id: 'nasa-tierra',       grupo: 'espacio', fuente: 'nasa', consulta: 'earth observation', filtro: 'earth|island|ocean|river|coast|lake|desert|mountain|volcano|glacier|aurora|cloud|storm|city lights', paginas: 20,
-      es: 'La Tierra desde el espacio',  en: 'Earth from space' }
+      es: 'La Tierra desde el espacio',  en: 'Earth from space', it: 'La Terra dallo spazio',
+      fr: 'La Terre vue de l\'espace', de: 'Die Erde aus dem All', ja: '宇宙から見た地球', ko: '우주에서 본 지구', zh: '太空看地球' }
   ],
   segundosPorObra: 90,
 
