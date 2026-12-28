@@ -149,6 +149,7 @@ The app then appears in the TV's app list as **Ambiente**.
 | `tools/serve.js` | Local preview server |
 | `tools/screenshots.js` | Regenerate the README screenshots |
 | `tools/make-thumbs.js` | Regenerate the menu thumbnails |
+| `ambiente/js/autoprueba.js` | Self-test for test packages only: `tools/deploy.ps1 -Autoprueba -LogUrl …` makes the app walk its menus by itself and report (off in the repository) |
 | `tools/check-menu.js` | Check that the menu fits in every language |
 
 ### Known limitations
@@ -289,6 +290,7 @@ La app aparece en la lista de apps de la TV como **Ambiente**.
 | `tools/serve.js` | Servidor de vista previa |
 | `tools/screenshots.js` | Vuelve a generar las capturas del README |
 | `tools/make-thumbs.js` | Vuelve a generar las miniaturas del menú |
+| `ambiente/js/autoprueba.js` | Autoprueba solo para paquetes de prueba: `tools/deploy.ps1 -Autoprueba -LogUrl …` hace que la app recorra sola sus menús e informe (apagada en el repositorio) |
 | `tools/check-menu.js` | Comprueba que el menú cabe en todos los idiomas |
 
 ### Limitaciones conocidas

@@ -112,5 +112,9 @@ window.AMBIENTE = {
 
   // Solo para desarrollo: URL donde la app envía un informe técnico al arrancar
   // (ver tools/log-server.js). Déjalo vacío para desactivarlo.
-  diagnostico: ''
+  diagnostico: '',
+
+  // Solo para el paquete de prueba (tools/deploy.ps1 -Autoprueba): al arrancar la app recorre sola el menú y
+  // el panel ◀, cambia de idioma y previsualiza ambientes, e informa por `diagnostico` (js/autoprueba.js).
+  autoprueba: false
 };

@@ -8,6 +8,16 @@
   // ---------- Diagnóstico (settings.diagnostico) ----------
   // Errores de JavaScript: se guardan (los primeros 50) y, con el diagnóstico activo, se envían a la PC.
   var erroresJs = [], diagEnviar = null;
+  // Envía un objeto al servidor de diagnóstico (settings.diagnostico), si lo hay.
+  function informar(obj) {
+    if (!S.diagnostico) return;
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', S.diagnostico);
+      xhr.setRequestHeader('Content-Type', 'text/plain');
+      xhr.send(JSON.stringify(obj));
+    } catch (e) { /* sin red */ }
+  }
   var onerrorPrevio = window.onerror;
   window.onerror = function (mensaje, archivo, linea, col) {
     var e = { mensaje: String(mensaje), archivo: String(archivo || '').split('/').pop(), linea: linea, col: col, t: new Date().toISOString() };
@@ -1110,6 +1120,8 @@
     },
     IDIOMAS: IDIOMAS,
     cjkDisponible: cjkDisponible,
+    informar: informar,                          // para la autoprueba (js/autoprueba.js)
+    errores: function () { return erroresJs; },
     idioma: function () { return estado.idioma; },
     setIdioma: function (l) {
       estado.idioma = l;
@@ -1348,14 +1360,7 @@
   // Diagnóstico opcional: envía a la PC lo que la app puede leer en la TV, los errores de JavaScript y si la
   // TV tiene fuentes para japonés, coreano y chino (detalle.*.dibujoDistinto o ancho distinto = hay glifos).
   if (S.diagnostico && window.Fotos) {
-    var enviar = function (obj) {
-      try {
-        var xhr = new XMLHttpRequest();
-        xhr.open('POST', S.diagnostico);
-        xhr.setRequestHeader('Content-Type', 'text/plain');
-        xhr.send(JSON.stringify(obj));
-      } catch (e) { /* sin red */ }
-    };
+    var enviar = informar;
     setTimeout(function () {
       window.Fotos.diagnostico(function (info) {
         info.tipo = 'diagnostico';

@@ -842,6 +842,7 @@
   function pintarItem(it, i) {
     var li = document.createElement('li');
     var clases = [];
+    if (it.escenaPrevia) li.setAttribute('data-previa-escena', '1'); // (la autoprueba no recorre estas listas con el foco)
     if (it.separador) { li.className = 'separador'; return li; }
     if (it.seccion) { li.className = 'seccion'; li.textContent = it.seccion; return li; }
     if (it.info) clases.push('info');

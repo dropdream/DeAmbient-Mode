@@ -7,9 +7,12 @@
 #
 # Optional diagnostics / Diagnóstico opcional (no modifica el repositorio, solo el paquete):
 #   -LogUrl http://192.168.1.10:5181   (the PC running: node tools\log-server.js)
+#   -Autoprueba                        (self-test: on start the app walks the menu, the panel and the languages by itself
+#                                       and reports to -LogUrl / la app se recorre sola al arrancar e informa a -LogUrl)
 param(
   [string]$TvIp = '',
   [string]$LogUrl = '',                             # sets settings.diagnostico in the package only / activa settings.diagnostico solo en el paquete
+  [switch]$Autoprueba,                              # sets settings.autoprueba in the package only / activa settings.autoprueba solo en el paquete
   [string]$SecurityProfile = 'ambiente',            # Tizen security profile (certificate) / perfil de seguridad
   [string]$TizenHome = 'C:\tizen-studio'
 )
@@ -49,6 +52,16 @@ if ($LogUrl) {
   if ($nuevo -eq $texto) { throw 'settings.js has no diagnostico: '''' line / settings.js no tiene la linea diagnostico: ''''' }
   [System.IO.File]::WriteAllText($settings, $nuevo, (New-Object System.Text.UTF8Encoding($false)))
   Write-Host "Diagnostics on: the app will report to $LogUrl / Diagnostico activado: la app informara a $LogUrl"
+}
+
+if ($Autoprueba) {
+  if (-not $LogUrl) { Write-Warning 'Without -LogUrl the self-test has nowhere to report / Sin -LogUrl la autoprueba no tiene donde informar' }
+  $settings = Join-Path $build 'js\settings.js'
+  $texto = [System.IO.File]::ReadAllText($settings)
+  $nuevo = $texto -replace 'autoprueba: false', 'autoprueba: true'
+  if ($nuevo -eq $texto) { throw 'settings.js has no autoprueba: false line / settings.js no tiene la linea autoprueba: false' }
+  [System.IO.File]::WriteAllText($settings, $nuevo, (New-Object System.Text.UTF8Encoding($false)))
+  Write-Host 'Self-test on (package only): the app tests itself ~25 s after starting / Autoprueba activada (solo en el paquete): la app se prueba sola ~25 s despues de arrancar'
 }
 
 $salida = & $tz package -t wgt -s $SecurityProfile -- $build
