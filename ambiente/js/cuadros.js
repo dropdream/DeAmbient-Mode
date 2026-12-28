@@ -70,7 +70,7 @@
     var x0 = BORDE + rz.izq, y0 = BORDE + rz.arriba, x1 = 1920 - BORDE - rz.der, y1 = 1080 - BORDE - rz.abajo;
     var pantalla = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
     var c = window.App && window.App.cajaReloj();
-    if (!c) return [pantalla];
+    if (!c) return quitarEquipos([pantalla]);
     var der = c.x + c.w + AIRE, abajo = c.y + c.h + AIRE;
     var zonas = [
       { x: der, y: y0, w: x1 - der, h: pantalla.h },                       // a la derecha del reloj
@@ -78,7 +78,26 @@
       { x: x0, y: y0, w: pantalla.w, h: c.y - AIRE - y0 },                 // arriba
       { x: x0, y: abajo, w: pantalla.w, h: y1 - abajo }                    // abajo
     ].filter(function (z) { return z.w >= 320 && z.h >= 260; });
-    return zonas.length ? zonas : [pantalla];
+    return quitarEquipos(zonas.length ? zonas : [pantalla]);
+  }
+
+  // La tarjeta de Mis equipos (js/equipos.js) también ocupa un rincón: a cada zona se le recorta ese
+  // rectángulo, quedándose con el trozo mayor.
+  function quitarEquipos(zonas) {
+    var q = window.Equipos && window.Equipos.caja && window.Equipos.caja();
+    if (!q) return zonas;
+    var m = 30;
+    return zonas.map(function (z) {
+      if (z.x >= q.x + q.w + m || z.x + z.w <= q.x - m || z.y >= q.y + q.h + m || z.y + z.h <= q.y - m) return z;
+      var partes = [
+        { x: z.x, y: z.y, w: q.x - m - z.x, h: z.h },
+        { x: q.x + q.w + m, y: z.y, w: z.x + z.w - (q.x + q.w + m), h: z.h },
+        { x: z.x, y: z.y, w: z.w, h: q.y - m - z.y },
+        { x: z.x, y: q.y + q.h + m, w: z.w, h: z.y + z.h - (q.y + q.h + m) }
+      ].filter(function (p) { return p.w >= 320 && p.h >= 260; });
+      partes.sort(function (a, b) { return b.w * b.h - a.w * a.h; });
+      return partes[0] || null;
+    }).filter(Boolean);
   }
 
   // Tamaño y posición de un cuadro (obra + paspartú + moldura) centrado en una caja.

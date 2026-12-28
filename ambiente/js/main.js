@@ -435,6 +435,7 @@
         window.Cuadros.reubicar();
       }
     }
+    if (window.Equipos) window.Equipos.ubicar(); // la tarjeta de Mis equipos va al rincón que queden libre el reloj y el clima
     var t = 'translate(' + Math.round(nx - c.offsetLeft) + 'px,' + Math.round(ny - c.offsetTop) + 'px) scale(' +
       (Math.floor(k * 1000) / 1000) + ')';
     if (t === ultimoEncuadre) return;
@@ -1131,6 +1132,7 @@
       actualizarReloj();
       pintarClima();
       if (window.Musica) window.Musica.pintar();
+      if (window.Equipos) window.Equipos.pintar();
     },
     OPCIONES_RELOJ: OPCIONES_RELOJ,
     reloj: function () { return estado.reloj; },

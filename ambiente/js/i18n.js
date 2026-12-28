@@ -170,7 +170,32 @@ window.TEXTOS = {
     sinAjustes: 'Este ambiente no tiene ajustes',
     licencias: { cc0: 'Dominio público (CC0)', nasa: 'Dominio público (NASA)', pixabay: 'Licencia de contenido de Pixabay' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'Esta TV no puede reproducir el video y esta emisora a la vez: se muestra la aurora mientras suene'
+    sinDecodificador: 'Esta TV no puede reproducir el video y esta emisora a la vez: se muestra la aurora mientras suene',
+    // Mis equipos (1.10.0): tarjeta con el próximo partido y el marcador en vivo
+    misEquipos: 'Mis equipos',
+    anadirEquipo: 'Añadir equipo',
+    mostrarTarjeta: 'Mostrar tarjeta',
+    maximoEquipos: 'Máximo 3 equipos',
+    quitarEquipo: 'Quitar equipo',
+    deporte: 'Deporte',
+    deportes: { futbol: 'Fútbol', baloncesto: 'Baloncesto', americano: 'Fútbol americano', beisbol: 'Béisbol', hockey: 'Hockey sobre hielo' },
+    nEquipos: function (n) { return n + (n === 1 ? ' equipo' : ' equipos'); },
+    ninguno: 'Ninguno',
+    pistaEquipos: 'Próximo partido y marcador en vivo',
+    datosEspn: 'Datos de ESPN (no oficial)',
+    equipoAnadido: function (n) { return 'Equipo añadido: ' + n; },
+    equipoQuitado: function (n) { return 'Equipo quitado: ' + n; },
+    reintentar: 'Reintentar',
+    hoy: 'Hoy',
+    manana: 'Mañana',
+    vs: 'vs',
+    enVivo: 'EN VIVO',
+    finalPartido: 'Final',
+    aplazado: 'Aplazado',
+    descanso: 'Descanso',
+    prorroga: 'Prórroga',
+    cuarto: function (n) { return 'C' + n; },
+    tercio: function (n) { return 'T' + n; }
   },
   en: {
     dias: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -342,7 +367,32 @@ window.TEXTOS = {
     sinAjustes: 'This ambience has no settings',
     licencias: { cc0: 'Public domain (CC0)', nasa: 'Public domain (NASA)', pixabay: 'Pixabay Content License' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'This TV cannot play the video and this station at the same time: showing the aurora while it plays'
+    sinDecodificador: 'This TV cannot play the video and this station at the same time: showing the aurora while it plays',
+    // Mis equipos (1.10.0): tarjeta con el próximo partido y el marcador en vivo
+    misEquipos: 'My teams',
+    anadirEquipo: 'Add team',
+    mostrarTarjeta: 'Show card',
+    maximoEquipos: 'Up to 3 teams',
+    quitarEquipo: 'Remove team',
+    deporte: 'Sport',
+    deportes: { futbol: 'Football', baloncesto: 'Basketball', americano: 'American football', beisbol: 'Baseball', hockey: 'Ice hockey' },
+    nEquipos: function (n) { return n + (n === 1 ? ' team' : ' teams'); },
+    ninguno: 'None',
+    pistaEquipos: 'Next match and live score',
+    datosEspn: 'Data from ESPN (unofficial)',
+    equipoAnadido: function (n) { return 'Team added: ' + n; },
+    equipoQuitado: function (n) { return 'Team removed: ' + n; },
+    reintentar: 'Retry',
+    hoy: 'Today',
+    manana: 'Tomorrow',
+    vs: 'vs',
+    enVivo: 'LIVE',
+    finalPartido: 'Final',
+    aplazado: 'Postponed',
+    descanso: 'Half-time',
+    prorroga: 'OT',
+    cuarto: function (n) { return 'Q' + n; },
+    tercio: function (n) { return 'P' + n; }
   },
   // Italiano: traducción de konqueror81 (issue #1). Las claves marcadas «TODO revisión de konqueror81»
   // las añadió después Claude (atenuación, brillo, orden/intervalo y favoritas): pendientes de revisión.
@@ -516,7 +566,32 @@ window.TEXTOS = {
     sinAjustes: 'Questo ambiente non ha impostazioni',
     licencias: { cc0: 'Pubblico dominio (CC0)', nasa: 'Pubblico dominio (NASA)', pixabay: 'Licenza dei contenuti Pixabay' },
     // TODO revisión de konqueror81: aviso de fondo-quieto.js (1.8.2)
-    sinDecodificador: 'La TV non può riprodurre insieme il video e la stazione: finché suona, si vede l\'aurora'
+    sinDecodificador: 'La TV non può riprodurre insieme il video e la stazione: finché suona, si vede l\'aurora',
+    // TODO revisión: Mis equipos (1.10.0)
+    misEquipos: 'Le mie squadre',
+    anadirEquipo: 'Aggiungi squadra',
+    mostrarTarjeta: 'Mostra la card',
+    maximoEquipos: 'Massimo 3 squadre',
+    quitarEquipo: 'Rimuovi squadra',
+    deporte: 'Sport',
+    deportes: { futbol: 'Calcio', baloncesto: 'Basket', americano: 'Football americano', beisbol: 'Baseball', hockey: 'Hockey su ghiaccio' },
+    nEquipos: function (n) { return n + (n === 1 ? ' squadra' : ' squadre'); },
+    ninguno: 'Nessuna',
+    pistaEquipos: 'Prossima partita e risultato in diretta',
+    datosEspn: 'Dati ESPN (non ufficiali)',
+    equipoAnadido: function (n) { return 'Squadra aggiunta: ' + n; },
+    equipoQuitado: function (n) { return 'Squadra rimossa: ' + n; },
+    reintentar: 'Riprova',
+    hoy: 'Oggi',
+    manana: 'Domani',
+    vs: 'vs',
+    enVivo: 'LIVE',
+    finalPartido: 'Finale',
+    aplazado: 'Rinviata',
+    descanso: 'Intervallo',
+    prorroga: 'Suppl.',
+    cuarto: function (n) { return 'Q' + n; },
+    tercio: function (n) { return 'T' + n; }
   },
   fr: {
     // Fechas: "Lundi 5 janvier" (la app pone la primera en mayúscula); 1er para el día 1; sin Intl
@@ -699,7 +774,32 @@ window.TEXTOS = {
     sinAjustes: 'Cette ambiance n’a pas de réglages',
     licencias: { cc0: 'Domaine public (CC0)', nasa: 'Domaine public (NASA)', pixabay: 'Licence de contenu Pixabay' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'Cette TV ne peut pas lire vidéo et radio à la fois : l’aurore s’affiche pendant l’écoute'
+    sinDecodificador: 'Cette TV ne peut pas lire vidéo et radio à la fois : l’aurore s’affiche pendant l’écoute',
+    // TODO revisión: Mis equipos (1.10.0)
+    misEquipos: 'Mes équipes',
+    anadirEquipo: 'Ajouter une équipe',
+    mostrarTarjeta: 'Afficher la carte',
+    maximoEquipos: 'Maximum 3 équipes',
+    quitarEquipo: 'Retirer l’équipe',
+    deporte: 'Sport',
+    deportes: { futbol: 'Football', baloncesto: 'Basket-ball', americano: 'Football américain', beisbol: 'Baseball', hockey: 'Hockey sur glace' },
+    nEquipos: function (n) { return n + (n < 2 ? ' équipe' : ' équipes'); },
+    ninguno: 'Aucune',
+    pistaEquipos: 'Prochain match et score en direct',
+    datosEspn: 'Données ESPN (non officielles)',
+    equipoAnadido: function (n) { return 'Équipe ajoutée : ' + n; },
+    equipoQuitado: function (n) { return 'Équipe retirée : ' + n; },
+    reintentar: 'Réessayer',
+    hoy: 'Aujourd’hui',
+    manana: 'Demain',
+    vs: 'vs',
+    enVivo: 'EN DIRECT',
+    finalPartido: 'Terminé',
+    aplazado: 'Reporté',
+    descanso: 'Mi-temps',
+    prorroga: 'Prol.',
+    cuarto: function (n) { return 'QT' + n; },
+    tercio: function (n) { return 'P' + n; }
   },
   de: {
     dias: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
@@ -879,7 +979,32 @@ window.TEXTOS = {
     sinAjustes: 'Diese Szene hat keine Einstellungen',
     licencias: { cc0: 'Gemeinfrei (CC0)', nasa: 'Gemeinfrei (NASA)', pixabay: 'Pixabay-Inhaltslizenz' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'Dieser TV kann Video und Radio nicht gleichzeitig wiedergeben: Es wird die Aurora gezeigt'
+    sinDecodificador: 'Dieser TV kann Video und Radio nicht gleichzeitig wiedergeben: Es wird die Aurora gezeigt',
+    // TODO revisión: Mis equipos (1.10.0)
+    misEquipos: 'Meine Teams',
+    anadirEquipo: 'Team hinzufügen',
+    mostrarTarjeta: 'Karte anzeigen',
+    maximoEquipos: 'Maximal 3 Teams',
+    quitarEquipo: 'Team entfernen',
+    deporte: 'Sportart',
+    deportes: { futbol: 'Fußball', baloncesto: 'Basketball', americano: 'American Football', beisbol: 'Baseball', hockey: 'Eishockey' },
+    nEquipos: function (n) { return n + (n === 1 ? ' Team' : ' Teams'); },
+    ninguno: 'Keine',
+    pistaEquipos: 'Nächstes Spiel und Live-Ergebnis',
+    datosEspn: 'Daten von ESPN (inoffiziell)',
+    equipoAnadido: function (n) { return 'Team hinzugefügt: ' + n; },
+    equipoQuitado: function (n) { return 'Team entfernt: ' + n; },
+    reintentar: 'Erneut versuchen',
+    hoy: 'Heute',
+    manana: 'Morgen',
+    vs: 'vs',
+    enVivo: 'LIVE',
+    finalPartido: 'Endstand',
+    aplazado: 'Verlegt',
+    descanso: 'Halbzeit',
+    prorroga: 'OT',
+    cuarto: function (n) { return 'V' + n; },
+    tercio: function (n) { return 'D' + n; }
   },
   ja: {
     // Fechas: "1月5日 月曜日"; corta "1月5日(月)"; semana "1月5日(月) · 第2週"
@@ -1055,7 +1180,32 @@ window.TEXTOS = {
     sinAjustes: 'このシーンに設定はありません',
     licencias: { cc0: 'パブリックドメイン（CC0）', nasa: 'パブリックドメイン（NASA）', pixabay: 'Pixabayコンテンツライセンス' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'このテレビでは動画とこのラジオ局を同時に再生できません。再生中はオーロラを表示します'
+    sinDecodificador: 'このテレビでは動画とこのラジオ局を同時に再生できません。再生中はオーロラを表示します',
+    // TODO revisión: Mis equipos (1.10.0)
+    misEquipos: 'マイチーム',
+    anadirEquipo: 'チームを追加',
+    mostrarTarjeta: 'カードを表示',
+    maximoEquipos: '最大3チーム',
+    quitarEquipo: 'チームを削除',
+    deporte: 'スポーツ',
+    deportes: { futbol: 'サッカー', baloncesto: 'バスケットボール', americano: 'アメリカンフットボール', beisbol: '野球', hockey: 'アイスホッケー' },
+    nEquipos: function (n) { return n + 'チーム'; },
+    ninguno: 'なし',
+    pistaEquipos: '次の試合とライブスコア',
+    datosEspn: 'ESPNのデータ（非公式）',
+    equipoAnadido: function (n) { return 'チームを追加しました: ' + n; },
+    equipoQuitado: function (n) { return 'チームを削除しました: ' + n; },
+    reintentar: '再試行',
+    hoy: '今日',
+    manana: '明日',
+    vs: 'vs',
+    enVivo: 'ライブ',
+    finalPartido: '試合終了',
+    aplazado: '延期',
+    descanso: 'ハーフタイム',
+    prorroga: '延長',
+    cuarto: function (n) { return n + 'Q'; },
+    tercio: function (n) { return n + 'P'; }
   },
   ko: {
     // Fechas: "1월 5일 월요일"; semana: "1월 5일 월요일 · 2주차"
@@ -1231,7 +1381,32 @@ window.TEXTOS = {
     sinAjustes: '이 앰비언트에는 설정이 없어요',
     licencias: { cc0: '퍼블릭 도메인(CC0)', nasa: '퍼블릭 도메인(NASA)', pixabay: 'Pixabay 콘텐츠 라이선스' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: '이 TV에서는 동영상과 이 방송국을 함께 재생할 수 없어요. 재생 중에는 오로라를 보여 드려요'
+    sinDecodificador: '이 TV에서는 동영상과 이 방송국을 함께 재생할 수 없어요. 재생 중에는 오로라를 보여 드려요',
+    // TODO revisión: Mis equipos (1.10.0)
+    misEquipos: '내 팀',
+    anadirEquipo: '팀 추가',
+    mostrarTarjeta: '카드 표시',
+    maximoEquipos: '최대 3팀',
+    quitarEquipo: '팀 제거',
+    deporte: '종목',
+    deportes: { futbol: '축구', baloncesto: '농구', americano: '미식축구', beisbol: '야구', hockey: '아이스하키' },
+    nEquipos: function (n) { return n + '팀'; },
+    ninguno: '없음',
+    pistaEquipos: '다음 경기와 실시간 점수',
+    datosEspn: 'ESPN 데이터(비공식)',
+    equipoAnadido: function (n) { return '팀을 추가했습니다: ' + n; },
+    equipoQuitado: function (n) { return '팀을 제거했습니다: ' + n; },
+    reintentar: '다시 시도',
+    hoy: '오늘',
+    manana: '내일',
+    vs: 'vs',
+    enVivo: '생중계',
+    finalPartido: '경기 종료',
+    aplazado: '연기',
+    descanso: '하프타임',
+    prorroga: '연장',
+    cuarto: function (n) { return n + '쿼터'; },
+    tercio: function (n) { return n + '피리어드'; }
   },
   zh: {
     // Fechas: main.js pasa nombres completos a fecha/fechaSemana y cortos a fechaCorta.
@@ -1409,6 +1584,31 @@ window.TEXTOS = {
     sinAjustes: '此氛围无可调设置',
     licencias: { cc0: '公有领域（CC0）', nasa: '公有领域（NASA）', pixabay: 'Pixabay 内容许可' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: '此电视无法同时播放视频和该电台：播放期间将显示极光'
+    sinDecodificador: '此电视无法同时播放视频和该电台：播放期间将显示极光',
+    // TODO revisión: Mis equipos (1.10.0)
+    misEquipos: '我的球队',
+    anadirEquipo: '添加球队',
+    mostrarTarjeta: '显示卡片',
+    maximoEquipos: '最多 3 支球队',
+    quitarEquipo: '移除球队',
+    deporte: '运动项目',
+    deportes: { futbol: '足球', baloncesto: '篮球', americano: '美式橄榄球', beisbol: '棒球', hockey: '冰球' },
+    nEquipos: function (n) { return n + ' 支球队'; },
+    ninguno: '无',
+    pistaEquipos: '下一场比赛和实时比分',
+    datosEspn: 'ESPN 数据（非官方）',
+    equipoAnadido: function (n) { return '已添加球队：' + n; },
+    equipoQuitado: function (n) { return '已移除球队：' + n; },
+    reintentar: '重试',
+    hoy: '今天',
+    manana: '明天',
+    vs: 'vs',
+    enVivo: '直播',
+    finalPartido: '完赛',
+    aplazado: '推迟',
+    descanso: '中场休息',
+    prorroga: '加时',
+    cuarto: function (n) { return '第' + n + '节'; },
+    tercio: function (n) { return '第' + n + '节'; }
   }
 };
