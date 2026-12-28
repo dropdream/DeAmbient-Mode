@@ -5,7 +5,9 @@
 
 ![Version](https://img.shields.io/badge/version-1.9.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-[English](#english) · [Español](#español)
+[English](#english) · [Español](#español) · [Italiano](README.it.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
+
+<sub>The translated READMEs were made with Claude and are **waiting for review by native speakers**: corrections are welcome (pull request or issue). / Los README traducidos los hizo Claude y **esperan la revisión de hablantes nativos**: se agradecen correcciones.</sub>
 
 ![DeAmbient Mode on a Samsung The Frame](docs/screenshots/home.jpg)
 
@@ -23,6 +25,7 @@
 | ![Create an ambience: full screen, framed or gallery wall](docs/screenshots/menu-frame-style.jpg) | ![Clock style menu with live preview](docs/screenshots/menu-clock-styles.jpg) |
 | ![Music menu: radio search and stations](docs/screenshots/menu-music.jpg) | ![Dimming menu: night schedule and level, and dimming when idle](docs/screenshots/menu-dimming.jpg) |
 | ![Language menu: eight languages, each in its own language](docs/screenshots/menu-language.jpg) | ![Ambiences with a thumbnail each; the background previews as you move](docs/screenshots/menu-ambience-thumbs.jpg) |
+| ![◀ panel for an art gallery: framed, mat, frame, interval and work information](docs/screenshots/panel-art.jpg) | ![◀ panel: choosing the frame with a live preview](docs/screenshots/panel-frame.jpg) |
 | ![◀ panel for your own photos: mat, frame, order and interval](docs/screenshots/panel-photos.jpg) | ![About: version, credits and new-version notice](docs/screenshots/menu-about.jpg) |
 
 ---
@@ -32,6 +35,14 @@
 DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the screen into a calm ambient display: a looping nature video, a clock, the date, the weather and, if you want, background music. Everything is controlled with the TV remote.
 
 **Current version: 1.9.0** · Tested on Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) and 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### What's new in 1.9.0
+
+- **◀ opens a panel on the right** for whatever is on screen: mat colour and width, frame, presentation, order and interval of your photos, and the work's information, with a live preview (Back undoes it, OK saves). Art galleries can now be shown **framed** with a mat, gallery by gallery.
+- **8 languages** (it, fr, de, ja, ko, zh join es and en) and the app starts in the TV's language.
+- **A calmer menu**: thumbnails and background preview for ambiences, nothing is cut off, safe margins, *About* with credits.
+- **Your own photos**: random order and change interval (15 s to 30 min). **Favourite radio stations.** A clearer brightness message at night.
+- **New-version notice** (once a day, it never downloads anything). Also from 1.8.2: music no longer freezes video backgrounds, and Samsung's screensaver stays off.
 
 ### Features
 
@@ -43,6 +54,7 @@ DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the scr
   - [National Gallery of Art](https://www.nga.gov/open-access-images.html) (Washington): Landscapes, Impressionism, Sea and rivers, Still lifes and flowers, Cities and architecture.
   - [Cleveland Museum of Art](https://www.clevelandart.org/open-access): Hokusai woodblock prints, Highlighted paintings.
   - [NASA Image Library](https://images.nasa.gov): Nebulae, Galaxies, Earth from space.
+  - Press ◀ to see each work **entire** (over a blurred backdrop) or **framed** with a mat (colour, width and frame of your choice), and its title, artist, date, source and licence in large type.
 - **Your own photos and videos**: create an ambience from any folder on a USB drive, choosing which photos and videos to show and how:
   - *Full screen*: a slideshow (slow zoom on photos, one per minute; each video plays to the end).
   - *Framed*: one piece at a time in a frame with a white, cream or black mat, on a softly lit wall.
@@ -71,6 +83,7 @@ DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the scr
 | Key | Action |
 |---|---|
 | ▶ (right) | Open the side menu |
+| ◀ (left) | Open the panel on the right: settings and information of what's on screen |
 | ▲ / ▼ | Brightness (▲ again at 100 % at night: turn off night dimming for tonight) |
 | OK | Show / hide the clock |
 | Play/Pause | Pause or resume music |
@@ -143,6 +156,7 @@ The app then appears in the TV's app list as **Ambiente**.
 - Photos stored in Art Mode ("My Photos") are not accessible to apps; use a USB drive.
 - Spotify, YouTube Music and other streaming services can't be played inside the app.
 - The TV browser is Chromium 85: new CSS/JS features may not work (see [CONTRIBUTING](CONTRIBUTING.md)).
+- Japanese, Korean and Chinese use the fonts installed on the TV. If a TV has none, those languages don't appear in the language list.
 
 ### Contributing
 
@@ -162,6 +176,14 @@ DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la
 
 **Versión actual: 1.9.0** · Probada en Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5) y 43" (QN43LS03TA, 2020, Tizen 5.5).
 
+### Novedades de la 1.9.0
+
+- **◀ abre un panel a la derecha** con lo que se ve: color y grosor del paspartú, marco, presentación, orden e intervalo de tus fotos, y la información de la obra, con vista previa en vivo (Atrás la deshace, OK guarda). Las galerías de arte ahora pueden verse **enmarcadas** con paspartú, galería por galería.
+- **8 idiomas** (it, fr, de, ja, ko y zh se suman a es y en) y la app arranca en el idioma de la TV.
+- **Un menú más tranquilo**: miniaturas y vista previa del fondo en los ambientes, nada se corta, márgenes seguros, *Acerca de* con los créditos.
+- **Tus fotos**: orden aleatorio e intervalo de cambio (de 15 s a 30 min). **Radios favoritas.** Un aviso de brillo más claro de noche.
+- **Aviso de versión nueva** (una vez al día, nunca descarga nada). Y desde la 1.8.2: la música ya no congela los fondos de video y el protector de pantalla de Samsung queda apagado.
+
 ### Funciones
 
 - **8 idiomas**: Español, English, Italiano, Français, Deutsch, 日本語, 한국어 y 简体中文. La app arranca en el idioma de la TV (inglés si no es uno de estos) y se cambia desde el menú. Japonés, coreano y chino usan las fuentes de la propia TV; si una TV no las tiene, esos idiomas no aparecen en la lista.
@@ -172,6 +194,7 @@ DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la
   - [National Gallery of Art](https://www.nga.gov/open-access-images.html) (Washington): Paisajes, Impresionismo, Mar y ríos, Naturalezas muertas y flores, Ciudades y arquitectura.
   - [Cleveland Museum of Art](https://www.clevelandart.org/open-access): Grabados de Hokusai, Pinturas destacadas.
   - [Biblioteca de imágenes de la NASA](https://images.nasa.gov): Nebulosas, Galaxias, La Tierra desde el espacio.
+  - Con ◀ ves cada obra **entera** (sobre un fondo difuminado) o **enmarcada** con paspartú (color, grosor y marco a tu gusto), y su título, autor, fecha, origen y licencia en letra grande.
 - **Tus fotos y videos**: crea un ambiente con cualquier carpeta de una memoria USB, eligiendo qué fotos y videos mostrar y cómo:
   - *Pantalla completa*: presentación (zoom lento en las fotos, una por minuto; cada video se ve completo).
   - *Cuadro*: una obra a la vez, enmarcada con paspartú blanco, crema o negro, sobre una pared con luz suave.
@@ -200,6 +223,7 @@ DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la
 | Tecla | Acción |
 |---|---|
 | ▶ (derecha) | Abre el menú lateral |
+| ◀ (izquierda) | Abre el panel de la derecha: ajustes e información de lo que se ve |
 | ▲ / ▼ | Brillo (▲ otra vez al 100 % de noche: quita la atenuación nocturna de esta noche) |
 | OK | Muestra u oculta el reloj |
 | Play/Pausa | Pausa o reanuda la música |
@@ -272,6 +296,7 @@ La app aparece en la lista de apps de la TV como **Ambiente**.
 - Las fotos guardadas en el Modo Arte ("Mis fotos") no son accesibles para las apps; usa una memoria USB.
 - Spotify, YouTube Music y otros servicios de streaming no se pueden reproducir dentro de la app.
 - El navegador de la TV es Chromium 85: funciones nuevas de CSS/JS pueden no funcionar (ver [CONTRIBUTING](CONTRIBUTING.md)).
+- Japonés, coreano y chino usan las fuentes instaladas en la TV. Si una TV no las tiene, esos idiomas no aparecen en la lista.
 
 ### Colaborar
 
