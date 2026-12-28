@@ -487,7 +487,7 @@ window.TEXTOS = {
     reproducir: 'Riproduci',
     subir: 'Sposta su',
     bajar: 'Sposta giù',
-    // Acerca de, agradecimientos y versión nueva
+    // TODO revisión de konqueror81: Acerca de, agradecimientos y versión nueva
     acercaDe: 'Informazioni',
     agradecimientos: 'Ringraziamenti',
     graciasApps2Samsung: 'Ha aggiunto DeAmbient Mode al catalogo della community di Apps2Samsung',
@@ -496,7 +496,7 @@ window.TEXTOS = {
     versionNueva: function (v) { return 'È disponibile una nuova versione: ' + v; },
     comoActualizar: 'Aggiorna con Apps2Samsung o dal PC',
     buscarDeNuevo: 'Cerca di nuovo',
-    // Panel de la obra (◀): ajustes del paspartú, marco e información
+    // TODO revisión de konqueror81: panel de la obra (◀), marco e información
     modosArte: { completa: 'Intera', enmarcada: 'Incorniciata' },
     grosorPaspartu: 'Spessore passepartout',
     grosores: { fino: 'Sottile', medio: 'Medio', grueso: 'Spesso' },
@@ -510,7 +510,7 @@ window.TEXTOS = {
     sinInfo: 'Nessuna informazione su quest\'opera',
     sinAjustes: 'Questo ambiente non ha impostazioni',
     licencias: { cc0: 'Pubblico dominio (CC0)', nasa: 'Pubblico dominio (NASA)', pixabay: 'Licenza dei contenuti Pixabay' },
-    // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
+    // TODO revisión de konqueror81: aviso de fondo-quieto.js (1.8.2)
     sinDecodificador: 'Questa TV non può riprodurre il video e questa stazione insieme: mostro l\'aurora finché suona'
   },
   fr: {
