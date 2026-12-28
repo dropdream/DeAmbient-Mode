@@ -3,7 +3,7 @@
 **An open-source replacement for Samsung's discontinued Ambient Mode, for The Frame and other Tizen TVs.**
 **Un reemplazo de código abierto para el Modo Ambiente que Samsung dejó de ofrecer, para The Frame y otras TV Tizen.**
 
-![Version](https://img.shields.io/badge/version-1.8.1-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.8.2-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 [English](#english) · [Español](#español)
 
@@ -29,7 +29,7 @@
 
 DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the screen into a calm ambient display: a looping nature video, a clock, the date, the weather and, if you want, background music. Everything is controlled with the TV remote.
 
-**Current version: 1.8.1** · Tested on Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) and 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Current version: 1.8.2** · Tested on Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) and 43" (QN43LS03TA, 2020, Tizen 5.5).
 
 ### Features
 
@@ -55,6 +55,7 @@ DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the scr
   - Internet radio: 12 built-in stations (SomaFM, Radio Paradise, Radio Swiss Jazz/Classic, lo-fi…) plus a worldwide station search powered by [Radio Browser](https://www.radio-browser.info).
   - Your MP3s: play any folder from a USB drive (MP3, M4A, AAC, OGG, WAV, FLAC).
   - The last choice resumes when the app opens.
+  - Music no longer freezes video backgrounds: radio and USB music play through Web Audio, and stations that need the regular player show a still frame of the video (with a slow zoom) while they play. The app also keeps Samsung's screensaver from appearing.
 - **Brightness and dimming**: adjust with ▲/▼, automatic night dimming (23:00–07:00 by default) and dimming after 10 minutes without using the remote. Both are configurable from the menu (**Dimming**: hours, level, delay and level when idle; 0 % = black screen).
 - **Burn-in care**: the clock shifts a few pixels every minute.
 - **English and Spanish** interface.
@@ -143,7 +144,7 @@ Forks and pull requests are welcome: new clock styles, ambiences, translations, 
 
 DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la pantalla en un ambiente tranquilo: un video de naturaleza en bucle, reloj, fecha, clima y, si quieres, música de fondo. Todo se maneja con el control remoto.
 
-**Versión actual: 1.8.1** · Probada en Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5) y 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Versión actual: 1.8.2** · Probada en Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5) y 43" (QN43LS03TA, 2020, Tizen 5.5).
 
 ### Funciones
 
@@ -169,6 +170,7 @@ DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la
   - Radio por internet: 12 radios incluidas (SomaFM, Radio Paradise, Radio Swiss Jazz/Classic, lo-fi…) y un buscador de radios de todo el mundo con [Radio Browser](https://www.radio-browser.info).
   - Tus MP3: reproduce cualquier carpeta de una memoria USB (MP3, M4A, AAC, OGG, WAV, FLAC).
   - La última elección vuelve a sonar al abrir la app.
+  - La música ya no congela los fondos de video: la radio y la música USB suenan por Web Audio, y las emisoras que necesitan el reproductor normal muestran un fotograma fijo del video (con un zoom lento) mientras suenan. La app también evita que aparezca el protector de pantalla de Samsung.
 - **Brillo y atenuación**: se ajusta con ▲/▼, se atenúa solo de noche (23:00–07:00 por defecto) y tras 10 minutos sin usar el control. Ambos se configuran desde el menú (**Atenuación**: horario, nivel, tiempo y nivel sin uso; 0 % = pantalla negra).
 - **Cuidado de la pantalla**: el reloj se desplaza unos píxeles cada minuto.
 - Interfaz en **español e inglés**.
