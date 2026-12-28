@@ -6,7 +6,7 @@
 
 <sub>Cette traduction a été réalisée par Claude. Une relecture par la communauté est la bienvenue : n’hésitez pas à proposer vos corrections par pull request ou par issue.</sub>
 
-![Version](https://img.shields.io/badge/version-1.9.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.10.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![DeAmbient Mode sur un Samsung The Frame](docs/screenshots/home.jpg)
 
@@ -31,7 +31,14 @@
 
 DeAmbient Mode est une application TV classique (elle n’utilise pas le mode Art) qui transforme l’écran en un décor apaisant : une vidéo de nature en boucle, l’heure, la date, la météo et, si vous le souhaitez, de la musique en fond sonore. Tout se commande avec la télécommande de la TV.
 
-**Version actuelle : 1.9.0** · Testée sur Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) et 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Version actuelle : 1.10.0** · Testée sur Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) et 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### Nouveautés de la version 1.10.0
+
+- **Télécharger du contenu** : dans **Ambiances → Télécharger du contenu**, saisissez une adresse web (avec le clavier à l’écran, ou un clavier USB/Bluetooth) et la TV télécharge une photo (JPG, PNG, WebP), une animation (WebP animé ou [Lottie](https://lottiefiles.com)), une vidéo MP4 (H.264) ou toute une **collection** (un petit fichier JSON, voir [docs/coleccion.md](docs/coleccion.md)). Sources recommandées : GitHub/jsDelivr, Internet Archive et Cloudflare R2, mais n’importe quel lien `https` direct convient ; les liens de partage de Google Drive et de Dropbox sont convertis par l’application (Drive échoue avec les gros fichiers).
+- **Sûr et annulable** : une barre de progression par fichier et une pour le total, *Annuler le téléchargement*, et le fichier est vérifié d’après son contenu réel avant d’être enregistré : jamais de HTML ni de code, taille, espace libre sur la TV (le téléchargement ne démarre pas s’il ne tient pas) et capacité de la TV à lire la vidéo. Vos adresses sont mémorisées et tout ce qui a été téléchargé peut être supprimé depuis le menu.
+- **Chaque chose à sa place** : les photos dans *Art → Mes photos*, les animations dans *Fonds animés*, les vidéos dans *Ambiances → Mes vidéos*, avec l’auteur et la licence à l’écran.
+- **Photos favorites et albums** : dans *Mes ambiances → Mes photos*, marquez vos favorites et créez des **albums** qui mêlent des photos d’une clé USB et des photos téléchargées (celles de la clé USB ne s’affichent que lorsqu’elle est branchée). Un album est une ambiance comme les autres : plein écran, encadré ou mur de galerie, ordre aléatoire, intervalle de changement et panneau ◀.
 
 ### Nouveautés de la version 1.9.0
 
@@ -57,6 +64,8 @@ DeAmbient Mode est une application TV classique (elle n’utilise pas le mode Ar
   - *Tableau* : une œuvre à la fois, encadrée avec un passe-partout blanc, crème ou noir, sur un mur doucement éclairé.
   - *Galerie* : jusqu’à trois œuvres encadrées qui changent une par une (au plus une vidéo en lecture à la fois, pour que les TV les plus lentes restent fluides).
   Les œuvres encadrées se placent toujours dans la zone libre de l’écran, à l’écart de l’horloge. La présentation, le passe-partout, l’**ordre** (dans l’ordre ou aléatoire : mélangé à chaque démarrage de l’application et après chaque tour) et l’**intervalle** de changement (15 s, 30 s, 1, 2, 5, 10 ou 30 min ; les vidéos sont lues jusqu’au bout) peuvent être modifiés par la suite dans *Ambiances → Mes ambiances → Créer une ambiance → votre ambiance*.
+- **Télécharger du contenu** (**Ambiances → Télécharger du contenu**) : photos (JPG, PNG, WebP), WebP animé, animations [Lottie](https://lottiefiles.com) (rendu canvas, sans images externes), vidéos MP4 (H.264, jusqu’à 1920×1080) et collections (`docs/coleccion.md`) depuis n’importe quel lien `https` direct, avec une barre de progression et *Annuler le téléchargement*. L’application convertit les liens de partage de Google Drive et de Dropbox, mémorise vos adresses, vérifie le type réel, la taille, l’espace libre et que la TV peut lire la vidéo, et n’enregistre jamais de code. Les photos vont dans *Art → Mes photos*, les animations dans *Fonds animés* et les vidéos dans *Mes vidéos*, avec l’auteur et la licence à l’écran ; elles se suppriment depuis *Télécharger du contenu → Téléchargé*.
+- **Photos favorites et albums** : *Mes ambiances → Mes photos* liste les photos téléchargées et celles de votre clé USB ; OK marque un favori, ▶ ouvre ses options. *Créer un album* mêle les deux types (seulement les favoris, ou toutes) et s’affiche comme n’importe laquelle de vos ambiances.
 - **12 styles d’horloge** : Numérique 24 h, Numérique 12 h et 10 modèles analogiques : Porcelaine, Prévisions (anneau météo sur 12 heures), Anneau, Chronographe, Secteur, Orbital, Chiffres, Contour, Relief clair et Relief sombre.
 - **Personnalisation de l’horloge** : 7 polices, 3 tailles, 5 positions à l’écran, 3 formats de date (longue, courte, avec numéro de semaine), possibilité d’afficher ou de masquer la date, la météo et le morceau en cours de lecture. Les styles s’affichent en aperçu en direct pendant que vous parcourez le menu.
 - **Météo** fournie par [Open-Meteo](https://open-meteo.com) (sans clé d’API), en 4 affichages :
@@ -135,6 +144,7 @@ L’application apparaît ensuite dans la liste des applications de la TV sous l
 | `ambiente/js/cuadros.js` | Œuvres encadrées avec passe-partout (modes tableau et galerie) |
 | `ambiente/js/clima.js` | Carte, barre et colonne météo |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | Téléchargement des vidéos sur la TV · liste des ambiances vidéo |
+| `ambiente/js/descargas.js` · `ambiente/lib/` | Télécharger du contenu : conversion des adresses, vérification du type réel, téléchargement et liste de ce qui a été téléchargé · build *light canvas* de [lottie-web](https://github.com/airbnb/lottie-web) (MIT) |
 | `ambiente/js/menu.js` | Menu latéral |
 | `ambiente/js/i18n.js` | Textes en 8 langues |
 | `ambiente/js/novedades.js` | Avis de nouvelle version (lit le numéro de version publié) |
@@ -147,12 +157,15 @@ L’application apparaît ensuite dans la liste des applications de la TV sous l
 | `tools/screenshots.js` | Régénère les captures d’écran du README |
 | `tools/make-thumbs.js` | Régénère les miniatures du menu |
 | `tools/check-menu.js` | Vérifie que le menu tient dans toutes les langues |
+| `tools/probar-descargas/` | Tests de *Télécharger du contenu* dans un navigateur du PC (Chromium 69) : fichiers réels, une TV simulée et les menus |
+| `docs/coleccion.md` · `docs/ejemplos/` | Format du fichier de collection · une petite collection d’exemple |
 
 ### Limitations connues
 
 - Les photos stockées dans le mode Art (« Mes photos ») ne sont pas accessibles aux applications ; utilisez une clé USB.
 - Spotify, YouTube Music et les autres services de streaming ne peuvent pas être lus dans l’application.
-- Le navigateur de la TV est Chromium 85 : les fonctionnalités récentes de CSS/JS peuvent ne pas fonctionner (voir [CONTRIBUTING](CONTRIBUTING.md)).
+- Le navigateur de la TV est Chromium 85 (Tizen 6.5), 69 (Tizen 5.5) ou 56 (Tizen 4.0) : les fonctionnalités récentes de CSS/JS peuvent ne pas fonctionner (voir [CONTRIBUTING](CONTRIBUTING.md)).
+- Les vidéos téléchargées doivent être des MP4 en H.264 jusqu’à 1920×1080 ; les liens Google Drive échouent souvent avec les gros fichiers. Les animations Lottie sont dessinées sur un canvas : les plus complexes peuvent descendre sous 30 images/s.
 - Le japonais, le coréen et le chinois utilisent les polices installées sur la TV. Si une TV n’en a pas, ces langues n’apparaissent pas dans la liste des langues.
 
 ### Contribuer

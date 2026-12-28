@@ -1552,7 +1552,8 @@
       if (abierto && nivel() === 'descargar') { construir(); foco = primerEnfocable(); pintar(); }
     }
     huboTrabajo = !!j;
-    if (abierto && !escribiendo()) pintar();
+    // Con una descarga en curso solo se repinta lo que la muestra (no hace falta rehacer la lista de música cada 250 ms).
+    if (abierto && !escribiendo() && (!j || /^(descargar|descargado|objeto|fotos|crear:elegir)/.test(nivel()))) pintar();
   });
 
   window.Menu = {

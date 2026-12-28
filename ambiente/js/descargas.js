@@ -257,7 +257,7 @@
         if (s === 1 && h.length >= 16) { s = u32(h, 8) * 4294967296 + u32(h, 12); cab = 16; } else if (s === 0) s = lector.size - pos;
         if (s < cab) { cb({ error: 'sinMoov' }); return; }
         if (t === 'moov') {
-          if (s > 8 * MB) { cb({ error: 'sinMoov' }); return; }
+          if (s > 4 * MB) { cb({ error: 'sinMoov' }); return; } // readBytes devuelve un arreglo de números: 4 MB ya pesan bastante
           lector.leer(pos + cab, s - cab, function (e2, m) { cb(e2 ? { error: 'sinMoov' } : parsearMoov(m)); });
           return;
         }
@@ -508,7 +508,7 @@
           if (p !== yo.pct) { yo.pct = p; notificar(false); }
         },
         oncompleted: function (id, ruta) {
-          if (cancelacion) { limpiarTemp(yo); cerrar({ error: cancelacion.error }); return; }
+          if (cancelacion) { limpiarTemp(yo); cerrar(cancelacion); return; }
           clearInterval(vigilante);
           yo.fase = 'validando';
           yo.pct = 100;
@@ -526,7 +526,7 @@
         },
         onfailed: function () {
           limpiarTemp(yo);
-          cerrar({ error: cancelacion ? cancelacion.error : 'red' });
+          cerrar(cancelacion || { error: 'red' });
         },
         oncanceled: function () {
           limpiarTemp(yo);
