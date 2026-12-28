@@ -370,7 +370,55 @@
     xhr.send();
   }
 
+  // ---------- Radios favoritas (guardadas en la TV, sin cuenta) ----------
+  // ambiente.favoritas = [{ nombre, url, detalle }] en el orden elegido; `detalle` trae el país y el
+  // códec cuando vienen del buscador (p. ej. "CL · MP3 128k"). Se validan al leer.
+  var MAX_FAVORITAS = 200;
+  function validarFavoritas(v) {
+    var vistas = {}, out = [];
+    if (!Array.isArray(v)) return out;
+    v.forEach(function (f) {
+      if (!f || typeof f.nombre !== 'string' || typeof f.url !== 'string' || out.length >= MAX_FAVORITAS) return;
+      var nombre = f.nombre.trim().slice(0, 120), url = f.url.trim();
+      if (!nombre || url.length > 2000 || !/^https?:\/\//i.test(url) || vistas[url]) return;
+      vistas[url] = true;
+      out.push({ nombre: nombre, url: url, detalle: typeof f.detalle === 'string' ? f.detalle.slice(0, 120) : '' });
+    });
+    return out;
+  }
+  var favoritas = [];
+  try { favoritas = validarFavoritas(JSON.parse(localStorage.getItem('ambiente.favoritas'))); } catch (e) { /* sin datos */ }
+  function guardarFavoritas() {
+    try { localStorage.setItem('ambiente.favoritas', JSON.stringify(favoritas)); } catch (e) { /* sin almacenamiento */ }
+  }
+  function posicionFavorita(url) {
+    for (var i = 0; i < favoritas.length; i++) if (favoritas[i].url === url) return i;
+    return -1;
+  }
+  // Añade la radio si no estaba y la quita si estaba. Devuelve si queda como favorita.
+  function alternarFavorita(r) {
+    var i = posicionFavorita(r.url), nueva = validarFavoritas([r])[0];
+    if (i >= 0) favoritas.splice(i, 1);
+    else if (nueva && favoritas.length < MAX_FAVORITAS) favoritas.push(nueva);
+    guardarFavoritas();
+    return posicionFavorita(r.url) >= 0;
+  }
+  // paso: -1 sube, 1 baja.
+  function moverFavorita(url, paso) {
+    var i = posicionFavorita(url), j = i + paso;
+    if (i < 0 || j < 0 || j >= favoritas.length) return;
+    var f = favoritas[i];
+    favoritas[i] = favoritas[j];
+    favoritas[j] = f;
+    guardarFavoritas();
+  }
+
   window.Musica = {
+    favoritas: function () { return favoritas; },
+    esFavorita: function (url) { return posicionFavorita(url) >= 0; },
+    posicionFavorita: posicionFavorita,
+    alternarFavorita: alternarFavorita,
+    moverFavorita: moverFavorita,
     actual: function () { return fuente; },
     titulo: tituloActual,
     pausada: function () { return pausada; },

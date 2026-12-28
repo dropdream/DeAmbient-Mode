@@ -26,13 +26,21 @@
   var claves = [null];  // junto a `pila`: qué elemento abrió cada nivel (para volver a él con Atrás)
   var COLOR_PASPARTU = { blanco: '#f2efe8', crema: '#e7dcc5', negro: '#161616' };
   var musicaUsb = { estado: '', carpetas: [] };
+  var radioElegida = null;  // radio cuyas opciones (favorita, mover) se están viendo
   var temporizadorCierre = null;
+  var temporizadorPrevia = null;   // vista previa del fondo al detenerse el foco en un ambiente
+  var PREVIA_MS = 700;
+  var listaConIconos = false;
+  var GRACIAS = [
+    { usuario: 'PatrickSt1991', clave: 'graciasApps2Samsung' },
+    { usuario: 'konqueror81', clave: 'graciasItaliano' }
+  ];
 
   function nivel() { return pila[pila.length - 1]; }
 
   // ---------- Iconos (SVG de línea, toman el color del texto) ----------
   var ICONOS = {
-    ambientes: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    ambientes: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
     crear: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',
     musica: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
     reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -70,6 +78,17 @@
     luna: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
     brillo: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
     inactivo: '<path d="M6 3h12M6 21h12M7 3v3.5L12 12l-5 5.5V21M17 3v3.5L12 12l5 5.5V21"/>',
+    amanecer: '<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9.5 6.5L12 4l2.5 2.5"/>',
+    anochecer: '<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9.5 7.5L12 10l2.5-2.5"/>',
+    brilloReposo: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path fill="currentColor" d="M12 7a3 3 0 0 0 0 6z"/>',
+    formato: '<path d="M3 17l4-10 4 10M4.6 13h4.8M14 9h7M14 13h7M14 17h4"/>',
+    tarjetas: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="14" width="5" height="6" rx="1.5"/><rect x="10" y="14" width="5" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+    orden: '<path d="M16 3h5v5M21 3l-6.5 6.5M3 6h5l7 12h6M16 21h5v-5M21 21l-5-5M3 18h5l2.2-3.8"/>',
+    intervalo: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
+    estrella: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    estrellaLlena: '<path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    arriba: '<path d="M5 15l7-7 7 7"/>',
+    abajo: '<path d="M5 9l7 7 7-7"/>',
     descarga: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 20h16"/>'
   };
 
@@ -159,6 +178,12 @@
     });
   }
 
+  // "Versión 1.9.0 · Hay una versión nueva: 1.9.1"
+  function textoVersion(t) {
+    var nueva = window.Novedades ? window.Novedades.nueva() : null;
+    return t.version + ' ' + App.VERSION + (nueva ? ' · ' + t.versionNueva(nueva) : '');
+  }
+
   // Resumen para la raíz: "Noche · 10 min", o "Desactivada" si no hay nada activo.
   function resumenAtenuacion(t) {
     var a = App.atenuacion(), partes = [];
@@ -167,10 +192,20 @@
     return partes.join(' · ') || t.desactivada;
   }
 
+  // Miniatura 16:9 de un ambiente: fotograma de thumbs/<id>.jpg (videos y galerías), degradado (Aurora),
+  // negro (Minimal) o el icono de su presentación (los propios).
+  function miniDe(e) {
+    if (e.propio) return { icono: e.modo };
+    if (e.tipo === 'aurora') return { clase: 'mini-aurora' };
+    if (e.tipo === 'minimal') return { clase: 'mini-minimal' };
+    if (e.tipo === 'video' || e.galeria) return { src: 'thumbs/' + e.id + '.jpg' };
+    return { icono: 'foto' };
+  }
+
   // Lista de un grupo de ambientes.
   function nivelGrupo(grupo) {
     return function (t) {
-      if (grupo === 'mios') items.push({ texto: t.crearAmbiente, icono: 'crear', sub: 'crear' });
+      if (grupo === 'mios') items.push({ texto: t.crearAmbiente, mini: { icono: 'crear' }, sub: 'crear' });
       var l = escenasDe(grupo);
       if (grupo === 'mios' && l.length) items.push({ separador: true });
       l.forEach(function (e) {
@@ -185,6 +220,8 @@
         items.push({
           texto: e.nombre,
           detalle: detalle,
+          mini: miniDe(e),
+          escenaPrevia: e.id,
           marcado: e.id === App.escena(),
           accion: function () { App.setEscena(e.id); }
         });
@@ -194,18 +231,29 @@
   }
 
   var NIVELES = {
+    // Raíz en dos líneas (etiqueta y, debajo, su valor): así cabe cualquier idioma.
     raiz: function (t) {
       var r = App.reloj();
-      items.push({ seccion: t.seccionAmbiente });
-      items.push({ texto: t.ambientes, icono: 'ambientes', valor: nombreEscenaActual(), sub: 'ambientes' });
-      items.push({ texto: t.crearAmbiente, icono: 'crear', sub: 'crear' });
-      items.push({ texto: t.musica, icono: 'musica', valor: nombreMusica(t), sub: 'musica' });
-      items.push({ seccion: t.seccionAjustes });
-      items.push({ texto: t.relojClima, icono: 'reloj', valor: t.opciones.tipo[r.tipo], sub: 'reloj' });
-      items.push({ texto: t.atenuacion, icono: 'atenuacion', valor: resumenAtenuacion(t), sub: 'atenuacion' });
-      items.push({ texto: t.ubicacion, icono: 'ubicacion', valor: App.ubicacion().nombre, sub: 'ubicacion' });
-      items.push({ texto: t.idioma, icono: 'idioma', valor: t.nombreIdioma, sub: 'idioma' });
+      items.push({ texto: t.ambientes, icono: 'ambientes', detalle: nombreEscenaActual(), sub: 'ambientes' });
+      items.push({ texto: t.musica, icono: 'musica', detalle: nombreMusica(t), sub: 'musica' });
+      items.push({ separador: true });
+      items.push({ texto: t.relojClima, icono: 'reloj', detalle: t.opciones.tipo[r.tipo], sub: 'reloj' });
+      items.push({ texto: t.atenuacion, icono: 'atenuacion', detalle: resumenAtenuacion(t), sub: 'atenuacion' });
+      items.push({ texto: t.ubicacion, icono: 'ubicacion', detalle: App.ubicacion().nombre, sub: 'ubicacion' });
+      items.push({ texto: t.idioma, icono: 'idioma', detalle: t.nombreIdioma, sub: 'idioma' });
+      items.push({ texto: t.acercaDe, icono: 'info', detalle: textoVersion(t), sub: 'acerca' });
       return t.menu;
+    },
+
+    // Versión, creador, agradecimientos y aviso de versión nueva.
+    acerca: function (t) {
+      var nueva = window.Novedades ? window.Novedades.nueva() : null;
+      items.push({ texto: t.version, lectura: true, valor: App.VERSION });
+      if (nueva) items.push({ texto: t.versionNueva(nueva), detalle: t.comoActualizar, lectura: true, aviso: true });
+      items.push({ texto: t.creador, lectura: true, valor: App.CREADOR });
+      items.push({ seccion: t.agradecimientos });
+      GRACIAS.forEach(function (g) { items.push({ texto: g.usuario, detalle: t[g.clave], lectura: true }); });
+      return t.acercaDe;
     },
 
     // Grupos como submenús: listas cortas, fáciles de recorrer con la cruceta.
@@ -218,9 +266,9 @@
         items.push({
           texto: t.grupos[g],
           icono: g,
-          detalle: g === grupoActual ? actual.nombre : null,
+          detalle: g === grupoActual ? actual.nombre : (!n ? t.crearAmbiente : null),
           activo: g === grupoActual,
-          contador: String(n),
+          contador: n ? String(n) : null,
           sub: 'ambientes:' + g
         });
       });
@@ -238,6 +286,7 @@
       if (medios.estado === 'listo' && !medios.carpetas.length) {
         items.push({ texto: t.sinFotos, info: true });
         items.push({ texto: typeof tizen === 'undefined' ? t.soloEnTv : t.conectaUsb, info: true });
+        items.push({ texto: t.buscarDeNuevo, icono: 'buscar', accion: function () { buscarFotos(); } });
       }
       medios.carpetas.forEach(function (c) {
         items.push({
@@ -340,6 +389,8 @@
       if (a.modo !== 'pantalla') {
         items.push({ texto: t.paspartu, icono: 'paspartu', valor: t.paspartus[a.paspartu], sub: 'editar:paspartu' });
       }
+      items.push({ texto: t.orden, icono: 'orden', valor: t.ordenes[a.orden], sub: 'editar:orden' });
+      items.push({ texto: t.cambiarCada, icono: 'intervalo', valor: t.intervalo(a.cadaSeg), sub: 'editar:intervalo' });
       items.push({ separador: true });
       items.push({
         texto: confirmarBorrado ? t.confirmarEliminar : t.eliminarAmbiente,
@@ -370,6 +421,30 @@
       });
       return t.presentacion;
     },
+    'editar:orden': function (t) {
+      var a = ambienteEditado();
+      if (!a) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      App.ORDENES.forEach(function (o) {
+        items.push({
+          texto: t.ordenes[o],
+          marcado: a.orden === o,
+          accion: function () { App.actualizarAmbiente(a.id, { orden: o }); App.setEscena(a.id); }
+        });
+      });
+      return t.orden;
+    },
+    'editar:intervalo': function (t) {
+      var a = ambienteEditado();
+      if (!a) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      App.INTERVALOS.forEach(function (s) {
+        items.push({
+          texto: t.intervalo(s),
+          marcado: a.cadaSeg === s,
+          accion: function () { App.actualizarAmbiente(a.id, { cadaSeg: s }); App.setEscena(a.id); }
+        });
+      });
+      return t.cambiarCada;
+    },
     'editar:paspartu': function (t) {
       var a = ambienteEditado();
       if (!a) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
@@ -390,12 +465,11 @@
       items.push({ texto: t.fuente, icono: 'fuente', valor: t.opciones.fuente[r.fuente], sub: 'reloj:fuente' });
       items.push({ texto: t.tamano, icono: 'tamano', valor: t.opciones.tamano[r.tamano], sub: 'reloj:tamano' });
       items.push({ texto: t.posicion, icono: 'posicion', valor: t.opciones.posicion[r.posicion], sub: 'reloj:posicion' });
-      items.push({ texto: t.formatoFecha, icono: 'fecha', valor: t.opciones.formatoFecha[r.formatoFecha], sub: 'reloj:formatoFecha' });
+      items.push({ texto: t.formatoFecha, icono: 'formato', valor: t.opciones.formatoFecha[r.formatoFecha], sub: 'reloj:formatoFecha' });
       items.push({ seccion: t.enPantalla });
       interruptor(t, 'fecha', t.mostrarFecha, 'fecha');
       interruptor(t, 'clima', t.mostrarClima, 'clima');
-      items.push({ texto: t.disenoClima, icono: 'clima', valor: r.clima ? t.opciones.diseno[r.diseno] : '—',
-        sub: r.clima ? 'reloj:diseno' : null, accion: r.clima ? null : function () {} });
+      if (r.clima) items.push({ texto: t.disenoClima, icono: 'tarjetas', valor: t.opciones.diseno[r.diseno], sub: 'reloj:diseno' });
       interruptor(t, 'musica', t.mostrarMusica, 'musica');
       return t.relojClima;
     },
@@ -415,14 +489,16 @@
       items.push({ seccion: t.noche });
       items.push({ texto: t.atenuarDeNoche, icono: 'luna', interruptor: a.noche,
         accion: function () { App.setAtenuacion('noche', !App.atenuacion().noche); } });
-      [['desde', t.desde, 'reloj'], ['hasta', t.hasta, 'reloj'], ['nivelNoche', t.nivel, 'brillo']].forEach(function (f) {
-        items.push({ texto: f[1], icono: f[2], valor: a.noche ? textoAtenuacion(t, f[0], a[f[0]]) : '—',
-          sub: a.noche ? 'atenuacion:' + f[0] : null, accion: a.noche ? null : function () {} });
-      });
+      if (a.noche) {
+        [['desde', t.desde, 'anochecer'], ['hasta', t.hasta, 'amanecer'], ['nivelNoche', t.nivelNoche, 'brillo']].forEach(function (f) {
+          items.push({ texto: f[1], icono: f[2], valor: textoAtenuacion(t, f[0], a[f[0]]), sub: 'atenuacion:' + f[0] });
+        });
+      }
       items.push({ seccion: t.sinUsarMando });
       items.push({ texto: t.despuesDe, icono: 'inactivo', valor: textoAtenuacion(t, 'minutos', a.minutos), sub: 'atenuacion:minutos' });
-      items.push({ texto: t.nivel, icono: 'brillo', valor: a.minutos ? textoAtenuacion(t, 'nivelInactivo', a.nivelInactivo) : '—',
-        sub: a.minutos ? 'atenuacion:nivelInactivo' : null, accion: a.minutos ? null : function () {} });
+      if (a.minutos) {
+        items.push({ texto: t.nivelInactivo, icono: 'brilloReposo', valor: textoAtenuacion(t, 'nivelInactivo', a.nivelInactivo), sub: 'atenuacion:nivelInactivo' });
+      }
       return t.atenuacion;
     },
     'atenuacion:desde': function (t) { opcionesAtenuacion('desde'); return t.desde; },
@@ -439,6 +515,12 @@
 
     musica: function (t) {
       var M = window.Musica, actual = M.actual();
+      var favoritas = M.favoritas();
+      if (favoritas.length) {
+        items.push({ seccion: t.favoritas });
+        favoritas.forEach(function (r) { items.push(itemRadio(r, true)); });
+        items.push({ separador: true });
+      }
       items.push({
         texto: t.sinMusica,
         icono: 'silencio',
@@ -447,10 +529,36 @@
       });
       items.push({ texto: t.miMusica, icono: 'usb', sub: 'musica:usb',
         valor: actual && actual.tipo === 'usb' ? actual.nombre : '' });
+      if (actual && actual.tipo === 'radio') {
+        // La emisora que suena: se marca o desmarca como favorita sin buscarla en la lista.
+        var sonando = { nombre: actual.nombre, detalle: actual.detalle, url: actual.url };
+        var esFav = M.esFavorita(actual.url);
+        items.push({
+          texto: esFav ? t.quitarFavorita : t.anadirFavorita,
+          icono: esFav ? 'estrellaLlena' : 'estrella',
+          accion: function () { alternarFavorita(sonando); }
+        });
+      }
       items.push({ seccion: t.radios });
       itemsBusqueda('radio', t, itemRadio);
       M.radios().forEach(function (r) { items.push(itemRadio(r)); });
       return t.musica;
+    },
+
+    // Opciones de una emisora (▶ sobre ella en la lista, en los resultados o en Favoritas).
+    'musica:radio': function (t) {
+      var M = window.Musica, r = radioElegida;
+      if (!r) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      var esFav = M.esFavorita(r.url), pos = M.posicionFavorita(r.url), n = M.favoritas().length;
+      items.push({ texto: t.reproducir, icono: 'musica', accion: function () { M.reproducirRadio(r); } });
+      items.push({
+        texto: esFav ? t.quitarFavorita : t.anadirFavorita,
+        icono: esFav ? 'estrellaLlena' : 'estrella',
+        accion: function () { alternarFavorita(r); }
+      });
+      if (esFav && pos > 0) items.push({ id: 'subir', texto: t.subir, icono: 'arriba', accion: function () { moverFavorita(r, -1); } });
+      if (esFav && pos < n - 1) items.push({ id: 'bajar', texto: t.bajar, icono: 'abajo', accion: function () { moverFavorita(r, 1); } });
+      return r.nombre;
     },
 
     'musica:usb': function (t) {
@@ -459,6 +567,7 @@
       if (musicaUsb.estado === 'listo' && !musicaUsb.carpetas.length) {
         items.push({ texto: t.noHayMusica, info: true });
         items.push({ texto: typeof tizen === 'undefined' ? t.soloEnTv : t.conectaUsbMusica, info: true });
+        items.push({ texto: t.buscarDeNuevo, icono: 'buscar', accion: function () { buscarMusicaUsb(); } });
       }
       musicaUsb.carpetas.forEach(function (c) {
         items.push({
@@ -473,11 +582,13 @@
     },
 
     idioma: function (t) {
-      [['es', 'Español'], ['en', 'English']].forEach(function (par) {
+      // Cada idioma con su propio nombre (Español, English, Italiano), sea cual sea el idioma actual.
+      // Japonés, coreano y chino se ocultan si la TV no tiene fuentes para dibujarlos (salvo el ya elegido).
+      App.IDIOMAS.filter(function (l) { return App.cjkDisponible(l) || App.idioma() === l; }).forEach(function (l) {
         items.push({
-          texto: par[1],
-          marcado: App.idioma() === par[0],
-          accion: function () { App.setIdioma(par[0]); }
+          texto: window.TEXTOS[l].nombreIdioma,
+          marcado: App.idioma() === l,
+          accion: function () { App.setIdioma(l); }
         });
       });
       return t.idioma;
@@ -529,24 +640,10 @@
     menu.classList.toggle('en-raiz', raiz);
   }
 
-  // Cabecera (logo + nombre) y tarjeta del pie (versión y creador).
+  // Cabecera de la raíz (logo + nombre).
   function pintarMarco() {
-    var t = App.t();
     $('menu-logo').innerHTML = svg('logo');
-    $('menu-app').textContent = t.nombreApp;
-    var pie = $('menu-pie');
-    pie.innerHTML = '';
-    pie.appendChild(span('pie-icono', svg('info')));
-    var datos = span('pie-datos');
-    [[t.version, App.VERSION], [t.creador, App.CREADOR]].forEach(function (par) {
-      var fila = span('pie-fila');
-      fila.appendChild(span('pie-etiqueta'));
-      fila.firstChild.textContent = par[0];
-      fila.appendChild(span('pie-valor'));
-      fila.lastChild.textContent = par[1];
-      datos.appendChild(fila);
-    });
-    pie.appendChild(datos);
+    $('menu-app').textContent = App.t().nombreApp;
   }
 
   // Campo de búsqueda + estado + resultados de un buscador.
@@ -570,14 +667,33 @@
     return M.actual().nombre + (M.pausada() ? ' · ' + t.pausada : '');
   }
 
-  function itemRadio(r) {
+  // OK reproduce; ▶ abre sus opciones (favorita, mover). En Favoritas no hace falta la ★ en cada una.
+  function itemRadio(r, enFavoritas) {
     var actual = window.Musica.actual();
     return {
       texto: r.nombre,
       detalle: r.detalle,
       marcado: !!actual && actual.tipo === 'radio' && actual.url === r.url,
+      favorito: !enFavoritas && window.Musica.esFavorita(r.url),
+      opciones: { sub: 'musica:radio', clave: r.url, alEntrar: function () { radioElegida = r; } },
       accion: function () { window.Musica.reproducirRadio(r); }
     };
+  }
+
+  function alternarFavorita(r) {
+    var t = App.t();
+    App.aviso(window.Musica.alternarFavorita(r) ? t.favoritaAnadida(r.nombre) : t.favoritaQuitada(r.nombre));
+  }
+
+  // Sube o baja una favorita; el foco la sigue (o pasa a la otra flecha si llegó al extremo).
+  function moverFavorita(r, paso) {
+    window.Musica.moverFavorita(r.url, paso);
+    construir();
+    foco = indiceDe(paso < 0 ? 'subir' : 'bajar') || indiceDe(paso < 0 ? 'bajar' : 'subir') || primerEnfocable();
+  }
+  function indiceDe(id) {
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) return i;
+    return 0;
   }
 
   function itemCiudad(c) {
@@ -595,7 +711,7 @@
   }
 
   // ---------- Dibujo ----------
-  function enfocable(i) { var it = items[i]; return it && !it.info && !it.separador && !it.seccion; }
+  function enfocable(i) { var it = items[i]; return it && !it.info && !it.lectura && !it.separador && !it.seccion; }
 
   function primerEnfocable() {
     for (var i = 0; i < items.length; i++) if (enfocable(i)) return i;
@@ -609,13 +725,23 @@
     return primerEnfocable();
   }
 
+  // El texto va en un <span class="m">: con el foco, si no cabe, se desplaza (marquesina).
+  function conMarquesina(texto) {
+    var m = document.createElement('span');
+    m.className = 'm';
+    m.textContent = texto;
+    return m;
+  }
+
   function pintarItem(it, i) {
     var li = document.createElement('li');
     var clases = [];
     if (it.separador) { li.className = 'separador'; return li; }
     if (it.seccion) { li.className = 'seccion'; li.textContent = it.seccion; return li; }
     if (it.info) clases.push('info');
-    if (i === foco) clases.push('foco');
+    if (it.lectura) clases.push('lectura');
+    if (it.aviso) clases.push('aviso');
+    if (i === foco && enfocable(i)) clases.push('foco');
 
     if (it.buscar) {
       clases.push('buscar');
@@ -639,21 +765,38 @@
       return li;
     }
 
-    if (it.icono) li.appendChild(span('icono', svg(it.icono)));
+    if (it.mini) {
+      var mini = span('mini' + (it.mini.clase ? ' ' + it.mini.clase : ''), it.mini.icono ? svg(it.mini.icono) : '');
+      if (it.mini.src) {
+        var img = document.createElement('img');
+        img.alt = '';
+        img.onerror = function () { img.style.display = 'none'; }; // ambiente nuevo del catálogo, aún sin miniatura
+        img.src = it.mini.src;
+        mini.appendChild(img);
+      }
+      li.appendChild(mini);
+      clases.push('con-mini');
+    } else if (it.icono) {
+      li.appendChild(span('icono', svg(it.icono)));
+    } else if (listaConIconos && !it.info && !it.lectura) {
+      li.appendChild(span('icono hueco')); // reserva la columna del icono: el texto queda alineado
+    }
     var texto = span('texto');
-    texto.textContent = it.texto;
+    texto.appendChild(document.createTextNode(it.texto));
     if (it.fuente) texto.className += ' muestra-' + it.fuente;
     if (it.detalle) {
       var det = document.createElement('small');
-      det.textContent = it.detalle;
+      det.appendChild(conMarquesina(it.detalle));
       if (it.activo) det.className = 'activo';
       texto.appendChild(det);
     }
     li.appendChild(texto);
     if (it.valor) {
       var valor = span('valor');
-      valor.textContent = it.valor;
+      valor.appendChild(conMarquesina(it.valor));
       li.appendChild(valor);
+    } else {
+      clases.push('sin-valor');
     }
     if (it.contador) {
       var cont = span('contador');
@@ -669,6 +812,7 @@
       muestra.style.backgroundColor = it.color;
       li.insertBefore(muestra, li.firstChild);
     }
+    if (it.favorito) li.appendChild(span('estrella', svg('estrellaLlena')));
     if (it.marcado) { clases.push('marcado'); li.appendChild(span('check', svg('check'))); }
     if (it.sub) { clases.push('con-sub'); li.appendChild(span('chev', svg('chev'))); }
     if (it.activo) clases.push('activo');
@@ -681,6 +825,7 @@
     construir();
     pintarMarco();
     if (!enfocable(foco)) foco = primerEnfocable();
+    listaConIconos = items.some(function (it) { return it.icono || it.color || it.buscar; });
     lista.innerHTML = '';
     var frag = document.createDocumentFragment();
     items.forEach(function (it, i) { frag.appendChild(pintarItem(it, i)); });
@@ -688,12 +833,38 @@
     // Desplaza solo la lista (scrollIntoView podía mover la página entera y descuadrar el fondo).
     var el = lista.children[foco];
     if (el) {
-      // Si justo encima hay un título de sección, también se deja a la vista.
-      var tope = el.previousSibling && el.previousSibling.className === 'seccion' ? el.previousSibling : el;
-      var arriba = tope.offsetTop - lista.offsetTop - 8, abajo = el.offsetTop - lista.offsetTop + el.offsetHeight + 8;
+      // Si justo encima hay un título de sección, también se deja a la vista. Además se asoma un trozo de la
+      // fila anterior y de la siguiente: así se sabe que la lista sigue (el foco no queda en el borde).
+      var prev = el.previousSibling, next = el.nextSibling;
+      var tope = prev && prev.className === 'seccion' ? prev : el;
+      var ant = tope.previousSibling;
+      var arriba = tope.offsetTop - (ant ? Math.min(ant.offsetHeight, 44) : 0) - 8;
+      var abajo = el.offsetTop + el.offsetHeight + (next ? Math.min(next.offsetHeight, 44) : 0) + 8;
       if (arriba < lista.scrollTop) lista.scrollTop = Math.max(0, arriba);
       else if (abajo > lista.scrollTop + lista.clientHeight) lista.scrollTop = abajo - lista.clientHeight;
+      iniciarMarquesina(el);
     }
+    menu.classList.toggle('hay-arriba', lista.scrollTop > 4);
+    menu.classList.toggle('hay-abajo', lista.scrollTop + lista.clientHeight < lista.scrollHeight - 4);
+  }
+
+  // En la fila enfocada, el valor o detalle que no cabe se desplaza de punta a punta.
+  function iniciarMarquesina(li) {
+    [].slice.call(li.querySelectorAll('.valor, small')).forEach(function (el) {
+      var m = el.firstChild, sobra = el.scrollWidth - el.clientWidth;
+      if (!m || m.className !== 'm' || sobra < 3) return;
+      m.style.setProperty('--desp', '-' + sobra + 'px');
+      m.style.animationDuration = (3 + sobra / 45).toFixed(1) + 's';
+      el.classList.add('marquesina');
+    });
+  }
+
+  // Vista previa del fondo: espera a que el foco se quede quieto (700 ms) para no cargar un video por
+  // cada fila que se cruza (la TV decodifica uno solo a la vez). Atrás o cerrar el menú la deshacen.
+  function programarPreviaEscena(id) {
+    clearTimeout(temporizadorPrevia);
+    if (id === undefined) { App.restaurarEscena(); return; } // una fila sin ambiente (p. ej. "Crear ambiente")
+    temporizadorPrevia = setTimeout(function () { App.previewEscena(id); }, PREVIA_MS);
   }
 
   function mover(paso) {
@@ -705,6 +876,7 @@
       if (enfocable(i)) {
         foco = i;
         if (items[i].previa) items[i].previa(); // vista previa al pasar por la opción
+        programarPreviaEscena(items[i].escenaPrevia);
         pintar();
         return;
       }
@@ -826,8 +998,10 @@
   }
 
   function restaurarPrevias() {
+    clearTimeout(temporizadorPrevia);
     App.restaurarReloj();
     App.restaurarAtenuacion();
+    App.restaurarEscena();
   }
 
   function cerrar() {
@@ -856,6 +1030,9 @@
     lista.scrollTop = 0;
     if (sub === 'crear') buscarFotos();
     if (sub === 'musica:usb') buscarMusicaUsb();
+    if (sub === 'acerca' && window.Novedades) {
+      window.Novedades.comprobar(function () { if (abierto && nivel() === 'acerca') pintar(); });
+    }
     // Empieza sobre la opción activa, si la hay.
     construir();
     foco = indiceInicial();
@@ -872,7 +1049,8 @@
     foco = 0;
     lista.scrollTop = 0;
     for (var i = 0; i < items.length; i++) {
-      if (items[i].sub === origen && (claveOrigen === null || items[i].clave === claveOrigen)) foco = i;
+      var d = items[i].sub ? items[i] : items[i].opciones; // la fila que abrió este nivel (con OK o con ▶)
+      if (d && d.sub === origen && (claveOrigen === null || d.clave === claveOrigen)) { foco = i; break; }
     }
     pintar();
   }
@@ -916,7 +1094,10 @@
     switch (ev.keyCode) {
       case TECLA.ARRIBA: mover(-1); break;
       case TECLA.ABAJO: mover(1); break;
-      case TECLA.DER: if (items[foco] && items[foco].sub) entrarEn(items[foco]); break;
+      case TECLA.DER:
+        if (items[foco] && items[foco].sub) entrarEn(items[foco]);
+        else if (items[foco] && items[foco].opciones) entrarEn(items[foco].opciones);
+        break;
       case TECLA.OK: activar(); break;
       case TECLA.IZQ: case TECLA.RETURN: case TECLA.ESC: atras(); break;
       default: return;

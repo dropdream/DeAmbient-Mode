@@ -5,7 +5,7 @@ html, body {
   overflow: hidden;
   background: #05060a;
   color: #f2efe8;
-  font-family: "SamsungOne", "Samsung Sans", "Helvetica Neue", Arial, sans-serif;
+  font-family: "SamsungOne", "Samsung Sans", "Helvetica Neue", Arial, var(--cjk), sans-serif;
   cursor: none;
 }
 
@@ -149,7 +149,13 @@ body.clima-columna.lado-izq #credito { left: 500px; max-width: 560px; }
 .foto.saliendo { transform: scale(1.08); }
 
 /* ---------- Reloj, fecha y clima ---------- */
-:root { --escala: 1; --ajuste: 1; --peso: 200; --espaciado: -6px; --fuente: "SamsungOne", "Samsung Sans", "Helvetica Neue", Arial, sans-serif; }
+:root { --escala: 1; --ajuste: 1; --peso: 200; --espaciado: -6px; --fuente: "SamsungOne", "Samsung Sans", "Helvetica Neue", Arial, var(--cjk), sans-serif; }
+/* Japonés, coreano y chino: las fuentes embebidas son solo latinas; los caracteres CJK salen de la fuente
+   del sistema (la lista nombra las comunes en TV, Android, Windows y macOS; el navegador elige por `lang`). */
+:root { --cjk: sans-serif; }
+:root:lang(ja) { --cjk: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif; }
+:root:lang(ko) { --cjk: "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+:root:lang(zh) { --cjk: "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "SimHei", sans-serif; }
 
 #panel {
   position: absolute;
@@ -195,12 +201,12 @@ body.tam-pequeno { --escala: .6; }
 body.tam-grande { --escala: 1.35; }
 
 /* Fuentes: familia, grosor y espaciado de la hora */
-body.fuente-josefin { --fuente: "Josefin Sans", sans-serif; --peso: 200; --espaciado: -4px; }
-body.fuente-cormorant { --fuente: "Cormorant Garamond", serif; --peso: 300; --espaciado: -2px; }
-body.fuente-playfair { --fuente: "Playfair Display", serif; --peso: 400; --espaciado: -2px; --ajuste: .95; }
-body.fuente-quicksand { --fuente: "Quicksand", sans-serif; --peso: 300; --espaciado: -4px; }
-body.fuente-bebas { --fuente: "Bebas Neue", sans-serif; --peso: 400; --espaciado: 2px; --ajuste: 1.15; }
-body.fuente-spacemono { --fuente: "Space Mono", monospace; --peso: 400; --espaciado: -8px; --ajuste: .8; }
+body.fuente-josefin { --fuente: "Josefin Sans", var(--cjk), sans-serif; --peso: 200; --espaciado: -4px; }
+body.fuente-cormorant { --fuente: "Cormorant Garamond", var(--cjk), serif; --peso: 300; --espaciado: -2px; }
+body.fuente-playfair { --fuente: "Playfair Display", var(--cjk), serif; --peso: 400; --espaciado: -2px; --ajuste: .95; }
+body.fuente-quicksand { --fuente: "Quicksand", var(--cjk), sans-serif; --peso: 300; --espaciado: -4px; }
+body.fuente-bebas { --fuente: "Bebas Neue", var(--cjk), sans-serif; --peso: 400; --espaciado: 2px; --ajuste: 1.15; }
+body.fuente-spacemono { --fuente: "Space Mono", var(--cjk), monospace; --peso: 400; --espaciado: -8px; --ajuste: .8; }
 
 #hora {
   font-size: calc(220px * var(--escala) * var(--ajuste));
@@ -210,6 +216,7 @@ body.fuente-spacemono { --fuente: "Space Mono", monospace; --peso: 400; --espaci
   font-variant-numeric: tabular-nums;
 }
 #ampm { font-size: calc(60px * var(--escala)); letter-spacing: 0; margin-left: 18px; opacity: .7; }
+body.ampm-antes #ampm { margin-left: 0; margin-right: 18px; }
 
 #fecha {
   font-size: calc(46px * var(--escala));
@@ -379,8 +386,8 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
    (TV lenta): nada de filter, blur ni sombras animadas. */
 #menu {
   --m-texto: #f2efe8;
-  --m-tenue: rgba(242,239,232,.58);
-  --m-apagado: rgba(242,239,232,.42);
+  --m-tenue: rgba(242,239,232,.74);
+  --m-apagado: rgba(242,239,232,.6);
   --m-acento: #a8bfff;
   --m-foco: rgba(120,150,255,.26);
   --m-foco-borde: rgba(168,191,255,.7);
@@ -389,9 +396,9 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
   top: 0;
   left: 0;
   width: 640px;
-  height: 1080px;
+  bottom: 0;           /* sigue el área visible (con sobrescaneo no se corta) */
   box-sizing: border-box;
-  padding: 52px 0 36px;
+  padding: 52px 0 54px; /* zona segura: nada de texto a menos de 54 px del borde inferior */
   color: var(--m-texto);
   background: rgba(8, 10, 16, .9);
   border-right: 1px solid var(--m-linea);
@@ -405,9 +412,9 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 #menu.abierto { transform: translateX(0); }
 #menu svg { display: block; width: 100%; height: 100%; }
 
-/* Cabecera: marca + nombre de la app */
+/* Cabecera: marca + nombre de la app (solo en la raíz) */
 #menu-cabecera {
-  display: flex;
+  display: none;
   align-items: center;
   flex: none;
   margin: 0 48px 28px;
@@ -425,31 +432,46 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
   color: #fff;
   background: linear-gradient(135deg, #5f7dff 0%, #9b7bff 100%);
 }
+#menu.en-raiz #menu-cabecera { display: flex; }
 #menu-app { font-size: 32px; font-weight: 500; letter-spacing: .5px; white-space: nowrap; }
 
-/* Título del nivel (solo en submenús; en la raíz mandan los títulos de sección) */
+/* Título del nivel (solo en submenús): el texto más grande del panel, en tipo oración */
 #menu-titulo {
   display: flex;
   align-items: center;
   flex: none;
-  font-size: 28px;
-  font-weight: 400;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--m-tenue);
-  padding: 0 48px 18px;
-  white-space: nowrap;
+  font-size: 40px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: #fff;
+  padding: 0 48px 22px;
+  max-height: 2.4em;   /* un título larguísimo pasa a una segunda línea */
   overflow: hidden;
 }
-#menu-titulo svg { width: 30px; height: 30px; flex: none; margin: 0 10px 0 -6px; }
+#menu-titulo svg { width: 34px; height: 34px; flex: none; margin: 0 12px 0 -6px; color: var(--m-acento); align-self: flex-start; margin-top: 3px; }
 #menu.en-raiz #menu-titulo { display: none; }
 
+/* Cuerpo: la lista y los degradados que avisan de que hay más filas arriba o abajo (sin mask-image) */
+#menu-cuerpo { position: relative; flex: 1; min-height: 0; }
+#menu-fade-arriba, #menu-fade-abajo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 56px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+#menu-fade-arriba { top: 0; background: linear-gradient(rgba(8,10,16,.96), rgba(8,10,16,0)); }
+#menu-fade-abajo { bottom: 0; background: linear-gradient(rgba(8,10,16,0), rgba(8,10,16,.96)); }
+#menu.hay-arriba #menu-fade-arriba, #menu.hay-abajo #menu-fade-abajo { opacity: 1; }
 #menu-lista {
   list-style: none;
   margin: 0;
   padding: 0 24px;
-  flex: 1;
-  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+  position: relative;
   overflow: hidden;
 }
 #menu-lista li {
@@ -462,9 +484,10 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
   border: 2px solid transparent;
   border-radius: 18px;
   font-size: 34px;
-  font-weight: 300;
+  font-weight: 400;
   position: relative;
 }
+#menu-lista li.foco { font-weight: 500; }
 /* Foco: fondo teñido + borde + barra de acento a la izquierda (único indicador de foco) */
 #menu-lista li.foco {
   background: var(--m-foco);
@@ -474,15 +497,35 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 #menu-lista li.foco::before {
   content: "";
   position: absolute;
-  left: -26px;
-  top: 14px;
-  bottom: 14px;
-  width: 6px;
-  border-radius: 0 4px 4px 0;
+  left: 7px;           /* dentro de la fila: nunca toca el borde de la pantalla */
+  top: 18px;
+  bottom: 18px;
+  width: 5px;
+  border-radius: 3px;
   background: var(--m-acento);
 }
 
 #menu-lista .icono { width: 38px; height: 38px; flex: none; margin-right: 24px; color: var(--m-tenue); }
+#menu-lista .icono.hueco { visibility: hidden; }  /* mantiene la columna de texto alineada en listas con iconos */
+/* Miniatura 16:9 de un ambiente (fotograma estático de thumbs/) */
+#menu-lista li.con-mini { min-height: 92px; }
+#menu-lista .mini {
+  position: relative;
+  width: 128px;
+  height: 72px;
+  flex: none;
+  margin-right: 24px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1a1d28;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+  color: var(--m-tenue);
+}
+#menu-lista .mini img { position: absolute; top: 0; left: 0; width: 128px; height: 72px; display: block; }
+#menu-lista .mini svg { position: absolute; top: 17px; left: 45px; width: 38px; height: 38px; }
+#menu-lista .mini.mini-aurora { background: linear-gradient(135deg, #225aa0 0%, #783caa 45%, #14968c 75%, #c85a78 100%); }
+#menu-lista .mini.mini-minimal { background: #05060a; }
+#menu-lista li.foco .mini { box-shadow: inset 0 0 0 2px var(--m-acento); }
 #menu-lista li.foco .icono { color: var(--m-acento); }
 /* Muestra del color del paspartú */
 #menu-lista .muestra-color {
@@ -499,14 +542,16 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
   margin: 0;
   padding: 26px 24px 12px;
   border: 0;
-  font-size: 26px;
-  font-weight: 400;
-  letter-spacing: 3px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--m-apagado);
 }
+/* En japonés, coreano y chino no hay mayúsculas ni espaciado: la jerarquía la da el tamaño y el peso */
+:root:lang(ja) #menu-lista li.seccion, :root:lang(ko) #menu-lista li.seccion, :root:lang(zh) #menu-lista li.seccion { letter-spacing: 0; }
 #menu-lista li.seccion:first-child { padding-top: 0; }
-#menu-lista li.info { color: var(--m-tenue); font-size: 28px; min-height: 64px; }
+#menu-lista li.info { color: var(--m-tenue); font-size: 30px; min-height: 64px; }
 #menu-lista li.separador {
   min-height: 0;
   height: 1px;
@@ -517,27 +562,40 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
   background: var(--m-linea);
 }
 
-#menu-lista .texto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* La etiqueta nunca se corta (si es larguísima, pasa a otra línea); el valor cede y, con el foco, se desplaza */
+#menu-lista .texto { flex: 0 1 auto; min-width: 0; line-height: 1.25; word-wrap: break-word; }
+#menu-lista li.sin-valor .texto { flex: 1 1 auto; }
 #menu-lista .texto small {
   display: block;
-  font-size: 26px;
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 400;
   color: var(--m-tenue);
   margin-top: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 #menu-lista .texto small.activo { color: var(--m-acento); }
 #menu-lista .valor {
-  flex: none;
-  font-size: 26px;
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 28px;
+  font-weight: 400;
   color: var(--m-tenue);
-  margin-left: 18px;
-  max-width: 230px;
+  margin-left: 20px;
+  text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#menu-lista li.foco .valor { color: rgba(255,255,255,.8); }
+#menu-lista li.foco .valor, #menu-lista li.foco .texto small { color: rgba(255,255,255,.88); }
+#menu-lista li.foco .marquesina { text-overflow: clip; }
+#menu-lista li.foco .marquesina .m { display: inline-block; animation: marquesina 6s ease-in-out infinite alternate; }
+@keyframes marquesina { 0%, 20% { transform: translateX(0); } 80%, 100% { transform: translateX(var(--desp, 0px)); } }
+/* Filas de lectura (Acerca de): no se enfocan y el detalle puede ocupar varias líneas */
+#menu-lista li.lectura .texto small { white-space: normal; }
+#menu-lista li.lectura.aviso .texto { color: var(--m-acento); }
 #menu-lista .contador {
   flex: none;
   min-width: 48px;
@@ -555,7 +613,7 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 #menu-lista .chev { width: 30px; height: 30px; flex: none; margin: 0 -6px 0 12px; color: var(--m-apagado); }
 #menu-lista li.foco .chev { color: #fff; }
 #menu-lista .check { width: 34px; height: 34px; flex: none; margin-left: 16px; color: var(--m-acento); }
-#menu-lista li.marcado .texto { font-weight: 400; }
+#menu-lista .estrella { width: 28px; height: 28px; flex: none; margin-left: 14px; color: var(--m-acento); }
 #menu-lista li.peligro .texto,
 #menu-lista li.peligro .icono { color: #ffab9c; }
 
@@ -583,12 +641,12 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 #menu-lista li.encendido .interruptor::before { transform: translateX(34px); background: #fff; }
 
 /* Cada fuente se muestra con su propio estilo en el menú */
-.muestra-josefin { font-family: "Josefin Sans", sans-serif; }
-.muestra-cormorant { font-family: "Cormorant Garamond", serif; font-size: 40px; }
-.muestra-playfair { font-family: "Playfair Display", serif; }
-.muestra-quicksand { font-family: "Quicksand", sans-serif; }
-.muestra-bebas { font-family: "Bebas Neue", sans-serif; font-size: 40px; letter-spacing: 1px; }
-.muestra-spacemono { font-family: "Space Mono", monospace; font-size: 30px; }
+.muestra-josefin { font-family: "Josefin Sans", var(--cjk), sans-serif; }
+.muestra-cormorant { font-family: "Cormorant Garamond", var(--cjk), serif; font-size: 40px; }
+.muestra-playfair { font-family: "Playfair Display", var(--cjk), serif; }
+.muestra-quicksand { font-family: "Quicksand", var(--cjk), sans-serif; }
+.muestra-bebas { font-family: "Bebas Neue", var(--cjk), sans-serif; font-size: 40px; letter-spacing: 1px; }
+.muestra-spacemono { font-family: "Space Mono", var(--cjk), monospace; font-size: 30px; }
 
 /* Buscador (ciudades y radios) */
 #menu-lista li.buscar { padding-top: 12px; padding-bottom: 12px; }
@@ -613,28 +671,11 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 #menu-lista li.buscar .pista {
   display: block;
   margin-top: 8px;
-  font-size: 26px;
+  font-size: 28px;
   line-height: 1.25;
   color: var(--m-tenue);
 }
 
-/* Tarjeta del pie: versión y creador (solo en la raíz) */
-#menu-pie {
-  display: none;
-  flex: none;
-  align-items: center;
-  margin: 14px 24px 0;
-  padding: 18px 24px;
-  border-radius: 18px;
-  border: 1px solid var(--m-linea);
-  background: rgba(255,255,255,.05);
-}
-#menu.en-raiz #menu-pie { display: flex; }
-#menu-pie .pie-icono { width: 36px; height: 36px; flex: none; margin-right: 22px; color: var(--m-apagado); }
-#menu-pie .pie-datos { flex: 1; min-width: 0; }
-#menu-pie .pie-fila { display: flex; font-size: 26px; line-height: 1.45; }
-#menu-pie .pie-etiqueta { color: var(--m-apagado); flex: 1; }
-#menu-pie .pie-valor { color: var(--m-tenue); white-space: nowrap; }
 
 /* ---------- Avisos y atenuador ---------- */
 /* Arriba al centro: a la derecha tapaba el reloj en "Arriba a la derecha". */
@@ -680,3 +721,4 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 #video-quieto { display: block; width: 100%; height: 100%; }
 #quieto.activo #video-quieto { animation: zoom-quieto 180s ease-in-out infinite alternate; }
 @keyframes zoom-quieto { from { transform: scale(1); } to { transform: scale(1.08); } }
+body.reloj-analogico.con-digital.ampm-antes #ampm { margin-left: 0; margin-right: 8px; }

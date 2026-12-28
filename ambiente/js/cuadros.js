@@ -12,7 +12,7 @@
   var SEPARACION = 70;   // entre cuadros de la galería
   var MAX_GALERIA = 3;
 
-  var escena = null, piezas = [], idx = -1, seg = 60;
+  var escena = null, piezas = [], idx = -1, seg = 60, ultima = null;
   var gen = 0;           // cambia al iniciar/detener: descarta cargas de un ambiente anterior
   var temporizador = null, proximo = 0, fallos = 0;
   var slots = [];        // { nodo, medio, w, h, pendiente, carga }
@@ -175,11 +175,25 @@
     return false;
   }
 
+  // ¿Está esa obra a la vista (o cargándose) en otro hueco de la galería?
+  function enOtroHueco(i, p) {
+    for (var j = 0; j < slots.length; j++) {
+      var s = slots[j];
+      if (j !== i && s && (s.pieza === p || s.pendiente === p)) return true;
+    }
+    return false;
+  }
+
   function elegir(i) {
     for (var n = 0; n < piezas.length; n++) {
       idx = (idx + 1) % piezas.length;
+      // Orden aleatorio: se baraja al empezar y cada vez que se completa una vuelta.
+      if (idx === 0 && escena.aleatorio && piezas.length > 1) piezas = window.App.barajar(piezas, ultima);
       var p = piezas[idx];
       if (p.tipo === 'video' && escena.modo === 'galeria' && hayOtroVideo(i)) continue;
+      // Tras barajar, una obra del final de la vuelta anterior puede seguir en otro hueco: se salta.
+      if (escena.aleatorio && escena.modo === 'galeria' && piezas.length > cajas.length && enOtroHueco(i, p)) continue;
+      ultima = p;
       return p;
     }
     return null; // solo quedan videos y ya hay uno a la vista: se mantiene lo que hay
@@ -203,6 +217,7 @@
       }
       fallos = 0;
       poner(i, m, w, h);
+      slots[i].pieza = p;
       if (m.tagName !== 'VIDEO') return;
       var unico = piezas.length === 1;
       m.loop = escena.modo === 'galeria' || unico;
@@ -244,9 +259,10 @@
   function iniciar(e, segundos) {
     detener();
     escena = e;
-    piezas = e.piezas || [];
+    piezas = (e.piezas || []).slice();
     seg = segundos || 60;
     idx = -1;
+    ultima = null;
     fallos = 0;
     proximo = 0;
     cont.className = 'paspartu-' + (e.paspartu || 'blanco');
