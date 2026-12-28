@@ -80,7 +80,7 @@ window.TEXTOS = {
       galeria: 'Varias obras enmarcadas en la pared'
     },
     paspartu: 'Paspartú',
-    paspartus: { blanco: 'Blanco', crema: 'Crema', negro: 'Negro' },
+    paspartus: { blanco: 'Blanco', crema: 'Crema', negro: 'Negro', gris: 'Gris', verde: 'Verde', azul: 'Azul' },
     misAmbientes: 'Mis ambientes',
     editar: 'Editar',
     eliminarAmbiente: 'Eliminar ambiente',
@@ -136,7 +136,7 @@ window.TEXTOS = {
     orden: 'Orden',
     ordenes: { ordenado: 'En orden', aleatorio: 'Aleatorio' },
     cambiarCada: 'Cambiar cada',
-    intervalo: function (s) { return s < 60 ? s + ' s' : (s / 60) + ' min'; },
+    intervalo: function (s) { return s % 60 ? s + ' s' : (s / 60) + ' min'; },
     // Radios favoritas
     favoritas: 'Favoritas',
     anadirFavorita: 'Añadir a favoritas',
@@ -151,9 +151,26 @@ window.TEXTOS = {
     agradecimientos: 'Agradecimientos',
     graciasApps2Samsung: 'Añadió DeAmbient Mode al catálogo comunitario de Apps2Samsung',
     graciasItaliano: 'Traducción al italiano',
+    graciasCodigo: 'Aportes de código',
     versionNueva: function (v) { return 'Hay una versión nueva: ' + v; },
     comoActualizar: 'Se actualiza con Apps2Samsung o desde el PC',
-    buscarDeNuevo: 'Buscar de nuevo'
+    buscarDeNuevo: 'Buscar de nuevo',
+    // Panel de la obra (◀): ajustes del paspartú, marco e información
+    modosArte: { completa: 'Entera', enmarcada: 'Enmarcada' },
+    grosorPaspartu: 'Grosor del paspartú',
+    grosores: { fino: 'Fino', medio: 'Medio', grueso: 'Grueso' },
+    marco: 'Marco',
+    marcos: { ninguno: 'Sin marco', negro: 'Negro', blanco: 'Blanco', madera: 'Madera', dorado: 'Dorado' },
+    infoObra: 'Información de la obra',
+    infoAutor: 'Autor',
+    infoFecha: 'Fecha',
+    infoLicencia: 'Licencia',
+    infoProcedencia: 'Procedencia',
+    sinInfo: 'Sin información de esta obra',
+    sinAjustes: 'Este ambiente no tiene ajustes',
+    licencias: { cc0: 'Dominio público (CC0)', nasa: 'Dominio público (NASA)', pixabay: 'Licencia de contenido de Pixabay' },
+    // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
+    sinDecodificador: 'Esta TV no puede reproducir el video y esta emisora a la vez: se muestra la aurora mientras suene'
   },
   en: {
     dias: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -235,7 +252,7 @@ window.TEXTOS = {
       galeria: 'Several framed pieces on the wall'
     },
     paspartu: 'Mat',
-    paspartus: { blanco: 'White', crema: 'Cream', negro: 'Black' },
+    paspartus: { blanco: 'White', crema: 'Cream', negro: 'Black', gris: 'Grey', verde: 'Green', azul: 'Blue' },
     misAmbientes: 'My ambiences',
     editar: 'Edit',
     eliminarAmbiente: 'Delete ambience',
@@ -291,7 +308,7 @@ window.TEXTOS = {
     orden: 'Order',
     ordenes: { ordenado: 'In order', aleatorio: 'Random' },
     cambiarCada: 'Change every',
-    intervalo: function (s) { return s < 60 ? s + ' s' : (s / 60) + ' min'; },
+    intervalo: function (s) { return s % 60 ? s + ' s' : (s / 60) + ' min'; },
     // Favourite radio stations
     favoritas: 'Favourites',
     anadirFavorita: 'Add to favourites',
@@ -306,9 +323,26 @@ window.TEXTOS = {
     agradecimientos: 'Thanks',
     graciasApps2Samsung: 'Added DeAmbient Mode to the Apps2Samsung community catalogue',
     graciasItaliano: 'Italian translation',
+    graciasCodigo: 'Code contributions',
     versionNueva: function (v) { return 'A new version is available: ' + v; },
     comoActualizar: 'Update with Apps2Samsung or from your PC',
-    buscarDeNuevo: 'Search again'
+    buscarDeNuevo: 'Search again',
+    // Panel de la obra (◀): ajustes del paspartú, marco e información
+    modosArte: { completa: 'Whole', enmarcada: 'Framed' },
+    grosorPaspartu: 'Mat width',
+    grosores: { fino: 'Thin', medio: 'Medium', grueso: 'Thick' },
+    marco: 'Frame',
+    marcos: { ninguno: 'No frame', negro: 'Black', blanco: 'White', madera: 'Wood', dorado: 'Gold' },
+    infoObra: 'About this work',
+    infoAutor: 'Artist',
+    infoFecha: 'Date',
+    infoLicencia: 'License',
+    infoProcedencia: 'Source',
+    sinInfo: 'No information for this work',
+    sinAjustes: 'This ambience has no settings',
+    licencias: { cc0: 'Public domain (CC0)', nasa: 'Public domain (NASA)', pixabay: 'Pixabay Content License' },
+    // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
+    sinDecodificador: 'This TV cannot play the video and this station at the same time: showing the aurora while it plays'
   },
   // Italiano: traducción de konqueror81 (issue #1). Las claves marcadas «TODO revisión de konqueror81»
   // las añadió después Claude (atenuación, brillo, orden/intervalo y favoritas): pendientes de revisión.
@@ -392,7 +426,7 @@ window.TEXTOS = {
       galeria: 'Più opere incorniciate alla parete'
     },
     paspartu: 'Passepartout',
-    paspartus: { blanco: 'Bianco', crema: 'Crema', negro: 'Nero' },
+    paspartus: { blanco: 'Bianco', crema: 'Crema', negro: 'Nero', gris: 'Grigio', verde: 'Verde', azul: 'Blu' },
     misAmbientes: 'I miei ambienti',
     editar: 'Modifica',
     eliminarAmbiente: 'Elimina ambiente',
@@ -443,7 +477,7 @@ window.TEXTOS = {
     orden: 'Ordine',
     ordenes: { ordenado: 'In ordine', aleatorio: 'Casuale' },
     cambiarCada: 'Cambia ogni',
-    intervalo: function (s) { return s < 60 ? s + ' s' : (s / 60) + ' min'; },
+    intervalo: function (s) { return s % 60 ? s + ' s' : (s / 60) + ' min'; },
     // TODO revisión de konqueror81: radio preferite
     favoritas: 'Preferite',
     anadirFavorita: 'Aggiungi ai preferiti',
@@ -458,9 +492,26 @@ window.TEXTOS = {
     agradecimientos: 'Ringraziamenti',
     graciasApps2Samsung: 'Ha aggiunto DeAmbient Mode al catalogo della community di Apps2Samsung',
     graciasItaliano: 'Traduzione in italiano',
+    graciasCodigo: 'Contributi al codice',
     versionNueva: function (v) { return 'È disponibile una nuova versione: ' + v; },
     comoActualizar: 'Aggiorna con Apps2Samsung o dal PC',
-    buscarDeNuevo: 'Cerca di nuovo'
+    buscarDeNuevo: 'Cerca di nuovo',
+    // Panel de la obra (◀): ajustes del paspartú, marco e información
+    modosArte: { completa: 'Intera', enmarcada: 'Incorniciata' },
+    grosorPaspartu: 'Spessore passepartout',
+    grosores: { fino: 'Sottile', medio: 'Medio', grueso: 'Spesso' },
+    marco: 'Cornice',
+    marcos: { ninguno: 'Nessuna cornice', negro: 'Nera', blanco: 'Bianca', madera: 'Legno', dorado: 'Dorata' },
+    infoObra: 'Informazioni sull\'opera',
+    infoAutor: 'Autore',
+    infoFecha: 'Data',
+    infoLicencia: 'Licenza',
+    infoProcedencia: 'Fonte',
+    sinInfo: 'Nessuna informazione su quest\'opera',
+    sinAjustes: 'Questo ambiente non ha impostazioni',
+    licencias: { cc0: 'Pubblico dominio (CC0)', nasa: 'Pubblico dominio (NASA)', pixabay: 'Licenza dei contenuti Pixabay' },
+    // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
+    sinDecodificador: 'Questa TV non può riprodurre il video e questa stazione insieme: mostro l\'aurora finché suona'
   },
   fr: {
     // TODO revisión nativa
@@ -550,7 +601,7 @@ window.TEXTOS = {
       galeria: 'Plusieurs œuvres encadrées au mur'
     },
     paspartu: 'Passe-partout',
-    paspartus: { blanco: 'Blanc', crema: 'Crème', negro: 'Noir' },
+    paspartus: { blanco: 'Blanc', crema: 'Crème', negro: 'Noir', gris: 'Gris', verde: 'Vert', azul: 'Bleu' },
     misAmbientes: 'Mes ambiances',
     editar: 'Modifier',
     eliminarAmbiente: 'Supprimer l’ambiance',
@@ -607,7 +658,7 @@ window.TEXTOS = {
     ordenes: { ordenado: 'Dans l’ordre', aleatorio: 'Aléatoire' },
     // "Intervalle" en lugar de "Changer toutes les" (el valor se muestra a la derecha)
     cambiarCada: 'Intervalle',
-    intervalo: function (s) { return s < 60 ? s + ' s' : (s / 60) + ' min'; },
+    intervalo: function (s) { return s % 60 ? s + ' s' : (s / 60) + ' min'; },
     // Radios favorites
     favoritas: 'Favorites',
     anadirFavorita: 'Ajouter aux favoris',
@@ -622,9 +673,26 @@ window.TEXTOS = {
     agradecimientos: 'Remerciements',
     graciasApps2Samsung: 'A ajouté DeAmbient Mode au catalogue communautaire d\'Apps2Samsung',
     graciasItaliano: 'Traduction italienne',
+    graciasCodigo: 'Contributions au code',
     versionNueva: function (v) { return 'Une nouvelle version est disponible : ' + v; },
     comoActualizar: 'Mise à jour via Apps2Samsung ou depuis le PC',
-    buscarDeNuevo: 'Rechercher à nouveau'
+    buscarDeNuevo: 'Rechercher à nouveau',
+    // Panel de la obra (◀): ajustes del paspartú, marco e información
+    modosArte: { completa: 'Entière', enmarcada: 'Encadrée' },
+    grosorPaspartu: 'Largeur du passe-partout',
+    grosores: { fino: 'Fin', medio: 'Moyen', grueso: 'Épais' },
+    marco: 'Cadre',
+    marcos: { ninguno: 'Sans cadre', negro: 'Noir', blanco: 'Blanc', madera: 'Bois', dorado: 'Doré' },
+    infoObra: 'Infos sur l\'œuvre',
+    infoAutor: 'Auteur',
+    infoFecha: 'Date',
+    infoLicencia: 'Licence',
+    infoProcedencia: 'Source',
+    sinInfo: 'Pas d\'infos sur cette œuvre',
+    sinAjustes: 'Cette ambiance n\'a pas de réglages',
+    licencias: { cc0: 'Domaine public (CC0)', nasa: 'Domaine public (NASA)', pixabay: 'Licence de contenu Pixabay' },
+    // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
+    sinDecodificador: 'Cette TV ne peut pas lire la vidéo et cette station en même temps : l\'aurore s\'affiche pendant l\'écoute'
   },
   de: {
     // TODO revisión nativa
@@ -714,7 +782,7 @@ window.TEXTOS = {
       galeria: 'Mehrere gerahmte Werke an der Wand'
     },
     paspartu: 'Passepartout',
-    paspartus: { blanco: 'Weiß', crema: 'Creme', negro: 'Schwarz' },
+    paspartus: { blanco: 'Weiß', crema: 'Creme', negro: 'Schwarz', gris: 'Grau', verde: 'Grün', azul: 'Blau' },
     misAmbientes: 'Meine Szenen',
     editar: 'Bearbeiten',
     eliminarAmbiente: 'Szene löschen',
@@ -769,7 +837,7 @@ window.TEXTOS = {
     ordenes: { ordenado: 'Nacheinander', aleatorio: 'Zufällig' },
     // cambiarCada: "Intervall" (el valor "30 s" aparece a la derecha)
     cambiarCada: 'Intervall',
-    intervalo: function (s) { return s < 60 ? s + ' s' : (s / 60) + ' min'; },
+    intervalo: function (s) { return s % 60 ? s + ' s' : (s / 60) + ' min'; },
     // Favoriten
     favoritas: 'Favoriten',
     anadirFavorita: 'Zu Favoriten hinzufügen',
@@ -784,9 +852,26 @@ window.TEXTOS = {
     agradecimientos: 'Danksagung',
     graciasApps2Samsung: 'Hat DeAmbient Mode zum Community-Katalog von Apps2Samsung hinzugefügt',
     graciasItaliano: 'Italienische Übersetzung',
+    graciasCodigo: 'Beiträge zum Code',
     versionNueva: function (v) { return 'Neue Version verfügbar: ' + v; },
     comoActualizar: 'Update über Apps2Samsung oder vom PC',
-    buscarDeNuevo: 'Erneut suchen'
+    buscarDeNuevo: 'Erneut suchen',
+    // Panel de la obra (◀): ajustes del paspartú, marco e información
+    modosArte: { completa: 'Ganz', enmarcada: 'Gerahmt' },
+    grosorPaspartu: 'Passepartout-Breite',
+    grosores: { fino: 'Schmal', medio: 'Mittel', grueso: 'Breit' },
+    marco: 'Rahmen',
+    marcos: { ninguno: 'Kein Rahmen', negro: 'Schwarz', blanco: 'Weiß', madera: 'Holz', dorado: 'Gold' },
+    infoObra: 'Infos zum Werk',
+    infoAutor: 'Künstler',
+    infoFecha: 'Datum',
+    infoLicencia: 'Lizenz',
+    infoProcedencia: 'Quelle',
+    sinInfo: 'Keine Infos zu diesem Werk',
+    sinAjustes: 'Diese Szene hat keine Einstellungen',
+    licencias: { cc0: 'Gemeinfrei (CC0)', nasa: 'Gemeinfrei (NASA)', pixabay: 'Pixabay-Inhaltslizenz' },
+    // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
+    sinDecodificador: 'Dieser Fernseher kann Video und Sender nicht gleichzeitig abspielen: Solange der Sender läuft, wird die Aurora gezeigt'
   },
   ja: {
     // TODO revisión nativa
@@ -874,7 +959,7 @@ window.TEXTOS = {
       galeria: '壁に複数の額を並べて表示'
     },
     paspartu: 'マット',
-    paspartus: { blanco: '白', crema: 'クリーム', negro: '黒' },
+    paspartus: { blanco: '白', crema: 'クリーム', negro: '黒', gris: 'グレー', verde: 'グリーン', azul: 'ブルー' },
     misAmbientes: 'マイシーン',
     editar: '編集',
     eliminarAmbiente: 'シーンを削除',
@@ -925,7 +1010,7 @@ window.TEXTOS = {
     orden: '順序',
     ordenes: { ordenado: '順番どおり', aleatorio: 'ランダム' },
     cambiarCada: '切り替え間隔',
-    intervalo: function (s) { return s < 60 ? s + '秒' : (s / 60) + '分'; },
+    intervalo: function (s) { return s % 60 ? s + '秒' : (s / 60) + '分'; },
     // Radios favoritas
     favoritas: 'お気に入り',
     anadirFavorita: 'お気に入りに追加',
@@ -940,9 +1025,26 @@ window.TEXTOS = {
     agradecimientos: '謝辞',
     graciasApps2Samsung: 'Apps2SamsungのコミュニティカタログにDeAmbient Modeを追加',
     graciasItaliano: 'イタリア語翻訳',
+    graciasCodigo: 'コードの貢献',
     versionNueva: function (v) { return '新しいバージョンがあります：' + v; },
     comoActualizar: 'Apps2Samsungまたはパソコンから更新できます',
-    buscarDeNuevo: '再検索'
+    buscarDeNuevo: '再検索',
+    // Panel de la obra (◀): ajustes del paspartú, marco e información
+    modosArte: { completa: '全体表示', enmarcada: '額縁' },
+    grosorPaspartu: 'マットの幅',
+    grosores: { fino: '細い', medio: '標準', grueso: '太い' },
+    marco: 'フレーム',
+    marcos: { ninguno: 'なし', negro: 'ブラック', blanco: 'ホワイト', madera: '木目', dorado: 'ゴールド' },
+    infoObra: '作品情報',
+    infoAutor: '作者',
+    infoFecha: '制作年',
+    infoLicencia: 'ライセンス',
+    infoProcedencia: '出典',
+    sinInfo: 'この作品の情報はありません',
+    sinAjustes: 'このシーンに設定はありません',
+    licencias: { cc0: 'パブリックドメイン(CC0)', nasa: 'パブリックドメイン(NASA)', pixabay: 'Pixabayコンテンツライセンス' },
+    // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
+    sinDecodificador: 'このテレビでは動画とこの放送局を同時に再生できません。再生中はオーロラを表示します'
   },
   ko: {
     // TODO revisión nativa
@@ -1030,7 +1132,7 @@ window.TEXTOS = {
     },
     // paspartú = 매트 (mat de enmarcado)
     paspartu: '매트',
-    paspartus: { blanco: '흰색', crema: '크림', negro: '검정' },
+    paspartus: { blanco: '흰색', crema: '크림', negro: '검정', gris: '회색', verde: '초록', azul: '파랑' },
     misAmbientes: '내 앰비언트',
     editar: '편집',
     eliminarAmbiente: '앰비언트 삭제',
@@ -1081,7 +1183,7 @@ window.TEXTOS = {
     orden: '순서',
     ordenes: { ordenado: '순서대로', aleatorio: '무작위' },
     cambiarCada: '전환 간격',
-    intervalo: function (s) { return s < 60 ? s + '초' : (s / 60) + '분'; },
+    intervalo: function (s) { return s % 60 ? s + '초' : (s / 60) + '분'; },
     // Radios favoritas
     favoritas: '즐겨찾기',
     anadirFavorita: '즐겨찾기에 추가',
@@ -1096,9 +1198,26 @@ window.TEXTOS = {
     agradecimientos: '감사의 말',
     graciasApps2Samsung: 'Apps2Samsung 커뮤니티 카탈로그에 DeAmbient Mode 추가',
     graciasItaliano: '이탈리아어 번역',
+    graciasCodigo: '코드 기여',
     versionNueva: function (v) { return '새 버전이 있어요: ' + v; },
     comoActualizar: 'Apps2Samsung 또는 PC에서 업데이트하세요',
-    buscarDeNuevo: '다시 검색'
+    buscarDeNuevo: '다시 검색',
+    // Panel de la obra (◀): ajustes del paspartú, marco e información
+    modosArte: { completa: '전체 보기', enmarcada: '액자' },
+    grosorPaspartu: '매트 두께',
+    grosores: { fino: '얇게', medio: '보통', grueso: '두껍게' },
+    marco: '프레임',
+    marcos: { ninguno: '없음', negro: '검정', blanco: '흰색', madera: '나무', dorado: '금색' },
+    infoObra: '작품 정보',
+    infoAutor: '작가',
+    infoFecha: '제작 연도',
+    infoLicencia: '라이선스',
+    infoProcedencia: '출처',
+    sinInfo: '이 작품 정보가 없어요',
+    sinAjustes: '이 앰비언트에는 설정이 없어요',
+    licencias: { cc0: '퍼블릭 도메인(CC0)', nasa: '퍼블릭 도메인(NASA)', pixabay: 'Pixabay 콘텐츠 라이선스' },
+    // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
+    sinDecodificador: '이 TV는 동영상과 이 방송을 동시에 재생할 수 없어요. 재생하는 동안 오로라를 표시해요'
   },
   zh: {
     // TODO revisión nativa
@@ -1187,7 +1306,7 @@ window.TEXTOS = {
     },
     // paspartú = 卡纸 (término de enmarcado); crema = 米白
     paspartu: '卡纸',
-    paspartus: { blanco: '白色', crema: '米白', negro: '黑色' },
+    paspartus: { blanco: '白色', crema: '米白', negro: '黑色', gris: '灰色', verde: '绿色', azul: '蓝色' },
     misAmbientes: '我的氛围',
     editar: '编辑',
     eliminarAmbiente: '删除氛围',
@@ -1239,7 +1358,7 @@ window.TEXTOS = {
     orden: '顺序',
     ordenes: { ordenado: '按顺序', aleatorio: '随机' },
     cambiarCada: '切换间隔',
-    intervalo: function (s) { return s < 60 ? s + ' 秒' : (s / 60) + ' 分钟'; },
+    intervalo: function (s) { return s % 60 ? s + ' 秒' : (s / 60) + ' 分钟'; },
     // Radios favoritas
     favoritas: '收藏',
     anadirFavorita: '添加到收藏',
@@ -1254,8 +1373,25 @@ window.TEXTOS = {
     agradecimientos: '致谢',
     graciasApps2Samsung: '将 DeAmbient Mode 添加到 Apps2Samsung 社区目录',
     graciasItaliano: '意大利语翻译',
+    graciasCodigo: '代码贡献',
     versionNueva: function (v) { return '有新版本：' + v; },
     comoActualizar: '可通过 Apps2Samsung 或在电脑上更新',
-    buscarDeNuevo: '重新搜索'
+    buscarDeNuevo: '重新搜索',
+    // Panel de la obra (◀): ajustes del paspartú, marco e información
+    modosArte: { completa: '完整显示', enmarcada: '装框' },
+    grosorPaspartu: '卡纸宽度',
+    grosores: { fino: '窄', medio: '中', grueso: '宽' },
+    marco: '画框',
+    marcos: { ninguno: '无', negro: '黑色', blanco: '白色', madera: '木纹', dorado: '金色' },
+    infoObra: '作品信息',
+    infoAutor: '作者',
+    infoFecha: '年代',
+    infoLicencia: '许可',
+    infoProcedencia: '来源',
+    sinInfo: '暂无此作品信息',
+    sinAjustes: '此氛围没有设置',
+    licencias: { cc0: '公有领域（CC0）', nasa: '公有领域（NASA）', pixabay: 'Pixabay 内容许可' },
+    // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
+    sinDecodificador: '此电视无法同时播放视频和该电台：播放期间将显示极光'
   }
 };

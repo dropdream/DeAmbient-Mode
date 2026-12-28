@@ -6,7 +6,10 @@
   'use strict';
 
   var cont = document.getElementById('cuadros');
-  var MOLDURA = 12;      // grosor del marco (px)
+  var moldura = 12;      // grosor del marco (px); 0 = sin marco
+  var escalaMat = 1;     // grosor del paspartú: fino, medio o grueso
+  var MOLDURAS = { ninguno: 0, negro: 12, blanco: 12, madera: 14, dorado: 14 };
+  var ESCALA_MAT = { fino: 0.55, medio: 1, grueso: 1.7 };
   var BORDE = 50;        // margen con el borde de la pantalla
   var AIRE = 60;         // separación con el reloj
   var SEPARACION = 70;   // entre cuadros de la galería
@@ -80,8 +83,9 @@
 
   // Tamaño y posición de un cuadro (obra + paspartú + moldura) centrado en una caja.
   function encajar(w, h, caja) {
-    var mat = Math.round(Math.max(22, Math.min(90, Math.min(caja.w, caja.h) * 0.075)));
-    var borde = mat + MOLDURA;
+    var k = escalaMat;
+    var mat = Math.round(Math.max(22 * k, Math.min(90 * k, Math.min(caja.w, caja.h) * 0.075 * k)));
+    var borde = mat + moldura;
     var k = Math.min((caja.w * 0.94 - 2 * borde) / w, (caja.h * 0.94 - 2 * borde) / h, 3);
     var pw = Math.max(16, Math.round(w * k)), ph = Math.max(16, Math.round(h * k));
     var fw = pw + 2 * borde, fh = ph + 2 * borde;
@@ -123,7 +127,7 @@
     medio.style.width = e.pw + 'px';
     medio.style.height = e.ph + 'px';
     nodo.style.padding = e.mat + 'px';
-    nodo.style.borderWidth = MOLDURA + 'px';
+    nodo.style.borderWidth = moldura + 'px';
     nodo.style.left = e.x + 'px';
     nodo.style.top = e.y + 'px';
   }
@@ -218,6 +222,7 @@
       fallos = 0;
       poner(i, m, w, h);
       slots[i].pieza = p;
+      if (escena.alMostrar && escena.modo === 'cuadro') escena.alMostrar(p); // crédito de la obra (galerías enmarcadas)
       if (m.tagName !== 'VIDEO') return;
       var unico = piezas.length === 1;
       m.loop = escena.modo === 'galeria' || unico;
@@ -256,6 +261,20 @@
     escena = null;
   }
 
+  // Color del paspartú, grosor y marco (clases del contenedor + medidas).
+  function aplicarEstilo(e) {
+    cont.className = 'paspartu-' + (e.paspartu || 'blanco') + ' marco-' + (e.marco || 'negro');
+    moldura = MOLDURAS[e.marco] !== undefined ? MOLDURAS[e.marco] : 12;
+    escalaMat = ESCALA_MAT[e.grosor] || 1;
+  }
+
+  // Cambia el estilo de lo que ya se ve, sin recargar las obras (vista previa al recorrer el panel).
+  function estilo(e) {
+    if (!escena) return;
+    aplicarEstilo(e);
+    reubicar();
+  }
+
   function iniciar(e, segundos) {
     detener();
     escena = e;
@@ -265,7 +284,7 @@
     ultima = null;
     fallos = 0;
     proximo = 0;
-    cont.className = 'paspartu-' + (e.paspartu || 'blanco');
+    aplicarEstilo(e);
     if (!piezas.length) return;
     if (e.modo === 'galeria') {
       cajas = calcularCajas(Math.min(MAX_GALERIA, piezas.length));
@@ -291,5 +310,9 @@
     slots.forEach(function (s, i) { if (s && s.nodo) ubicar(s.nodo, s.medio, encajeDe(i, s.w, s.h)); });
   }
 
-  window.Cuadros = { iniciar: iniciar, detener: detener, reubicar: reubicar };
+  window.Cuadros = {
+    iniciar: iniciar, detener: detener, reubicar: reubicar, estilo: estilo,
+    // La obra del primer hueco (la única en modo cuadro).
+    actual: function () { return slots[0] && slots[0].pieza ? slots[0].pieza : null; }
+  };
 })();

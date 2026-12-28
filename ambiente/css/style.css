@@ -113,9 +113,18 @@ body.tipo-cuadros #cuadros { opacity: 1; }
 /* Corte del paspartú: una línea fina alrededor de la obra */
 .cuadro .obra { line-height: 0; box-shadow: 0 0 0 2px rgba(0,0,0,.12), 0 0 0 3px rgba(255,255,255,.5); }
 .cuadro .pieza { display: block; object-fit: cover; background: #000; }
-#cuadros.paspartu-crema .cuadro { background: #e7dcc5; border-color: #2a211b; }
-#cuadros.paspartu-negro .cuadro { background: #161616; border-color: #070707; }
-#cuadros.paspartu-negro .cuadro .obra { box-shadow: 0 0 0 2px rgba(255,255,255,.08); }
+#cuadros.paspartu-crema .cuadro { background: #e7dcc5; }
+#cuadros.paspartu-negro .cuadro { background: #161616; }
+#cuadros.paspartu-gris .cuadro { background: #8e9096; }
+#cuadros.paspartu-verde .cuadro { background: #6f8a76; }
+#cuadros.paspartu-azul .cuadro { background: #2f4468; }
+#cuadros.paspartu-negro .cuadro .obra, #cuadros.paspartu-azul .cuadro .obra { box-shadow: 0 0 0 2px rgba(255,255,255,.08); }
+/* Marcos (el grosor lo pone cuadros.js) */
+#cuadros.marco-negro .cuadro { border-color: #15120f; }
+#cuadros.marco-blanco .cuadro { border-color: #f5f3ee; box-shadow: 0 24px 48px rgba(0,0,0,.5), 0 6px 14px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.25); }
+#cuadros.marco-madera .cuadro { border-color: #8b5a2b; box-shadow: 0 24px 48px rgba(0,0,0,.5), 0 6px 14px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,214,160,.22); }
+#cuadros.marco-dorado .cuadro { border-color: #c9a64d; box-shadow: 0 24px 48px rgba(0,0,0,.5), 0 6px 14px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,244,190,.35); }
+#cuadros.marco-ninguno .cuadro { border-width: 0; }
 
 /* Crédito de la obra */
 #credito {
@@ -136,7 +145,7 @@ body.tipo-cuadros #cuadros { opacity: 1; }
 #credito-autor { font-size: 22px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #credito.visible { opacity: 1; }
 body.oculto #credito.visible { opacity: 1; }
-body.menu-abierto #credito.visible { opacity: 0; }
+body.menu-abierto #credito.visible, body.panel-abierto #credito.visible { opacity: 0; }
 body.pos-abajo-der #credito, body.pos-arriba-der #credito { right: auto; left: 100px; text-align: left; }
 body.clima-barra.lado-abajo #credito { bottom: 230px; }
 body.clima-columna.lado-der #credito { right: 500px; max-width: 560px; }
@@ -410,6 +419,16 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
   flex-direction: column;
 }
 #menu.abierto { transform: translateX(0); }
+/* Panel de ajustes de la obra: el mismo menú, pegado a la derecha (se abre con ◀) */
+#menu.derecha {
+  left: auto;
+  right: 0;
+  border-right: 0;
+  border-left: 1px solid var(--m-linea);
+  box-shadow: -30px 0 80px rgba(0,0,0,.45);
+  transform: translateX(760px);
+}
+#menu.derecha.abierto { transform: translateX(0); }
 #menu svg { display: block; width: 100%; height: 100%; }
 
 /* Cabecera: marca + nombre de la app (solo en la raíz) */
@@ -593,6 +612,10 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 #menu-lista li.foco .marquesina { text-overflow: clip; }
 #menu-lista li.foco .marquesina .m { display: inline-block; animation: marquesina 6s ease-in-out infinite alternate; }
 @keyframes marquesina { 0%, 20% { transform: translateX(0); } 80%, 100% { transform: translateX(var(--desp, 0px)); } }
+/* Información de la obra: el dato grande y su rótulo debajo */
+#menu-lista li.lectura.dato { min-height: 0; padding-top: 14px; padding-bottom: 14px; }
+#menu-lista li.lectura.dato .texto { font-size: 38px; line-height: 1.2; }
+#menu-lista li.lectura.dato .texto small { font-size: 28px; margin-top: 4px; }
 /* Filas de lectura (Acerca de): no se enfocan y el detalle puede ocupar varias líneas */
 #menu-lista li.lectura .texto small { white-space: normal; }
 #menu-lista li.lectura.aviso .texto { color: var(--m-acento); }
