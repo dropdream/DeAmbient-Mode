@@ -74,7 +74,7 @@ const MEDIR = `(function () {
       var det = t.querySelector('small');
       var alto = t.offsetHeight - (det ? det.offsetHeight + 2 : 0);
       if (t.scrollWidth > t.clientWidth + 1) r.push({ que: 'etiqueta desborda', texto: t.firstChild.textContent });
-      else if (alto > lh * 2.2) r.push({ que: 'etiqueta en 3+ líneas', texto: t.firstChild.textContent });
+      else if (alto > lh * 2.2 && li.className.indexOf('dato') < 0) r.push({ que: 'etiqueta en 3+ líneas', texto: t.firstChild.textContent }); // (los datos de una obra pueden ser largos: pasan a varias líneas)
     }
     [].slice.call(li.querySelectorAll('.valor, small')).forEach(function (el) {
       if (li.className.indexOf('lectura') >= 0) return;
