@@ -368,7 +368,15 @@
             else localStorage.setItem('ambiente.ajustesGaleria', ajustesGaleriaOriginal);
           }
         } catch (e) { /* nada */ }
-        var ahora = guardado(), k, dif = [];
+        // Lo guardado vuelve EXACTAMENTE a como estaba: lo que no existía al empezar (p. ej. el idioma, si nunca se
+        // había elegido y se usaba el de la TV) se borra, y lo que cambió recupera su valor.
+        var ahora = guardado(), k, dif = [], corregido = [];
+        try {
+          for (k in ahora) if (antes[k] === undefined) { localStorage.removeItem(k); corregido.push(k + ' (borrada)'); }
+          for (k in antes) if (ahora[k] !== antes[k]) { localStorage.setItem(k, antes[k]); corregido.push(k + ' (restaurada)'); }
+        } catch (e) { /* sin almacenamiento */ }
+        if (corregido.length) informe.avisos.push('la autoprueba tuvo que corregir lo guardado: ' + corregido.join(', '));
+        ahora = guardado();
         for (k in antes) if (ahora[k] !== antes[k]) dif.push(k);
         for (k in ahora) if (antes[k] === undefined) dif.push(k + ' (nuevo)');
         if (App.idioma() !== original.idioma) dif.push('idioma');
