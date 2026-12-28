@@ -217,6 +217,7 @@
       if (!m) {
         // Obra ilegible (formato no soportado o USB retirado): prueba con la siguiente.
         if (++fallos < piezas.length) llenar(i);
+        else if (escena.alFallar) escena.alFallar(); // ninguna obra se pudo abrir (p. ej. el USB no está puesto)
         return;
       }
       fallos = 0;

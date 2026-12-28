@@ -1,0 +1,812 @@
+// Descargar contenido (1.10.0): fotos, animaciones (WebP animado y Lottie), videos MP4 y colecciones desde
+// una dirección https. Nada se guarda sin comprobar antes lo que de verdad es el archivo (sus primeros
+// bytes, no la extensión): jamás se guarda ni se ejecuta código (HTML, JavaScript).
+//
+// Cómo se descarga:
+//  · En la TV (Tizen 4.0 a 6.5) con tizen.download, igual que los videos de js/videos.js: lo hace el sistema,
+//    sigue las redirecciones de Google Drive y Dropbox y no depende de CORS (un XHR cruzado fallaría en los
+//    servidores que no lo permiten). Después se lee el archivo con tizen.filesystem para validarlo y, si no
+//    sirve, se borra. Antes de empezar se hace un sondeo con XHR (mejor esfuerzo, sin CORS se omite) para
+//    rechazar a tiempo una página web o un archivo demasiado grande sin gastar espacio.
+//  · En la PC (sin Tizen, solo para probar) con XHR a un Blob; el archivo no se guarda: se usa su dirección.
+// Lo descargado vive en wgt-private/ (el mismo sitio que los videos) y se registra en localStorage.
+(function () {
+  'use strict';
+
+  var S = window.AMBIENTE || {};
+  var hayTizen = typeof tizen !== 'undefined' && !!tizen.download && !!tizen.filesystem;
+  var MB = 1048576;
+  var DIR = 'wgt-private';
+  var CLAVE_ITEMS = 'ambiente.descargas', CLAVE_FUENTES = 'ambiente.fuentesDescarga', CLAVE_FAV = 'ambiente.fotosFavoritas';
+
+  // Límites. La TV de 43" tiene ~285 MB libres: se deja siempre una reserva para el sistema.
+  var LIM = { imagen: 25 * MB, lottie: 3 * MB, coleccion: 1 * MB, video: 250 * MB };
+  var MAX_PIXELES = 36e6;       // una foto de 100 Mpx no cabe en la memoria de la TV
+  var MAX_VIDEO_W = 1920, MAX_VIDEO_H = 1088;
+  var MAX_ELEMENTOS = 60;       // por colección
+  var RESERVA = 50 * MB;        // espacio que debe quedar libre
+  var CUPO_SIN_DATOS = 120 * MB; // si la TV no informa su espacio: tope de lo descargado en total
+  var SIN_PROGRESO_MS = 60000;  // una descarga que no avanza en 1 min se da por caída
+
+  function leer(k, def) {
+    try { var v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch (e) { return def; }
+  }
+  function guardar(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin espacio */ }
+  }
+
+  // ---------- Direcciones ----------
+  function resolver(base, rel) {
+    try { return new URL(rel, base).href; } catch (e) { return ''; }
+  }
+
+  // Devuelve { url, via } o { error }. via: 'drive' | 'dropbox' | 'github' | null (enlace convertido).
+  // Errores: 'vacia', 'url', 'https', 'pagina' (página de archive.org en vez de un archivo).
+  function normalizarUrl(texto, base) {
+    var t = String(texto || '').replace(/[\s​]+/g, '');
+    if (!t) return { error: 'vacia' };
+    if (!/^[a-z][a-z0-9+.\-]*:/i.test(t)) t = base ? resolver(base, t) : 'https://' + t;
+    if (!t || t.length > 2000) return { error: 'url' };
+    var m = /^(https?):\/\/([^\/?#]*)([^?#]*)(\?[^#]*)?(#.*)?$/i.exec(t);
+    if (!m) return { error: 'url' };
+    var esquema = m[1].toLowerCase(), auth = m[2], ruta = m[3] || '/', query = m[4] || '';
+    if (auth.indexOf('@') >= 0) return { error: 'url' };
+    var host = auth.toLowerCase().replace(/:\d+$/, '');
+    var local = /^(localhost|127\.0\.0\.1)$/.test(host);
+    if (!host || (host.indexOf('.') < 0 && !local)) return { error: 'url' };
+    // Solo https. En la PC (pruebas) también http contra el propio equipo.
+    if (esquema === 'http' && !(local && (!hayTizen || window.__PRUEBAS_HTTP === true))) return { error: 'https' };
+    var via = null, id;
+    if (host === 'drive.google.com' || host === 'docs.google.com') {
+      id = /\/d\/([\w\-]{10,})/.exec(ruta) || /[?&]id=([\w\-]{10,})/.exec(query);
+      if (id) return { url: 'https://drive.google.com/uc?export=download&id=' + id[1], via: 'drive' };
+    }
+    if (host === 'www.dropbox.com' || host === 'dropbox.com') {
+      var q = query.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^(dl|raw)=/.test(p); });
+      q.push('raw=1');
+      return { url: 'https://' + host + ruta + '?' + q.join('&'), via: 'dropbox' };
+    }
+    if (host === 'github.com') {
+      var g = /^\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/.exec(ruta);
+      if (g) return { url: 'https://raw.githubusercontent.com/' + g[1] + '/' + g[2] + '/' + g[3], via: 'github' };
+    }
+    if ((host === 'archive.org' || host === 'www.archive.org') && /^\/details\//.test(ruta)) return { error: 'pagina' };
+    return { url: esquema + '://' + auth + ruta + query, via: via };
+  }
+
+  function nombreDeUrl(url) {
+    var m = /^[a-z]+:\/\/[^\/]+([^?#]*)/i.exec(url), n = m ? m[1].split('/').pop() : '';
+    try { n = decodeURIComponent(n); } catch (e) { /* tal cual */ }
+    n = n.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_\-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!n || n === 'uc') n = hostDe(url);
+    return n.slice(0, 60);
+  }
+  function hostDe(url) {
+    var m = /^[a-z]+:\/\/([^\/?#:]+)/i.exec(url);
+    return m ? m[1].toLowerCase().replace(/^www\./, '') : '';
+  }
+  function extDeUrl(url) {
+    var m = /\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec((/^[a-z]+:\/\/[^\/]+([^?#]*)/i.exec(url) || [0, ''])[1]);
+    var e = m ? m[1].toLowerCase() : '';
+    if (e === 'jpeg') e = 'jpg';
+    return /^(jpg|png|webp|mp4|json)$/.test(e) ? e : 'bin';
+  }
+  // Texto de un archivo de colección: sin caracteres de control y con largo acotado.
+  function txt(v, max) {
+    return typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 120) : '';
+  }
+
+  // ---------- Qué es de verdad un archivo ----------
+  function ascii(b, i, n) {
+    var s = '';
+    for (var k = 0; k < n && i + k < b.length; k++) s += String.fromCharCode(b[i + k]);
+    return s;
+  }
+  function u32(b, i) { return ((b[i] * 16777216) + (b[i + 1] << 16) + (b[i + 2] << 8) + b[i + 3]); }
+
+  // Por los primeros bytes. clase: 'imagen' | 'animado' | 'video' | 'json' | 'html' | 'noadmitido' | 'desconocido'
+  function detectar(b) {
+    if (b.length >= 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return { formato: 'jpg', clase: 'imagen' };
+    if (b.length >= 8 && b[0] === 0x89 && ascii(b, 1, 3) === 'PNG') return { formato: 'png', clase: 'imagen' };
+    if (b.length >= 12 && ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 4) === 'WEBP') {
+      var anim = ascii(b, 12, 4) === 'VP8X' && b.length > 20 && (b[20] & 2) !== 0;
+      return { formato: anim ? 'webp-anim' : 'webp', clase: anim ? 'animado' : 'imagen' };
+    }
+    if (b.length >= 12 && ascii(b, 4, 4) === 'ftyp') {
+      var marca = ascii(b, 8, 4);
+      if (/^(heic|heix|hevc|hevx|mif1|msf1|avif|avis|qt  |3g|M4A|M4B|crx)/.test(marca)) return { formato: marca, clase: 'noadmitido' };
+      return { formato: 'mp4', clase: 'video' };
+    }
+    if (ascii(b, 0, 3) === 'GIF') return { formato: 'gif', clase: 'noadmitido' };
+    var i = 0;
+    if (b.length >= 3 && b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) i = 3;
+    while (i < b.length && (b[i] === 32 || b[i] === 9 || b[i] === 10 || b[i] === 13)) i++;
+    if (i >= b.length) return { formato: '', clase: 'desconocido' };
+    if (b[i] === 0x7B || b[i] === 0x5B) return { formato: 'json', clase: 'json' };     // { o [
+    if (b[i] === 0x3C) return { formato: 'html', clase: 'html' };                        // <
+    return { formato: '', clase: 'desconocido' };
+  }
+
+  // Ancho y alto de una imagen (o null si no se sabe) para no abrir fotos gigantes en la TV.
+  function dimensiones(b, formato) {
+    var i;
+    if (formato === 'png' && b.length >= 24) return { w: u32(b, 16), h: u32(b, 20) };
+    if (formato === 'jpg') {
+      i = 2;
+      while (i + 9 < b.length) {
+        if (b[i] !== 0xFF) return null;
+        var m = b[i + 1];
+        if (m === 0xFF) { i++; continue; }
+        if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; }
+        if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { h: (b[i + 5] << 8) | b[i + 6], w: (b[i + 7] << 8) | b[i + 8] };
+        i += 2 + ((b[i + 2] << 8) | b[i + 3]);
+      }
+      return null;
+    }
+    if ((formato === 'webp' || formato === 'webp-anim') && b.length >= 30) {
+      var c = ascii(b, 12, 4);
+      if (c === 'VP8X') return { w: 1 + (b[24] | (b[25] << 8) | (b[26] << 16)), h: 1 + (b[27] | (b[28] << 8) | (b[29] << 16)) };
+      if (c === 'VP8 ') return { w: (b[26] | (b[27] << 8)) & 0x3fff, h: (b[28] | (b[29] << 8)) & 0x3fff };
+      if (c === 'VP8L') return { w: 1 + (b[21] | ((b[22] & 0x3f) << 8)), h: 1 + ((b[22] >> 6) | (b[23] << 2) | ((b[24] & 0x0f) << 10)) };
+    }
+    return null;
+  }
+
+  // ---------- Lectores: la misma validación para un archivo de la TV y para un Blob de la PC ----------
+  // lector = { size, leer(pos, n, cb(err, Uint8Array)), texto(cb(err, string)) }
+  function lectorBlob(blob) {
+    return {
+      size: blob.size,
+      leer: function (pos, n, cb) {
+        var fr = new FileReader();
+        fr.onload = function () { cb(null, new Uint8Array(fr.result)); };
+        fr.onerror = function () { cb(new Error('lectura')); };
+        fr.readAsArrayBuffer(blob.slice(pos, pos + n));
+      },
+      texto: function (cb) {
+        var fr = new FileReader();
+        fr.onload = function () { cb(null, String(fr.result)); };
+        fr.onerror = function () { cb(new Error('lectura')); };
+        fr.readAsText(blob);
+      }
+    };
+  }
+
+  // Un archivo de wgt-private/ por la API de archivos de Tizen.
+  function lectorTizen(nombre, cb) {
+    try {
+      tizen.filesystem.resolve(DIR + '/' + nombre, function (f) {
+        var tam = f.fileSize;
+        function abrir(fn, codificacion) {
+          f.openStream('r', function (s) {
+            try { fn(s); } catch (e) { try { s.close(); } catch (x) { /* ya cerrado */ } fn.fallo(e); }
+          }, function (e) { fn.fallo(e); }, codificacion);
+        }
+        cb(null, {
+          size: tam,
+          leer: function (pos, n, listo) {
+            var fn = function (s) { s.position = pos; var a = s.readBytes(n); s.close(); listo(null, new Uint8Array(a)); };
+            fn.fallo = function (e) { listo(e || new Error('lectura')); };
+            abrir(fn);
+          },
+          texto: function (listo) {
+            var fn = function (s) { var t = s.read(tam); s.close(); listo(null, t); };
+            fn.fallo = function (e) { listo(e || new Error('lectura')); };
+            abrir(fn, 'UTF-8');
+          }
+        });
+      }, function (e) { cb(e || new Error('sin archivo')); }, 'r');
+    } catch (e) { cb(e); }
+  }
+
+  // ---------- MP4: ¿H.264 y de un tamaño que la TV reproduce? ----------
+  // Se lee la estructura del archivo (cajas ftyp/moov/trak/stsd/avcC) sin crear un <video>: una TV solo
+  // decodifica un video a la vez y no debe cortarse el que se está viendo.
+  function cajas(b, ini, fin, fn) {
+    var p = ini;
+    while (p + 8 <= fin) {
+      var s = u32(b, p), t = ascii(b, p + 4, 4), c = 8;
+      if (s === 1) { s = u32(b, p + 8) * 4294967296 + u32(b, p + 12); c = 16; } else if (s === 0) s = fin - p;
+      if (s < c || p + s > fin) break;
+      fn(t, p + c, p + s);
+      p += s;
+    }
+  }
+
+  function parsearMoov(b) {
+    var r = { error: 'sinVideo' };
+    cajas(b, 0, b.length, function (t, i, f) {
+      if (t !== 'trak' || !r.error) return;
+      var vide = false, entrada = null;
+      cajas(b, i, f, function (t2, i2, f2) {
+        if (t2 !== 'mdia') return;
+        cajas(b, i2, f2, function (t3, i3, f3) {
+          if (t3 === 'hdlr') vide = ascii(b, i3 + 8, 4) === 'vide';
+          if (t3 !== 'minf') return;
+          cajas(b, i3, f3, function (t4, i4, f4) {
+            if (t4 !== 'stbl') return;
+            cajas(b, i4, f4, function (t5, i5, f5) { if (t5 === 'stsd') entrada = { ini: i5 + 8, fin: f5 }; });
+          });
+        });
+      });
+      if (vide && entrada) r = entradaVideo(b, entrada.ini, entrada.fin);
+    });
+    return r;
+  }
+
+  function entradaVideo(b, ini, fin) {
+    var t = ascii(b, ini + 4, 4);
+    if (t !== 'avc1' && t !== 'avc3') return { error: 'noH264', codec: t };
+    var r = { w: (b[ini + 32] << 8) | b[ini + 33], h: (b[ini + 34] << 8) | b[ini + 35] };
+    cajas(b, ini + 86, fin, function (t2, i2) {
+      if (t2 !== 'avcC') return;
+      var hex = function (n) { return (n < 16 ? '0' : '') + n.toString(16); };
+      r.codec = 'avc1.' + hex(b[i2 + 1]) + hex(b[i2 + 2]) + hex(b[i2 + 3]);
+    });
+    if (!r.codec) return { error: 'noH264', codec: t };
+    return r;
+  }
+
+  function analizarMp4(lector, cb) {
+    var pos = 0, pasos = 0;
+    (function caja() {
+      if (pos >= lector.size || ++pasos > 64) { cb({ error: 'sinMoov' }); return; }
+      lector.leer(pos, 16, function (err, h) {
+        if (err || h.length < 8) { cb({ error: 'sinMoov' }); return; }
+        var s = u32(h, 0), t = ascii(h, 4, 4), cab = 8;
+        if (s === 1 && h.length >= 16) { s = u32(h, 8) * 4294967296 + u32(h, 12); cab = 16; } else if (s === 0) s = lector.size - pos;
+        if (s < cab) { cb({ error: 'sinMoov' }); return; }
+        if (t === 'moov') {
+          if (s > 8 * MB) { cb({ error: 'sinMoov' }); return; }
+          lector.leer(pos + cab, s - cab, function (e2, m) { cb(e2 ? { error: 'sinMoov' } : parsearMoov(m)); });
+          return;
+        }
+        pos += s;
+        caja();
+      });
+    })();
+  }
+
+  // ---------- JSON: animación Lottie o archivo de colección ----------
+  function esLottie(o) {
+    return !!o && typeof o === 'object' && typeof o.fr === 'number' && typeof o.ip === 'number' && typeof o.op === 'number' &&
+      typeof o.w === 'number' && typeof o.h === 'number' && o.layers instanceof Array;
+  }
+  // Sin imágenes externas: lo que no viene dentro del archivo no se descarga a escondidas.
+  function lottieSeguro(o) {
+    var a = o.assets instanceof Array ? o.assets : [];
+    if (o.w > 4096 || o.h > 4096 || o.layers.length > 300) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] && typeof a[i].p === 'string' && !/^data:image\//.test(a[i].p)) return false;
+    }
+    return true;
+  }
+
+  // Archivo de colección (docs/coleccion.md): { format: 'deambient-collection', version: 1, title, author,
+  // license, source, items: [{ url, type, title, author, license }] }
+  function leerColeccion(o, base) {
+    if (!o || typeof o !== 'object' || o.format !== 'deambient-collection' || !(o.items instanceof Array) || !o.items.length) return { error: 'coleccion' };
+    var c = { titulo: txt(o.title), autor: txt(o.author), licencia: txt(o.license), fuente: txt(o.source), elementos: [] };
+    for (var i = 0; i < o.items.length && c.elementos.length < MAX_ELEMENTOS; i++) {
+      var e = o.items[i];
+      if (!e || typeof e.url !== 'string') continue;
+      var u = normalizarUrl(e.url, base);
+      if (u.error) continue;
+      c.elementos.push({ url: u.url, titulo: txt(e.title, 80), autor: txt(e.author) || c.autor, licencia: txt(e.license) || c.licencia });
+    }
+    return c.elementos.length ? c : { error: 'coleccion' };
+  }
+
+  // ---------- Validar un archivo ya leíble ----------
+  // cb(res): { ok: true, clase: 'foto'|'animado'|'lottie'|'video'|'coleccion', formato, w, h, codec, datos? }
+  //          { ok: false, error: 'html'|'tipo'|'grande'|'pixeles'|'noH264'|'videoGrande'|'videoNoSoporta'|'lottie'|'coleccion'|'lectura' }
+  function validar(lector, cb) {
+    if (!lector.size) { cb({ ok: false, error: 'tipo' }); return; }
+    lector.leer(0, Math.min(65536, lector.size), function (err, b) {
+      if (err || !b) { cb({ ok: false, error: 'lectura' }); return; }
+      var d = detectar(b);
+      if (d.clase === 'html') { cb({ ok: false, error: 'html' }); return; }
+      if (d.clase === 'imagen' || d.clase === 'animado') {
+        if (lector.size > LIM.imagen) { cb({ ok: false, error: 'grande' }); return; }
+        var dim = dimensiones(b, d.formato);
+        if (dim && (!dim.w || !dim.h || dim.w * dim.h > MAX_PIXELES)) { cb({ ok: false, error: 'pixeles' }); return; }
+        cb({ ok: true, clase: d.clase === 'animado' ? 'animado' : 'foto', formato: d.formato, w: dim && dim.w, h: dim && dim.h });
+        return;
+      }
+      if (d.clase === 'video') {
+        if (lector.size > LIM.video) { cb({ ok: false, error: 'grande' }); return; }
+        analizarMp4(lector, function (v) {
+          if (v.error) { cb({ ok: false, error: 'noH264' }); return; }
+          if (v.w > MAX_VIDEO_W || v.h > MAX_VIDEO_H) { cb({ ok: false, error: 'videoGrande' }); return; }
+          var el = document.createElement('video');
+          if (el.canPlayType && !el.canPlayType('video/mp4; codecs="' + v.codec + '"')) { cb({ ok: false, error: 'videoNoSoporta' }); return; }
+          cb({ ok: true, clase: 'video', formato: 'mp4', w: v.w, h: v.h, codec: v.codec });
+        });
+        return;
+      }
+      if (d.clase === 'json') {
+        if (lector.size > LIM.lottie) { cb({ ok: false, error: 'grande' }); return; }
+        lector.texto(function (e2, texto) {
+          var o = null;
+          if (!e2) { try { o = JSON.parse(texto); } catch (e) { o = null; } }
+          if (esLottie(o)) {
+            cb(lottieSeguro(o) ? { ok: true, clase: 'lottie', formato: 'json', w: o.w, h: o.h } : { ok: false, error: 'lottie' });
+          } else if (o && o.format === 'deambient-collection') {
+            cb(lector.size > LIM.coleccion ? { ok: false, error: 'grande' } : { ok: true, clase: 'coleccion', formato: 'json', datos: o });
+          } else {
+            cb({ ok: false, error: 'tipo' });
+          }
+        });
+        return;
+      }
+      cb({ ok: false, error: 'tipo' });
+    });
+  }
+
+  // ---------- Espacio libre ----------
+  // cb(bytes | null): null si la TV no lo informa.
+  function espacioLibre(cb) {
+    if (!hayTizen || !tizen.systeminfo) { cb(null); return; }
+    var hecho = false;
+    var fin = function (v) { if (!hecho) { hecho = true; clearTimeout(t); cb(v); } };
+    var t = setTimeout(function () { fin(null); }, 4000);
+    try {
+      tizen.systeminfo.getPropertyValue('STORAGE', function (s) {
+        var libre = null;
+        (s.units || []).forEach(function (u) { if (u.type === 'INTERNAL' && typeof u.availableCapacity === 'number') libre = u.availableCapacity; });
+        fin(libre);
+      }, function () { fin(null); });
+    } catch (e) { fin(null); }
+  }
+
+  // ---------- Lo descargado ----------
+  var items = leer(CLAVE_ITEMS, []);
+  if (!(items instanceof Array)) items = [];
+  var fuentes = leer(CLAVE_FUENTES, []);
+  if (!(fuentes instanceof Array)) fuentes = [];
+  var favoritas = leer(CLAVE_FAV, {});
+  if (!favoritas || typeof favoritas !== 'object') favoritas = {};
+  var oyentes = [];
+
+  function guardarTodo() { guardar(CLAVE_ITEMS, items); guardar(CLAVE_FUENTES, fuentes); guardar(CLAVE_FAV, favoritas); }
+  function avisar() { oyentes.forEach(function (f) { try { f(); } catch (e) { /* un oyente no rompe a los demás */ } }); }
+
+  function borrarArchivo(nombre, listo) {
+    if (!hayTizen || !nombre) { if (listo) listo(); return; }
+    try {
+      tizen.filesystem.deleteFile(DIR + '/' + nombre, function () { if (listo) listo(); }, function () { if (listo) listo(); });
+    } catch (e) { if (listo) listo(); }
+  }
+
+  function buscar(id) {
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
+    return null;
+  }
+
+  function quitar(id, conArchivo) {
+    var it = buscar(id);
+    if (!it) return;
+    items = items.filter(function (x) { return x.id !== id; });
+    delete favoritas[it.uri];
+    if (conArchivo !== false) borrarArchivo(it.nombre);
+  }
+
+  function bytesTotales() {
+    var n = 0;
+    items.forEach(function (x) { n += x.bytes || 0; });
+    return n;
+  }
+
+  // ---------- Trabajo en curso ----------
+  // Una sola descarga a la vez (una TV con poca memoria y espacio no debe hacer varias).
+  var trabajo = null;
+  var resultado = null;   // lo último que pasó: { ok, n, fallos, error, fecha }
+  var ultimoAviso = 0;
+
+  function notificar(forzar) {
+    var ahora = Date.now();
+    if (!forzar && ahora - ultimoAviso < 250) return;
+    ultimoAviso = ahora;
+    avisar();
+  }
+
+  function pctTotal() {
+    if (!trabajo) return 0;
+    if (trabajo.n <= 1) return trabajo.pct;
+    return Math.min(100, Math.floor(((trabajo.i + trabajo.pct / 100) / trabajo.n) * 100));
+  }
+
+  function limpiarTemp(t) {
+    if (t && t.nombre) borrarArchivo(t.nombre);
+  }
+
+  // Descarga una dirección a un archivo temporal y lo valida. cb(err, { clase, ... , nombre | blob })
+  function descargarArchivo(url, cb) {
+    var yo = trabajo, hecho = false;
+    function fin(err, res) {
+      if (hecho) return;
+      hecho = true;
+      yo.cancelarActual = null;
+      cb(err, res);
+    }
+    if (!hayTizen) { descargarEnPc(url, yo, fin); return; }
+    espacioLibre(function (libre) {
+      if (yo !== trabajo) return;
+      yo.libre = libre;
+      var cupoLibre = libre === null ? Math.max(0, CUPO_SIN_DATOS - bytesTotales()) : libre - RESERVA;
+      if (cupoLibre < 1 * MB) { fin({ error: 'espacio', necesita: 1 * MB, libre: libre === null ? cupoLibre : libre }); return; }
+      sondear(url, function (sonda) {
+        if (yo !== trabajo || hecho) return;
+        if (yo.cancelando) { fin({ error: 'cancelada' }); return; }
+        if (sonda && sonda.clase === 'html') { fin({ error: 'html' }); return; }
+        if (sonda && (sonda.clase === 'noadmitido' || sonda.clase === 'desconocido')) { fin({ error: 'tipo' }); return; }
+        bajarConTizen(url, yo, cupoLibre, libre, sonda, fin);
+      });
+    });
+  }
+
+  // Pide solo el comienzo del archivo (mejor esfuerzo: sin CORS se omite) para detectar a tiempo lo que no sirve.
+  function sondear(url, listo) {
+    var xhr, hecho = false;
+    function fin(r) { if (!hecho) { hecho = true; clearTimeout(t); listo(r); } }
+    var t = setTimeout(function () { try { xhr.abort(); } catch (e) { /* nada */ } fin(null); }, 8000);
+    try {
+      xhr = new XMLHttpRequest();
+      xhr.open('GET', url);
+      xhr.setRequestHeader('Range', 'bytes=0-65535');
+      xhr.overrideMimeType('text/plain; charset=x-user-defined');
+      var leido = function () {
+        var s = xhr.responseText || '', n = Math.min(s.length, 4096), b = new Uint8Array(n);
+        for (var i = 0; i < n; i++) b[i] = s.charCodeAt(i) & 0xFF;
+        var d = detectar(b);
+        var m = /\/(\d+)$/.exec(xhr.getResponseHeader('Content-Range') || '');
+        d.total = m ? Number(m[1]) : (Number(xhr.getResponseHeader('Content-Length')) || 0);
+        return d;
+      };
+      xhr.onprogress = function () {
+        if (xhr.responseText && xhr.responseText.length >= 4096) { var d = leido(); try { xhr.abort(); } catch (e) { /* nada */ } fin(d); }
+      };
+      xhr.onload = function () { fin(xhr.status < 400 && xhr.responseText ? leido() : null); };
+      xhr.onerror = xhr.ontimeout = xhr.onabort = function () { fin(null); };
+      xhr.send();
+    } catch (e) { fin(null); }
+  }
+
+  function bajarConTizen(url, yo, cupo, libre, sonda, fin) {
+    var ext = extDeUrl(url);
+    var nombre = 'dl-' + yo.id + '-' + yo.i + '.' + ext;
+    var descargaId = null, ultimoProgreso = Date.now(), vigilante = null, cancelacion = null;
+    yo.nombre = nombre;
+    yo.fase = 'descargando';
+    yo.pct = 0;
+    notificar(true);
+    function cerrar(err, res) {
+      clearInterval(vigilante);
+      fin(err, res);
+    }
+    function parar(causa) {   // causa: lo que se informa cuando llegue oncanceled
+      cancelacion = causa;
+      try { tizen.download.cancel(descargaId); } catch (e) { cerrar({ error: causa.error }); limpiarTemp(yo); }
+    }
+    yo.cancelarActual = function () { if (descargaId !== null) parar({ error: 'cancelada' }); };
+    if (sonda && sonda.total) {
+      if (sonda.total > cupo) { cerrar({ error: 'espacio', necesita: sonda.total, libre: libre === null ? cupo : libre }); return; }
+      if (sonda.total > (sonda.clase === 'video' ? LIM.video : sonda.clase === 'json' ? LIM.lottie : LIM.imagen)) { cerrar({ error: 'grande', bytes: sonda.total }); return; }
+    }
+    try {
+      borrarArchivo(nombre);
+      var pedido = new tizen.DownloadRequest(url, DIR, nombre, 'ALL');
+      descargaId = tizen.download.start(pedido, {
+        onprogress: function (id, recibido, total) {
+          ultimoProgreso = Date.now();
+          if (cancelacion) return;
+          if (total && total > cupo) { parar({ error: 'espacio', necesita: total, libre: libre === null ? cupo : libre }); return; }
+          if (total && total > LIM.video) { parar({ error: 'grande', bytes: total }); return; }
+          if (recibido > cupo) { parar({ error: 'espacio', necesita: recibido, libre: libre === null ? cupo : libre }); return; }
+          yo.bytes = total || 0;
+          var p = total ? Math.min(99, Math.floor(recibido * 100 / total)) : 0;
+          if (p !== yo.pct) { yo.pct = p; notificar(false); }
+        },
+        oncompleted: function (id, ruta) {
+          if (cancelacion) { limpiarTemp(yo); cerrar({ error: cancelacion.error }); return; }
+          clearInterval(vigilante);
+          yo.fase = 'validando';
+          yo.pct = 100;
+          notificar(true);
+          lectorTizen(nombre, function (err, lector) {
+            if (err) { limpiarTemp(yo); fin({ error: 'guardar' }); return; }
+            validar(lector, function (v) {
+              if (!v.ok) { limpiarTemp(yo); fin({ error: v.error }); return; }
+              v.nombre = nombre;
+              v.bytes = lector.size;
+              v.ruta = ruta;
+              fin(null, v);
+            });
+          });
+        },
+        onfailed: function () {
+          limpiarTemp(yo);
+          cerrar({ error: cancelacion ? cancelacion.error : 'red' });
+        },
+        oncanceled: function () {
+          limpiarTemp(yo);
+          cerrar(cancelacion || { error: 'cancelada' });
+        }
+      });
+      vigilante = setInterval(function () {
+        if (!cancelacion && Date.now() - ultimoProgreso > SIN_PROGRESO_MS) parar({ error: 'red' });
+      }, 5000);
+    } catch (e) { limpiarTemp(yo); cerrar({ error: 'red' }); }
+  }
+
+  // En la PC (sin Tizen): XHR a Blob. Se valida igual; el archivo no se guarda (se usa la dirección).
+  function descargarEnPc(url, yo, fin) {
+    var xhr = new XMLHttpRequest();
+    yo.fase = 'descargando';
+    yo.pct = 0;
+    notificar(true);
+    xhr.open('GET', url);
+    xhr.responseType = 'blob';
+    xhr.timeout = 120000;
+    var causa = null;
+    yo.cancelarActual = function () { causa = 'cancelada'; try { xhr.abort(); } catch (e) { /* nada */ } };
+    xhr.onprogress = function (ev) {
+      if (ev.loaded > LIM.video) { causa = 'grande'; xhr.abort(); return; }
+      var p = ev.lengthComputable ? Math.min(99, Math.floor(ev.loaded * 100 / ev.total)) : 0;
+      if (p !== yo.pct) { yo.pct = p; notificar(false); }
+    };
+    xhr.onload = function () {
+      if (xhr.status !== 200 || !xhr.response) { fin({ error: 'red' }); return; }
+      yo.fase = 'validando';
+      yo.pct = 100;
+      notificar(true);
+      var lector = lectorBlob(xhr.response);
+      validar(lector, function (v) {
+        if (!v.ok) { fin({ error: v.error }); return; }
+        v.bytes = lector.size;
+        v.ruta = '';
+        fin(null, v);
+      });
+    };
+    xhr.onerror = xhr.ontimeout = function () { fin({ error: 'red' }); };
+    xhr.onabort = function () { fin({ error: causa || 'cancelada', bytes: 0 }); };
+    xhr.send();
+  }
+
+  // Deja el archivo con la extensión que le corresponde por lo que es (una dirección de Drive no la trae).
+  function nombrarFinal(v, yo, listo) {
+    var ext = v.clase === 'lottie' ? 'json' : v.formato === 'webp-anim' ? 'webp' : v.formato;
+    var final = 'dl-' + yo.id + '-' + yo.i + '.' + ext;
+    if (!hayTizen || final === v.nombre) { listo(null, v.nombre || final); return; }
+    try {
+      tizen.filesystem.resolve(DIR, function (dir) {
+        dir.moveTo(DIR + '/' + v.nombre, DIR + '/' + final, true,
+          function () { listo(null, final); },
+          function () { listo(v.clase === 'video' ? new Error('renombrar') : null, v.nombre); });
+      }, function () { listo(v.clase === 'video' ? new Error('renombrar') : null, v.nombre); }, 'rw');
+    } catch (e) { listo(v.clase === 'video' ? e : null, v.nombre); }
+  }
+
+  var CLASE_DE = { foto: 'foto', animado: 'animado', lottie: 'lottie', video: 'video' };
+
+  // Registra un archivo ya validado. meta: { url, titulo, autor, licencia, fuente (id) }
+  function registrar(v, meta, yo, cb) {
+    nombrarFinal(v, yo, function (err, nombre) {
+      if (err) { borrarArchivo(v.nombre); cb({ error: 'guardar' }); return; }
+      // La misma dirección descargada otra vez reemplaza a la anterior.
+      items.filter(function (x) { return x.url === meta.url; }).forEach(function (x) { quitar(x.id); });
+      var it = {
+        id: yo.id + '-' + yo.i, clase: CLASE_DE[v.clase], formato: v.formato, url: meta.url, nombre: hayTizen ? nombre : '',
+        ruta: v.ruta || '', uri: hayTizen ? 'file://' + (v.ruta ? v.ruta.replace(/[^\/]+$/, nombre) : '') : meta.url,
+        titulo: meta.titulo || nombreDeUrl(meta.url), autor: meta.autor || '', licencia: meta.licencia || '',
+        procedencia: meta.procedencia || hostDe(meta.url), bytes: v.bytes || 0, w: v.w || 0, h: v.h || 0,
+        fecha: Date.now(), fuente: meta.fuente
+      };
+      items.push(it);
+      guardarTodo();
+      cb(null, it);
+    });
+  }
+
+  // ---------- Entradas públicas de descarga ----------
+  function terminar(res) {
+    var t = trabajo;
+    trabajo = null;
+    resultado = res;
+    res.fecha = Date.now();
+    res.url = t ? t.url : '';
+    res.clases = [];
+    if (t) t.nuevos.forEach(function (x) { if (res.clases.indexOf(x.clase) < 0) res.clases.push(x.clase); });
+    if (res.ok && res.n && t) recordarFuente(t, res);
+    guardarTodo();
+    notificar(true);
+  }
+
+  function recordarFuente(t, res) {
+    fuentes = fuentes.filter(function (f) { return f.url !== t.url; });
+    fuentes.unshift({ id: t.fuenteId, url: t.url, titulo: t.titulo || nombreDeUrl(t.url), n: res.n, fecha: Date.now() });
+    fuentes = fuentes.slice(0, 20);
+  }
+
+  function nuevoTrabajo(url) {
+    var id = Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    return { id: id, fuenteId: id, url: url, titulo: '', i: 0, n: 1, pct: 0, fase: 'conectando', nombre: '', cancelando: false,
+      actual: '', cancelarActual: null, nuevos: [] };
+  }
+
+  // Trabaja una lista de elementos { url, titulo, autor, licencia } de una colección, uno tras otro.
+  function procesarElementos(elementos, t, cab) {
+    t.n = elementos.length;
+    var ok = 0, fallos = 0, primerError = null;
+    (function siguiente(i) {
+      if (trabajo !== t) return;
+      if (t.cancelando || i >= elementos.length) {
+        var res = { ok: ok > 0 && !t.cancelando, n: ok, fallos: fallos, error: t.cancelando ? 'cancelada' : (ok ? null : primerError) };
+        terminar(res);
+        return;
+      }
+      t.i = i; t.pct = 0; t.fase = 'conectando'; t.actual = elementos[i].titulo || nombreDeUrl(elementos[i].url);
+      notificar(true);
+      descargarArchivo(elementos[i].url, function (err, v) {
+        if (trabajo !== t) return;
+        if (err) {
+          if (err.error === 'cancelada') { t.cancelando = true; }
+          else { fallos++; if (!primerError) primerError = err; }
+          // Sin espacio no tiene sentido seguir con el resto.
+          if (err.error === 'espacio') { terminar({ ok: ok > 0, n: ok, fallos: fallos, error: err }); return; }
+          siguiente(i + 1);
+          return;
+        }
+        if (t.cancelando) { limpiarTemp(t); siguiente(i + 1); return; }
+        if (v.clase === 'coleccion') { limpiarTemp(t); fallos++; if (!primerError) primerError = { error: 'coleccion' }; siguiente(i + 1); return; }
+        var e = elementos[i];
+        registrar(v, { url: e.url, titulo: e.titulo, autor: e.autor, licencia: e.licencia, procedencia: cab.fuente, fuente: t.fuenteId }, t, function (err2, it) {
+          if (trabajo !== t) return;
+          if (err2) { fallos++; if (!primerError) primerError = err2; } else { ok++; t.nuevos.push(it); }
+          avisar();
+          siguiente(i + 1);
+        });
+      });
+    })(0);
+  }
+
+  // Empieza una descarga desde lo que escribió la persona. Devuelve null o { error } si no pudo empezar.
+  function iniciar(texto) {
+    if (trabajo) return { error: 'ocupado' };
+    var u = normalizarUrl(texto);
+    if (u.error) { resultado = { ok: false, error: { error: u.error }, fecha: Date.now(), url: '' }; notificar(true); return { error: u.error }; }
+    var t = trabajo = nuevoTrabajo(u.url);
+    t.via = u.via;
+    resultado = null;
+    notificar(true);
+    descargarArchivo(u.url, function (err, v) {
+      if (trabajo !== t) return;
+      if (err) { terminar({ ok: false, n: 0, fallos: 1, error: err }); return; }
+      if (t.cancelando) { limpiarTemp(t); terminar({ ok: false, n: 0, fallos: 0, error: { error: 'cancelada' } }); return; }
+      if (v.clase === 'coleccion') {
+        limpiarTemp(t);
+        var c = leerColeccion(v.datos, u.url);
+        if (c.error) { terminar({ ok: false, n: 0, fallos: 1, error: { error: c.error } }); return; }
+        t.titulo = c.titulo;
+        procesarElementos(c.elementos, t, c);
+        return;
+      }
+      t.n = 1;
+      registrar(v, { url: u.url, procedencia: hostDe(u.url), fuente: t.fuenteId }, t, function (err2, it) {
+        if (trabajo !== t) return;
+        if (err2) { terminar({ ok: false, n: 0, fallos: 1, error: err2 }); return; }
+        t.nuevos.push(it);
+        t.titulo = it.titulo;
+        terminar({ ok: true, n: 1, fallos: 0, error: null });
+      });
+    });
+    return null;
+  }
+
+  // Para la autoprueba y las pruebas: una colección ya leída (sin descargar el archivo .json).
+  function importarColeccion(obj, base) {
+    if (trabajo) return { error: 'ocupado' };
+    var c = leerColeccion(obj, base || 'https://localhost/');
+    if (c.error) return { error: c.error };
+    var t = trabajo = nuevoTrabajo(base || 'coleccion:' + (c.titulo || 'sin-titulo'));
+    t.titulo = c.titulo;
+    resultado = null;
+    procesarElementos(c.elementos, t, c);
+    return null;
+  }
+
+  function cancelar() {
+    if (!trabajo) return;
+    trabajo.cancelando = true;
+    if (trabajo.cancelarActual) trabajo.cancelarActual();
+  }
+
+  // ---------- Borrar ----------
+  function borrar(id) {
+    quitar(id);
+    guardarTodo();
+    avisar();
+  }
+  function borrarDeFuente(id) {
+    items.filter(function (x) { return x.fuente === id; }).forEach(function (x) { quitar(x.id); });
+    guardarTodo();
+    avisar();
+  }
+  function olvidarFuente(id) {
+    fuentes = fuentes.filter(function (f) { return f.id !== id; });
+    guardarTodo();
+    avisar();
+  }
+  function borrarTodo() {
+    items.slice().forEach(function (x) { quitar(x.id); });
+    guardarTodo();
+    avisar();
+  }
+
+  // Si el archivo desapareció (borrado desde fuera) se olvida su registro.
+  function invalidar(id) {
+    if (!buscar(id)) return;
+    quitar(id, false);
+    guardarTodo();
+    avisar();
+  }
+
+  // Texto de un archivo descargado (las animaciones Lottie). cb(err, texto)
+  function leerTexto(it, cb) {
+    if (!hayTizen) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', it.uri);
+      xhr.timeout = 20000;
+      xhr.onload = function () { xhr.status === 200 ? cb(null, xhr.responseText) : cb(new Error('HTTP ' + xhr.status)); };
+      xhr.onerror = xhr.ontimeout = function () { cb(new Error('red')); };
+      xhr.send();
+      return;
+    }
+    lectorTizen(it.nombre, function (err, lector) { if (err) cb(err); else lector.texto(cb); });
+  }
+
+  window.Descargas = {
+    enTv: function () { return hayTizen; },
+    LIMITES: LIM, RESERVA: RESERVA,
+    normalizarUrl: normalizarUrl,
+    detectar: detectar,
+    validar: validar,
+    lectorBlob: lectorBlob,
+    leerColeccion: leerColeccion,
+    iniciar: iniciar,
+    importarColeccion: importarColeccion,
+    cancelar: cancelar,
+    // null (nada en curso) o { fase, pct, pctTotal, i, n, actual, via }
+    trabajo: function () {
+      return trabajo ? { fase: trabajo.fase, pct: trabajo.pct, pctTotal: pctTotal(), i: trabajo.i, n: trabajo.n, actual: trabajo.actual,
+        via: trabajo.via || null, cancelando: trabajo.cancelando } : null;
+    },
+    resultado: function () { return resultado; },
+    limpiarResultado: function () { resultado = null; },
+    lista: function (clase) { return clase ? items.filter(function (x) { return x.clase === clase; }) : items.slice(); },
+    buscar: buscar,
+    borrar: borrar,
+    borrarTodo: borrarTodo,
+    invalidar: invalidar,
+    bytes: bytesTotales,
+    fuentes: function () { return fuentes.slice(); },
+    borrarDeFuente: borrarDeFuente,
+    olvidarFuente: olvidarFuente,
+    espacioLibre: espacioLibre,
+    leerTexto: leerTexto,
+    esFavorita: function (uri) { return !!favoritas[uri]; },
+    alternarFavorita: function (uri) {
+      if (favoritas[uri]) delete favoritas[uri]; else favoritas[uri] = 1;
+      guardarTodo();
+      avisar();
+      return !!favoritas[uri];
+    },
+    favoritas: function () { return Object.keys(favoritas); },
+    alCambiar: function (fn) { oyentes.push(fn); },
+    // Para soporte (settings.diagnostico)
+    diagnostico: function () {
+      return { items: items.length, bytes: bytesTotales(), fuentes: fuentes.length, favoritas: Object.keys(favoritas).length,
+        trabajo: trabajo ? { fase: trabajo.fase, pct: trabajo.pct } : null, resultado: resultado };
+    }
+  };
+})();

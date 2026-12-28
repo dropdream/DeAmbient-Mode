@@ -137,6 +137,225 @@
     return hayOpciones;
   }
 
+  // ---------- Descargar contenido (1.10.0) ----------
+  // Casos de la descarga de fotos, animaciones, videos y colecciones, de Mis fotos y los álbumes. Usa direcciones
+  // públicas y estables; si falta la red, los pasos avisan (advertencia) en vez de fallar. Todo lo que descargan se
+  // borra al final y lo guardado vuelve a como estaba.
+  function pasosDescargas() {
+    if (!window.Descargas) return;
+    var D = window.Descargas;
+    var URL_FOTO = 'https://api.nga.gov/iiif/fa6c1ed4-837b-454b-89cd-603f26e9575d/full/!1280,720/0/default.jpg';        // NGA, CC0
+    var URL_WEBP = 'https://mathiasbynens.be/demo/animated-webp-supported.webp';                                         // WebP animado, 37 KB
+    var URL_MP4 = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';                            // H.264, CC0, 1,1 MB
+    var URL_LOTTIE = 'https://assets2.lottiefiles.com/packages/lf20_UJNc2t.json';                                        // Lottie, 41 KB
+    var URL_HTML = 'https://example.com/';
+    var misAmbientesOriginal = null, memoriaAntes = null, espacioAntes = null, albumId = null;
+
+    function noRed(r) { return r && !r.ok && r.error && r.error.error === 'red'; }
+
+    // Descarga y espera el final (hasta 90 s). listo(resultado, avance): avance = { fases, maxPct }
+    function bajar(url, listo, alVer) {
+      var avance = { fases: [], maxPct: 0 }, t0 = Date.now();
+      var r = D.iniciar(url);
+      if (r && r.error) { listo(D.resultado(), avance); return; }
+      (function sondear() {
+        var j = D.trabajo();
+        if (j) {
+          if (avance.fases.indexOf(j.fase) < 0) avance.fases.push(j.fase);
+          if (j.pct > avance.maxPct) avance.maxPct = j.pct;
+          if (alVer) alVer(j);
+        }
+        if (!j || Date.now() - t0 > 90000) { listo(D.resultado(), avance); return; }
+        espera(40, sondear);
+      })();
+    }
+
+    function ultimo(clase) {
+      var l = D.lista(clase);
+      return l.length ? l[l.length - 1] : null;
+    }
+
+    paso('descargas: espacio y memoria antes', function (fin) {
+      try { misAmbientesOriginal = localStorage.getItem('ambiente.misAmbientes'); } catch (e) { /* nada */ }
+      memoriaAntes = memoria();
+      D.espacioLibre(function (libre) {
+        espacioAntes = libre;
+        informe.descargas = { memoriaAntesMB: memoriaAntes, espacioAntesMB: libre === null ? null : Math.round(libre / 1048576), enTv: D.enTv() };
+        if (libre === null) informe.avisos.push('descargas: la TV no informó su espacio libre (systeminfo)');
+        fin(true, 'memoria ' + memoriaAntes + ' MB · libre ' + (libre === null ? '?' : Math.round(libre / 1048576) + ' MB'));
+      });
+    });
+
+    paso('descargas: una foto', function (fin) {
+      bajar(URL_FOTO, function (r, av) {
+        if (noRed(r)) { informe.avisos.push('descargas: sin red, foto omitida'); fin(true, 'omitido (sin red)'); return; }
+        var f = ultimo('foto');
+        var ok = !!(r && r.ok && f && f.formato === 'jpg' && f.bytes > 10000);
+        informe.descargas.foto = { ok: ok, bytes: f && f.bytes, fases: av.fases, uri: f && f.uri };
+        if (ok && D.enTv() && f.uri.indexOf('file://') !== 0) ok = false;
+        if (!ok) { fin(false, 'resultado ' + JSON.stringify(r)); return; }
+        // «Mis fotos» la muestra con su crédito
+        App.setEscena('mis-fotos');
+        espera(5000, function () {
+          var visibles = document.querySelectorAll('.foto.visible').length;
+          var cred = $('credito').className.indexOf('visible') >= 0;
+          fin(visibles === 1, 'foto ' + f.bytes + ' bytes (' + av.fases.join('>') + '), «Mis fotos» ' + (visibles === 1 ? 'se ve' : 'NO se ve') + (cred ? ' con crédito' : ' sin crédito'));
+        });
+      });
+    });
+
+    paso('descargas: un WebP animado', function (fin) {
+      bajar(URL_WEBP, function (r) {
+        if (noRed(r)) { informe.avisos.push('descargas: sin red, WebP omitido'); fin(true, 'omitido (sin red)'); return; }
+        var a = ultimo('animado');
+        if (!(r && r.ok && a)) { fin(false, 'resultado ' + JSON.stringify(r)); return; }
+        App.setEscena('dl-' + a.id);
+        espera(4000, function () {
+          var capa = document.querySelector('.foto.visible');
+          var visto = !!capa && capa.style.backgroundImage.indexOf(D.enTv() ? 'file://' : 'http') >= 0;
+          fin(visto, 'WebP animado ' + a.bytes + ' bytes, ' + (visto ? 'se ve' : 'NO se ve'));
+        });
+      });
+    });
+
+    paso('descargas: un video MP4', function (fin) {
+      bajar(URL_MP4, function (r) {
+        if (noRed(r)) { informe.avisos.push('descargas: sin red, MP4 omitido'); fin(true, 'omitido (sin red)'); return; }
+        var v = ultimo('video');
+        // Un navegador sin H.264 (Chromium de una PC) rechaza el video, como debe: no se puede comprobar ahí.
+        if (r && !r.ok && r.error && r.error.error === 'videoNoSoporta' && !$('video').canPlayType('video/mp4; codecs="avc1.42E01E"')) {
+          informe.avisos.push('descargas: este navegador no reproduce H.264: video no verificable'); fin(true, 'omitido (sin H.264)'); return;
+        }
+        if (!(r && r.ok && v)) { fin(false, 'resultado ' + JSON.stringify(r)); return; }
+        var video = $('video');
+        App.setEscena('dl-' + v.id);
+        espera(7000, function () {
+          var suena = !video.paused && video.currentTime > 0.5;
+          var desdeArchivo = !D.enTv() || (video.getAttribute('src') || '').indexOf('file://') === 0;
+          informe.descargas.video = { bytes: v.bytes, w: v.w, h: v.h, suena: suena, desdeArchivo: desdeArchivo };
+          fin(suena && desdeArchivo, 'MP4 ' + v.w + '×' + v.h + ', ' + v.bytes + ' bytes, ' + (suena ? 'suena' : 'NO suena') + (desdeArchivo ? '' : ' (no desde el archivo)'));
+        });
+      });
+    });
+
+    paso('descargas: una animación Lottie', function (fin) {
+      bajar(URL_LOTTIE, function (r) {
+        if (noRed(r)) { informe.avisos.push('descargas: sin red, Lottie omitido'); fin(true, 'omitido (sin red)'); return; }
+        var l = ultimo('lottie');
+        if (!(r && r.ok && l)) { fin(false, 'resultado ' + JSON.stringify(r)); return; }
+        // fps y cuadros lentos mientras se dibuja (la misma medida de la prueba de fondos)
+        var cuadros = 0, lentosLottie = 0, ult = 0, vivoL = true;
+        App.setEscena('dl-' + l.id);
+        espera(3000, function () {
+          var t0 = Date.now();
+          (function medir(t) {
+            if (!vivoL) return;
+            if (ult && t - ult > 50) lentosLottie++;
+            ult = t; cuadros++;
+            requestAnimationFrame(medir);
+          })(0);
+          espera(10000, function () {
+            vivoL = false;
+            var seg = (Date.now() - t0) / 1000, canvas = document.querySelector('#lottie-fondo canvas');
+            var fps = Math.round(cuadros / seg * 10) / 10;
+            informe.descargas.lottie = { bytes: l.bytes, fps: fps, cuadrosLentos: lentosLottie, dibuja: !!canvas };
+            fin(!!canvas, 'Lottie ' + l.bytes + ' bytes · ' + fps + ' fps · ' + lentosLottie + ' cuadros lentos');
+          });
+        });
+      });
+    });
+
+    paso('descargas: rechaza una página HTML', function (fin) {
+      var antes = D.lista().length;
+      bajar(URL_HTML, function (r) {
+        if (noRed(r)) { informe.avisos.push('descargas: sin red, rechazo de HTML no verificado'); fin(true, 'omitido (sin red)'); return; }
+        fin(!!(r && !r.ok && r.error && r.error.error === 'html') && D.lista().length === antes, 'resultado ' + JSON.stringify(r && r.error));
+      });
+    });
+
+    paso('descargas: una colección', function (fin) {
+      var antes = D.lista().length;
+      var e = D.importarColeccion({ format: 'deambient-collection', version: 1, title: 'Autoprueba', author: 'Autoprueba', license: 'CC0', source: 'autoprueba',
+        items: [{ url: URL_FOTO, title: 'Foto de la colección' }, { url: URL_WEBP, title: 'WebP de la colección' }, { url: URL_HTML, title: 'Esto no es un archivo' }] });
+      if (e) { fin(false, 'no empezó: ' + JSON.stringify(e)); return; }
+      var maxTotal = 0, archivos = {}, t0 = Date.now();
+      (function sondear() {
+        var j = D.trabajo();
+        if (j) { if (j.pctTotal > maxTotal) maxTotal = j.pctTotal; archivos[j.i] = true; }
+        if (j && Date.now() - t0 < 90000) { espera(40, sondear); return; }
+        var r = D.resultado();
+        if (r && r.n === 0 && r.error && r.error.error === 'red') { informe.avisos.push('descargas: sin red, colección omitida'); fin(true, 'omitido (sin red)'); return; }
+        // (si la foto o el WebP ya estaban descargados, la colección los reemplaza: la cantidad no sube)
+        var propios = D.lista().filter(function (x) { return x.autor === 'Autoprueba' && x.licencia === 'CC0'; }).length;
+        fin(!!(r && r.ok && r.n === 2 && r.fallos === 1) && propios === 2 && D.lista().length >= antes, 'n=' + (r && r.n) + ' fallos=' + (r && r.fallos) + ' · total llegó a ' + maxTotal + ' % · ' + Object.keys(archivos).length + ' archivos vistos');
+      })();
+    });
+
+    paso('descargas: cancelar a mitad', function (fin) {
+      var antes = D.lista().length, cancelado = false;
+      bajar(URL_MP4, function (r) {
+        if (noRed(r)) { informe.avisos.push('descargas: sin red, cancelación no verificada'); fin(true, 'omitido (sin red)'); return; }
+        // En una red muy rápida la descarga puede terminar antes de que llegue la orden: no es un fallo de la app.
+        if (r && r.ok) { informe.avisos.push('descargas: la descarga terminó antes de poder cancelarla'); fin(true, 'terminó antes de cancelar'); return; }
+        var limpio = D.lista().length === antes;
+        fin(!!(r && !r.ok && r.error && r.error.error === 'cancelada') && limpio, 'resultado ' + JSON.stringify(r && r.error) + (limpio ? '' : ' · quedó algo registrado'));
+      }, function (j) {
+        if (!cancelado && j.fase === 'descargando') { cancelado = true; D.cancelar(); }
+      });
+    });
+
+    paso('descargas: álbum con fotos del USB y descargadas', function (fin) {
+      var f = ultimo('foto');
+      if (!f) { fin(true, 'omitido (no hay foto descargada)'); return; }
+      var errores = App.errores().length;
+      albumId = App.crearAmbiente({ nombre: 'Autoprueba álbum', uri: '', modo: 'pantalla', paspartu: 'blanco', items: [
+        { uri: 'file:///opt/media/USBDriveA1/autoprueba-no-existe.jpg', tipo: 'imagen' },
+        { uri: f.uri, tipo: 'imagen', titulo: f.titulo, autor: f.autor, licencia: f.licencia, procedencia: f.procedencia, dl: f.id }] });
+      App.setEscena(albumId);
+      espera(4000, function () {
+        var enPantalla = document.querySelectorAll('.foto.visible').length === 1;
+        App.setAjustes({ modo: 'galeria', orden: 'aleatorio', cadaSeg: 15 });
+        espera(5000, function () {
+          var cuadros = document.querySelectorAll('#cuadros .cuadro').length;
+          recorrerPanel('álbum', function (abrio, detalle) {
+            var sinErrores = App.errores().length === errores;
+            fin(enPantalla && cuadros >= 1 && abrio && sinErrores, 'pantalla completa ' + (enPantalla ? 'ok' : 'NO') + ' · galería con ' + cuadros + ' cuadro(s) · panel ◀ ' + detalle + (sinErrores ? '' : ' · errores de JS'));
+          });
+        });
+      });
+    });
+
+    paso('descargas: favorita, borrar lo descargado y memoria', function (fin) {
+      cerrarTodo(function () {
+        var f = ultimo('foto');
+        var fav = f ? D.alternarFavorita(f.uri) : null;
+        var favOk = f ? (fav === true && D.favoritas().length >= 1) : true;
+        if (f) D.alternarFavorita(f.uri);
+        if (albumId) { App.borrarAmbiente(albumId); albumId = null; }
+        App.setEscena(original.escena);
+        var n = D.lista().length;
+        D.borrarTodo();
+        espera(3000, function () {
+          D.espacioLibre(function (libre) {
+            var vacio = D.lista().length === 0 && !App.escenas().some(function (e) { return e.id === 'mis-fotos' || String(e.id).indexOf('dl-') === 0; });
+            var dMem = memoria() === null || memoriaAntes === null ? null : memoria() - memoriaAntes;
+            informe.descargas.borradas = n;
+            informe.descargas.memoriaDespuesMB = memoria();
+            informe.descargas.espacioDespuesMB = libre === null ? null : Math.round(libre / 1048576);
+            // lo guardado de los ambientes propios vuelve a su texto exacto
+            try {
+              if (misAmbientesOriginal === null) localStorage.removeItem('ambiente.misAmbientes');
+              else localStorage.setItem('ambiente.misAmbientes', misAmbientesOriginal);
+            } catch (e) { /* nada */ }
+            var detalle = n + ' borradas · memoria ' + memoriaAntes + '→' + memoria() + ' MB' + (libre !== null && espacioAntes !== null ? ' · espacio libre ' + Math.round(espacioAntes / 1048576) + '→' + Math.round(libre / 1048576) + ' MB' : '');
+            if (dMem !== null && dMem > 40) informe.avisos.push('descargas: la memoria subió ' + dMem + ' MB tras descargar y borrar');
+            fin(vacio && favOk, detalle + (vacio ? '' : ' · quedó algo') + (favOk ? '' : ' · favorita falló'));
+          });
+        });
+      });
+    });
+  }
+
   // ---------- Pasos ----------
   var pasos = [];
   function paso(nombre, fn) { pasos.push([nombre, fn]); }
@@ -146,7 +365,7 @@
 
   function guardado() {
     var o = {}, i, k;
-    var volatiles = /^ambiente\.(climaCache|catalogo|videosLocales|novedades|copiasBorradas)$/;
+    var volatiles = /^ambiente\.(climaCache|catalogo|videosLocales|novedades|copiasBorradas|descargas|fuentesDescarga|fotosFavoritas)$/;
     try {
       for (i = 0; i < localStorage.length; i++) {
         k = localStorage.key(i);
@@ -355,6 +574,8 @@
       });
     });
   });
+
+  pasosDescargas();
 
   paso('restaurar ambiente y ajustes', function (fin) {
     cerrarTodo(function () {

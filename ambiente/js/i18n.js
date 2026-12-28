@@ -170,7 +170,72 @@ window.TEXTOS = {
     sinAjustes: 'Este ambiente no tiene ajustes',
     licencias: { cc0: 'Dominio público (CC0)', nasa: 'Dominio público (NASA)', pixabay: 'Licencia de contenido de Pixabay' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'Esta TV no puede reproducir el video y esta emisora a la vez: se muestra la aurora mientras suene'
+    sinDecodificador: 'Esta TV no puede reproducir el video y esta emisora a la vez: se muestra la aurora mientras suene',
+    // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ----
+    misFotos: 'Mis fotos',
+    misFotosDetalle: 'Favoritas, álbumes y descargadas',
+    crearAlbum: 'Crear álbum',
+    albumDetalle: 'Fotos del USB y descargadas',
+    album: 'Álbum',
+    albumSinArchivos: 'No se pudo abrir ninguna foto de este álbum (¿falta el USB?)',
+    errorAnimacion: 'No se pudo abrir esta animación',
+    seccionDescargas: 'Descargas',
+    descargarContenido: 'Descargar contenido',
+    direccionWeb: 'Dirección web…',
+    pistaDireccion: 'Escribe la dirección y pulsa OK para descargar',
+    fases: { conectando: 'Conectando…', descargando: 'Descargando…', validando: 'Comprobando…' },
+    archivoDe: function (i, n) { return 'Archivo ' + i + ' de ' + n; },
+    total: 'Total',
+    cancelarDescarga: 'Cancelar descarga',
+    cancelando: 'Cancelando…',
+    queDescargar: '¿Qué puedo descargar?',
+    loDescargado: 'Lo descargado',
+    nada: 'Nada',
+    nElementos: function (n) { return n + (n === 1 ? ' elemento' : ' elementos'); },
+    nadaDescargado: 'Aún no hay nada descargado',
+    misFuentes: 'Mis direcciones',
+    descargarDeNuevo: 'Descargar de nuevo',
+    borrarLoDescargado: 'Borrar lo descargado',
+    olvidarDireccion: 'Olvidar esta dirección',
+    borrarTodoDescargado: 'Borrar todo lo descargado',
+    todoBorrado: 'Se borró todo lo descargado',
+    eliminarDescargado: 'Eliminar de la TV',
+    destino: { foto: 'Arte → Mis fotos', animado: 'Fondos animados', lottie: 'Fondos animados', video: 'Ambientes → Mis videos' },
+    destinoCorto: { foto: 'Foto', animado: 'Animación', lottie: 'Animación', video: 'Video' },
+    infoDestino: 'Dónde se ve',
+    infoTamano: 'Tamaño',
+    nombreFormato: { jpg: 'JPG', png: 'PNG', webp: 'WebP', 'webp-anim': 'WebP animado', json: 'Lottie', mp4: 'MP4' },
+    fotosDescargadas: 'Descargadas',
+    fotosUsb: 'Del USB',
+    sinFavoritas: 'Aún no hay favoritas',
+    sinFotosLista: 'No hay fotos',
+    pistaFavoritas: 'OK pone o quita ★ · ▶ opciones',
+    soloFavoritas: 'Elegir solo favoritas',
+    sinFotosAlbum: 'No hay fotos para el álbum',
+    grupoMisVideos: 'Mis videos',
+    descargadoOk: function (n) { return 'Descargado: ' + n + (n === 1 ? ' elemento' : ' elementos'); },
+    algunosFallaron: function (n) { return n + (n === 1 ? ' no se pudo descargar' : ' no se pudieron descargar'); },
+    errDescarga: {
+      ocupado: 'Ya hay una descarga en curso', cancelada: 'Descarga cancelada',
+      drive: 'Google Drive devolvió una página en vez del archivo: suele pasar con archivos grandes',
+      vacia: 'Escribe una dirección', url: 'La dirección no es válida', https: 'La dirección debe empezar por https://',
+      pagina: 'Eso es una página web: usa el enlace directo al archivo', html: 'Esa dirección es una página web, no un archivo',
+      tipo: 'Tipo de archivo no admitido', pixeles: 'La foto es demasiado grande para la TV',
+      noH264: 'El video debe ser MP4 con H.264', videoGrande: 'El video supera 1920×1080', videoNoSoporta: 'Esta TV no puede reproducir ese video',
+      lottie: 'Animación Lottie no válida', coleccion: 'Archivo de colección no válido', guardar: 'No se pudo guardar en la TV',
+      red: 'No se pudo descargar: sin conexión o dirección caída'
+    },
+    errEspacio: function (n, l) { return 'Poco espacio en la TV: el archivo pesa ' + n + ' MB y quedan ' + l + ' MB'; },
+    errGrande: function (mb) { return 'Archivo demasiado grande' + (mb ? ' (' + mb + ' MB)' : ''); },
+    ayuda: {
+      fuentes: 'Fuentes recomendadas',
+      listaFuentes: [['GitHub y jsDelivr', 'Colecciones y archivos pequeños'], ['Internet Archive', 'Archivos grandes de dominio público'], ['Cloudflare R2', 'Tu propio almacenamiento']],
+      formatos: 'Formatos',
+      listaFormatos: [['Fotos', 'JPG, PNG y WebP'], ['Animaciones', 'WebP animado y Lottie (JSON)'], ['Video', 'MP4 H.264 hasta 1920×1080'], ['Colección', 'Archivo .json con varios elementos']],
+      enlaces: 'Enlaces de compartir',
+      drive: 'Google Drive y Dropbox', driveDetalle: 'Se convierten solos. Drive falla con archivos grandes',
+      seguridad: 'Solo archivos', seguridadDetalle: 'Nunca se guarda ni se ejecuta código (HTML o JavaScript)'
+    }
   },
   en: {
     dias: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -342,7 +407,72 @@ window.TEXTOS = {
     sinAjustes: 'This ambience has no settings',
     licencias: { cc0: 'Public domain (CC0)', nasa: 'Public domain (NASA)', pixabay: 'Pixabay Content License' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'This TV cannot play the video and this station at the same time: showing the aurora while it plays'
+    sinDecodificador: 'This TV cannot play the video and this station at the same time: showing the aurora while it plays',
+    // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ----
+    misFotos: 'My photos',
+    misFotosDetalle: 'Favourites, albums and downloaded',
+    crearAlbum: 'Create album',
+    albumDetalle: 'Mixes USB and downloaded photos',
+    album: 'Album',
+    albumSinArchivos: 'No photo in this album could be opened (is the USB missing?)',
+    errorAnimacion: 'This animation could not be opened',
+    seccionDescargas: 'Downloads',
+    descargarContenido: 'Download content',
+    direccionWeb: 'Web address…',
+    pistaDireccion: 'Type the address and press OK to download',
+    fases: { conectando: 'Connecting…', descargando: 'Downloading…', validando: 'Checking…' },
+    archivoDe: function (i, n) { return 'File ' + i + ' of ' + n; },
+    total: 'Total',
+    cancelarDescarga: 'Cancel download',
+    cancelando: 'Cancelling…',
+    queDescargar: 'What can I download?',
+    loDescargado: 'Downloaded',
+    nada: 'Nothing',
+    nElementos: function (n) { return n + (n === 1 ? ' item' : ' items'); },
+    nadaDescargado: 'Nothing downloaded yet',
+    misFuentes: 'My addresses',
+    descargarDeNuevo: 'Download again',
+    borrarLoDescargado: 'Delete what was downloaded',
+    olvidarDireccion: 'Forget this address',
+    borrarTodoDescargado: 'Delete everything downloaded',
+    todoBorrado: 'Everything downloaded was deleted',
+    eliminarDescargado: 'Delete from the TV',
+    destino: { foto: 'Art → My photos', animado: 'Animated backgrounds', lottie: 'Animated backgrounds', video: 'Ambiences → My videos' },
+    destinoCorto: { foto: 'Photo', animado: 'Animation', lottie: 'Animation', video: 'Video' },
+    infoDestino: 'Where to see it',
+    infoTamano: 'Size',
+    nombreFormato: { jpg: 'JPG', png: 'PNG', webp: 'WebP', 'webp-anim': 'Animated WebP', json: 'Lottie', mp4: 'MP4' },
+    fotosDescargadas: 'Downloaded',
+    fotosUsb: 'From the USB',
+    sinFavoritas: 'No favourites yet',
+    sinFotosLista: 'No photos',
+    pistaFavoritas: 'OK adds or removes ★ · ▶ options',
+    soloFavoritas: 'Choose favourites only',
+    sinFotosAlbum: 'No photos for the album',
+    grupoMisVideos: 'My videos',
+    descargadoOk: function (n) { return 'Downloaded: ' + n + (n === 1 ? ' item' : ' items'); },
+    algunosFallaron: function (n) { return n + (n === 1 ? ' could not be downloaded' : ' could not be downloaded'); },
+    errDescarga: {
+      ocupado: 'A download is already running', cancelada: 'Download cancelled',
+      drive: 'Google Drive returned a page instead of the file: it often happens with big files',
+      vacia: 'Type an address', url: 'The address is not valid', https: 'The address must start with https://',
+      pagina: 'That is a web page: use the direct link to the file', html: 'That address is a web page, not a file',
+      tipo: 'File type not supported', pixeles: 'The photo is too big for the TV',
+      noH264: 'The video must be MP4 with H.264', videoGrande: 'The video is larger than 1920×1080', videoNoSoporta: 'This TV cannot play that video',
+      lottie: 'Not a valid Lottie animation', coleccion: 'Not a valid collection file', guardar: 'Could not save to the TV',
+      red: 'Could not download: no connection or the address is down'
+    },
+    errEspacio: function (n, l) { return 'Not enough space on the TV: the file is ' + n + ' MB and ' + l + ' MB are left'; },
+    errGrande: function (mb) { return 'File too big' + (mb ? ' (' + mb + ' MB)' : ''); },
+    ayuda: {
+      fuentes: 'Recommended sources',
+      listaFuentes: [['GitHub and jsDelivr', 'Collections and small files'], ['Internet Archive', 'Big public-domain files'], ['Cloudflare R2', 'Your own storage']],
+      formatos: 'Formats',
+      listaFormatos: [['Photos', 'JPG, PNG and WebP'], ['Animations', 'Animated WebP and Lottie (JSON)'], ['Video', 'MP4 H.264 up to 1920×1080'], ['Collection', '.json file with several items']],
+      enlaces: 'Share links',
+      drive: 'Google Drive and Dropbox', driveDetalle: 'Converted automatically. Drive fails with big files',
+      seguridad: 'Files only', seguridadDetalle: 'Code (HTML or JavaScript) is never saved or run'
+    }
   },
   // Italiano: traducción de konqueror81 (issue #1). Las claves marcadas «TODO revisión de konqueror81»
   // las añadió después Claude (atenuación, brillo, orden/intervalo y favoritas): pendientes de revisión.
@@ -516,7 +646,72 @@ window.TEXTOS = {
     sinAjustes: 'Questo ambiente non ha impostazioni',
     licencias: { cc0: 'Pubblico dominio (CC0)', nasa: 'Pubblico dominio (NASA)', pixabay: 'Licenza dei contenuti Pixabay' },
     // TODO revisión de konqueror81: aviso de fondo-quieto.js (1.8.2)
-    sinDecodificador: 'La TV non può riprodurre insieme il video e la stazione: finché suona, si vede l\'aurora'
+    sinDecodificador: 'La TV non può riprodurre insieme il video e la stazione: finché suona, si vede l\'aurora',
+    // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ---- // TODO revisión
+    misFotos: 'Le mie foto', // TODO revisión
+    misFotosDetalle: 'Preferite, album e scaricate', // TODO revisión
+    crearAlbum: 'Crea album', // TODO revisión
+    albumDetalle: 'Unisce foto della USB e scaricate', // TODO revisión
+    album: 'Album', // TODO revisión
+    albumSinArchivos: 'Nessuna foto di questo album si apre (manca la USB?)', // TODO revisión
+    errorAnimacion: 'Impossibile aprire questa animazione', // TODO revisión
+    seccionDescargas: 'Download', // TODO revisión
+    descargarContenido: 'Scarica contenuti', // TODO revisión
+    direccionWeb: 'Indirizzo web…', // TODO revisión
+    pistaDireccion: 'Scrivi l\'indirizzo e premi OK per scaricare', // TODO revisión
+    fases: { conectando: 'Connessione…', descargando: 'Download in corso…', validando: 'Verifica…' }, // TODO revisión
+    archivoDe: function (i, n) { return 'File ' + i + ' di ' + n; }, // TODO revisión
+    total: 'Totale', // TODO revisión
+    cancelarDescarga: 'Annulla download', // TODO revisión
+    cancelando: 'Annullamento…', // TODO revisión
+    queDescargar: 'Cosa posso scaricare?', // TODO revisión
+    loDescargado: 'Scaricati', // TODO revisión
+    nada: 'Niente', // TODO revisión
+    nElementos: function (n) { return n + (n === 1 ? ' elemento' : ' elementi'); }, // TODO revisión
+    nadaDescargado: 'Non hai ancora scaricato nulla', // TODO revisión
+    misFuentes: 'I miei indirizzi', // TODO revisión
+    descargarDeNuevo: 'Scarica di nuovo', // TODO revisión
+    borrarLoDescargado: 'Elimina i file scaricati', // TODO revisión
+    olvidarDireccion: 'Dimentica questo indirizzo', // TODO revisión
+    borrarTodoDescargado: 'Elimina tutto ciò che è scaricato', // TODO revisión
+    todoBorrado: 'Tutto ciò che era scaricato è stato eliminato', // TODO revisión
+    eliminarDescargado: 'Elimina dalla TV', // TODO revisión
+    destino: { foto: 'Arte → Le mie foto', animado: 'Sfondi animati', lottie: 'Sfondi animati', video: 'Ambienti → I miei video' }, // TODO revisión
+    destinoCorto: { foto: 'Foto', animado: 'Animazione', lottie: 'Animazione', video: 'Video' }, // TODO revisión
+    infoDestino: 'Dove si vede', // TODO revisión
+    infoTamano: 'Dimensione', // TODO revisión
+    nombreFormato: { jpg: 'JPG', png: 'PNG', webp: 'WebP', 'webp-anim': 'WebP animato', json: 'Lottie', mp4: 'MP4' }, // TODO revisión
+    fotosDescargadas: 'Scaricate', // TODO revisión
+    fotosUsb: 'Dalla USB', // TODO revisión
+    sinFavoritas: 'Nessuna preferita', // TODO revisión
+    sinFotosLista: 'Nessuna foto', // TODO revisión
+    pistaFavoritas: 'OK aggiunge o toglie ★ · ▶ opzioni', // TODO revisión
+    soloFavoritas: 'Scegli solo le preferite', // TODO revisión
+    sinFotosAlbum: 'Nessuna foto per l\'album', // TODO revisión
+    grupoMisVideos: 'I miei video', // TODO revisión
+    descargadoOk: function (n) { return 'Scaricato: ' + n + (n === 1 ? ' elemento' : ' elementi'); }, // TODO revisión
+    algunosFallaron: function (n) { return n + (n === 1 ? ' non scaricato' : ' non scaricati'); }, // TODO revisión
+    errDescarga: { // TODO revisión
+      ocupado: 'Un download è già in corso', cancelada: 'Download annullato',
+      drive: 'Google Drive ha restituito una pagina invece del file: succede con i file grandi',
+      vacia: 'Scrivi un indirizzo', url: 'Indirizzo non valido', https: 'L\'indirizzo deve iniziare con https://',
+      pagina: 'Questa è una pagina web: usa il link diretto al file', html: 'Questo indirizzo è una pagina web, non un file',
+      tipo: 'Tipo di file non supportato', pixeles: 'La foto è troppo grande per la TV',
+      noH264: 'Il video deve essere MP4 con H.264', videoGrande: 'Il video supera 1920×1080', videoNoSoporta: 'Questa TV non può riprodurre il video',
+      lottie: 'Animazione Lottie non valida', coleccion: 'File di raccolta non valido', guardar: 'Impossibile salvare sulla TV',
+      red: 'Download non riuscito: nessuna connessione o indirizzo non raggiungibile'
+    },
+    errEspacio: function (n, l) { return 'Poco spazio sulla TV: il file pesa ' + n + ' MB e ne restano ' + l + ' MB'; }, // TODO revisión
+    errGrande: function (mb) { return 'File troppo grande' + (mb ? ' (' + mb + ' MB)' : ''); }, // TODO revisión
+    ayuda: { // TODO revisión
+      fuentes: 'Fonti consigliate',
+      listaFuentes: [['GitHub e jsDelivr', 'Raccolte e file piccoli'], ['Internet Archive', 'File grandi di pubblico dominio'], ['Cloudflare R2', 'Il tuo spazio di archiviazione']],
+      formatos: 'Formati',
+      listaFormatos: [['Foto', 'JPG, PNG e WebP'], ['Animazioni', 'WebP animato e Lottie (JSON)'], ['Video', 'MP4 H.264 fino a 1920×1080'], ['Raccolta', 'File .json con più elementi']],
+      enlaces: 'Link di condivisione',
+      drive: 'Google Drive e Dropbox', driveDetalle: 'Convertiti in automatico. Drive non funziona con i file grandi',
+      seguridad: 'Solo file', seguridadDetalle: 'Il codice (HTML o JavaScript) non viene mai salvato né eseguito'
+    }
   },
   fr: {
     // Fechas: "Lundi 5 janvier" (la app pone la primera en mayúscula); 1er para el día 1; sin Intl
@@ -699,7 +894,72 @@ window.TEXTOS = {
     sinAjustes: 'Cette ambiance n’a pas de réglages',
     licencias: { cc0: 'Domaine public (CC0)', nasa: 'Domaine public (NASA)', pixabay: 'Licence de contenu Pixabay' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'Cette TV ne peut pas lire vidéo et radio à la fois : l’aurore s’affiche pendant l’écoute'
+    sinDecodificador: 'Cette TV ne peut pas lire vidéo et radio à la fois : l’aurore s’affiche pendant l’écoute',
+    // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ---- // TODO revisión
+    misFotos: 'Mes photos', // TODO revisión
+    misFotosDetalle: 'Favoris, albums et téléchargées', // TODO revisión
+    crearAlbum: 'Créer un album', // TODO revisión
+    albumDetalle: 'Mêle photos de la clé USB et téléchargées', // TODO revisión
+    album: 'Album', // TODO revisión
+    albumSinArchivos: 'Aucune photo de cet album ne s’ouvre (clé USB absente ?)', // TODO revisión
+    errorAnimacion: 'Impossible d’ouvrir cette animation', // TODO revisión
+    seccionDescargas: 'Téléchargements', // TODO revisión
+    descargarContenido: 'Télécharger du contenu', // TODO revisión
+    direccionWeb: 'Adresse web…', // TODO revisión
+    pistaDireccion: 'Saisissez l’adresse puis appuyez sur OK', // TODO revisión
+    fases: { conectando: 'Connexion…', descargando: 'Téléchargement…', validando: 'Vérification…' }, // TODO revisión
+    archivoDe: function (i, n) { return 'Fichier ' + i + ' sur ' + n; }, // TODO revisión
+    total: 'Total', // TODO revisión
+    cancelarDescarga: 'Annuler le téléchargement', // TODO revisión
+    cancelando: 'Annulation…', // TODO revisión
+    queDescargar: 'Que puis-je télécharger ?', // TODO revisión
+    loDescargado: 'Téléchargé', // TODO revisión
+    nada: 'Rien', // TODO revisión
+    nElementos: function (n) { return n + (n < 2 ? ' élément' : ' éléments'); }, // TODO revisión
+    nadaDescargado: 'Rien de téléchargé pour l’instant', // TODO revisión
+    misFuentes: 'Mes adresses', // TODO revisión
+    descargarDeNuevo: 'Télécharger à nouveau', // TODO revisión
+    borrarLoDescargado: 'Supprimer ce qui a été téléchargé', // TODO revisión
+    olvidarDireccion: 'Oublier cette adresse', // TODO revisión
+    borrarTodoDescargado: 'Tout supprimer', // TODO revisión
+    todoBorrado: 'Tout ce qui était téléchargé a été supprimé', // TODO revisión
+    eliminarDescargado: 'Supprimer de la TV', // TODO revisión
+    destino: { foto: 'Art → Mes photos', animado: 'Fonds animés', lottie: 'Fonds animés', video: 'Ambiances → Mes vidéos' }, // TODO revisión
+    destinoCorto: { foto: 'Photo', animado: 'Animation', lottie: 'Animation', video: 'Vidéo' }, // TODO revisión
+    infoDestino: 'Où la voir', // TODO revisión
+    infoTamano: 'Taille', // TODO revisión
+    nombreFormato: { jpg: 'JPG', png: 'PNG', webp: 'WebP', 'webp-anim': 'WebP animé', json: 'Lottie', mp4: 'MP4' }, // TODO revisión
+    fotosDescargadas: 'Téléchargées', // TODO revisión
+    fotosUsb: 'De la clé USB', // TODO revisión
+    sinFavoritas: 'Aucun favori pour l’instant', // TODO revisión
+    sinFotosLista: 'Aucune photo', // TODO revisión
+    pistaFavoritas: 'OK ajoute ou retire ★ · ▶ options', // TODO revisión
+    soloFavoritas: 'Choisir seulement les favoris', // TODO revisión
+    sinFotosAlbum: 'Aucune photo pour l’album', // TODO revisión
+    grupoMisVideos: 'Mes vidéos', // TODO revisión
+    descargadoOk: function (n) { return 'Téléchargé : ' + n + (n < 2 ? ' élément' : ' éléments'); }, // TODO revisión
+    algunosFallaron: function (n) { return n + (n < 2 ? ' non téléchargé' : ' non téléchargés'); }, // TODO revisión
+    errDescarga: { // TODO revisión
+      ocupado: 'Un téléchargement est déjà en cours', cancelada: 'Téléchargement annulé',
+      drive: 'Google Drive a renvoyé une page au lieu du fichier : fréquent avec les gros fichiers',
+      vacia: 'Saisissez une adresse', url: 'L’adresse n’est pas valide', https: 'L’adresse doit commencer par https://',
+      pagina: 'C’est une page web : utilisez le lien direct vers le fichier', html: 'Cette adresse est une page web, pas un fichier',
+      tipo: 'Type de fichier non pris en charge', pixeles: 'La photo est trop grande pour la TV',
+      noH264: 'La vidéo doit être un MP4 en H.264', videoGrande: 'La vidéo dépasse 1920×1080', videoNoSoporta: 'Cette TV ne peut pas lire cette vidéo',
+      lottie: 'Animation Lottie non valide', coleccion: 'Fichier de collection non valide', guardar: 'Impossible d’enregistrer sur la TV',
+      red: 'Échec du téléchargement : pas de connexion ou adresse indisponible'
+    },
+    errEspacio: function (n, l) { return 'Pas assez d’espace sur la TV : le fichier fait ' + n + ' Mo et il reste ' + l + ' Mo'; }, // TODO revisión
+    errGrande: function (mb) { return 'Fichier trop volumineux' + (mb ? ' (' + mb + ' Mo)' : ''); }, // TODO revisión
+    ayuda: { // TODO revisión
+      fuentes: 'Sources recommandées',
+      listaFuentes: [['GitHub et jsDelivr', 'Collections et petits fichiers'], ['Internet Archive', 'Gros fichiers du domaine public'], ['Cloudflare R2', 'Votre propre stockage']],
+      formatos: 'Formats',
+      listaFormatos: [['Photos', 'JPG, PNG et WebP'], ['Animations', 'WebP animé et Lottie (JSON)'], ['Vidéo', 'MP4 H.264 jusqu’à 1920×1080'], ['Collection', 'Fichier .json avec plusieurs éléments']],
+      enlaces: 'Liens de partage',
+      drive: 'Google Drive et Dropbox', driveDetalle: 'Convertis automatiquement. Drive échoue avec les gros fichiers',
+      seguridad: 'Fichiers uniquement', seguridadDetalle: 'Aucun code (HTML ou JavaScript) n’est enregistré ni exécuté'
+    }
   },
   de: {
     dias: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
@@ -879,7 +1139,72 @@ window.TEXTOS = {
     sinAjustes: 'Diese Szene hat keine Einstellungen',
     licencias: { cc0: 'Gemeinfrei (CC0)', nasa: 'Gemeinfrei (NASA)', pixabay: 'Pixabay-Inhaltslizenz' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'Dieser TV kann Video und Radio nicht gleichzeitig wiedergeben: Es wird die Aurora gezeigt'
+    sinDecodificador: 'Dieser TV kann Video und Radio nicht gleichzeitig wiedergeben: Es wird die Aurora gezeigt',
+    // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ---- // TODO revisión
+    misFotos: 'Meine Fotos', // TODO revisión
+    misFotosDetalle: 'Favoriten, Alben und Heruntergeladenes', // TODO revisión
+    crearAlbum: 'Album erstellen', // TODO revisión
+    albumDetalle: 'Fotos vom USB-Stick und heruntergeladene mischen', // TODO revisión
+    album: 'Album', // TODO revisión
+    albumSinArchivos: 'Kein Foto dieses Albums lässt sich öffnen (USB-Stick fehlt?)', // TODO revisión
+    errorAnimacion: 'Animation konnte nicht geöffnet werden', // TODO revisión
+    seccionDescargas: 'Downloads', // TODO revisión
+    descargarContenido: 'Inhalte herunterladen', // TODO revisión
+    direccionWeb: 'Webadresse…', // TODO revisión
+    pistaDireccion: 'Adresse eingeben und mit OK herunterladen', // TODO revisión
+    fases: { conectando: 'Verbinden…', descargando: 'Herunterladen…', validando: 'Prüfen…' }, // TODO revisión
+    archivoDe: function (i, n) { return 'Datei ' + i + ' von ' + n; }, // TODO revisión
+    total: 'Gesamt', // TODO revisión
+    cancelarDescarga: 'Download abbrechen', // TODO revisión
+    cancelando: 'Wird abgebrochen…', // TODO revisión
+    queDescargar: 'Was kann ich herunterladen?', // TODO revisión
+    loDescargado: 'Heruntergeladen', // TODO revisión
+    nada: 'Nichts', // TODO revisión
+    nElementos: function (n) { return n + (n === 1 ? ' Element' : ' Elemente'); }, // TODO revisión
+    nadaDescargado: 'Noch nichts heruntergeladen', // TODO revisión
+    misFuentes: 'Meine Adressen', // TODO revisión
+    descargarDeNuevo: 'Erneut herunterladen', // TODO revisión
+    borrarLoDescargado: 'Heruntergeladenes löschen', // TODO revisión
+    olvidarDireccion: 'Adresse vergessen', // TODO revisión
+    borrarTodoDescargado: 'Alles Heruntergeladene löschen', // TODO revisión
+    todoBorrado: 'Alles Heruntergeladene wurde gelöscht', // TODO revisión
+    eliminarDescargado: 'Vom TV löschen', // TODO revisión
+    destino: { foto: 'Kunst → Meine Fotos', animado: 'Animierte Hintergründe', lottie: 'Animierte Hintergründe', video: 'Szenen → Meine Videos' }, // TODO revisión
+    destinoCorto: { foto: 'Foto', animado: 'Animation', lottie: 'Animation', video: 'Video' }, // TODO revisión
+    infoDestino: 'Zu sehen unter', // TODO revisión
+    infoTamano: 'Größe', // TODO revisión
+    nombreFormato: { jpg: 'JPG', png: 'PNG', webp: 'WebP', 'webp-anim': 'Animiertes WebP', json: 'Lottie', mp4: 'MP4' }, // TODO revisión
+    fotosDescargadas: 'Heruntergeladen', // TODO revisión
+    fotosUsb: 'Vom USB-Stick', // TODO revisión
+    sinFavoritas: 'Noch keine Favoriten', // TODO revisión
+    sinFotosLista: 'Keine Fotos', // TODO revisión
+    pistaFavoritas: 'OK setzt oder entfernt ★ · ▶ Optionen', // TODO revisión
+    soloFavoritas: 'Nur Favoriten wählen', // TODO revisión
+    sinFotosAlbum: 'Keine Fotos für das Album', // TODO revisión
+    grupoMisVideos: 'Meine Videos', // TODO revisión
+    descargadoOk: function (n) { return 'Heruntergeladen: ' + n + (n === 1 ? ' Element' : ' Elemente'); }, // TODO revisión
+    algunosFallaron: function (n) { return n + ' nicht heruntergeladen'; }, // TODO revisión
+    errDescarga: { // TODO revisión
+      ocupado: 'Es läuft bereits ein Download', cancelada: 'Download abgebrochen',
+      drive: 'Google Drive hat eine Seite statt der Datei geliefert: passiert oft bei großen Dateien',
+      vacia: 'Adresse eingeben', url: 'Ungültige Adresse', https: 'Die Adresse muss mit https:// beginnen',
+      pagina: 'Das ist eine Webseite: den direkten Link zur Datei verwenden', html: 'Diese Adresse ist eine Webseite, keine Datei',
+      tipo: 'Dateityp nicht unterstützt', pixeles: 'Das Foto ist für den TV zu groß',
+      noH264: 'Das Video muss ein MP4 mit H.264 sein', videoGrande: 'Das Video ist größer als 1920×1080', videoNoSoporta: 'Dieser TV kann das Video nicht abspielen',
+      lottie: 'Ungültige Lottie-Animation', coleccion: 'Ungültige Sammlungsdatei', guardar: 'Speichern auf dem TV fehlgeschlagen',
+      red: 'Download fehlgeschlagen: keine Verbindung oder Adresse nicht erreichbar'
+    },
+    errEspacio: function (n, l) { return 'Zu wenig Speicher auf dem TV: Datei ' + n + ' MB, frei ' + l + ' MB'; }, // TODO revisión
+    errGrande: function (mb) { return 'Datei zu groß' + (mb ? ' (' + mb + ' MB)' : ''); }, // TODO revisión
+    ayuda: { // TODO revisión
+      fuentes: 'Empfohlene Quellen',
+      listaFuentes: [['GitHub und jsDelivr', 'Sammlungen und kleine Dateien'], ['Internet Archive', 'Große gemeinfreie Dateien'], ['Cloudflare R2', 'Dein eigener Speicher']],
+      formatos: 'Formate',
+      listaFormatos: [['Fotos', 'JPG, PNG und WebP'], ['Animationen', 'Animiertes WebP und Lottie (JSON)'], ['Video', 'MP4 H.264 bis 1920×1080'], ['Sammlung', '.json-Datei mit mehreren Elementen']],
+      enlaces: 'Freigabelinks',
+      drive: 'Google Drive und Dropbox', driveDetalle: 'Werden automatisch umgewandelt. Drive scheitert bei großen Dateien',
+      seguridad: 'Nur Dateien', seguridadDetalle: 'Code (HTML oder JavaScript) wird nie gespeichert oder ausgeführt'
+    }
   },
   ja: {
     // Fechas: "1月5日 月曜日"; corta "1月5日(月)"; semana "1月5日(月) · 第2週"
@@ -1055,7 +1380,72 @@ window.TEXTOS = {
     sinAjustes: 'このシーンに設定はありません',
     licencias: { cc0: 'パブリックドメイン（CC0）', nasa: 'パブリックドメイン（NASA）', pixabay: 'Pixabayコンテンツライセンス' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: 'このテレビでは動画とこのラジオ局を同時に再生できません。再生中はオーロラを表示します'
+    sinDecodificador: 'このテレビでは動画とこのラジオ局を同時に再生できません。再生中はオーロラを表示します',
+    // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ---- // TODO revisión
+    misFotos: 'マイ写真', // TODO revisión
+    misFotosDetalle: 'お気に入り・アルバム・ダウンロード済み', // TODO revisión
+    crearAlbum: 'アルバムを作成', // TODO revisión
+    albumDetalle: 'USBとダウンロードした写真をまとめる', // TODO revisión
+    album: 'アルバム', // TODO revisión
+    albumSinArchivos: 'このアルバムの写真を開けません（USBが未接続？）', // TODO revisión
+    errorAnimacion: 'このアニメーションを開けません', // TODO revisión
+    seccionDescargas: 'ダウンロード', // TODO revisión
+    descargarContenido: 'コンテンツをダウンロード', // TODO revisión
+    direccionWeb: 'Webアドレス…', // TODO revisión
+    pistaDireccion: 'アドレスを入力してOKでダウンロード', // TODO revisión
+    fases: { conectando: '接続中…', descargando: 'ダウンロード中…', validando: '確認中…' }, // TODO revisión
+    archivoDe: function (i, n) { return 'ファイル ' + i + ' / ' + n; }, // TODO revisión
+    total: '合計', // TODO revisión
+    cancelarDescarga: 'ダウンロードを中止', // TODO revisión
+    cancelando: '中止中…', // TODO revisión
+    queDescargar: 'ダウンロードできるもの', // TODO revisión
+    loDescargado: 'ダウンロード済み', // TODO revisión
+    nada: 'なし', // TODO revisión
+    nElementos: function (n) { return n + '件'; }, // TODO revisión
+    nadaDescargado: 'まだダウンロードしたものはありません', // TODO revisión
+    misFuentes: 'マイアドレス', // TODO revisión
+    descargarDeNuevo: '再ダウンロード', // TODO revisión
+    borrarLoDescargado: 'ダウンロードしたものを削除', // TODO revisión
+    olvidarDireccion: 'このアドレスを削除', // TODO revisión
+    borrarTodoDescargado: 'ダウンロード済みをすべて削除', // TODO revisión
+    todoBorrado: 'ダウンロード済みをすべて削除しました', // TODO revisión
+    eliminarDescargado: 'テレビから削除', // TODO revisión
+    destino: { foto: 'アート → マイ写真', animado: '動く背景', lottie: '動く背景', video: 'シーン → マイ動画' }, // TODO revisión
+    destinoCorto: { foto: '写真', animado: 'アニメーション', lottie: 'アニメーション', video: '動画' }, // TODO revisión
+    infoDestino: '表示場所', // TODO revisión
+    infoTamano: 'サイズ', // TODO revisión
+    nombreFormato: { jpg: 'JPG', png: 'PNG', webp: 'WebP', 'webp-anim': 'アニメーションWebP', json: 'Lottie', mp4: 'MP4' }, // TODO revisión
+    fotosDescargadas: 'ダウンロード済み', // TODO revisión
+    fotosUsb: 'USBの写真', // TODO revisión
+    sinFavoritas: 'お気に入りはまだありません', // TODO revisión
+    sinFotosLista: '写真がありません', // TODO revisión
+    pistaFavoritas: 'OKで★を付ける/外す ・ ▶でオプション', // TODO revisión
+    soloFavoritas: 'お気に入りだけ選択', // TODO revisión
+    sinFotosAlbum: 'アルバムにする写真がありません', // TODO revisión
+    grupoMisVideos: 'マイ動画', // TODO revisión
+    descargadoOk: function (n) { return n + '件をダウンロードしました'; }, // TODO revisión
+    algunosFallaron: function (n) { return n + '件はダウンロードできませんでした'; }, // TODO revisión
+    errDescarga: { // TODO revisión
+      ocupado: 'すでにダウンロード中です', cancelada: 'ダウンロードを中止しました',
+      drive: 'Google Driveがファイルではなくページを返しました（大きなファイルでよくあります）',
+      vacia: 'アドレスを入力してください', url: 'アドレスが正しくありません', https: 'アドレスはhttps://で始めてください',
+      pagina: 'これはWebページです。ファイルへの直接リンクを使ってください', html: 'このアドレスはファイルではなくWebページです',
+      tipo: '対応していないファイル形式です', pixeles: '写真がテレビには大きすぎます',
+      noH264: '動画はH.264のMP4にしてください', videoGrande: '動画が1920×1080を超えています', videoNoSoporta: 'このテレビではその動画を再生できません',
+      lottie: 'Lottieアニメーションが正しくありません', coleccion: 'コレクションファイルが正しくありません', guardar: 'テレビに保存できませんでした',
+      red: 'ダウンロードできませんでした（接続がないか、アドレスが無効）'
+    },
+    errEspacio: function (n, l) { return 'テレビの空き容量が足りません（ファイル' + n + ' MB・空き' + l + ' MB）'; }, // TODO revisión
+    errGrande: function (mb) { return 'ファイルが大きすぎます' + (mb ? '（' + mb + ' MB）' : ''); }, // TODO revisión
+    ayuda: { // TODO revisión
+      fuentes: 'おすすめの入手先',
+      listaFuentes: [['GitHubとjsDelivr', 'コレクションと小さなファイル'], ['Internet Archive', 'パブリックドメインの大きなファイル'], ['Cloudflare R2', '自分のストレージ']],
+      formatos: '対応形式',
+      listaFormatos: [['写真', 'JPG・PNG・WebP'], ['アニメーション', 'アニメーションWebPとLottie（JSON）'], ['動画', 'MP4 H.264（1920×1080まで）'], ['コレクション', '複数の項目をまとめた.jsonファイル']],
+      enlaces: '共有リンク',
+      drive: 'Google DriveとDropbox', driveDetalle: '自動で変換します。Driveは大きなファイルだと失敗します',
+      seguridad: 'ファイルのみ', seguridadDetalle: 'コード（HTMLやJavaScript）は保存も実行もしません'
+    }
   },
   ko: {
     // Fechas: "1월 5일 월요일"; semana: "1월 5일 월요일 · 2주차"
@@ -1231,7 +1621,72 @@ window.TEXTOS = {
     sinAjustes: '이 앰비언트에는 설정이 없어요',
     licencias: { cc0: '퍼블릭 도메인(CC0)', nasa: '퍼블릭 도메인(NASA)', pixabay: 'Pixabay 콘텐츠 라이선스' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: '이 TV에서는 동영상과 이 방송국을 함께 재생할 수 없어요. 재생 중에는 오로라를 보여 드려요'
+    sinDecodificador: '이 TV에서는 동영상과 이 방송국을 함께 재생할 수 없어요. 재생 중에는 오로라를 보여 드려요',
+    // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ---- // TODO revisión
+    misFotos: '내 사진', // TODO revisión
+    misFotosDetalle: '즐겨찾기, 앨범, 다운로드한 사진', // TODO revisión
+    crearAlbum: '앨범 만들기', // TODO revisión
+    albumDetalle: 'USB 사진과 다운로드한 사진을 함께', // TODO revisión
+    album: '앨범', // TODO revisión
+    albumSinArchivos: '이 앨범의 사진을 열 수 없어요 (USB가 없나요?)', // TODO revisión
+    errorAnimacion: '이 애니메이션을 열 수 없어요', // TODO revisión
+    seccionDescargas: '다운로드', // TODO revisión
+    descargarContenido: '콘텐츠 다운로드', // TODO revisión
+    direccionWeb: '웹 주소…', // TODO revisión
+    pistaDireccion: '주소를 입력하고 OK를 누르세요', // TODO revisión
+    fases: { conectando: '연결 중…', descargando: '다운로드 중…', validando: '확인 중…' }, // TODO revisión
+    archivoDe: function (i, n) { return '파일 ' + i + ' / ' + n; }, // TODO revisión
+    total: '전체', // TODO revisión
+    cancelarDescarga: '다운로드 취소', // TODO revisión
+    cancelando: '취소 중…', // TODO revisión
+    queDescargar: '무엇을 받을 수 있나요?', // TODO revisión
+    loDescargado: '다운로드한 항목', // TODO revisión
+    nada: '없음', // TODO revisión
+    nElementos: function (n) { return n + '개'; }, // TODO revisión
+    nadaDescargado: '아직 다운로드한 항목이 없어요', // TODO revisión
+    misFuentes: '내 주소', // TODO revisión
+    descargarDeNuevo: '다시 다운로드', // TODO revisión
+    borrarLoDescargado: '다운로드한 항목 삭제', // TODO revisión
+    olvidarDireccion: '이 주소 지우기', // TODO revisión
+    borrarTodoDescargado: '다운로드한 항목 모두 삭제', // TODO revisión
+    todoBorrado: '다운로드한 항목을 모두 삭제했어요', // TODO revisión
+    eliminarDescargado: 'TV에서 삭제', // TODO revisión
+    destino: { foto: '아트 → 내 사진', animado: '움직이는 배경', lottie: '움직이는 배경', video: '앰비언트 → 내 동영상' }, // TODO revisión
+    destinoCorto: { foto: '사진', animado: '애니메이션', lottie: '애니메이션', video: '동영상' }, // TODO revisión
+    infoDestino: '표시 위치', // TODO revisión
+    infoTamano: '크기', // TODO revisión
+    nombreFormato: { jpg: 'JPG', png: 'PNG', webp: 'WebP', 'webp-anim': '움직이는 WebP', json: 'Lottie', mp4: 'MP4' }, // TODO revisión
+    fotosDescargadas: '다운로드한 사진', // TODO revisión
+    fotosUsb: 'USB 사진', // TODO revisión
+    sinFavoritas: '아직 즐겨찾기가 없어요', // TODO revisión
+    sinFotosLista: '사진이 없어요', // TODO revisión
+    pistaFavoritas: 'OK로 ★ 추가/해제 · ▶ 옵션', // TODO revisión
+    soloFavoritas: '즐겨찾기만 선택', // TODO revisión
+    sinFotosAlbum: '앨범에 넣을 사진이 없어요', // TODO revisión
+    grupoMisVideos: '내 동영상', // TODO revisión
+    descargadoOk: function (n) { return n + '개를 다운로드했어요'; }, // TODO revisión
+    algunosFallaron: function (n) { return n + '개는 다운로드하지 못했어요'; }, // TODO revisión
+    errDescarga: { // TODO revisión
+      ocupado: '이미 다운로드 중이에요', cancelada: '다운로드를 취소했어요',
+      drive: 'Google Drive가 파일 대신 페이지를 보냈어요 (큰 파일에서 자주 생겨요)',
+      vacia: '주소를 입력해 주세요', url: '올바르지 않은 주소예요', https: '주소는 https://로 시작해야 해요',
+      pagina: '웹 페이지예요. 파일로 바로 연결되는 링크를 사용하세요', html: '이 주소는 파일이 아니라 웹 페이지예요',
+      tipo: '지원하지 않는 파일 형식이에요', pixeles: '사진이 TV에 비해 너무 커요',
+      noH264: '동영상은 H.264 MP4여야 해요', videoGrande: '동영상이 1920×1080보다 커요', videoNoSoporta: '이 TV에서는 해당 동영상을 재생할 수 없어요',
+      lottie: '올바른 Lottie 애니메이션이 아니에요', coleccion: '올바른 컬렉션 파일이 아니에요', guardar: 'TV에 저장하지 못했어요',
+      red: '다운로드하지 못했어요 (연결이 없거나 주소가 닫혀 있어요)'
+    },
+    errEspacio: function (n, l) { return 'TV 저장 공간이 부족해요 (파일 ' + n + ' MB, 남은 공간 ' + l + ' MB)'; }, // TODO revisión
+    errGrande: function (mb) { return '파일이 너무 커요' + (mb ? ' (' + mb + ' MB)' : ''); }, // TODO revisión
+    ayuda: { // TODO revisión
+      fuentes: '추천 출처',
+      listaFuentes: [['GitHub와 jsDelivr', '컬렉션과 작은 파일'], ['Internet Archive', '퍼블릭 도메인의 큰 파일'], ['Cloudflare R2', '내 저장소']],
+      formatos: '형식',
+      listaFormatos: [['사진', 'JPG, PNG, WebP'], ['애니메이션', '움직이는 WebP와 Lottie (JSON)'], ['동영상', 'MP4 H.264 (1920×1080까지)'], ['컬렉션', '여러 항목이 든 .json 파일']],
+      enlaces: '공유 링크',
+      drive: 'Google Drive와 Dropbox', driveDetalle: '자동으로 변환돼요. Drive는 큰 파일에서 실패해요',
+      seguridad: '파일만', seguridadDetalle: '코드(HTML, JavaScript)는 저장하거나 실행하지 않아요'
+    }
   },
   zh: {
     // Fechas: main.js pasa nombres completos a fecha/fechaSemana y cortos a fechaCorta.
@@ -1409,6 +1864,71 @@ window.TEXTOS = {
     sinAjustes: '此氛围无可调设置',
     licencias: { cc0: '公有领域（CC0）', nasa: '公有领域（NASA）', pixabay: 'Pixabay 内容许可' },
     // Aviso de fondo-quieto.js (1.8.2) cuando la TV no puede con video y radio a la vez
-    sinDecodificador: '此电视无法同时播放视频和该电台：播放期间将显示极光'
+    sinDecodificador: '此电视无法同时播放视频和该电台：播放期间将显示极光',
+    // ---- 1.10.0: descargar contenido, Mis fotos y álbumes ---- // TODO revisión
+    misFotos: '我的照片', // TODO revisión
+    misFotosDetalle: '收藏、相册和已下载', // TODO revisión
+    crearAlbum: '创建相册', // TODO revisión
+    albumDetalle: '合并U盘和已下载的照片', // TODO revisión
+    album: '相册', // TODO revisión
+    albumSinArchivos: '无法打开此相册中的照片（U盘未插入？）', // TODO revisión
+    errorAnimacion: '无法打开此动画', // TODO revisión
+    seccionDescargas: '下载', // TODO revisión
+    descargarContenido: '下载内容', // TODO revisión
+    direccionWeb: '网址…', // TODO revisión
+    pistaDireccion: '输入网址后按 OK 下载', // TODO revisión
+    fases: { conectando: '连接中…', descargando: '下载中…', validando: '检查中…' }, // TODO revisión
+    archivoDe: function (i, n) { return '第 ' + i + ' 个，共 ' + n + ' 个'; }, // TODO revisión
+    total: '总计', // TODO revisión
+    cancelarDescarga: '取消下载', // TODO revisión
+    cancelando: '正在取消…', // TODO revisión
+    queDescargar: '可以下载什么？', // TODO revisión
+    loDescargado: '已下载', // TODO revisión
+    nada: '无', // TODO revisión
+    nElementos: function (n) { return n + ' 项'; }, // TODO revisión
+    nadaDescargado: '还没有下载任何内容', // TODO revisión
+    misFuentes: '我的网址', // TODO revisión
+    descargarDeNuevo: '重新下载', // TODO revisión
+    borrarLoDescargado: '删除已下载内容', // TODO revisión
+    olvidarDireccion: '忘记此网址', // TODO revisión
+    borrarTodoDescargado: '删除全部已下载内容', // TODO revisión
+    todoBorrado: '已删除全部已下载内容', // TODO revisión
+    eliminarDescargado: '从电视删除', // TODO revisión
+    destino: { foto: '艺术 → 我的照片', animado: '动态背景', lottie: '动态背景', video: '氛围 → 我的视频' }, // TODO revisión
+    destinoCorto: { foto: '照片', animado: '动画', lottie: '动画', video: '视频' }, // TODO revisión
+    infoDestino: '显示位置', // TODO revisión
+    infoTamano: '大小', // TODO revisión
+    nombreFormato: { jpg: 'JPG', png: 'PNG', webp: 'WebP', 'webp-anim': '动态 WebP', json: 'Lottie', mp4: 'MP4' }, // TODO revisión
+    fotosDescargadas: '已下载', // TODO revisión
+    fotosUsb: 'U盘中的照片', // TODO revisión
+    sinFavoritas: '还没有收藏', // TODO revisión
+    sinFotosLista: '没有照片', // TODO revisión
+    pistaFavoritas: '按 OK 添加/取消 ★ · ▶ 选项', // TODO revisión
+    soloFavoritas: '只选收藏', // TODO revisión
+    sinFotosAlbum: '没有可放入相册的照片', // TODO revisión
+    grupoMisVideos: '我的视频', // TODO revisión
+    descargadoOk: function (n) { return '已下载 ' + n + ' 项'; }, // TODO revisión
+    algunosFallaron: function (n) { return n + ' 项下载失败'; }, // TODO revisión
+    errDescarga: { // TODO revisión
+      ocupado: '已有下载正在进行', cancelada: '已取消下载',
+      drive: 'Google Drive 返回的是网页而不是文件：大文件常出现这种情况',
+      vacia: '请输入网址', url: '网址无效', https: '网址必须以 https:// 开头',
+      pagina: '这是网页：请使用文件的直接链接', html: '此网址是网页，不是文件',
+      tipo: '不支持此文件类型', pixeles: '照片对电视来说太大',
+      noH264: '视频必须是 H.264 编码的 MP4', videoGrande: '视频超过 1920×1080', videoNoSoporta: '此电视无法播放该视频',
+      lottie: 'Lottie 动画无效', coleccion: '合集文件无效', guardar: '无法保存到电视',
+      red: '下载失败：无网络连接或网址无法访问'
+    },
+    errEspacio: function (n, l) { return '电视存储空间不足：文件 ' + n + ' MB，剩余 ' + l + ' MB'; }, // TODO revisión
+    errGrande: function (mb) { return '文件太大' + (mb ? '（' + mb + ' MB）' : ''); }, // TODO revisión
+    ayuda: { // TODO revisión
+      fuentes: '推荐来源',
+      listaFuentes: [['GitHub 和 jsDelivr', '合集和小文件'], ['Internet Archive', '公有领域的大文件'], ['Cloudflare R2', '你自己的存储']],
+      formatos: '格式',
+      listaFormatos: [['照片', 'JPG、PNG 和 WebP'], ['动画', '动态 WebP 和 Lottie（JSON）'], ['视频', 'MP4 H.264，最高 1920×1080'], ['合集', '包含多个项目的 .json 文件']],
+      enlaces: '分享链接',
+      drive: 'Google Drive 和 Dropbox', driveDetalle: '自动转换。Drive 对大文件会失败',
+      seguridad: '仅限文件', seguridadDetalle: '绝不保存或运行代码（HTML 或 JavaScript）'
+    }
   }
 };

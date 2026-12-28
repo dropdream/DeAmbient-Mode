@@ -1,0 +1,35 @@
+{
+ "format": "deambient-collection",
+ "version": 1,
+ "title": "Colección de prueba",
+ "author": "Autor de la colección",
+ "license": "CC0",
+ "source": "Pruebas",
+ "items": [
+  {
+   "url": "foto.jpg",
+   "type": "photo",
+   "title": "Foto uno",
+   "author": "Ana",
+   "license": "CC BY 4.0"
+  },
+  {
+   "url": "anim.webp",
+   "type": "animated",
+   "title": "Animación"
+  },
+  {
+   "url": "lottie.json",
+   "type": "lottie",
+   "title": "Lottie"
+  },
+  {
+   "url": "foto.png",
+   "title": "Foto dos"
+  },
+  {
+   "url": "pagina.html",
+   "title": "Esto no es un archivo"
+  }
+ ]
+}
