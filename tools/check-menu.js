@@ -126,7 +126,7 @@ async function main() {
       const problemas = [];
       let niveles = 0;
       // Depth-first walk: enter every row that opens a submenu, measure, go back.
-      async function nivel(ruta, prof) {
+      async function nivel(ruta, prof, volver) {
         niveles++;
         await wait(120);
         const m = await run(MEDIR);
@@ -147,11 +147,20 @@ async function main() {
           await tecla(13);
           const nuevo = await run(`document.getElementById('menu-titulo').textContent`);
           if (nuevo === sig && prof > 0) continue; // did not open a level
-          await nivel(ruta.concat(sig || 'menu'), prof + 1);
-          await tecla(37);
+          await nivel(ruta.concat(sig || 'menu'), prof + 1, volver);
+          await tecla(volver);
         }
       }
-      await nivel([], 0);
+      await nivel([], 0, 37);
+      // Panel de la derecha (◀): ambiente propio con cuadros, galería de arte enmarcada y galería entera. Entra con OK y vuelve con ▶.
+      await run(`Menu.cerrar()`);
+      for (const [escena, ajustes] of [['mio-a', { modo: 'cuadro' }], ['nga-impresionismo', { presentacion: 'enmarcada' }], ['nasa-nebulosas', {}]]) {
+        await run(`App.setEscena('${escena}'); ${Object.keys(ajustes).length ? `App.setAjustes(${JSON.stringify(ajustes)});` : ''}`);
+        await wait(300);
+        await tecla(37);
+        await nivel(['panel ' + escena], 0, 39);
+        await run(`Menu.cerrar()`);
+      }
       const duros = problemas.filter((p) => p.que !== 'valor/detalle se desplaza');
       malos += duros.length;
       console.log(`${l}: ${niveles} niveles, ${duros.length} problemas, ${problemas.length - duros.length} valores largos (se desplazan con el foco)`);
