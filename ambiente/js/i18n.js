@@ -112,6 +112,10 @@ window.TEXTOS = {
     sinVideo: 'No se encontró el video de este ambiente',
     descargandoVideo: function (p) { return 'Descargando a la TV… ' + p + ' %'; },
     videoEnLinea: 'En línea (se descargará a la TV)',
+    videoSoloEnLinea: 'En línea',
+    seccionVideos: 'Videos',
+    guardarVideos: 'Guardar videos en la TV',
+    detalleGuardarVideos: 'Apagado: en línea, más espacio',
     // Atenuación
     atenuacion: 'Atenuación',
     noche: 'Noche',
@@ -240,6 +244,10 @@ window.TEXTOS = {
     sinVideo: 'The video for this ambience was not found',
     descargandoVideo: function (p) { return 'Downloading to the TV… ' + p + '%'; },
     videoEnLinea: 'Streaming (will be saved to the TV)',
+    videoSoloEnLinea: 'Streaming',
+    seccionVideos: 'Videos',
+    guardarVideos: 'Save videos to the TV',
+    detalleGuardarVideos: 'Off: streams, frees up space',
     // Dimming
     atenuacion: 'Dimming',
     noche: 'Night',

@@ -933,6 +933,11 @@
       if (clave === 'minutos') reiniciarInactividad();
       aplicarBrillo();
     },
+    // Menú: Ambientes → Guardar videos en la TV (js/videos.js).
+    guardarVideos: function () { return window.Videos ? window.Videos.guardarCopias() : true; },
+    setGuardarVideos: function (si) {
+      if (window.Videos) window.Videos.setGuardarCopias(si, escenaActiva && escenaActiva.id);
+    },
     // Muestra un nivel sin guardarlo (al recorrer opciones en el menú): clave 'nivelNoche' o 'nivelInactivo'.
     previewAtenuacion: function (clave, valor) {
       previaBrillo = {};
