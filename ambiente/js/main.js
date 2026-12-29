@@ -26,6 +26,30 @@
     return typeof onerrorPrevio === 'function' ? onerrorPrevio.apply(this, arguments) : false;
   };
 
+  // Qué sensores y APIs de presencia, movimiento o luz ambiente expone la TV a las apps (solo diagnóstico: se
+  // listan nombres, no se usa ninguno). Cada parte va en su try/catch: una API ausente o con error no rompe nada.
+  function sensoresDeLaTv() {
+    var r = { sensorservice: null, tizen: [], webapis: [], ventana: [] };
+    var re = /sensor|motion|presence|proxim|human|occupan|ambient|illumin|light|lux|gyro|accel|pir|radar|distance|gesture|orientation/i;
+    function nombres(obj) {
+      var l = [];
+      try { l = Object.getOwnPropertyNames(obj); } catch (e) { try { for (var k in obj) l.push(k); } catch (e2) { /* nada */ } }
+      return l;
+    }
+    try {
+      if (typeof tizen === 'undefined') r.sensorservice = 'sin tizen';
+      else if (!tizen.sensorservice || typeof tizen.sensorservice.getAvailableSensors !== 'function') r.sensorservice = 'no existe tizen.sensorservice.getAvailableSensors';
+      else {
+        var lista = tizen.sensorservice.getAvailableSensors();
+        r.sensorservice = lista && lista.length !== undefined ? Array.prototype.slice.call(lista) : lista;
+      }
+    } catch (e) { r.sensorservice = 'error: ' + (e && e.name) + ' ' + (e && e.message); }
+    try { if (typeof tizen !== 'undefined') r.tizen = nombres(tizen).filter(function (k) { return re.test(k); }); } catch (e) { /* nada */ }
+    try { if (typeof webapis !== 'undefined') r.webapis = nombres(webapis).filter(function (k) { return re.test(k); }); } catch (e) { /* nada */ }
+    try { r.ventana = nombres(window).filter(function (k) { return /Sensor$|^Device(Motion|Orientation)|^ondevice/.test(k); }); } catch (e) { /* nada */ }
+    return r;
+  }
+
   // ¿Puede esta TV dibujar japonés, coreano y chino? Se compara con un carácter inexistente (U+FFFF): si
   // la fuente no tiene los glifos sale el "cuadro" de siempre, del mismo ancho y con el mismo dibujo.
   var cjkMedido = null;
@@ -225,16 +249,29 @@
   // Línea de crédito de lo descargado: licencia y procedencia ("CC BY 4.0 · raw.githubusercontent.com").
   function fuenteDe(d) { return [d.licencia, d.procedencia].filter(Boolean).join(' · '); }
 
+  // Crédito en pantalla de lo descargado: «Título» y debajo «Artista · Museo · vía Procedencia» cuando la colección
+  // trae museo; sin museo, como siempre: «Artista · Licencia · Procedencia».
+  function creditoDe(d) {
+    if (!d.museo) return { titulo: d.titulo, autor: d.autor, fuente: fuenteDe(d) };
+    return { titulo: d.titulo, autor: [d.autor, d.museo, d.procedencia ? T().via(d.procedencia) : ''].filter(Boolean).join(' · ') };
+  }
+
+  function creditoEscena(e) {
+    var c = creditoDe(e.dl);
+    c.titulo = e.nombre;
+    return c;
+  }
+
   function escenaPropia(a) {
     var e = { id: a.id, nombre: a.auto ? T().misFotos : a.nombre, propio: true, auto: a.auto, detalle: resumenAmbiente(a), modo: a.modo,
       aleatorio: a.orden === 'aleatorio', cadaSeg: a.cadaSeg };
     // Lo descargado trae autor y licencia: se muestran como el crédito de las galerías.
-    e.alMostrar = function (p) { mostrarCredito({ titulo: p.titulo, autor: p.autor, fuente: fuenteDe(p) }); };
+    e.alMostrar = function (p) { mostrarCredito(creditoDe(p)); };
     e.alFallar = function () { aviso(T().albumSinArchivos, 6000); };
     if (a.modo === 'pantalla') {
       e.tipo = 'fotos';
       e.fotos = a.items.map(function (i) {
-        return { src: i.uri, tipo: i.tipo, titulo: i.titulo, autor: i.autor, licencia: i.licencia, procedencia: i.procedencia, fuente: fuenteDe(i) };
+        return { src: i.uri, tipo: i.tipo, titulo: i.titulo, autor: i.autor, licencia: i.licencia, museo: i.museo, procedencia: i.procedencia, fuente: fuenteDe(i) };
       });
     } else {
       e.tipo = 'cuadros';
@@ -332,7 +369,7 @@
     var pos = -1;
     estado.misAmbientes.forEach(function (a, i) { if (a.auto === 'descargadas') pos = i; });
     var items = fotos.map(function (f) {
-      return { uri: f.uri, tipo: 'imagen', titulo: f.titulo, autor: f.autor, licencia: f.licencia, procedencia: f.procedencia, dl: f.id };
+      return { uri: f.uri, tipo: 'imagen', titulo: f.titulo, autor: f.autor, licencia: f.licencia, museo: f.museo, procedencia: f.procedencia, dl: f.id };
     });
     if (!items.length) {
       if (pos >= 0) estado.misAmbientes.splice(pos, 1);
@@ -790,6 +827,7 @@
     el.classList.remove('visible');
     clearTimeout(temporizadorCredito);
     if (!item || typeof item === 'string' || !item.titulo) return;
+    if (item.museo) item = creditoDe(item); // lo descargado con museo: «Artista · Museo · vía Procedencia»
     temporizadorCredito = setTimeout(function () {
       $('credito-titulo').textContent = item.titulo + (item.fecha ? ', ' + item.fecha : '');
       $('credito-autor').textContent = [item.autor, item.fuente].filter(Boolean).join(' · ');
@@ -932,7 +970,7 @@
           lottieAnim = window.lottie.loadAnimation({ container: $('lottie-fondo'), renderer: 'canvas', loop: true, autoplay: true,
             animationData: datos, rendererSettings: { preserveAspectRatio: 'xMidYMid slice', clearCanvas: true, dpr: 1 } });
         } catch (e) { fallo(false); return; }
-        mostrarCredito({ titulo: escena.nombre, autor: escena.autor, fuente: fuenteDe(escena.dl) }, 15000);
+        mostrarCredito(creditoEscena(escena), 15000);
       });
     });
   }
@@ -1122,7 +1160,7 @@
     if (escenaActiva.tipo === 'video') {
       reproducirVideo(fuenteVideo(escenaActiva));
       if (!idPrevia && !escenaActiva.descargado) window.Videos.descargarTodo(escenaActiva.id); // el que se ve, primero (una vista previa no descarga)
-      if (escenaActiva.descargado) mostrarCredito({ titulo: escenaActiva.nombre, autor: escenaActiva.autor, fuente: fuenteDe(escenaActiva.dl) }, 15000);
+      if (escenaActiva.descargado) mostrarCredito(creditoEscena(escenaActiva), 15000);
       else if (escenaActiva.autor) mostrarCredito({ titulo: escenaActiva.nombre, autor: escenaActiva.autor, fuente: 'Pixabay' }, 15000);
     }
     if (window.FondoQuieto) window.FondoQuieto.escena(escenaActiva.tipo === 'video', ganchosFondo);
@@ -1367,12 +1405,12 @@
     infoObra: function () {
       var t = T(), e = escenaActiva, it = null;
       if (e.descargado) {
-        return { titulo: e.dl.titulo, autor: e.dl.autor, fecha: '', procedencia: e.dl.procedencia, licencia: e.dl.licencia };
+        return { titulo: e.dl.titulo, autor: e.dl.autor, fecha: '', museo: e.dl.museo || '', procedencia: e.dl.procedencia, licencia: e.dl.licencia };
       }
       if (e.propio) {
         it = e.tipo === 'cuadros' ? (window.Cuadros && window.Cuadros.actual()) : (e.fotos || [])[fotoIdx];
         if (!it || !it.titulo) return null;
-        return { titulo: it.titulo, autor: it.autor || '', fecha: '', procedencia: it.procedencia || '', licencia: it.licencia || '' };
+        return { titulo: it.titulo, autor: it.autor || '', fecha: '', museo: it.museo || '', procedencia: it.procedencia || '', licencia: it.licencia || '' };
       }
       if (e.tipo === 'video') {
         return { titulo: e.nombre, autor: e.autor || '', fecha: '', procedencia: e.autor ? 'Pixabay' : '', licencia: e.autor ? t.licencias.pixabay : '' };
@@ -1499,8 +1537,8 @@
   setInterval(desplazarPanel, 5 * 60 * 1000);
   setTimeout(function () { aviso(T().pistaMenu, 5000); }, 1500);
 
-  // Diagnóstico opcional: envía a la PC lo que la app puede leer en la TV, los errores de JavaScript y si la
-  // TV tiene fuentes para japonés, coreano y chino (detalle.*.dibujoDistinto o ancho distinto = hay glifos).
+  // Diagnóstico opcional: envía a la PC lo que la app puede leer en la TV, los errores de JavaScript, los sensores
+  // que expone la TV y si tiene fuentes para japonés, coreano y chino (detalle.*.dibujoDistinto o ancho distinto = hay glifos).
   if (S.diagnostico && window.Fotos) {
     var enviar = informar;
     setTimeout(function () {
@@ -1512,6 +1550,11 @@
         info.fuentesCjk = medirCjk();
         info.errores = erroresJs;
         enviar(info);
+        // una línea aparte: qué sensores (movimiento, presencia, luz) deja leer la TV a las apps
+        var sen = sensoresDeLaTv();
+        sen.tipo = 'sensores';
+        sen.version = VERSION;
+        enviar(sen);
         diagEnviar = enviar; // desde ahora cada error nuevo se envía al momento
       });
     }, 3000);

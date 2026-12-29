@@ -11,12 +11,14 @@
    "type": "photo",
    "title": "Foto uno",
    "author": "Ana",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "museum": "Museo de prueba"
   },
   {
    "url": "anim.webp",
    "type": "animated",
-   "title": "Animación"
+   "title": "Animación",
+   "source": "Fuente propia"
   },
   {
    "url": "lottie.json",

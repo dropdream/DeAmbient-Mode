@@ -365,7 +365,7 @@
       var i = App.infoObra();
       if (!i) { items.push({ texto: t.sinInfo, lectura: true }); return t.infoObra; }
       items.push({ texto: i.titulo, lectura: true, dato: true, detalle: null });
-      [[i.autor, t.infoAutor], [i.fecha, t.infoFecha], [i.procedencia, t.infoProcedencia], [i.licencia, t.infoLicencia]].forEach(function (f) {
+      [[i.autor, t.infoAutor], [i.fecha, t.infoFecha], [i.museo, t.infoMuseo], [i.procedencia, t.infoProcedencia], [i.licencia, t.infoLicencia]].forEach(function (f) {
         if (f[0]) items.push({ texto: f[0], detalle: f[1], lectura: true, dato: true });
       });
       return t.infoObra;
@@ -685,8 +685,10 @@
       }
       if (d) {
         items.push({ seccion: t.infoObra });
-        [[d.autor, t.infoAutor], [d.licencia, t.infoLicencia], [d.procedencia, t.infoProcedencia], [t.destino[d.clase], t.infoDestino],
-          [tam(d.bytes), t.infoTamano]].forEach(function (f) {
+        // una foto reducida al guardarse muestra «antes → después» (peso y medidas)
+        [[d.autor, t.infoAutor], [d.museo, t.infoMuseo], [d.licencia, t.infoLicencia], [d.procedencia, t.infoProcedencia], [t.destino[d.clase], t.infoDestino],
+          [d.antes ? tam(d.antes.bytes) + ' → ' + tam(d.bytes) : tam(d.bytes), t.infoTamano],
+          [d.antes ? d.antes.w + '×' + d.antes.h + ' → ' + d.w + '×' + d.h : '', d.antes ? t.infoReducida : '']].forEach(function (f) {
           if (f[0]) items.push({ texto: f[0], detalle: f[1], lectura: true, dato: true });
         });
         items.push({ separador: true });
@@ -945,7 +947,7 @@
     var t = App.t(), r = [];
     window.Descargas.lista('foto').forEach(function (d) {
       r.push({ uri: d.uri, titulo: d.titulo, tipo: 'imagen', grupo: t.fotosDescargadas,
-        meta: { titulo: d.titulo, autor: d.autor, licencia: d.licencia, procedencia: d.procedencia, dl: d.id } });
+        meta: { titulo: d.titulo, autor: d.autor, licencia: d.licencia, museo: d.museo, procedencia: d.procedencia, dl: d.id } });
     });
     medios.carpetas.forEach(function (c) {
       c.archivos.forEach(function (a) { r.push({ uri: a.uri, titulo: a.titulo, tipo: a.tipo, grupo: t.origen[c.origen] + ' · ' + c.nombre, meta: null }); });
@@ -1059,6 +1061,7 @@
     if (r.ok) {
       items.push({ texto: t.descargadoOk(r.n), lectura: true, dato: true, aviso: true,
         detalle: r.clases.map(function (c) { return t.destino[c]; }).join(' · ') });
+      if (r.reducidas && r.reducidas.n) items.push({ texto: t.reducidas(r.reducidas.n), lectura: true, dato: true, detalle: tam(r.reducidas.antes) + ' → ' + tam(r.reducidas.despues) });
       if (r.fallos) items.push({ texto: t.algunosFallaron(r.fallos), lectura: true, dato: true, detalle: textoError(t, r.error) });
       return;
     }

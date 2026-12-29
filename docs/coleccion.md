@@ -19,6 +19,7 @@ A *collection* is a small JSON file that lists several photos, animations or vid
   "items": [
     { "url": "photos/beach.jpg", "type": "photo", "title": "Beach at dusk" },
     { "url": "https://example.org/other/river.webp", "type": "animated", "title": "River", "author": "Luis", "license": "CC0" },
+    { "url": "https://example.org/art/night.jpg", "type": "photo", "title": "The Night Watch", "author": "Rembrandt", "museum": "Rijksmuseum", "source": "Wallside" },
     { "url": "lottie/waves.json", "type": "lottie", "title": "Waves" },
     { "url": "https://archive.org/download/my-item/fire.mp4", "type": "video", "title": "Campfire" }
   ]
@@ -31,14 +32,18 @@ A *collection* is a small JSON file that lists several photos, animations or vid
 | `version` | no | `1`. |
 | `title` | no | Name of the collection (shown in *My addresses*). |
 | `author`, `license` | no | Default author and licence for every item; an item can override them. |
-| `source` | no | Where it comes from (shown as the *Source* of each item; by default, the address's host). |
+| `source` | no | Where it comes from (shown as the *Source* of each item; by default, the address's host). An item can override it with its own `source`. |
 | `items` | yes | 1 to 60 items. |
 | `items[].url` | yes | Direct `https` link to the file. Relative links (`photos/beach.jpg`) are resolved against the address of the collection file, so a whole folder of a repository works. |
 | `items[].type` | no | `photo`, `animated`, `lottie` or `video`. It is only a hint: the app looks at the real contents of the file. |
 | `items[].title` | no | Title (by default, the file name). |
 | `items[].author`, `items[].license` | no | Author and licence of this item. |
+| `items[].museum` | no | Museum or institution that holds the work (up to 120 characters). |
+| `items[].source` | no | Source of this item; overrides the collection's `source`. |
 
 Texts are plain text (no markup) and are cut at 120 characters. A collection cannot contain other collections.
+
+**Credit on screen.** An item with a `museum` shows its credit as *Title* on the first line and *Artist · Museum · via Source* below it (for example *Rembrandt · Rijksmuseum · via Wallside*), in the same style as the credits of the art galleries. Without a `museum` it stays as before: *Artist · Licence · Source*. The licence is always in the work's information (◀ panel → information).
 
 ## What is accepted
 
@@ -47,6 +52,8 @@ Texts are plain text (no markup) and are cut at 120 characters. A collection can
 | Photo | JPG, PNG, WebP | *Art → My photos* (and you can use them in albums) | 25 MB and 36 megapixels |
 | Animation | Animated WebP; Lottie (`.json`, canvas renderer) | *Animated backgrounds* | 25 MB; Lottie 3 MB, no external images |
 | Video | MP4 with H.264, up to 1920×1080 | *Ambiences → My videos* | 250 MB |
+
+**Photos are reduced to the size of the screen when they are saved.** A photo bigger than needed is scaled to just cover 1920×1080 (it is never enlarged; a portrait photo keeps its length) and saved as JPEG (quality 0.88), so a 5000 px, 8 MB painting ends up at about 1920 px and a few hundred KB; the original is not kept. The download details show the size *before → after*. Animated WebP files and PNG/WebP photos with transparency are saved as they are. The 25 MB / 36 megapixel limit applies to the file you download, before reducing it.
 
 The type is decided by the **first bytes of the file**, not by its extension or `Content-Type`. HTML pages, scripts and any other code are always rejected;
 so are GIF, HEIC, AVIF and videos the TV cannot play. The TV also needs free space: the download does not start (and is cancelled) if the file does not fit, always leaving about 50 MB free.
@@ -92,14 +99,18 @@ El mismo ejemplo de arriba. Los campos van en inglés para que los entienda cual
 | `version` | no | `1`. |
 | `title` | no | Nombre de la colección (se ve en *Mis direcciones*). |
 | `author`, `license` | no | Autor y licencia por defecto de todos los elementos; cada elemento puede poner los suyos. |
-| `source` | no | De dónde viene (se muestra como *Procedencia* de cada elemento; si falta, el sitio de la dirección). |
+| `source` | no | De dónde viene (se muestra como *Procedencia* de cada elemento; si falta, el sitio de la dirección). Un elemento puede pisarlo con su propio `source`. |
 | `items` | sí | De 1 a 60 elementos. |
 | `items[].url` | sí | Enlace `https` directo al archivo. Los enlaces relativos (`photos/beach.jpg`) se resuelven respecto a la dirección del archivo de la colección: sirve toda una carpeta de un repositorio. |
 | `items[].type` | no | `photo`, `animated`, `lottie` o `video`. Es solo una pista: la app mira el contenido real del archivo. |
 | `items[].title` | no | Título (si falta, el nombre del archivo). |
 | `items[].author`, `items[].license` | no | Autor y licencia de ese elemento. |
+| `items[].museum` | no | Museo o institución que guarda la obra (hasta 120 caracteres). |
+| `items[].source` | no | Procedencia de ese elemento; pisa al `source` de la colección. |
 
 Los textos son texto simple (sin formato) y se cortan a 120 caracteres. Una colección no puede contener otras colecciones.
+
+**Crédito en pantalla.** Un elemento con `museum` muestra su crédito como *Título* en la primera línea y *Artista · Museo · vía Procedencia* debajo (por ejemplo *Rembrandt · Rijksmuseum · vía Wallside*), con el mismo estilo que los créditos de las galerías de arte. Sin `museum` queda como antes: *Artista · Licencia · Procedencia*. La licencia siempre está en la información de la obra (panel ◀ → información).
 
 ### Qué se acepta
 
@@ -108,6 +119,8 @@ Los textos son texto simple (sin formato) y se cortan a 120 caracteres. Una cole
 | Foto | JPG, PNG, WebP | *Arte → Mis fotos* (y sirven para álbumes) | 25 MB y 36 megapíxeles |
 | Animación | WebP animado; Lottie (`.json`, render canvas) | *Fondos animados* | 25 MB; Lottie 3 MB, sin imágenes externas |
 | Video | MP4 con H.264, hasta 1920×1080 | *Ambientes → Mis videos* | 250 MB |
+
+**Las fotos se reducen al tamaño de la pantalla al guardarse.** Una foto mayor de lo necesario se escala para cubrir justo 1920×1080 (nunca se agranda; una vertical conserva su largo) y se guarda como JPEG (calidad 0,88): una pintura de 5000 px y 8 MB queda en unos 1920 px y unos cientos de KB; el original no se conserva. El detalle de la descarga muestra el tamaño *antes → después*. Los WebP animados y las fotos PNG/WebP con transparencia se guardan tal cual. El límite de 25 MB y 36 megapíxeles se aplica al archivo que descargas, antes de reducirlo.
 
 El tipo lo decide el **comienzo del archivo**, no su extensión ni su `Content-Type`. Las páginas HTML, los scripts y cualquier otro código se rechazan siempre;
 también GIF, HEIC, AVIF y los videos que la TV no puede reproducir. Además la TV necesita espacio: la descarga no empieza (y se cancela) si el archivo no cabe, y siempre quedan libres unos 50 MB.

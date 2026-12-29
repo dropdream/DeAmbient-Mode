@@ -175,6 +175,10 @@ window.TEXTOS = {
     misFotos: 'Mis fotos',
     misFotosDetalle: 'Favoritas, álbumes y descargadas',
     administrarFotos: 'Administrar fotos',
+    infoMuseo: 'Museo',
+    reducidas: function (n) { return n === 1 ? '1 foto reducida al tamaño de la pantalla' : n + ' fotos reducidas al tamaño de la pantalla'; },
+    infoReducida: 'Reducida al guardar',
+    via: function (s) { return 'vía ' + s; },
     crearAlbum: 'Crear álbum',
     albumDetalle: 'Fotos del USB y descargadas',
     album: 'Álbum',
@@ -184,7 +188,7 @@ window.TEXTOS = {
     descargarContenido: 'Descargar contenido',
     direccionWeb: 'Dirección web…',
     pistaDireccion: 'Escribe la dirección y pulsa OK para descargar',
-    fases: { conectando: 'Conectando…', descargando: 'Descargando…', validando: 'Comprobando…' },
+    fases: { conectando: 'Conectando…', descargando: 'Descargando…', validando: 'Comprobando…', reduciendo: 'Reduciendo…' },
     archivoDe: function (i, n) { return 'Archivo ' + i + ' de ' + n; },
     total: 'Total',
     cancelarDescarga: 'Cancelar descarga',
@@ -438,6 +442,10 @@ window.TEXTOS = {
     misFotos: 'My photos',
     misFotosDetalle: 'Favourites, albums and downloaded',
     administrarFotos: 'Manage photos',
+    infoMuseo: 'Museum',
+    reducidas: function (n) { return n === 1 ? '1 photo resized to the screen size' : n + ' photos resized to the screen size'; },
+    infoReducida: 'Resized when saved',
+    via: function (s) { return 'via ' + s; },
     crearAlbum: 'Create album',
     albumDetalle: 'Mixes USB and downloaded photos',
     album: 'Album',
@@ -447,7 +455,7 @@ window.TEXTOS = {
     descargarContenido: 'Download content',
     direccionWeb: 'Web address…',
     pistaDireccion: 'Type the address and press OK to download',
-    fases: { conectando: 'Connecting…', descargando: 'Downloading…', validando: 'Checking…' },
+    fases: { conectando: 'Connecting…', descargando: 'Downloading…', validando: 'Checking…', reduciendo: 'Resizing…' },
     archivoDe: function (i, n) { return 'File ' + i + ' of ' + n; },
     total: 'Total',
     cancelarDescarga: 'Cancel download',
@@ -703,6 +711,10 @@ window.TEXTOS = {
     misFotos: 'Le mie foto', // TODO revisión
     misFotosDetalle: 'Preferite, album e scaricate', // TODO revisión
     administrarFotos: 'Gestisci foto', // TODO revisión
+    infoMuseo: 'Museo', // TODO revisión
+    reducidas: function (n) { return n === 1 ? '1 foto ridotta alle dimensioni dello schermo' : n + ' foto ridotte alle dimensioni dello schermo'; }, // TODO revisión
+    infoReducida: 'Ridotta al salvataggio', // TODO revisión
+    via: function (s) { return 'tramite ' + s; }, // TODO revisión
     crearAlbum: 'Crea album', // TODO revisión
     albumDetalle: 'Unisce foto della USB e scaricate', // TODO revisión
     album: 'Album', // TODO revisión
@@ -712,7 +724,7 @@ window.TEXTOS = {
     descargarContenido: 'Scarica contenuti', // TODO revisión
     direccionWeb: 'Indirizzo web…', // TODO revisión
     pistaDireccion: 'Scrivi l\'indirizzo e premi OK per scaricare', // TODO revisión
-    fases: { conectando: 'Connessione…', descargando: 'Download in corso…', validando: 'Verifica…' }, // TODO revisión
+    fases: { conectando: 'Connessione…', descargando: 'Download in corso…', validando: 'Verifica…', reduciendo: 'Riduzione…' }, // TODO revisión
     archivoDe: function (i, n) { return 'File ' + i + ' di ' + n; }, // TODO revisión
     total: 'Totale', // TODO revisión
     cancelarDescarga: 'Annulla download', // TODO revisión
@@ -977,6 +989,10 @@ window.TEXTOS = {
     misFotos: 'Mes photos', // TODO revisión
     misFotosDetalle: 'Favoris, albums et téléchargées', // TODO revisión
     administrarFotos: 'Gérer les photos', // TODO revisión
+    infoMuseo: 'Musée', // TODO revisión
+    reducidas: function (n) { return n === 1 ? '1 photo réduite à la taille de l’écran' : n + ' photos réduites à la taille de l’écran'; }, // TODO revisión
+    infoReducida: 'Réduite à l’enregistrement', // TODO revisión
+    via: function (s) { return 'via ' + s; }, // TODO revisión
     crearAlbum: 'Créer un album', // TODO revisión
     albumDetalle: 'Mêle photos de la clé USB et téléchargées', // TODO revisión
     album: 'Album', // TODO revisión
@@ -986,7 +1002,7 @@ window.TEXTOS = {
     descargarContenido: 'Télécharger du contenu', // TODO revisión
     direccionWeb: 'Adresse web…', // TODO revisión
     pistaDireccion: 'Saisissez l’adresse puis appuyez sur OK', // TODO revisión
-    fases: { conectando: 'Connexion…', descargando: 'Téléchargement…', validando: 'Vérification…' }, // TODO revisión
+    fases: { conectando: 'Connexion…', descargando: 'Téléchargement…', validando: 'Vérification…', reduciendo: 'Réduction…' }, // TODO revisión
     archivoDe: function (i, n) { return 'Fichier ' + i + ' sur ' + n; }, // TODO revisión
     total: 'Total', // TODO revisión
     cancelarDescarga: 'Annuler le téléchargement', // TODO revisión
@@ -1248,6 +1264,10 @@ window.TEXTOS = {
     misFotos: 'Meine Fotos', // TODO revisión
     misFotosDetalle: 'Favoriten, Alben und Heruntergeladenes', // TODO revisión
     administrarFotos: 'Fotos verwalten', // TODO revisión
+    infoMuseo: 'Museum', // TODO revisión
+    reducidas: function (n) { return n === 1 ? '1 Foto auf Bildschirmgröße verkleinert' : n + ' Fotos auf Bildschirmgröße verkleinert'; }, // TODO revisión
+    infoReducida: 'Beim Speichern verkleinert', // TODO revisión
+    via: function (s) { return 'über ' + s; }, // TODO revisión
     crearAlbum: 'Album erstellen', // TODO revisión
     albumDetalle: 'Fotos vom USB-Stick und heruntergeladene mischen', // TODO revisión
     album: 'Album', // TODO revisión
@@ -1257,7 +1277,7 @@ window.TEXTOS = {
     descargarContenido: 'Inhalte herunterladen', // TODO revisión
     direccionWeb: 'Webadresse…', // TODO revisión
     pistaDireccion: 'Adresse eingeben und mit OK herunterladen', // TODO revisión
-    fases: { conectando: 'Verbinden…', descargando: 'Herunterladen…', validando: 'Prüfen…' }, // TODO revisión
+    fases: { conectando: 'Verbinden…', descargando: 'Herunterladen…', validando: 'Prüfen…', reduciendo: 'Verkleinern…' }, // TODO revisión
     archivoDe: function (i, n) { return 'Datei ' + i + ' von ' + n; }, // TODO revisión
     total: 'Gesamt', // TODO revisión
     cancelarDescarga: 'Download abbrechen', // TODO revisión
@@ -1515,6 +1535,10 @@ window.TEXTOS = {
     misFotos: 'マイ写真', // TODO revisión
     misFotosDetalle: 'お気に入り・アルバム・ダウンロード済み', // TODO revisión
     administrarFotos: '写真の管理', // TODO revisión
+    infoMuseo: '美術館', // TODO revisión
+    reducidas: function (n) { return '画面サイズに縮小した写真：' + n + '枚'; }, // TODO revisión
+    infoReducida: '保存時に縮小', // TODO revisión
+    via: function (s) { return s + ' 経由'; }, // TODO revisión
     crearAlbum: 'アルバムを作成', // TODO revisión
     albumDetalle: 'USBとダウンロードした写真をまとめる', // TODO revisión
     album: 'アルバム', // TODO revisión
@@ -1524,7 +1548,7 @@ window.TEXTOS = {
     descargarContenido: 'コンテンツをダウンロード', // TODO revisión
     direccionWeb: 'Webアドレス…', // TODO revisión
     pistaDireccion: 'アドレスを入力してOKでダウンロード', // TODO revisión
-    fases: { conectando: '接続中…', descargando: 'ダウンロード中…', validando: '確認中…' }, // TODO revisión
+    fases: { conectando: '接続中…', descargando: 'ダウンロード中…', validando: '確認中…', reduciendo: '縮小中…' }, // TODO revisión
     archivoDe: function (i, n) { return 'ファイル ' + i + ' / ' + n; }, // TODO revisión
     total: '合計', // TODO revisión
     cancelarDescarga: 'ダウンロードを中止', // TODO revisión
@@ -1782,6 +1806,10 @@ window.TEXTOS = {
     misFotos: '내 사진', // TODO revisión
     misFotosDetalle: '즐겨찾기, 앨범, 다운로드한 사진', // TODO revisión
     administrarFotos: '사진 관리', // TODO revisión
+    infoMuseo: '박물관', // TODO revisión
+    reducidas: function (n) { return '화면 크기로 줄인 사진 ' + n + '장'; }, // TODO revisión
+    infoReducida: '저장할 때 줄임', // TODO revisión
+    via: function (s) { return s + ' 제공'; }, // TODO revisión
     crearAlbum: '앨범 만들기', // TODO revisión
     albumDetalle: 'USB 사진과 다운로드한 사진을 함께', // TODO revisión
     album: '앨범', // TODO revisión
@@ -1791,7 +1819,7 @@ window.TEXTOS = {
     descargarContenido: '콘텐츠 다운로드', // TODO revisión
     direccionWeb: '웹 주소…', // TODO revisión
     pistaDireccion: '주소를 입력하고 OK를 누르세요', // TODO revisión
-    fases: { conectando: '연결 중…', descargando: '다운로드 중…', validando: '확인 중…' }, // TODO revisión
+    fases: { conectando: '연결 중…', descargando: '다운로드 중…', validando: '확인 중…', reduciendo: '줄이는 중…' }, // TODO revisión
     archivoDe: function (i, n) { return '파일 ' + i + ' / ' + n; }, // TODO revisión
     total: '전체', // TODO revisión
     cancelarDescarga: '다운로드 취소', // TODO revisión
@@ -2051,6 +2079,10 @@ window.TEXTOS = {
     misFotos: '我的照片', // TODO revisión
     misFotosDetalle: '收藏、相册和已下载', // TODO revisión
     administrarFotos: '管理照片', // TODO revisión
+    infoMuseo: '博物馆', // TODO revisión
+    reducidas: function (n) { return '已缩小为屏幕尺寸的照片：' + n + ' 张'; }, // TODO revisión
+    infoReducida: '保存时已缩小', // TODO revisión
+    via: function (s) { return '来源：' + s; }, // TODO revisión
     crearAlbum: '创建相册', // TODO revisión
     albumDetalle: '合并U盘和已下载的照片', // TODO revisión
     album: '相册', // TODO revisión
@@ -2060,7 +2092,7 @@ window.TEXTOS = {
     descargarContenido: '下载内容', // TODO revisión
     direccionWeb: '网址…', // TODO revisión
     pistaDireccion: '输入网址后按 OK 下载', // TODO revisión
-    fases: { conectando: '连接中…', descargando: '下载中…', validando: '检查中…' }, // TODO revisión
+    fases: { conectando: '连接中…', descargando: '下载中…', validando: '检查中…', reduciendo: '缩小中…' }, // TODO revisión
     archivoDe: function (i, n) { return '第 ' + i + ' 个，共 ' + n + ' 个'; }, // TODO revisión
     total: '总计', // TODO revisión
     cancelarDescarga: '取消下载', // TODO revisión

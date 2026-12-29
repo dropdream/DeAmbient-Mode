@@ -114,7 +114,8 @@ async function main() {
     const FAV = [{ nombre: 'Radio Paradise Mellow Mix', url: 'https://x.example/s', detalle: 'CL · MP3 128k' }];
     // Downloaded content (1.10.0): one of each kind, a remembered address and a favourite, so every row of the new levels exists.
     const mk = (id, clase, formato, titulo) => ({ id, clase, formato, url: 'https://ejemplo.org/' + id, nombre: '', ruta: '', uri: 'icon.png?' + id, titulo, autor: 'Autora de prueba',
-      licencia: 'CC BY 4.0', procedencia: 'ejemplo.org', bytes: 2400000, w: 1920, h: 1080, fecha: 1, fuente: 'f1' });
+      licencia: 'CC BY 4.0', museo: 'Museo de prueba con un nombre bastante largo', procedencia: 'ejemplo.org', bytes: 2400000, w: 1920, h: 1080, fecha: 1, fuente: 'f1',
+      antes: clase === 'foto' ? { bytes: 8400000, w: 5000, h: 3333 } : undefined });
     const DESCARGAS = [mk('d1', 'foto', 'jpg', 'Foto de prueba con un título bastante largo para ver cómo se corta'), mk('d2', 'animado', 'webp-anim', 'Animación'),
       mk('d3', 'lottie', 'json', 'Lottie'), mk('d4', 'video', 'mp4', 'Video descargado')];
     const FUENTES = [{ id: 'f1', url: 'https://raw.githubusercontent.com/usuario/repositorio/main/coleccion.json', titulo: 'Colección de prueba', n: 4, fecha: 1 }];

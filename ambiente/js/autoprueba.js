@@ -137,7 +137,47 @@
     return hayOpciones;
   }
 
-  // ---------- Descargar contenido (1.10.0) ----------
+  // Ancho de la página al abrir y cerrar el panel ◀ y el menú. Lo que sobresale por la derecha, aunque esté fuera de
+  // la pantalla, ensancha la página y la TV la achica entera, imagen incluida (tools/check-width.js lo mide en el PC).
+  // Cada ~20 ms se mide document.documentElement.scrollWidth y falla si pasa de window.innerWidth.
+  // listo(ok, detalle): ◀ abre el panel, ▼, Return lo cierra, espera, ▶ abre el menú y Return lo cierra.
+  function medirAncho(listo) {
+    var maximo = 0, muestras = 0, tope = window.innerWidth, ev = [], timer;
+    function medir() { var w = document.documentElement.scrollWidth; muestras++; if (w > maximo) maximo = w; }
+    function tocar(nombre, k, ms, debe, sig) {
+      tecla(k);
+      espera(ms, function () {
+        medir();
+        if (!debe()) ev.push(nombre + ': no quedó como debía');
+        sig();
+      });
+    }
+    function panelAbierto() { return Menu.abierto() && document.body.className.indexOf('panel-abierto') >= 0; }
+    function terminar() {
+      clearInterval(timer);
+      var ok = maximo <= tope && !ev.length;
+      listo(ok, 'máximo ' + maximo + ' px de ' + tope + ' (' + muestras + ' muestras)' + (ev.length ? ' · ' + ev.join('; ') : ''));
+    }
+    cerrarTodo(function () {
+      timer = setInterval(medir, 20);
+      tocar('◀ abre el panel', TECLA.IZQ, 900, panelAbierto, function () {
+        tocar('▼ en el panel', TECLA.ABAJO, 600, panelAbierto, function () {
+          tocar('Return cierra el panel', TECLA.RETURN, 900, function () { return !Menu.abierto(); }, function () {
+            espera(1500, function () {
+              tocar('▶ abre el menú', TECLA.DER, 900, function () { return Menu.abierto() && document.body.className.indexOf('panel-abierto') < 0; }, function () {
+                tocar('Return cierra el menú', TECLA.RETURN, 900, function () { return !Menu.abierto(); }, terminar);
+              });
+            });
+          });
+        });
+      });
+    });
+  }
+
+  function pasosAncho() {
+    paso('ancho de la página al abrir y cerrar ◀ y el menú', function (fin) { medirAncho(fin); });
+  }
+
   // Casos de la descarga de fotos, animaciones, videos y colecciones, de Mis fotos y los álbumes. Usa direcciones
   // públicas y estables; si falta la red, los pasos avisan (advertencia) en vez de fallar. Todo lo que descargan se
   // borra al final y lo guardado vuelve a como estaba.
@@ -145,6 +185,7 @@
     if (!window.Descargas) return;
     var D = window.Descargas;
     var URL_FOTO = 'https://api.nga.gov/iiif/fa6c1ed4-837b-454b-89cd-603f26e9575d/full/!1280,720/0/default.jpg';        // NGA, CC0
+    var URL_FOTO_GRANDE = 'https://api.nga.gov/iiif/365b5dfe-d315-4c52-9fed-e68b307f9ac0/full/!5000,5000/0/default.jpg';  // NGA, CC0, ≥ 4000 px
     var URL_WEBP = 'https://mathiasbynens.be/demo/animated-webp-supported.webp';                                         // WebP animado, 37 KB
     var URL_MP4 = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';                            // H.264, CC0, 1,1 MB
     var URL_LOTTIE = 'https://assets2.lottiefiles.com/packages/lf20_UJNc2t.json';                                        // Lottie, 41 KB
@@ -204,6 +245,41 @@
       });
     });
 
+    // Una foto grande de dominio público (NGA, CC0; ≥ 4000 px) se reduce al guardarla: tamaño justo para cubrir 1920×1080,
+    // JPEG, y mucho menos peso. En la TV se comprueba además el archivo guardado (su tamaño real al abrirlo) y la memoria.
+    paso('descargas: una foto grande se reduce al tamaño de la pantalla', function (fin) {
+      var m0 = memoria();
+      bajar(URL_FOTO_GRANDE, function (r) {
+        if (noRed(r)) { informe.avisos.push('descargas: sin red, foto grande omitida'); fin(true, 'omitido (sin red)'); return; }
+        var f = ultimo('foto');
+        if (!(r && r.ok && f)) { fin(false, 'resultado ' + JSON.stringify(r)); return; }
+        var a = f.antes;
+        if (!a) { fin(false, 'no se redujo: ' + f.w + '×' + f.h + ' · ' + f.bytes + ' bytes (la foto de prueba mide ≥ 4000 px y debía reducirse)'); return; }
+        var e = Math.max(1920 / a.w, 1080 / a.h), necesarioW = Math.round(a.w * e), necesarioH = Math.round(a.h * e);
+        var medidasOk = (a.w >= 4000 || a.h >= 4000) && f.w <= necesarioW + 1 && f.h <= necesarioH + 1 && (f.w >= 1919 || f.h >= 1079);
+        var pesoOk = f.bytes < a.bytes * 0.5;
+        var formatoOk = f.formato === 'jpg';
+        // la memoria tiene que volver: se deja respirar al recolector y se compara
+        espera(3000, function () {
+          var m1 = memoria(), dMem = m0 === null || m1 === null ? null : m1 - m0;
+          var memOk = dMem === null || dMem <= 40;
+          informe.descargas.fotoGrande = { antes: a, despues: { w: f.w, h: f.h, bytes: f.bytes }, memoriaAntesMB: m0, memoriaDespuesMB: m1 };
+          function cerrar(realOk, real) {
+            var txt = a.w + '×' + a.h + ' ' + Math.round(a.bytes / 1024) + ' KB → ' + f.w + '×' + f.h + ' ' + Math.round(f.bytes / 1024) + ' KB'
+              + ' (necesario ' + necesarioW + '×' + necesarioH + ')' + (real ? ' · archivo guardado ' + real : '')
+              + ' · memoria ' + (m0 === null ? '?' : m0) + ' → ' + (m1 === null ? '?' : m1) + ' MB';
+            var ok = medidasOk && pesoOk && formatoOk && memOk && realOk;
+            fin(ok, (ok ? '' : 'FALLA: ' + (medidasOk ? '' : 'medidas ') + (pesoOk ? '' : 'peso ') + (formatoOk ? '' : 'formato ') + (memOk ? '' : 'memoria ') + (realOk ? '' : 'archivo ')) + txt);
+          }
+          if (!D.enTv()) { cerrar(true, ''); return; }   // en la PC el archivo no se guarda: solo se comprueba lo informado
+          var img = new Image();
+          img.onload = function () { var w = img.naturalWidth, h = img.naturalHeight; img.onload = img.onerror = null; img.src = ''; cerrar(w === f.w && h === f.h, w + '×' + h); };
+          img.onerror = function () { img.onload = img.onerror = null; cerrar(false, 'no abre'); };
+          img.src = f.uri;
+        });
+      });
+    });
+
     paso('descargas: un WebP animado', function (fin) {
       bajar(URL_WEBP, function (r) {
         if (noRed(r)) { informe.avisos.push('descargas: sin red, WebP omitido'); fin(true, 'omitido (sin red)'); return; }
@@ -243,23 +319,29 @@
         if (noRed(r)) { informe.avisos.push('descargas: sin red, Lottie omitido'); fin(true, 'omitido (sin red)'); return; }
         var l = ultimo('lottie');
         if (!(r && r.ok && l)) { fin(false, 'resultado ' + JSON.stringify(r)); return; }
-        // fps y cuadros lentos mientras se dibuja (la misma medida de la prueba de fondos)
-        var cuadros = 0, lentosLottie = 0, ult = 0, vivoL = true;
+        // fps y cuadros lentos mientras se dibuja. En la 43" requestAnimationFrame llegó a llamarse unas 240 veces por
+        // segundo (más que los 60 Hz de la pantalla), así que contar llamadas no da fps. Un cuadro cuenta solo si pasaron
+        // al menos 16 ms desde el último contado (marca de tiempo de requestAnimationFrame): el máximo es ~60. Las
+        // llamadas sin filtrar se informan aparte (rafPorSeg) y, si exceden la pantalla, como aviso.
+        var cuadros = 0, llamadas = 0, lentosLottie = 0, ult = 0, ultContado = -1000, vivoL = true;
         App.setEscena('dl-' + l.id);
         espera(3000, function () {
           var t0 = Date.now();
           (function medir(t) {
             if (!vivoL) return;
+            llamadas++;
             if (ult && t - ult > 50) lentosLottie++;
-            ult = t; cuadros++;
+            ult = t;
+            if (t - ultContado >= 16) { cuadros++; ultContado = t; }
             requestAnimationFrame(medir);
           })(0);
           espera(10000, function () {
             vivoL = false;
             var seg = (Date.now() - t0) / 1000, canvas = document.querySelector('#lottie-fondo canvas');
-            var fps = Math.round(cuadros / seg * 10) / 10;
-            informe.descargas.lottie = { bytes: l.bytes, fps: fps, cuadrosLentos: lentosLottie, dibuja: !!canvas };
-            fin(!!canvas, 'Lottie ' + l.bytes + ' bytes · ' + fps + ' fps · ' + lentosLottie + ' cuadros lentos');
+            var fps = Math.min(60, Math.round(cuadros / seg * 10) / 10), raf = Math.round(llamadas / seg);
+            informe.descargas.lottie = { bytes: l.bytes, fps: fps, rafPorSeg: raf, cuadrosLentos: lentosLottie, dibuja: !!canvas };
+            if (raf > 70) informe.avisos.push('descargas: requestAnimationFrame se llamó ' + raf + ' veces por segundo (más que la pantalla): los fps se cuentan por marca de tiempo');
+            fin(!!canvas, 'Lottie ' + l.bytes + ' bytes · ' + fps + ' fps (rAF ' + raf + '/s) · ' + lentosLottie + ' cuadros lentos');
           });
         });
       });
@@ -310,7 +392,7 @@
       var errores = App.errores().length;
       albumId = App.crearAmbiente({ nombre: 'Autoprueba álbum', uri: '', modo: 'pantalla', paspartu: 'blanco', items: [
         { uri: 'file:///opt/media/USBDriveA1/autoprueba-no-existe.jpg', tipo: 'imagen' },
-        { uri: f.uri, tipo: 'imagen', titulo: f.titulo, autor: f.autor, licencia: f.licencia, procedencia: f.procedencia, dl: f.id }] });
+        { uri: f.uri, tipo: 'imagen', titulo: f.titulo, autor: f.autor, licencia: f.licencia, museo: f.museo, procedencia: f.procedencia, dl: f.id }] });
       App.setEscena(albumId);
       espera(4000, function () {
         var enPantalla = document.querySelectorAll('.foto.visible').length === 1;
@@ -320,6 +402,26 @@
           recorrerPanel('álbum', function (abrio, detalle) {
             var sinErrores = App.errores().length === errores;
             fin(enPantalla && cuadros >= 1 && abrio && sinErrores, 'pantalla completa ' + (enPantalla ? 'ok' : 'NO') + ' · galería con ' + cuadros + ' cuadro(s) · panel ◀ ' + detalle + (sinErrores ? '' : ' · errores de JS'));
+          });
+        });
+      });
+    });
+
+    // El panel ◀ de un álbum también ensanchó la página en la TV: se mide con el álbum en pantalla completa y en galería.
+    paso('descargas: ancho de la página con el panel ◀ de un álbum', function (fin) {
+      if (!albumId) { fin(true, 'omitido (no hay álbum)'); return; }
+      var detalles = [];
+      App.setEscena(albumId);
+      App.setAjustes({ modo: 'pantalla' });
+      espera(4000, function () {
+        medirAncho(function (ok1, d1) {
+          detalles.push('pantalla completa: ' + d1);
+          App.setAjustes({ modo: 'galeria' });
+          espera(4000, function () {
+            medirAncho(function (ok2, d2) {
+              detalles.push('galería: ' + d2);
+              fin(ok1 && ok2, detalles.join(' | '));
+            });
           });
         });
       });
@@ -579,6 +681,8 @@
 
   // Mis equipos (js/autoprueba-equipos.js)
   if (window.AutopruebaEquipos) window.AutopruebaEquipos(paso, { espera: espera, informe: informe, memoria: memoria });
+
+  pasosAncho();
 
   paso('restaurar ambiente y ajustes', function (fin) {
     cerrarTodo(function () {

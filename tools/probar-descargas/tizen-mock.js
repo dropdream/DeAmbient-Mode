@@ -10,8 +10,22 @@
     fs: function () { var o = {}; for (var k in FS) o[k] = FS[k].length; return o; },
     libre: function (v) { if (v !== undefined) libre = v; return libre; },
     registro: function () { return registro; },
-    descargasActivas: function () { return Object.keys(activos).length; }
+    descargasActivas: function () { return Object.keys(activos).length; },
+    // un archivo guardado como Blob, para decodificarlo en la prueba (tamaño real, tipo)
+    blob: function (nombre) { var d = FS[nombre]; return d ? new Blob([d], { type: d[0] === 0xFF ? 'image/jpeg' : d[0] === 0x89 ? 'image/png' : '' }) : null; }
   };
+  // La página no puede abrir file:// del simulador: un <img> que apunta a un archivo guardado (dl-…) se lee de FS.
+  (function () {
+    var d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    Object.defineProperty(HTMLImageElement.prototype, 'src', {
+      configurable: true, enumerable: d.enumerable, get: d.get,
+      set: function (v) {
+        var m = typeof v === 'string' && /^file:\/\/.*\/(dl-[^\/]+)$/.exec(v);
+        if (m && FS[m[1]]) v = URL.createObjectURL(new Blob([FS[m[1]]]));
+        d.set.call(this, v);
+      }
+    });
+  })();
   window.__PRUEBAS_HTTP = true;
   function DownloadRequest(url, destino, nombre, red) { this.url = url; this.destination = destino; this.fileName = nombre; this.networkType = red; }
   var RUTA = '/opt/usr/home/owner/apps_rw/AmbFrame01/data/';
@@ -49,6 +63,24 @@
       resolve: function (loc, ok, err, modo) {
         if (loc === 'wgt-private') {
           ok({
+            createFile: function (nombre) {
+              if (FS[nombre]) throw { name: 'IOError', message: 'existe' };
+              registro.push('crear ' + nombre);
+              return {
+                openStream: function (m, bien) {
+                  setTimeout(function () {
+                    bien({
+                      writeBase64: function (b64) {
+                        var bin = atob(b64), a = new Uint8Array(bin.length);
+                        for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+                        FS[nombre] = a; libre -= a.length;
+                      },
+                      close: function () {}
+                    });
+                  }, 0);
+                }
+              };
+            },
             moveTo: function (origen, destino, sobre, bien, mal) {
               var a = origen.split('/').pop(), b = destino.split('/').pop();
               if (!FS[a]) { if (mal) mal({ name: 'NotFoundError' }); return; }

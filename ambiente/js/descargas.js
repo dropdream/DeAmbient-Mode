@@ -9,6 +9,7 @@
 //    sirve, se borra. Antes de empezar se hace un sondeo con XHR (mejor esfuerzo, sin CORS se omite) para
 //    rechazar a tiempo una página web o un archivo demasiado grande sin gastar espacio.
 //  · En la PC (sin Tizen, solo para probar) con XHR a un Blob; el archivo no se guarda: se usa su dirección.
+// Las fotos se reducen al guardarlas al tamaño de la pantalla (JPEG 0,88; ver «Reducir las fotos» más abajo).
 // Lo descargado vive en wgt-private/ (el mismo sitio que los videos) y se registra en localStorage.
 (function () {
   'use strict';
@@ -283,7 +284,7 @@
   }
 
   // Archivo de colección (docs/coleccion.md): { format: 'deambient-collection', version: 1, title, author,
-  // license, source, items: [{ url, type, title, author, license }] }
+  // license, source, items: [{ url, type, title, author, license, museum, source }] }
   function leerColeccion(o, base) {
     if (!o || typeof o !== 'object' || o.format !== 'deambient-collection' || !(o.items instanceof Array) || !o.items.length) return { error: 'coleccion' };
     var c = { titulo: txt(o.title), autor: txt(o.author), licencia: txt(o.license), fuente: txt(o.source), elementos: [] };
@@ -292,7 +293,8 @@
       if (!e || typeof e.url !== 'string') continue;
       var u = normalizarUrl(e.url, base);
       if (u.error) continue;
-      c.elementos.push({ url: u.url, titulo: txt(e.title, 80), autor: txt(e.author) || c.autor, licencia: txt(e.license) || c.licencia });
+      c.elementos.push({ url: u.url, titulo: txt(e.title, 80), autor: txt(e.author) || c.autor, licencia: txt(e.license) || c.licencia,
+        museo: txt(e.museum), fuente: txt(e.source) || c.fuente });
     }
     return c.elementos.length ? c : { error: 'coleccion' };
   }
@@ -310,7 +312,8 @@
         if (lector.size > LIM.imagen) { cb({ ok: false, error: 'grande' }); return; }
         var dim = dimensiones(b, d.formato);
         if (dim && (!dim.w || !dim.h || dim.w * dim.h > MAX_PIXELES)) { cb({ ok: false, error: 'pixeles' }); return; }
-        cb({ ok: true, clase: d.clase === 'animado' ? 'animado' : 'foto', formato: d.formato, w: dim && dim.w, h: dim && dim.h });
+        cb({ ok: true, clase: d.clase === 'animado' ? 'animado' : 'foto', formato: d.formato, w: dim && dim.w, h: dim && dim.h,
+          alfa: tieneAlfa(b, d.formato) });
         return;
       }
       if (d.clase === 'video') {
@@ -340,6 +343,130 @@
         return;
       }
       cb({ ok: false, error: 'tipo' });
+    });
+  }
+
+  // ---------- Reducir las fotos al tamaño de la pantalla ----------
+  // Una foto de 5000 px pesa varios MB y la TV solo muestra 1920×1080: al guardarla se escala con canvas al tamaño
+  // justo para CUBRIR la pantalla (escala = max(1920/w, 1080/h), nunca se agranda; una vertical conserva su largo) y
+  // se guarda como JPEG de calidad 0,88. Se salta: lo que ya cabe, los WebP animados (no son 'foto'), los PNG y WebP
+  // con canal alfa (el JPEG lo perdería) y lo que al reducir no pesaría menos. Si algo falla, queda el original.
+  var PANTALLA_W = 1920, PANTALLA_H = 1080, CALIDAD_JPEG = 0.88;
+  var reducidas = {};   // solo en la PC (el archivo no se guarda): id -> Blob reducido, para poder inspeccionarlo
+
+  function tamanoReducido(w, h) {
+    if (!w || !h) return null;
+    var e = Math.max(PANTALLA_W / w, PANTALLA_H / h);
+    if (e >= 1) return null;
+    return { w: Math.max(1, Math.round(w * e)), h: Math.max(1, Math.round(h * e)) };
+  }
+
+  // ¿Trae canal alfa (transparencia) según su cabecera? PNG con alfa o paleta, WebP VP8X con alfa, VP8L con alfa.
+  function tieneAlfa(b, formato) {
+    if (formato === 'png') return b.length > 25 && (b[25] === 3 || b[25] === 4 || b[25] === 6);
+    if (formato === 'webp' && b.length > 25) {
+      var c = ascii(b, 12, 4);
+      if (c === 'VP8X') return (b[20] & 0x10) !== 0;
+      if (c === 'VP8L') return ((b[24] >> 4) & 1) === 1;
+    }
+    return false;
+  }
+
+  function dataUrlABlob(u) {
+    var bin = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return new Blob([a], { type: 'image/jpeg' });
+  }
+
+  // canvas.toBlob (Chromium 50+); si no está o falla, toDataURL.
+  function canvasABlob(cv, cb) {
+    function porUrl() { try { cb(dataUrlABlob(cv.toDataURL('image/jpeg', CALIDAD_JPEG))); } catch (e) { cb(null); } }
+    if (!cv.toBlob) { porUrl(); return; }
+    try { cv.toBlob(function (b) { if (b) cb(b); else porUrl(); }, 'image/jpeg', CALIDAD_JPEG); } catch (e) { porUrl(); }
+  }
+
+  // Escala la imagen de src. cb(null) si no hay que reducirla o no se pudo; cb({ blob, w, h, w0, h0 }).
+  // La imagen y el canvas se liberan siempre (ancho/alto 0, src vacío) para que la memoria vuelva.
+  function reducirImagen(src, bytes, cb) {
+    var img = new Image(), cv = null, hecho = false, vigilante = null;
+    function fin(r) {
+      if (hecho) return;
+      hecho = true;
+      clearTimeout(vigilante);
+      img.onload = img.onerror = null;
+      img.src = '';
+      if (cv) { cv.width = 0; cv.height = 0; cv = null; }
+      cb(r);
+    }
+    vigilante = setTimeout(function () { fin(null); }, 60000);
+    img.onerror = function () { fin(null); };
+    img.onload = function () {
+      var w0 = img.naturalWidth, h0 = img.naturalHeight, d = tamanoReducido(w0, h0);
+      if (!d) { fin(null); return; }
+      try {
+        cv = document.createElement('canvas');
+        cv.width = d.w;
+        cv.height = d.h;
+        var cx = cv.getContext('2d');
+        if ('imageSmoothingQuality' in cx) cx.imageSmoothingQuality = 'high';
+        cx.drawImage(img, 0, 0, d.w, d.h);
+      } catch (e) { fin(null); return; }
+      canvasABlob(cv, function (blob) {
+        if (!blob || (bytes && blob.size >= bytes)) { fin(null); return; }
+        fin({ blob: blob, w: d.w, h: d.h, w0: w0, h0: h0 });
+      });
+    };
+    img.src = src;
+  }
+
+  // Escribe un Blob como archivo de wgt-private/ (writeBase64 de Tizen). cb(err)
+  function escribirBlob(nombre, blob, cb) {
+    var fr = new FileReader();
+    fr.onerror = function () { cb(new Error('lectura')); };
+    fr.onload = function () {
+      var b64 = String(fr.result).slice(String(fr.result).indexOf(',') + 1);
+      try {
+        tizen.filesystem.resolve(DIR, function (dir) {
+          try {
+            var f = dir.createFile(nombre);
+            f.openStream('w', function (s) {
+              try { s.writeBase64(b64); s.close(); cb(null); } catch (e) { try { s.close(); } catch (x) { /* ya cerrado */ } cb(e); }
+            }, function (e) { cb(e || new Error('escritura')); });
+          } catch (e) { cb(e); }
+        }, function (e) { cb(e || new Error('sin carpeta')); }, 'rw');
+      } catch (e) { cb(e); }
+    };
+    fr.readAsDataURL(blob);
+  }
+
+  function moverArchivo(de, a, cb) {   // cb(ok)
+    try {
+      tizen.filesystem.resolve(DIR, function (dir) {
+        dir.moveTo(DIR + '/' + de, DIR + '/' + a, true, function () { cb(true); }, function () { cb(false); });
+      }, function () { cb(false); }, 'rw');
+    } catch (e) { cb(false); }
+  }
+
+  // Después de nombrarFinal: reduce la foto ya guardada (TV) o descargada (PC). cb(r): r = null si queda como está, o
+  // { nombre, bytes, w, h, formato: 'jpg', antes: { bytes, w, h } }.
+  function reducirFoto(v, nombre, yo, cb) {
+    if (v.clase !== 'foto' || v.alfa || (v.w && v.h && !tamanoReducido(v.w, v.h))) { cb(null); return; }
+    yo.fase = 'reduciendo';
+    notificar(true);
+    var url = hayTizen ? 'file://' + (v.ruta ? v.ruta.replace(/[^\/]+$/, nombre) : '') : (v.blob ? URL.createObjectURL(v.blob) : '');
+    if (!url) { cb(null); return; }
+    reducirImagen(url, v.bytes, function (r) {
+      if (!hayTizen) { try { URL.revokeObjectURL(url); } catch (e) { /* nada */ } }
+      if (!r) { cb(null); return; }
+      var res = { nombre: '', bytes: r.blob.size, w: r.w, h: r.h, formato: 'jpg', antes: { bytes: v.bytes, w: r.w0, h: r.h0 } };
+      if (!hayTizen) { res.blob = r.blob; cb(res); return; }
+      var base = 'dl-' + yo.id + '-' + yo.i, tmp = base + '-r.jpg', final = base + '.jpg';
+      escribirBlob(tmp, r.blob, function (err) {
+        if (err) { borrarArchivo(tmp); cb(null); return; }   // sin poder escribir queda el original
+        borrarArchivo(nombre, function () {
+          moverArchivo(tmp, final, function (ok) { res.nombre = ok ? final : tmp; cb(res); });
+        });
+      });
     });
   }
 
@@ -388,6 +515,7 @@
     if (!it) return;
     items = items.filter(function (x) { return x.id !== id; });
     delete favoritas[it.uri];
+    delete reducidas[id];
     if (conArchivo !== false) borrarArchivo(it.nombre);
   }
 
@@ -565,6 +693,7 @@
         if (!v.ok) { fin({ error: v.error }); return; }
         v.bytes = lector.size;
         v.ruta = '';
+        if (v.clase === 'foto') v.blob = xhr.response;   // para reducirla (solo en la PC; no se guarda)
         fin(null, v);
       });
     };
@@ -589,22 +718,30 @@
 
   var CLASE_DE = { foto: 'foto', animado: 'animado', lottie: 'lottie', video: 'video' };
 
-  // Registra un archivo ya validado. meta: { url, titulo, autor, licencia, fuente (id) }
+  // Registra un archivo ya validado. meta: { url, titulo, autor, licencia, museo, procedencia, fuente (id) }
   function registrar(v, meta, yo, cb) {
-    nombrarFinal(v, yo, function (err, nombre) {
+    nombrarFinal(v, yo, function (err, nombre0) {
       if (err) { borrarArchivo(v.nombre); cb({ error: 'guardar' }); return; }
-      // La misma dirección descargada otra vez reemplaza a la anterior.
-      items.filter(function (x) { return x.url === meta.url; }).forEach(function (x) { quitar(x.id); });
-      var it = {
-        id: yo.id + '-' + yo.i, clase: CLASE_DE[v.clase], formato: v.formato, url: meta.url, nombre: hayTizen ? nombre : '',
-        ruta: v.ruta || '', uri: hayTizen ? 'file://' + (v.ruta ? v.ruta.replace(/[^\/]+$/, nombre) : '') : meta.url,
-        titulo: meta.titulo || nombreDeUrl(meta.url), autor: meta.autor || '', licencia: meta.licencia || '',
-        procedencia: meta.procedencia || hostDe(meta.url), bytes: v.bytes || 0, w: v.w || 0, h: v.h || 0,
-        fecha: Date.now(), fuente: meta.fuente
-      };
-      items.push(it);
-      guardarTodo();
-      cb(null, it);
+      reducirFoto(v, nombre0, yo, function (red) {
+        var nombre = red ? red.nombre : nombre0;
+        // La misma dirección descargada otra vez reemplaza a la anterior.
+        items.filter(function (x) { return x.url === meta.url; }).forEach(function (x) { quitar(x.id); });
+        var it = {
+          id: yo.id + '-' + yo.i, clase: CLASE_DE[v.clase], formato: red ? red.formato : v.formato, url: meta.url, nombre: hayTizen ? nombre : '',
+          ruta: v.ruta || '', uri: hayTizen ? 'file://' + (v.ruta ? v.ruta.replace(/[^\/]+$/, nombre) : '') : meta.url,
+          titulo: meta.titulo || nombreDeUrl(meta.url), autor: meta.autor || '', licencia: meta.licencia || '', museo: meta.museo || '',
+          procedencia: meta.procedencia || hostDe(meta.url), bytes: red ? red.bytes : (v.bytes || 0),
+          w: red ? red.w : (v.w || 0), h: red ? red.h : (v.h || 0), fecha: Date.now(), fuente: meta.fuente
+        };
+        if (red) {
+          it.antes = red.antes;   // tamaño original: se muestra «antes → después»
+          if (!hayTizen) reducidas[it.id] = red.blob;
+        }
+        delete v.blob;
+        items.push(it);
+        guardarTodo();
+        cb(null, it);
+      });
     });
   }
 
@@ -616,7 +753,11 @@
     res.fecha = Date.now();
     res.url = t ? t.url : '';
     res.clases = [];
-    if (t) t.nuevos.forEach(function (x) { if (res.clases.indexOf(x.clase) < 0) res.clases.push(x.clase); });
+    res.reducidas = { n: 0, antes: 0, despues: 0 };   // fotos reducidas al guardarse: bytes antes → después
+    if (t) t.nuevos.forEach(function (x) {
+      if (res.clases.indexOf(x.clase) < 0) res.clases.push(x.clase);
+      if (x.antes) { res.reducidas.n++; res.reducidas.antes += x.antes.bytes; res.reducidas.despues += x.bytes; }
+    });
     if (res.ok && res.n && t) recordarFuente(t, res);
     guardarTodo();
     notificar(true);
@@ -660,7 +801,7 @@
         if (t.cancelando) { limpiarTemp(t); siguiente(i + 1); return; }
         if (v.clase === 'coleccion') { limpiarTemp(t); fallos++; if (!primerError) primerError = { error: 'coleccion' }; siguiente(i + 1); return; }
         var e = elementos[i];
-        registrar(v, { url: e.url, titulo: e.titulo, autor: e.autor, licencia: e.licencia, procedencia: cab.fuente, fuente: t.fuenteId }, t, function (err2, it) {
+        registrar(v, { url: e.url, titulo: e.titulo, autor: e.autor, licencia: e.licencia, museo: e.museo, procedencia: e.fuente, fuente: t.fuenteId }, t, function (err2, it) {
           if (trabajo !== t) return;
           if (err2) { fallos++; if (!primerError) primerError = err2; } else { ok++; t.nuevos.push(it); }
           avisar();
@@ -788,6 +929,7 @@
     borrar: borrar,
     borrarTodo: borrarTodo,
     invalidar: invalidar,
+    reducida: function (id) { return reducidas[id] || null; },   // solo en la PC: el Blob reducido (para probar)
     bytes: bytesTotales,
     fuentes: function () { return fuentes.slice(); },
     borrarDeFuente: borrarDeFuente,

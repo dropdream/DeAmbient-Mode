@@ -19,6 +19,7 @@ const FIX = path.join(__dirname, 'fixtures');
 const PUERTO_APP = 5196, PUERTO_FIX = 5197, PUERTO_CDP = 9337;
 const CHROME = process.env.CHROME || 'C:\\Users\\enria\\chromium-69\\chrome-win32\\chrome.exe';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const GEN = fs.mkdtempSync(path.join(os.tmpdir(), 'deambient-gen-'));   // fotos grandes que se dibujan en la prueba
 
 // ---------- servidor de archivos de prueba ----------
 const TIPOS = { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.mp4': 'video/mp4',
@@ -36,7 +37,8 @@ function servidorFixtures() {
     if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
     const u = decodeURIComponent(req.url.split('?')[0]);
     const r = RUTAS[u] || { file: u.replace(/^\//, '') };
-    const f = path.join(FIX, path.basename(r.file));
+    let f = path.join(FIX, path.basename(r.file));
+    if (!fs.existsSync(f)) f = path.join(GEN, path.basename(r.file));
     if (!fs.existsSync(f) || r.file.indexOf('..') >= 0) { res.writeHead(404, cors); return res.end('no'); }
     const datos = fs.readFileSync(f);
     const tipo = r.tipo || TIPOS[path.extname(f)] || 'application/octet-stream';
@@ -101,6 +103,26 @@ async function main() {
     const ua = await run('navigator.userAgent');
     console.log('Navegador: ' + ua.replace(/.*(Chrome|HeadlessChrome)\//, '$1/').slice(0, 40));
     const BASE = `http://127.0.0.1:${PUERTO_FIX}/`;
+    // Fotos grandes de prueba, dibujadas aquí mismo (no se versionan): se sirven desde una carpeta temporal.
+    const generar = async (nombre, w, h, tipo, calidad, alfa) => {
+      const b64 = await run(`(function () {
+        var c = document.createElement('canvas'); c.width = ${w}; c.height = ${h};
+        var x = c.getContext('2d', { alpha: ${alfa ? 'true' : 'false'} });
+        var g = x.createLinearGradient(0, 0, ${w}, ${h}); g.addColorStop(0, '#c33'); g.addColorStop(.5, '#3c9'); g.addColorStop(1, '#33c');
+        x.fillStyle = g; x.fillRect(0, 0, ${w}, ${h});
+        for (var i = 0; i < 4000; i++) { x.fillStyle = 'rgba(' + (i * 37 % 256) + ',' + (i * 91 % 256) + ',' + (i * 53 % 256) + ',.8)'; x.fillRect((i * 7919) % ${w}, (i * 104729) % ${h}, 40 + i % 160, 40 + i % 120); }
+        ${alfa ? `x.clearRect(0, 0, ${Math.floor(w / 3)}, ${h});` : ''}
+        var u = c.toDataURL('${tipo}', ${calidad}); c.width = 0; c.height = 0; return u.slice(u.indexOf(',') + 1);
+      })()`);
+      fs.writeFileSync(path.join(GEN, nombre), Buffer.from(b64, 'base64'));
+      return fs.statSync(path.join(GEN, nombre)).size;
+    };
+    const tamGrande = await generar('grande.jpg', 4800, 3200, 'image/jpeg', 0.95, false);
+    const tamVertical = await generar('vertical.jpg', 2000, 3000, 'image/jpeg', 0.95, false);
+    const tamAlfa = await generar('grande-alfa.png', 3000, 2000, 'image/png', 1, true);
+    await generar('grande-rgb.png', 2400, 1600, 'image/png', 1, false);
+    const tipoPng = fs.readFileSync(path.join(GEN, 'grande-rgb.png'))[25];   // 2 = RGB; 6 = RGBA (el canvas opaco puede dar RGBA)
+    console.log(`   (fotos de prueba: grande.jpg ${(tamGrande / 1048576).toFixed(1)} MB, vertical.jpg ${(tamVertical / 1048576).toFixed(1)} MB, grande-alfa.png ${(tamAlfa / 1048576).toFixed(1)} MB; grande-rgb.png de tipo de color ${tipoPng})`);
     const esperarFin = async (ms = 20000) => {
       for (let t = 0; t < ms; t += 100) { if (!(await run('!!Descargas.trabajo()'))) return true; await wait(100); }
       return false;
@@ -194,10 +216,53 @@ async function main() {
       lista = await run('JSON.parse(JSON.stringify(Descargas.lista()))');
       const uno = lista.filter((x) => x.titulo === 'Foto uno')[0];
       ok(uno && uno.autor === 'Ana' && uno.licencia === 'CC BY 4.0', 'autor y licencia del elemento', uno);
+      ok(uno && uno.museo === 'Museo de prueba' && uno.procedencia === 'Pruebas', 'museo del elemento y procedencia heredada de la colección', uno);
+      const anim = lista.filter((x) => x.titulo === 'Animación')[0];
+      ok(anim && anim.procedencia === 'Fuente propia' && !anim.museo, 'source del elemento pisa al de la colección; sin museo queda vacío', anim);
       const dos = lista.filter((x) => x.titulo === 'Foto dos')[0];
-      ok(dos && dos.autor === 'Autor de la colección' && dos.licencia === 'CC0', 'autor y licencia heredados de la colección', dos);
+      ok(dos && dos.autor === 'Autor de la colección' && dos.licencia === 'CC0' && !dos.museo, 'autor y licencia heredados de la colección', dos);
       ok((await run('Descargas.fuentes()')).some((x) => /coleccion\.json$/.test(x.url) && x.titulo === 'Colección de prueba' && x.n === 4), 'recuerda la dirección de la colección', await run('Descargas.fuentes()'));
       r = await descargar(BASE + 'coleccion-mala.json'); ok(!r.ok, 'colección inválida', r);
+
+      // ---- Las fotos se reducen al tamaño de la pantalla al guardarse ----
+      await run('Descargas.borrarTodo()');
+      const dimensionesDe = (expr) => run(`new Promise(function (ok) { var b = ${expr}; if (!b) { ok(null); return; } var u = URL.createObjectURL(b), i = new Image();
+        i.onload = function () { ok({ w: i.naturalWidth, h: i.naturalHeight, tipo: b.type, bytes: b.size }); URL.revokeObjectURL(u); }; i.onerror = function () { ok(null); }; i.src = u; })`);
+      const archivoDe = (it) => modo === 'tv' ? dimensionesDe(`window.__mock.blob(${JSON.stringify(it.nombre)})`) : dimensionesDe(`Descargas.reducida(${JSON.stringify(it.id)})`);
+      r = await descargar(BASE + 'grande.jpg');
+      let g = (await run('JSON.parse(JSON.stringify(Descargas.lista("foto")))')).filter((x) => /grande/.test(x.titulo))[0];
+      ok(r.ok && g && g.antes && g.antes.w === 4800 && g.antes.h === 3200 && g.antes.bytes === tamGrande, 'foto grande: guarda el tamaño original en «antes»', g);
+      ok(g && g.w === 1920 && g.h === 1280 && g.formato === 'jpg', 'foto de 4800×3200 → 1920×1280 (cubre la pantalla sin agrandar)', g && { w: g.w, h: g.h, formato: g.formato });
+      ok(g && g.bytes < tamGrande / 3, 'pesa mucho menos (' + (tamGrande / 1048576).toFixed(1) + ' MB → ' + (g ? (g.bytes / 1048576).toFixed(2) : '?') + ' MB)', g && g.bytes);
+      let fd = g && await archivoDe(g);
+      ok(fd && fd.w === 1920 && fd.h === 1280 && fd.tipo === 'image/jpeg' && fd.bytes === g.bytes, modo === 'tv' ? 'el archivo guardado mide 1920×1280 y es JPEG' : 'el Blob reducido mide 1920×1280 y es JPEG', fd);
+      ok(r.reducidas && r.reducidas.n === 1 && r.reducidas.antes === tamGrande && r.reducidas.despues === g.bytes, 'el resultado informa «antes → después»', r.reducidas);
+      if (modo === 'tv') {
+        const fsNom = await run('Object.keys(window.__mock.fs())');
+        ok(fsNom.length === 1 && fsNom[0] === g.nombre && /\.jpg$/.test(fsNom[0]), 'solo queda el archivo reducido (sin original ni temporal)', fsNom);
+        ok(/^file:\/\/.*\.jpg$/.test(g.uri), 'la foto se muestra desde el archivo reducido', g.uri);
+      }
+      r = await descargar(BASE + 'vertical.jpg');
+      g = (await run('JSON.parse(JSON.stringify(Descargas.lista("foto")))')).filter((x) => /vertical/.test(x.titulo))[0];
+      ok(g && g.w === 1920 && g.h === 2880, 'una vertical de 2000×3000 conserva su largo: 1920×2880', g && { w: g.w, h: g.h, antes: g.antes });
+      r = await descargar(BASE + 'grande-alfa.png');
+      g = (await run('JSON.parse(JSON.stringify(Descargas.lista("foto")))')).filter((x) => /alfa/.test(x.titulo))[0];
+      ok(g && !g.antes && g.w === 3000 && g.h === 2000 && g.formato === 'png' && g.bytes === tamAlfa, 'PNG con transparencia: no se toca', g);
+      if (tipoPng === 2) {
+        r = await descargar(BASE + 'grande-rgb.png');
+        g = (await run('JSON.parse(JSON.stringify(Descargas.lista("foto")))')).filter((x) => /rgb/.test(x.titulo))[0];
+        ok(g && g.antes && g.w === 1920 && g.h === 1280 && g.formato === 'jpg', 'PNG sin transparencia: se reduce a JPEG', g);
+      }
+      r = await descargar(BASE + 'foto.jpg');
+      g = (await run('JSON.parse(JSON.stringify(Descargas.lista("foto")))')).filter((x) => /^foto$/.test(x.titulo))[0];
+      ok(g && !g.antes && g.w === 320 && g.h === 180 && g.formato === 'jpg', 'una foto que ya cabe (320×180) no se toca', g);
+      r = await descargar(BASE + 'anim.webp');
+      g = (await run('JSON.parse(JSON.stringify(Descargas.lista("animado")))'))[0];
+      ok(g && !g.antes && g.formato === 'webp-anim', 'un WebP animado no se toca', g);
+      await run('Descargas.borrarTodo()');
+      if (modo === 'tv') ok(Object.keys(await run('window.__mock.fs()')).length === 0, 'al borrar no queda ningún archivo en la TV simulada');
+      await descargar(BASE + 'coleccion.json');   // vuelve el estado que esperan las pruebas siguientes
+
 
       // ---- Cancelar a mitad ----
       const antes = await run('Descargas.lista().length');
@@ -270,6 +335,13 @@ async function main() {
     f = (await filas()).join(' | ');
     ok(/Descargado: 1 elemento/.test(f) && /Arte → Mis fotos/.test(f), 'descargar desde el campo muestra el resultado y el destino', f);
     ok(/foto/.test(await run('Descargas.lista()[0].titulo')), 'foto descargada');
+    // una foto grande: el resultado dice que se redujo y de cuánto a cuánto
+    await run(`(function(){ var i = document.getElementById('buscar'); i.focus(); i.value = ${JSON.stringify(BASE + 'grande.jpg')}; })()`);
+    await tecla(13);
+    for (let t = 0; t < 150 && (await run('!!Descargas.trabajo()') || (await run('!Descargas.resultado()'))); t++) await wait(100);
+    await wait(400);
+    f = (await filas()).join(' | ');
+    ok(/1 foto reducida al tamaño de la pantalla/.test(f) && /MB → |KB → /.test(f), 'el resultado muestra «foto reducida» y el peso antes → después', f);
     await run(`Menu.cerrar()`);
     // destino automático
     let escenas = await run('JSON.parse(JSON.stringify(App.escenas().map(function (e) { return { id: e.id, nombre: e.nombre, tipo: e.tipo, grupo: e.grupo || null, auto: e.auto || null }; })))');
@@ -284,7 +356,7 @@ async function main() {
     await run(`App.setEscena('mis-fotos')`);
     await wait(5000);
     ok(await run(`document.querySelectorAll('.foto.visible').length`) === 1, 'Mis fotos muestra una foto');
-    ok(/foto/.test(await run(`document.getElementById('credito-titulo').textContent`)) && await run(`document.getElementById('credito').className.indexOf('visible') >= 0`), 'el crédito de la foto descargada se ve en pantalla', await run(`document.getElementById('credito').textContent`));
+    ok(/foto|grande/.test(await run(`document.getElementById('credito-titulo').textContent`)) && await run(`document.getElementById('credito').className.indexOf('visible') >= 0`), 'el crédito de la foto descargada se ve en pantalla', await run(`document.getElementById('credito').textContent`));
     // Lottie dibuja
     const lid = escenas.filter((e) => e.dl && e.tipo === 'lottie')[0].id;
     await run(`App.setEscena(${JSON.stringify(lid)})`);
@@ -294,6 +366,27 @@ async function main() {
     await run(`App.setEscena('aurora')`);
     await wait(300);
     ok((await run(`document.querySelector('#lottie-fondo canvas')`)) === null, 'al salir se libera el canvas de Lottie');
+
+    // Crédito con museo: «Título» y «Artista · Museo · vía Procedencia»; sin museo, como siempre
+    for (const caso of [
+      { museo: 'Rijksmuseum', esperado: 'Ana · Rijksmuseum · vía Wallside', nombre: 'con museo: «Artista · Museo · vía Procedencia»' },
+      { museo: '', esperado: 'Ana · CC0 · Wallside', nombre: 'sin museo: «Artista · Licencia · Procedencia», como hasta ahora' }]) {
+      const aid = await run(`App.crearAmbiente({ nombre: 'Crédito', uri: '', modo: 'pantalla', paspartu: 'blanco', items: [{ uri: 'icon.png?cred', tipo: 'imagen', titulo: 'La ronda', autor: 'Ana', licencia: 'CC0', museo: ${JSON.stringify(caso.museo)}, procedencia: 'Wallside' }] })`);
+      await run(`App.setEscena(${JSON.stringify(aid)})`);
+      await wait(4500);
+      const cr = await run(`({ t: document.getElementById('credito-titulo').textContent, a: document.getElementById('credito-autor').textContent, v: document.getElementById('credito').className.indexOf('visible') >= 0 })`);
+      ok(cr.t === 'La ronda' && cr.a === caso.esperado && cr.v, 'crédito ' + caso.nombre, cr);
+      await run(`App.setEscena('aurora'); App.borrarAmbiente(${JSON.stringify(aid)})`);
+    }
+    // el panel de información de una obra descargada con museo lo muestra
+    {
+      const aid = await run(`App.crearAmbiente({ nombre: 'Crédito', uri: '', modo: 'pantalla', paspartu: 'blanco', items: [{ uri: 'icon.png?cred', tipo: 'imagen', titulo: 'La ronda', autor: 'Ana', licencia: 'CC0', museo: 'Rijksmuseum', procedencia: 'Wallside' }] })`);
+      await run(`App.setEscena(${JSON.stringify(aid)})`);
+      await wait(2500);
+      const io = await run(`JSON.parse(JSON.stringify(App.infoObra()))`);
+      ok(io && io.museo === 'Rijksmuseum' && io.autor === 'Ana' && io.procedencia === 'Wallside', 'la información de la obra incluye el museo', io);
+      await run(`App.setEscena('aurora'); App.borrarAmbiente(${JSON.stringify(aid)})`);
+    }
 
     // Favoritas y álbum con USB y descargadas
     await run(`window.MEDIOS_DEMO = [{ nombre: 'Vacaciones', origen: 'usb', uri: 'file:///usb/v', archivos: [
