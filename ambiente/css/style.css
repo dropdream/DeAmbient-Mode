@@ -24,6 +24,17 @@ html, body {
   transition: opacity 1.2s ease;
 }
 #fotos { opacity: 0; transition: opacity 1.5s ease; }
+/* Animación Lottie descargada (canvas a pantalla completa, ver main.js) */
+#lottie-fondo {
+  position: absolute;
+  top: 0;  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+#lottie-fondo canvas { display: block; }
 .foto {
   position: absolute;
   top: 0;  right: 0;  bottom: 0;  left: 0;
@@ -44,7 +55,10 @@ html, body {
 body.tipo-minimal #fondo,
 body.tipo-video #fondo,
 body.tipo-fotos #fondo,
-body.tipo-cuadros #fondo { opacity: 0; }
+body.tipo-cuadros #fondo,
+body.tipo-lottie #fondo { opacity: 0; }
+body.tipo-lottie #lottie-fondo { opacity: 1; }
+body.tipo-lottie #sombra { opacity: 1; }
 body.tipo-video #video.listo { opacity: 1; }
 /* Video dentro de una presentación propia de fotos y videos */
 body.presentacion-video #video.listo { opacity: 1; }
@@ -672,6 +686,17 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 .muestra-quicksand { font-family: "Quicksand", var(--cjk), sans-serif; }
 .muestra-bebas { font-family: "Bebas Neue", var(--cjk), sans-serif; font-size: 40px; letter-spacing: 1px; }
 .muestra-spacemono { font-family: "Space Mono", var(--cjk), monospace; font-size: 30px; }
+
+/* Barra de avance de una descarga */
+#menu-lista .barra {
+  display: block;
+  height: 8px;
+  margin-top: 10px;
+  border-radius: 4px;
+  background: rgba(255,255,255,.16);
+  overflow: hidden;
+}
+#menu-lista .barra i { display: block; height: 100%; border-radius: 4px; background: var(--m-acento); transition: width .3s ease; }
 
 /* Buscador (ciudades y radios) */
 #menu-lista li.buscar { padding-top: 12px; padding-bottom: 12px; }

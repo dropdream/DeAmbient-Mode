@@ -1,0 +1,38 @@
+{
+  "format": "deambient-collection",
+  "version": 1,
+  "title": "DeAmbient · colección de ejemplo",
+  "license": "CC0 (dominio público)",
+  "source": "api.nga.gov",
+  "items": [
+    {
+      "url": "https://api.nga.gov/iiif/365b5dfe-d315-4c52-9fed-e68b307f9ac0/full/!1280,720/0/default.jpg",
+      "type": "photo",
+      "title": "The Races, 1871-1872",
+      "author": "Edgar Degas",
+      "museum": "National Gallery of Art"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/2998741e-e4cd-4462-9f8a-685ae0433fea/full/!1280,720/0/default.jpg",
+      "type": "photo",
+      "title": "Mountain Landscape with Bridge, c. 1783/1784",
+      "author": "Thomas Gainsborough",
+      "museum": "National Gallery of Art"
+    },
+    {
+      "url": "https://api.nga.gov/iiif/4f117b4f-4efe-4b2e-88e7-a01975003d95/full/!1280,720/0/default.jpg",
+      "type": "photo",
+      "title": "Approach to Venice, 1844",
+      "author": "Joseph Mallord William Turner",
+      "museum": "National Gallery of Art"
+    },
+    {
+      "url": "lottie-abstracto.json",
+      "type": "lottie",
+      "title": "Abstract ambient",
+      "author": "DeAmbient Mode",
+      "license": "CC0",
+      "source": "github.com/dropdream/DeAmbient-Mode"
+    }
+  ]
+}

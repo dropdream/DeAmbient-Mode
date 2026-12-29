@@ -112,15 +112,24 @@ async function main() {
     const MIOS = [{ id: 'mio-a', nombre: 'Vacaciones 2026', uri: 'u', modo: 'galeria', paspartu: 'blanco',
       items: [1, 2, 3].map((i) => ({ uri: 'icon.png?' + i, tipo: 'imagen' })) }];
     const FAV = [{ nombre: 'Radio Paradise Mellow Mix', url: 'https://x.example/s', detalle: 'CL · MP3 128k' }];
+    // Downloaded content (1.10.0): one of each kind, a remembered address and a favourite, so every row of the new levels exists.
+    const mk = (id, clase, formato, titulo) => ({ id, clase, formato, url: 'https://ejemplo.org/' + id, nombre: '', ruta: '', uri: 'icon.png?' + id, titulo, autor: 'Autora de prueba',
+      licencia: 'CC BY 4.0', museo: 'Museo de prueba con un nombre bastante largo', procedencia: 'ejemplo.org', bytes: 2400000, w: 1920, h: 1080, fecha: 1, fuente: 'f1',
+      antes: clase === 'foto' ? { bytes: 8400000, w: 5000, h: 3333 } : undefined });
+    const DESCARGAS = [mk('d1', 'foto', 'jpg', 'Foto de prueba con un título bastante largo para ver cómo se corta'), mk('d2', 'animado', 'webp-anim', 'Animación'),
+      mk('d3', 'lottie', 'json', 'Lottie'), mk('d4', 'video', 'mp4', 'Video descargado')];
+    const FUENTES = [{ id: 'f1', url: 'https://raw.githubusercontent.com/usuario/repositorio/main/coleccion.json', titulo: 'Colección de prueba', n: 4, fecha: 1 }];
+    const MEDIOS = [{ nombre: 'Vacaciones 2026', origen: 'usb', uri: 'file:///usb/v', archivos: [1, 2, 3].map((i) => ({ uri: 'icon.png?u' + i, titulo: 'Foto ' + i, tipo: 'imagen' })) }];
 
     for (const l of LANGS) {
       await c.send('Page.navigate', { url: URL_APP });
       await wait(700);
       await run(`(function () { localStorage.clear(); var s = function (k, v) { localStorage.setItem('ambiente.' + k, JSON.stringify(v)); };
-        s('idioma', '${l === 'pseudo' ? 'es' : l}'); s('escena', 'aurora'); s('misAmbientes', ${JSON.stringify(MIOS)}); s('favoritas', ${JSON.stringify(FAV)});
+        s('idioma', '${l === 'pseudo' ? 'es' : l}'); s('escena', 'aurora'); s('misAmbientes', ${JSON.stringify(MIOS)}); s('favoritas', ${JSON.stringify(FAV)}); s('descargas', ${JSON.stringify(DESCARGAS)}); s('fuentesDescarga', ${JSON.stringify(FUENTES)}); s('fotosFavoritas', { 'icon.png?d1': 1 });
         s('atenuacion', { noche: true, desde: 23, hasta: 7, nivelNoche: 35, minutos: 10, nivelInactivo: 15 }); })()`);
       await c.send('Page.reload', { ignoreCache: true });
       await wait(1500);
+      await run(`window.MEDIOS_DEMO = ${JSON.stringify(MEDIOS)}`);
       if (l === 'pseudo') await run(PSEUDO);
       await tecla(39);
       const problemas = [];

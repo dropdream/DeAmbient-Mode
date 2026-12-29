@@ -6,7 +6,7 @@
 
 *이 번역은 Claude가 작성했습니다. 커뮤니티의 검수를 환영합니다(풀 리퀘스트 또는 이슈).*
 
-![Version](https://img.shields.io/badge/version-1.9.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.10.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![Samsung The Frame에서 실행 중인 DeAmbient Mode](docs/screenshots/home.jpg)
 
@@ -31,7 +31,17 @@
 
 DeAmbient Mode는 일반 TV 앱(아트 모드를 사용하지 않음)으로, 화면을 차분한 앰비언트 디스플레이로 바꿔 줍니다. 반복 재생되는 자연 영상, 시계, 날짜, 날씨, 그리고 원하면 배경 음악까지 보여 줍니다. 모든 조작은 TV 리모컨으로 합니다.
 
-**현재 버전: 1.9.0** · Samsung The Frame 32인치(QN32LS03BB, Tizen 6.5)와 43인치(QN43LS03TA, 2020년형, Tizen 5.5)에서 테스트했습니다.
+**현재 버전: 1.10.0** · Samsung The Frame 32인치(QN32LS03BB, Tizen 6.5)와 43인치(QN43LS03TA, 2020년형, Tizen 5.5)에서 테스트했습니다.
+
+## 1.10.0의 새 기능
+
+- **콘텐츠 다운로드**: **앰비언트 → 콘텐츠 다운로드**에서 웹 주소를 입력하면(화면 키보드 또는 USB/블루투스 키보드 사용) TV가 사진(JPG, PNG, WebP), 애니메이션(움직이는 WebP 또는 [Lottie](https://lottiefiles.com)), MP4 동영상(H.264), 또는 **컬렉션** 전체(작은 JSON 파일이며, [docs/coleccion.md](docs/coleccion.md) 참고)를 다운로드합니다. 추천 출처는 GitHub/jsDelivr, Internet Archive, Cloudflare R2이지만, 직접 연결되는 `https` 링크라면 무엇이든 사용할 수 있습니다. Google Drive와 Dropbox의 공유 링크는 앱이 변환해 줍니다(Drive는 큰 파일에서 실패합니다).
+- **안전하고 취소도 가능**: 파일별·전체 진행 막대와 *다운로드 취소*가 있으며, 파일은 저장하기 전에 실제 내용으로 검사합니다. HTML이나 코드가 아닌지, 크기, TV의 여유 공간(들어가지 않으면 시작하지 않음), 그리고 TV가 해당 동영상을 재생할 수 있는지를 확인합니다. 입력한 주소는 기억되며, 다운로드한 항목은 모두 메뉴에서 삭제할 수 있습니다.
+- **각각 알맞은 위치로**: 사진은 *아트 → 내 사진*, 애니메이션은 *움직이는 배경*, 동영상은 *앰비언트 → 내 동영상*에 들어가며, 작가와 라이선스가 화면에 표시됩니다.
+- **즐겨찾기 사진과 앨범**: *내 앰비언트 → 사진 관리*에서 즐겨찾기를 표시하고, USB 메모리의 사진과 다운로드한 사진을 섞은 **앨범**을 만들 수 있습니다(USB 사진은 USB 메모리를 꽂았을 때만 표시됩니다). 앨범은 다른 앰비언트와 똑같이 전체 화면, 액자, 갤러리 월, 무작위 순서, 전환 간격, ◀ 패널을 지원합니다.
+- **내 팀**: *메뉴 → 내 팀*에서 최대 3개 팀(축구, NBA, NFL, MLB, NHL)을 고르면 화면에 다음 경기(엠블럼, 상대 팀, 대회, TV 시간대 기준의 날짜와 시각), 경기 중 실시간 점수, 경기 후 최종 결과를 보여 주는 카드가 나타납니다. 데이터는 ESPN(비공식 공개 API, 키 불필요, 예고 없이 바뀔 수 있으며 실패하면 카드가 숨겨집니다)에서 가져옵니다.
+- **더 가벼워진 다운로드 사진**: 다운로드한 사진은 화면 크기에 맞게 줄여서 저장됩니다(몇 MB인 미술관 작품이 수백 KB가 되며, 눈에 보이는 손실은 없습니다). 컬렉션의 사진은 크레딧에 소장처가 표시됩니다(*작가 · 소장처 · X 제공*, 예: *Rembrandt · Rijksmuseum · Wallside 제공*).
+- **◀ 패널이 일부 TV에서 화면을 줄이지 않습니다**(@raby 님 감사합니다, [#11](https://github.com/dropdream/DeAmbient-Mode/pull/11)). `tools/check-width.js`로 확인합니다([#12](https://github.com/dropdream/DeAmbient-Mode/pull/12)).
 
 ## 1.9.0의 새 기능
 
@@ -57,6 +67,9 @@ DeAmbient Mode는 일반 TV 앱(아트 모드를 사용하지 않음)으로, 화
   - *액자*: 은은한 조명이 비치는 벽에, 흰색, 크림색, 검은색 중 원하는 매트를 두른 액자 작품을 한 번에 한 점씩 보여 줍니다.
   - *갤러리 월*: 액자 작품을 최대 3점까지 걸어 두고 한 점씩 차례로 바꿉니다(동시에 재생되는 동영상은 최대 1개이므로 성능이 낮은 TV에서도 부드럽게 동작합니다).
   액자는 항상 시계를 피해 화면의 빈 영역에 놓입니다. 표시 방식, 매트, **순서**(순서대로 또는 무작위: 앱을 시작할 때마다, 그리고 한 바퀴를 다 돌 때마다 다시 섞습니다), **전환 간격**(15초, 30초, 1분, 2분, 5분, 10분, 30분. 동영상은 끝까지 재생)은 나중에 *앰비언트 → 내 앰비언트 → 앰비언트 만들기 → 해당 앰비언트*에서 바꿀 수 있습니다.
+- **콘텐츠 다운로드**(**앰비언트 → 콘텐츠 다운로드**): 사진(JPG, PNG, WebP), 움직이는 WebP, [Lottie](https://lottiefiles.com) 애니메이션(캔버스 렌더러, 외부 이미지 없음), MP4 동영상(H.264, 최대 1920×1080), 컬렉션(`docs/coleccion.md`)을 직접 연결되는 모든 `https` 링크에서 받으며, 진행 막대와 *다운로드 취소*를 제공합니다. Google Drive와 Dropbox의 공유 링크를 변환하고, 입력한 주소를 기억하며, 실제 형식, 크기, 여유 공간, TV에서의 동영상 재생 가능 여부를 확인하고, 코드는 절대 저장하지 않습니다. 사진은 *아트 → 내 사진*, 애니메이션은 *움직이는 배경*, 동영상은 *내 동영상*에 들어가며 작가와 라이선스가 화면에 표시됩니다. 삭제는 *콘텐츠 다운로드 → 다운로드한 항목*에서 합니다.
+- **즐겨찾기 사진과 앨범**: *내 앰비언트 → 사진 관리*에는 다운로드한 사진과 USB 메모리의 사진이 나열됩니다. OK로 즐겨찾기를 표시하고 ▶로 옵션을 엽니다. *앨범 만들기*는 두 종류를 섞어(즐겨찾기만 또는 전체) 다른 앰비언트와 똑같이 표시합니다.
+- **내 팀**(*메뉴 → 내 팀*): 최대 3개 팀(축구, NBA, NFL, MLB, NHL)의 다음 경기를 보여 주는 카드입니다. 엠블럼, 상대 팀, 대회, TV 시간대 기준의 날짜와 시각, 경기 중 실시간 점수와 경기 후 최종 결과가 나옵니다. 시계 반대편 모서리에 놓이고, 날씨·액자·작품 크레딧을 피하며, 어둡게 하기에 맞춰 어두워지고, 시계처럼 천천히 위치가 움직입니다. 데이터는 ESPN에서 가져옵니다(비공식 공개 API, 키 불필요, 실패하면 카드가 숨겨집니다).
 - **시계 스타일 12종**: 디지털 24시간, 디지털 12시간, 그리고 아날로그 디자인 10종(도자기, 예보(12시간 날씨 링), 링, 크로노그래프, 부채꼴, 궤도, 숫자, 윤곽선, 밝은 입체, 어두운 입체).
 - **시계 맞춤 설정**: 글꼴 7종, 크기 3단계, 화면 위치 5곳, 날짜 형식 3가지(길게, 짧게, 주차 포함)를 지원하며, 날짜, 날씨, 재생 중인 곡을 표시하거나 숨길 수 있습니다. 스타일은 메뉴를 이동하는 동안 실시간으로 미리 볼 수 있습니다.
 - **날씨**는 [Open-Meteo](https://open-meteo.com)에서 가져오며(API 키 불필요), 레이아웃은 4가지입니다.
@@ -135,6 +148,7 @@ PC와 같은 네트워크에 연결된 Samsung Tizen TV, [Node.js](https://nodej
 | `ambiente/js/cuadros.js` | 매트를 두른 액자 작품(액자 및 갤러리 월 모드) |
 | `ambiente/js/clima.js` | 날씨 카드, 가로 배치, 세로 배치 |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | TV에서의 영상 다운로드 · 영상 앰비언트 목록 |
+| `ambiente/js/descargas.js` · `ambiente/lib/` | 콘텐츠 다운로드: 주소 변환, 실제 형식 확인, 다운로드와 다운로드한 항목 목록 · [lottie-web](https://github.com/airbnb/lottie-web) *light canvas* 빌드(MIT) |
 | `ambiente/js/menu.js` | 사이드 메뉴 |
 | `ambiente/js/i18n.js` | 8개 언어의 문구 |
 | `ambiente/js/novedades.js` | 새 버전 알림(게시된 버전 번호를 읽음) |
@@ -147,13 +161,16 @@ PC와 같은 네트워크에 연결된 Samsung Tizen TV, [Node.js](https://nodej
 | `tools/screenshots.js` | README 스크린샷 다시 생성 |
 | `tools/make-thumbs.js` | 메뉴 썸네일 다시 생성 |
 | `tools/check-menu.js` | 모든 언어에서 메뉴가 화면에 맞는지 확인 |
+| `tools/probar-descargas/` | PC 브라우저(Chromium 69)에서 *콘텐츠 다운로드* 테스트: 실제 파일, 가상 TV, 메뉴 |
+| `docs/coleccion.md` · `docs/ejemplos/` | 컬렉션 파일 형식 · 작은 예제 컬렉션 |
 | `tools/check-width.js` | ◀ 패널과 메뉴를 열고 닫아도 페이지 너비가 1920px로 유지되는지 확인 |
 
 ## 알려진 제한 사항
 
-- 아트 모드에 저장된 사진("내 사진")은 앱에서 접근할 수 없으므로 USB 메모리를 사용하세요.
+- TV 아트 모드에 저장한 사진(아트 모드의 "내 사진")은 앱에서 열 수 없으므로 USB 메모리나 *콘텐츠 다운로드*를 사용하세요.
 - Spotify, YouTube Music 등의 스트리밍 서비스는 앱 안에서 재생할 수 없습니다.
-- TV 브라우저는 Chromium 85입니다. 최신 CSS/JS 기능은 동작하지 않을 수 있습니다([CONTRIBUTING](CONTRIBUTING.md) 참고).
+- TV 브라우저는 Chromium 85(Tizen 6.5), 69(Tizen 5.5) 또는 56(Tizen 4.0)입니다. 최신 CSS/JS 기능은 동작하지 않을 수 있습니다([CONTRIBUTING](CONTRIBUTING.md) 참고).
+- 다운로드한 동영상은 H.264 MP4(최대 1920×1080)여야 하며, Google Drive 링크는 큰 파일에서 자주 실패합니다. Lottie 애니메이션은 캔버스에 그려지므로 매우 복잡한 것은 30fps보다 느리게 재생될 수 있습니다.
 - 일본어, 한국어, 중국어는 TV에 설치된 글꼴을 사용합니다. TV에 해당 글꼴이 없으면 언어 목록에 나타나지 않습니다.
 
 ## 기여하기
@@ -173,7 +190,7 @@ PC와 같은 네트워크에 연결된 Samsung Tizen TV, [Node.js](https://nodej
 - 제작: **ECEDO** · 2026
 - 배경 영상: [Pixabay](https://pixabay.com/videos/)(Pixabay Content License, 별도로 다운로드됨). 제작자: [favorisxp](https://pixabay.com/users/favorisxp-7789641/), [tommyvideo](https://pixabay.com/users/tommyvideo-3092371/), [mario_krimer](https://pixabay.com/users/mario_krimer-34815979/), [amit_artios](https://pixabay.com/users/amit_artios-34265881/), [olenchic](https://pixabay.com/users/olenchic-16658974/), [motionvision](https://pixabay.com/users/motionvision-8194567/). 각 영상의 페이지는 `ambiente/data/catalogo.js`에 나와 있습니다.
 - 아트: [National Gallery of Art](https://www.nga.gov/open-access-images.html) 및 [Cleveland Museum of Art](https://www.clevelandart.org/open-access) 오픈 액세스(CC0) · 우주: [NASA Image and Video Library](https://images.nasa.gov)(NASA는 이 프로젝트를 보증하지 않습니다)
-- 날씨: [Open-Meteo](https://open-meteo.com) · 라디오 디렉터리: [Radio Browser](https://www.radio-browser.info)
+- 날씨: [Open-Meteo](https://open-meteo.com) · 라디오 디렉터리: [Radio Browser](https://www.radio-browser.info) · 스포츠: [ESPN](https://www.espn.com)(비공식 API)
 - 글꼴: Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))
 
 DeAmbient Mode는 독립 프로젝트이며 Samsung과 제휴하거나 Samsung의 보증을 받은 것이 아닙니다. "Samsung", "The Frame", "Tizen"은 각 소유자의 상표입니다.

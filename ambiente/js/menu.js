@@ -17,6 +17,7 @@
   var items = [];
   // Buscadores del menú (ciudades y radios). estado: '', 'buscando', 'vacio', 'error'
   var busquedas = {
+    url: { texto: 'https://', estado: '', resultados: [], nivel: 'descargar', pista: 'direccionWeb', ayuda: 'pistaDireccion' },
     ciudad: { texto: '', estado: '', resultados: [], nivel: 'ubicacion', pista: 'buscarCiudad' },
     radio: { texto: '', estado: '', resultados: [], nivel: 'musica', pista: 'buscarRadio' }
   };
@@ -28,6 +29,10 @@
   var COLOR_PASPARTU = { blanco: '#f2efe8', crema: '#e7dcc5', negro: '#161616', gris: '#8e9096', verde: '#6f8a76', azul: '#2f4468' };
   var COLOR_MARCO = { ninguno: 'transparent', negro: '#15120f', blanco: '#f5f3ee', madera: '#8b5a2b', dorado: '#c9a64d' };
   var musicaUsb = { estado: '', carpetas: [] };
+  var listaFotos = null;     // lista de "Mis fotos" que se ve: { tipo: 'dl' | 'fav' } o { carpeta }
+  var objeto = null;         // foto o archivo descargado cuyas opciones se ven: { uri, titulo, dl, foto }
+  var fuenteElegida = null;  // id de la fuente cuyas opciones se ven
+  var huboTrabajo = false;   // para avisar cuando termina una descarga con el menú cerrado
   var radioElegida = null;  // radio cuyas opciones (favorita, mover) se están viendo
   var temporizadorCierre = null;
   var temporizadorPrevia = null;   // vista previa del fondo al detenerse el foco en un ambiente
@@ -94,7 +99,10 @@
     estrellaLlena: '<path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
     arriba: '<path d="M5 15l7-7 7 7"/>',
     abajo: '<path d="M5 9l7 7 7-7"/>',
-    descarga: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 20h16"/>'
+    descarga: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 20h16"/>',
+    misvideos: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/>',
+    fuenteWeb: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
+    album: '<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 5V3h14v14h-2"/><circle cx="8" cy="10" r="1.6"/><path d="M17 15l-4-4-7 8"/>'
   };
 
   function svg(nombre) {
@@ -110,14 +118,17 @@
   }
 
   // ---------- Grupos de ambientes ----------
-  var GRUPOS = ['paisajes', 'animados', 'arte', 'espacio', 'mios'];
+  var GRUPOS = ['paisajes', 'animados', 'arte', 'espacio', 'misvideos', 'mios'];
 
   function grupoDe(e) {
+    if (e.auto === 'descargadas') return 'arte'; // "Mis fotos" (las fotos descargadas)
     if (e.propio || e.id === 'fotos') return 'mios';
     if (e.galeria) return e.galeria.grupo === 'espacio' ? 'espacio' : 'arte';
     if (e.tipo === 'video') return e.grupo || 'paisajes';
     return 'animados'; // aurora y minimal
   }
+
+  function nombreGrupo(t, g) { return g === 'misvideos' ? t.grupoMisVideos : t.grupos[g]; }
 
   function escenasDe(grupo) {
     return App.escenas().filter(function (e) { return grupoDe(e) === grupo; });
@@ -221,28 +232,35 @@
   // Lista de un grupo de ambientes.
   function nivelGrupo(grupo) {
     return function (t) {
-      if (grupo === 'mios') items.push({ texto: t.crearAmbiente, mini: { icono: 'crear' }, sub: 'crear' });
+      if (grupo === 'mios') {
+        items.push({ texto: t.crearAmbiente, mini: { icono: 'crear' }, sub: 'crear' });
+        items.push({ texto: t.crearAlbum, detalle: t.albumDetalle, mini: { icono: 'album' }, sub: 'crear:elegir', clave: 'album',
+          alEntrar: function () { albumNuevo(); } });
+        items.push({ texto: t.administrarFotos, detalle: t.misFotosDetalle, mini: { icono: 'foto' }, sub: 'fotos' });
+      }
       var l = escenasDe(grupo);
       if (grupo === 'mios' && l.length) items.push({ separador: true });
       l.forEach(function (e) {
         var detalle = null;
         if (e.propio) detalle = e.detalle;
         else if (e.fotos) detalle = t.nFotos(e.fotos.length);
+        if (e.descargado) detalle = t.nombreFormato[e.dl.formato] || e.dl.procedencia;
         if (e.galeria) detalle = window.Galerias ? window.Galerias.nombreFuente(e.galeria.fuente) : e.galeria.fuente;
         if (e.tipo === 'video' && window.Videos) {
           var ev = window.Videos.estado(e.id);
           if (ev) detalle = ev.descargando !== undefined ? t.descargandoVideo(ev.descargando) : ev.soloEnLinea ? t.videoSoloEnLinea : t.videoEnLinea;
         }
         items.push({
-          texto: e.nombre,
+          texto: e.descargado ? corto(e.nombre) : e.nombre,
           detalle: detalle,
           mini: miniDe(e),
           escenaPrevia: e.id,
           marcado: e.id === App.escena(),
+          opciones: e.auto ? { sub: 'fotos' } : null,   // ▶ sobre "Mis fotos": favoritas, álbumes y descargadas
           accion: function () { App.setEscena(e.id); }
         });
       });
-      return t.grupos[grupo];
+      return nombreGrupo(t, grupo);
     };
   }
 
@@ -256,6 +274,7 @@
       items.push({ texto: t.relojClima, icono: 'reloj', detalle: t.opciones.tipo[r.tipo], sub: 'reloj' });
       items.push({ texto: t.atenuacion, icono: 'atenuacion', detalle: resumenAtenuacion(t), sub: 'atenuacion' });
       items.push({ texto: t.ubicacion, icono: 'ubicacion', detalle: App.ubicacion().nombre, sub: 'ubicacion' });
+      if (window.Equipos) items.push({ texto: t.misEquipos, icono: 'equipos', detalle: window.Equipos.resumen(), sub: 'equipos' });
       items.push({ texto: t.idioma, icono: 'idioma', detalle: t.nombreIdioma, sub: 'idioma' });
       items.push({ texto: t.acercaDe, icono: 'info', detalle: textoVersion(t), sub: 'acerca' });
       return t.menu;
@@ -269,6 +288,7 @@
         if (a.modo !== 'pantalla') filasEnmarcado(t, a);
         items.push({ texto: t.orden, icono: 'orden', valor: t.ordenes[a.orden], sub: 'p:orden' });
         items.push({ texto: t.cambiarCada, icono: 'intervalo', valor: t.intervalo(a.cadaSeg), sub: 'p:intervalo' });
+        if (a.conInfo) items.push({ texto: t.infoObra, icono: 'info', sub: 'p:info' }); // fotos descargadas: autor y licencia
       } else if (a.clase === 'arte') {
         var enmarcada = a.presentacion === 'enmarcada';
         items.push({ texto: t.presentacion, icono: enmarcada ? 'cuadro' : 'pantalla', valor: t.modosArte[a.presentacion], sub: 'p:modo' });
@@ -345,7 +365,7 @@
       var i = App.infoObra();
       if (!i) { items.push({ texto: t.sinInfo, lectura: true }); return t.infoObra; }
       items.push({ texto: i.titulo, lectura: true, dato: true, detalle: null });
-      [[i.autor, t.infoAutor], [i.fecha, t.infoFecha], [i.procedencia, t.infoProcedencia], [i.licencia, t.infoLicencia]].forEach(function (f) {
+      [[i.autor, t.infoAutor], [i.fecha, t.infoFecha], [i.museo, t.infoMuseo], [i.procedencia, t.infoProcedencia], [i.licencia, t.infoLicencia]].forEach(function (f) {
         if (f[0]) items.push({ texto: f[0], detalle: f[1], lectura: true, dato: true });
       });
       return t.infoObra;
@@ -370,7 +390,7 @@
         var n = escenasDe(g).length;
         if (!n && g !== 'mios') return; // un grupo vacío no se muestra (Mis fotos sí: ahí se crea)
         items.push({
-          texto: t.grupos[g],
+          texto: nombreGrupo(t, g),
           icono: g,
           detalle: g === grupoActual ? actual.nombre : (!n ? t.crearAmbiente : null),
           activo: g === grupoActual,
@@ -378,6 +398,8 @@
           sub: 'ambientes:' + g
         });
       });
+      items.push({ seccion: t.seccionDescargas });
+      items.push({ texto: t.descargarContenido, icono: 'descarga', detalle: resumenDescargas(t), sub: 'descargar' });
       // Guardar los videos en la TV o verlos siempre en línea (para TVs con poco espacio). Va aquí y
       // no en la raíz para que el menú principal siga cabiendo en pantalla sin desplazarse.
       items.push({ seccion: t.seccionVideos });
@@ -406,7 +428,7 @@
           }
         });
       });
-      var mios = App.misAmbientes();
+      var mios = App.misAmbientes().filter(function (a) { return !a.auto; });
       if (mios.length) {
         items.push({ seccion: t.misAmbientes });
         mios.forEach(function (a) {
@@ -426,6 +448,7 @@
     // 2) Qué fotos y videos de la carpeta se usan (todos, de entrada).
     'crear:elegir': function (t) {
       if (!nuevo) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      if (nuevo.album) return filasAlbum(t);
       var c = nuevo.carpeta, n = elegidos().length, todos = n === c.archivos.length;
       items.push({
         texto: t.continuar,
@@ -565,6 +588,167 @@
       return t.paspartu;
     },
 
+
+    // ---- Descargar contenido ----
+    descargar: function (t) {
+      var D = window.Descargas, j = D.trabajo(), b = busquedas.url;
+      items.push({ buscar: 'url' });
+      if (j) {
+        var lbl = t.fases[j.fase] || t.fases.conectando;
+        items.push({ texto: lbl + (j.fase === 'descargando' ? ' ' + t.porcentaje(j.pct) : ''), detalle: j.actual || null, barra: j.pct, info: true });
+        if (j.n > 1) items.push({ texto: t.archivoDe(j.i + 1, j.n), detalle: t.total + ' ' + t.porcentaje(j.pctTotal), barra: j.pctTotal, info: true });
+        items.push({ id: 'cancelar', texto: j.cancelando ? t.cancelando : t.cancelarDescarga, icono: 'atras',
+          accion: function () { D.cancelar(); } });
+      } else {
+        filasResultado(t);
+      }
+      items.push({ separador: true });
+      items.push({ texto: t.queDescargar, icono: 'info', sub: 'descargar:ayuda' });
+      var n = D.lista().length;
+      items.push({ texto: t.loDescargado, icono: 'descarga', detalle: n ? t.nElementos(n) + ' · ' + tam(D.bytes()) : t.nada, sub: 'descargado' });
+      var fs = D.fuentes();
+      if (fs.length) {
+        items.push({ seccion: t.misFuentes });
+        fs.forEach(function (f) {
+          items.push({ texto: corto(f.titulo), detalle: f.url.replace(/^https?:\/\//, ''), icono: 'fuenteWeb',
+            sub: 'descargar:fuente', clave: f.id, alEntrar: function () { fuenteElegida = f.id; confirmarBorrado = false; } });
+        });
+      }
+      return t.descargarContenido;
+    },
+    'descargar:ayuda': function (t) {
+      var A = t.ayuda;
+      items.push({ seccion: A.fuentes });
+      A.listaFuentes.forEach(function (f) { items.push({ texto: f[0], detalle: f[1], lectura: true, dato: true }); });
+      items.push({ seccion: A.formatos });
+      A.listaFormatos.forEach(function (f) { items.push({ texto: f[0], detalle: f[1], lectura: true, dato: true }); });
+      items.push({ seccion: A.enlaces });
+      items.push({ texto: A.drive, detalle: A.driveDetalle, lectura: true, dato: true });
+      items.push({ texto: A.seguridad, detalle: A.seguridadDetalle, lectura: true, dato: true });
+      return t.queDescargar;
+    },
+    // Opciones de una dirección recordada
+    'descargar:fuente': function (t) {
+      var D = window.Descargas, f = null;
+      D.fuentes().forEach(function (x) { if (x.id === fuenteElegida) f = x; });
+      if (!f) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      var n = D.lista().filter(function (x) { return x.fuente === f.id; }).length;
+      items.push({ texto: t.descargarDeNuevo, icono: 'descarga', accion: function () {
+        if (D.trabajo()) { App.aviso(t.errDescarga.ocupado); return; }
+        busquedas.url.texto = f.url;
+        D.iniciar(f.url);
+        pila.pop(); claves.pop();
+        construir();
+        foco = indiceDe('cancelar');
+      } });
+      if (n) {
+        items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.borrarLoDescargado, detalle: t.nElementos(n), icono: 'borrar', peligro: true,
+          accion: function () {
+            if (!confirmarBorrado) { confirmarBorrado = true; return; }
+            confirmarBorrado = false;
+            D.borrarDeFuente(f.id);
+            App.aviso(t.eliminado(f.titulo));
+          } });
+      }
+      items.push({ texto: t.olvidarDireccion, icono: 'borrar', accion: function () {
+        D.olvidarFuente(f.id);
+        atras();
+      } });
+      return corto(f.titulo, 28);
+    },
+    // Todo lo descargado, con su destino
+    descargado: function (t) {
+      var D = window.Descargas, l = D.lista();
+      if (!l.length) { items.push({ texto: t.nadaDescargado, info: true }); return t.loDescargado; }
+      l.sort(function (a, b) { return b.fecha - a.fecha; }).forEach(function (d) {
+        items.push({ texto: corto(d.titulo), icono: ICONO_CLASE[d.clase], detalle: t.destinoCorto[d.clase] + ' · ' + tam(d.bytes),
+          favorito: d.clase === 'foto' && D.esFavorita(d.uri), sub: 'objeto', clave: d.id,
+          alEntrar: function () { objeto = { uri: d.uri, titulo: d.titulo, dl: d, foto: d.clase === 'foto' }; confirmarBorrado = false; } });
+      });
+      items.push({ separador: true });
+      items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.borrarTodoDescargado, icono: 'borrar', peligro: true, accion: function () {
+        if (!confirmarBorrado) { confirmarBorrado = true; return; }
+        confirmarBorrado = false;
+        D.borrarTodo();
+        App.aviso(t.todoBorrado);
+      } });
+      return t.loDescargado;
+    },
+    // Una foto (descargada o del USB) o un archivo descargado: datos y opciones
+    objeto: function (t) {
+      var D = window.Descargas, o = objeto, d = o && o.dl && D.buscar(o.dl.id);
+      if (!o || (o.dl && !d)) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      if (o.foto) {
+        var fav = D.esFavorita(o.uri);
+        items.push({ texto: fav ? t.quitarFavorita : t.anadirFavorita, icono: fav ? 'estrellaLlena' : 'estrella',
+          accion: function () { D.alternarFavorita(o.uri); } });
+      }
+      if (d) {
+        items.push({ seccion: t.infoObra });
+        // una foto reducida al guardarse muestra «antes → después» (peso y medidas)
+        [[d.autor, t.infoAutor], [d.museo, t.infoMuseo], [d.licencia, t.infoLicencia], [d.procedencia, t.infoProcedencia], [t.destino[d.clase], t.infoDestino],
+          [d.antes ? tam(d.antes.bytes) + ' → ' + tam(d.bytes) : tam(d.bytes), t.infoTamano],
+          [d.antes ? d.antes.w + '×' + d.antes.h + ' → ' + d.w + '×' + d.h : '', d.antes ? t.infoReducida : '']].forEach(function (f) {
+          if (f[0]) items.push({ texto: f[0], detalle: f[1], lectura: true, dato: true });
+        });
+        items.push({ separador: true });
+        items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.eliminarDescargado, icono: 'borrar', peligro: true, accion: function () {
+          if (!confirmarBorrado) { confirmarBorrado = true; return; }
+          confirmarBorrado = false;
+          D.borrar(d.id);
+          App.aviso(t.eliminado(d.titulo));
+          objeto = null;
+          atras();
+        } });
+      }
+      return corto(o.titulo, 28);
+    },
+
+    // ---- Mis fotos: descargadas y del USB; favoritas y álbumes ----
+    fotos: function (t) {
+      var D = window.Descargas, nf = D.favoritas().length, nd = D.lista('foto').length;
+      items.push({ texto: t.crearAlbum, detalle: t.albumDetalle, icono: 'album', sub: 'crear:elegir', clave: 'album', alEntrar: function () { albumNuevo(); } });
+      items.push({ texto: t.favoritas, icono: 'estrella', valor: String(nf), sub: 'fotos:lista', clave: 'fav', alEntrar: function () { listaFotos = { tipo: 'fav' }; } });
+      items.push({ texto: t.fotosDescargadas, icono: 'descarga', valor: String(nd), sub: 'fotos:lista', clave: 'dl', alEntrar: function () { listaFotos = { tipo: 'dl' }; } });
+      items.push({ seccion: t.fotosUsb });
+      if (medios.estado === 'buscando') items.push({ texto: t.buscandoFotos, info: true });
+      if (medios.estado === 'listo' && !fotosUsb().length) {
+        items.push({ texto: typeof tizen === 'undefined' ? t.soloEnTv : t.conectaUsb, info: true });
+        items.push({ texto: t.buscarDeNuevo, icono: 'buscar', accion: function () { buscarFotos(); } });
+      }
+      fotosUsb().forEach(function (c) {
+        items.push({ texto: c.nombre, icono: 'carpeta', detalle: t.origen[c.origen] + ' · ' + t.nFotos(c.fotos.length), sub: 'fotos:lista', clave: c.uri,
+          alEntrar: function () { listaFotos = { carpeta: c }; } });
+      });
+      return t.administrarFotos;
+    },
+    'fotos:lista': function (t) {
+      var D = window.Descargas, l = listaFotos, filas = [];
+      if (!l) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      if (l.carpeta) {
+        var c = l.carpeta;
+        c.fotos.forEach(function (a) { filas.push({ uri: a.uri, titulo: a.titulo, detalle: t.origen[c.origen], dl: null }); });
+      } else {
+        D.lista('foto').forEach(function (d) { filas.push({ uri: d.uri, titulo: d.titulo, detalle: d.autor || d.procedencia, dl: d }); });
+        if (l.tipo === 'fav') {
+          filas = filas.filter(function (f) { return D.esFavorita(f.uri); });
+          fotosUsb().forEach(function (c2) {
+            c2.fotos.forEach(function (a) { if (D.esFavorita(a.uri)) filas.push({ uri: a.uri, titulo: a.titulo, detalle: t.origen[c2.origen] + ' · ' + c2.nombre, dl: null }); });
+          });
+        }
+      }
+      if (!filas.length) items.push({ texto: l.tipo === 'fav' ? t.sinFavoritas : t.sinFotosLista, info: true });
+      else items.push({ seccion: t.pistaFavoritas });
+      filas.forEach(function (f) {
+        items.push({ texto: corto(f.titulo), detalle: f.detalle || null, icono: 'foto', favorito: D.esFavorita(f.uri),
+          opciones: { sub: 'objeto', clave: f.uri, alEntrar: function () { objeto = { uri: f.uri, titulo: f.titulo, dl: f.dl, foto: true }; confirmarBorrado = false; } },
+          accion: function () { App.aviso(D.alternarFavorita(f.uri) ? t.favoritaAnadida(f.titulo) : t.favoritaQuitada(f.titulo)); } });
+      });
+      return l.carpeta ? l.carpeta.nombre : (l.tipo === 'fav' ? t.favoritas : t.fotosDescargadas);
+    },
+
+    // Álbum: fotos descargadas y del USB juntas (las del USB solo se ven con el USB puesto)
+
     reloj: function (t) {
       var r = App.reloj();
       items.push({ texto: t.tipoReloj, icono: 'tipo', valor: t.opciones.tipo[r.tipo], sub: 'reloj:tipo' });
@@ -702,6 +886,30 @@
   };
   GRUPOS.forEach(function (g) { NIVELES['ambientes:' + g] = nivelGrupo(g); });
 
+  // Mis equipos (js/equipos-menu.js): sus niveles y lo que necesitan del menú.
+  if (window.EquiposMenu && window.Equipos) {
+    window.EquiposMenu.registrar(NIVELES, ICONOS, {
+      items: function () { return items; },
+      nivel: nivel,
+      subir: function () { pila.pop(); claves.pop(); },
+      irA: function (niveles) {
+        pila = niveles.slice();
+        claves = niveles.map(function () { return null; });
+        construir();
+        foco = primerEnfocable();
+      },
+      enfocar: function (ids) {   // el foco pasa a la primera de estas filas que exista
+        construir();
+        for (var n = 0; n < ids.length; n++) {
+          for (var i = 0; i < items.length; i++) if (items[i].id === ids[n]) { foco = i; return; }
+        }
+        foco = primerEnfocable();
+      },
+      refrescar: function () { if (abierto && !escribiendo()) pintar(); },
+      aviso: function (texto) { App.aviso(texto); }
+    });
+  }
+
   // ---------- Asistente de ambientes propios ----------
   function resumenArchivos(t, archivos) {
     var f = 0, v = 0;
@@ -710,7 +918,82 @@
   }
 
   function elegidos() {
+    if (nuevo.album) return poolAlbum().filter(function (a) { return nuevo.sel[a.uri]; });
     return nuevo.carpeta.archivos.filter(function (a, i) { return nuevo.elegidos[i]; });
+  }
+
+  // ---------- Álbum: fotos descargadas + fotos y videos del USB ----------
+  var ICONO_CLASE = { foto: 'foto', animado: 'animados', lottie: 'animados', video: 'video' };
+
+  // Los títulos de lo descargado los pone quien publica el archivo: se acortan para que quepan en dos líneas.
+  function corto(s, n) { s = String(s || ''); return s.length > (n || 38) ? s.slice(0, (n || 38) - 1) + '…' : s; }
+
+  // Tamaño de un archivo en el idioma de la app: unidades (Ko/Mo en francés) y coma decimal donde se usa («1,5 Mo»).
+  function tam(b) {
+    var u = App.t().tamanoUnidades || { kb: 'KB', mb: 'MB', coma: false, sep: ' ' };
+    var n = b < 1048576 ? Math.max(1, Math.round(b / 1024)) : Math.round(b / 104857.6) / 10, s = String(n);
+    if (u.coma) s = s.replace('.', ',');
+    return s + u.sep + (b < 1048576 ? u.kb : u.mb);
+  }
+
+  function resumenDescargas(t) {
+    var D = window.Descargas, n = D.lista().length;
+    return n ? t.nElementos(n) + ' · ' + tam(D.bytes()) : null;
+  }
+
+  // Carpetas del USB con solo sus fotos (para Mis fotos).
+  function fotosUsb() {
+    return medios.carpetas.map(function (c) {
+      return { nombre: c.nombre, origen: c.origen, uri: c.uri, fotos: c.archivos.filter(function (a) { return a.tipo === 'imagen'; }) };
+    }).filter(function (c) { return c.fotos.length; });
+  }
+
+  // Todo lo que puede entrar en un álbum, con el grupo (descargadas o carpeta) al que pertenece.
+  function poolAlbum() {
+    var t = App.t(), r = [];
+    window.Descargas.lista('foto').forEach(function (d) {
+      r.push({ uri: d.uri, titulo: d.titulo, tipo: 'imagen', grupo: t.fotosDescargadas,
+        meta: { titulo: d.titulo, autor: d.autor, licencia: d.licencia, museo: d.museo, procedencia: d.procedencia, dl: d.id } });
+    });
+    medios.carpetas.forEach(function (c) {
+      c.archivos.forEach(function (a) { r.push({ uri: a.uri, titulo: a.titulo, tipo: a.tipo, grupo: t.origen[c.origen] + ' · ' + c.nombre, meta: null }); });
+    });
+    return r;
+  }
+
+  function albumNuevo() {
+    var D = window.Descargas, favs = D.favoritas(), sel = {};
+    var n = App.misAmbientes().filter(function (a) { return !a.auto; }).length + 1;
+    if (medios.estado === '') buscarFotos();
+    var pool = poolAlbum();
+    pool.forEach(function (a) { if (!favs.length || D.esFavorita(a.uri)) sel[a.uri] = true; });
+    nuevo = { album: true, nombre: App.t().album + ' ' + n, sel: sel, modo: 'pantalla', paspartu: 'blanco' };
+  }
+
+  function filasAlbum(t) {
+    var D = window.Descargas, pool = poolAlbum(), n = elegidos().length, todos = n === pool.length && n > 0;
+    items.push({ texto: t.continuar, icono: 'crear', inicio: true, valor: t.nSeleccionados(n), sub: n ? 'crear:modo' : null,
+      accion: n ? null : function () { App.aviso(t.nadaElegido); } });
+    items.push({ texto: todos ? t.quitarTodo : t.marcarTodo, icono: 'check', accion: function () {
+      nuevo.sel = {};
+      if (!todos) pool.forEach(function (a) { nuevo.sel[a.uri] = true; });
+    } });
+    if (D.favoritas().length) {
+      items.push({ texto: t.soloFavoritas, icono: 'estrella', accion: function () {
+        nuevo.sel = {};
+        pool.forEach(function (a) { if (D.esFavorita(a.uri)) nuevo.sel[a.uri] = true; });
+      } });
+    }
+    if (medios.estado === 'buscando') items.push({ texto: t.buscandoFotos, info: true });
+    if (!pool.length && medios.estado === 'listo') items.push({ texto: t.sinFotosAlbum, info: true });
+    var grupo = null;
+    pool.forEach(function (a) {
+      if (a.grupo !== grupo) { grupo = a.grupo; items.push({ seccion: grupo }); }
+      items.push({ texto: corto(a.titulo), icono: a.tipo === 'video' ? 'video' : 'foto', detalle: t.tipoArchivo[a.tipo] || '',
+        marcado: !!nuevo.sel[a.uri], favorito: D.esFavorita(a.uri),
+        accion: function () { if (nuevo.sel[a.uri]) delete nuevo.sel[a.uri]; else nuevo.sel[a.uri] = true; } });
+    });
+    return nuevo.nombre;
   }
 
   function ambienteEditado() {
@@ -720,8 +1003,12 @@
   }
 
   function crearNuevo(t) {
-    var c = nuevo.carpeta;
-    var lista = elegidos().map(function (a) { return { uri: a.uri, tipo: a.tipo }; });
+    var c = nuevo.album ? { nombre: nuevo.nombre, uri: '' } : nuevo.carpeta;
+    var lista = elegidos().map(function (a) {
+      var it = { uri: a.uri, tipo: a.tipo };
+      if (a.meta) for (var k in a.meta) it[k] = a.meta[k];   // fotos descargadas: título, autor y licencia
+      return it;
+    });
     var id = App.crearAmbiente({ nombre: c.nombre, uri: c.uri, items: lista, modo: nuevo.modo, paspartu: nuevo.paspartu });
     nuevo = null;
     App.setEscena(id);
@@ -765,6 +1052,37 @@
       items.push(it);
     });
     items.push({ separador: true });
+  }
+
+  // Qué pasó con la última descarga (o por qué no empezó).
+  function textoError(t, e) {
+    e = e || {};
+    if (e.error === 'espacio') return t.errEspacio(Math.ceil((e.necesita || 0) / 1048576), Math.max(0, Math.floor((e.libre || 0) / 1048576)));
+    if (e.error === 'grande') return t.errGrande(e.bytes ? Math.ceil(e.bytes / 1048576) : 0);
+    return t.errDescarga[e.error] || t.errDescarga.red;
+  }
+  function filasResultado(t) {
+    var D = window.Descargas, r = D.resultado();
+    if (!r) return;
+    if (r.ok) {
+      items.push({ texto: t.descargadoOk(r.n), lectura: true, dato: true, aviso: true,
+        detalle: r.clases.map(function (c) { return t.destino[c]; }).join(' · ') });
+      if (r.reducidas && r.reducidas.n) items.push({ texto: t.reducidas(r.reducidas.n), lectura: true, dato: true, detalle: tam(r.reducidas.antes) + ' → ' + tam(r.reducidas.despues) });
+      if (r.fallos) items.push({ texto: t.algunosFallaron(r.fallos), lectura: true, dato: true, detalle: textoError(t, r.error) });
+      return;
+    }
+    if (r.error && r.error.error === 'cancelada') { items.push({ texto: t.errDescarga.cancelada, lectura: true, dato: true }); return; }
+    var drive = /drive\.google\.com/.test(r.url || '') && r.error && r.error.error === 'html';
+    items.push({ texto: drive ? t.errDescarga.drive : textoError(t, r.error), lectura: true, dato: true, aviso: true });
+  }
+
+  function iniciarDescarga(texto) {
+    var D = window.Descargas;
+    if (D.trabajo()) return;
+    D.iniciar(texto);
+    construir();
+    foco = D.trabajo() ? indiceDe('cancelar') : primerEnfocable();
+    pintar();
   }
 
   function nombreMusica(t) {
@@ -853,10 +1171,11 @@
 
     if (it.buscar) {
       clases.push('buscar');
-      li.appendChild(span('icono', svg('buscar')));
+      li.appendChild(span('icono', svg(it.buscar === 'url' ? 'fuenteWeb' : 'buscar')));
       var campo = span('campo');
       var input = document.createElement('input');
       input.type = 'text';
+      if (it.buscar === 'url') { input.setAttribute('autocapitalize', 'off'); input.setAttribute('autocorrect', 'off'); input.spellcheck = false; }
       input.id = 'buscar';
       input.setAttribute('data-tipo', it.buscar);
       input.placeholder = App.t()[busquedas[it.buscar].pista];
@@ -866,7 +1185,7 @@
       campo.appendChild(input);
       var pista = document.createElement('small');
       pista.className = 'pista';
-      pista.textContent = App.t().pistaEspacio; // el teclado de la TV no tiene barra espaciadora
+      pista.textContent = App.t()[busquedas[it.buscar].ayuda || 'pistaEspacio']; // el teclado de la TV no tiene barra espaciadora
       campo.appendChild(pista);
       li.appendChild(campo);
       li.className = clases.join(' ');
@@ -897,6 +1216,13 @@
       det.appendChild(conMarquesina(it.detalle));
       if (it.activo) det.className = 'activo';
       texto.appendChild(det);
+    }
+    if (typeof it.barra === 'number') {
+      var barra = span('barra');
+      var relleno = document.createElement('i');
+      relleno.style.width = Math.max(0, Math.min(100, it.barra)) + '%';
+      barra.appendChild(relleno);
+      texto.appendChild(barra);
     }
     li.appendChild(texto);
     if (it.valor) {
@@ -1032,6 +1358,7 @@
     var b = busquedas[tipo];
     escrito = (escrito || '').trim();
     b.texto = escrito; // el campo sigue mostrando lo que se escribió
+    if (tipo === 'url') { iniciarDescarga(escrito); return; } // una dirección no se normaliza como una búsqueda
     var consulta = normalizar(escrito);
     if (consulta.length < 2) return;
     b.estado = 'buscando';
@@ -1057,7 +1384,9 @@
     window.Fotos.buscarMedios(function (carpetas) {
       medios.estado = 'listo';
       medios.carpetas = carpetas;
-      if (abierto && nivel() === 'crear') { foco = primerEnfocable(); pintar(); }
+      var n = nivel();
+      if (abierto && (n === 'crear' || n === 'fotos')) { foco = primerEnfocable(); pintar(); }
+      else if (abierto && (n === 'crear:elegir' || n === 'fotos:lista')) pintar();
     });
   }
 
@@ -1168,7 +1497,8 @@
     claves.push(clave === undefined ? null : clave);
     foco = 0;
     lista.scrollTop = 0;
-    if (sub === 'crear') buscarFotos();
+    if (sub === 'crear' || sub === 'fotos') buscarFotos();
+    if (sub === 'descargar') window.Descargas.limpiarResultado();
     if (sub === 'musica:usb') buscarMusicaUsb();
     if (sub === 'acerca' && window.Novedades) {
       window.Novedades.comprobar(function () { if (abierto && nivel() === 'acerca') pintar(); });
@@ -1214,7 +1544,7 @@
       busquedas[input.getAttribute('data-tipo')].texto = input.value;
       input.blur();
       mover(k === TECLA.ABAJO ? 1 : -1);
-    } else if (k === TECLA.DER && input.value && input.selectionStart === input.value.length &&
+    } else if (k === TECLA.DER && input.getAttribute('data-tipo') !== 'url' && input.value && input.selectionStart === input.value.length &&
         input.selectionEnd === input.value.length && input.value.charAt(input.value.length - 1) !== ' ') {
       // ▶ con el cursor al final agrega un espacio (el teclado de la TV no lo tiene).
       input.value += ' ';
@@ -1246,6 +1576,19 @@
     }
     ev.preventDefault();
   }
+
+  // El avance de una descarga repinta el nivel; al terminar con el menú cerrado se avisa en pantalla.
+  window.Descargas.alCambiar(function () {
+    var D = window.Descargas, j = D.trabajo();
+    if (huboTrabajo && !j) {
+      var r = D.resultado(), t = App.t();
+      if (!abierto && r) App.aviso(r.ok ? t.descargadoOk(r.n) : (r.error && r.error.error === 'cancelada' ? t.errDescarga.cancelada : textoError(t, r.error)), 6000);
+      if (abierto && nivel() === 'descargar') { construir(); foco = primerEnfocable(); pintar(); }
+    }
+    huboTrabajo = !!j;
+    // Con una descarga en curso solo se repinta lo que la muestra (no hace falta rehacer la lista de música cada 250 ms).
+    if (abierto && !escribiendo() && (!j || /^(descargar|descargado|objeto|fotos|crear:elegir)/.test(nivel()))) pintar();
+  });
 
   window.Menu = {
     abrir: abrir,

@@ -33,12 +33,27 @@ Para futuros traductores o revisores del idioma `zh` (bloque `zh` de `ambiente/j
 | Parcial / nublado | 多云 / 阴 | `clima.parcial`, `clima.nublado` | Tormenta = 雷阵雨. |
 | Apagar la música (fila-acción) | 关闭音乐 | `sinMusica` | `musicaApagada` y `desactivada` = 已关闭 (estado). |
 | Música (interruptor «En pantalla») | 音乐 | `mostrarMusica` | Está bajo la sección 屏幕显示 (`enPantalla`), junto a 日期 y 天气: no repetir «屏幕显示». |
+| Descargar contenido | 下载内容 | `descargarContenido`, README | Sección = 下载 (`seccionDescargas`). |
+| Lo descargado (fila/submenú) | 已下载内容 | `loDescargado`, `borrarLoDescargado`, README | «已下载» suelto solo como estado o grupo de fotos (`fotosDescargadas`). |
+| Dirección web | 网址 | `direccionWeb`, `misFuentes` (我的网址), `errDescarga` | No «地址» ni «URL». Enlace de compartir = 分享链接; enlace directo = 直接链接. |
+| Colección (JSON) | 合集 | `errDescarga.coleccion`, `ayuda`, README | |
+| Álbum | 相册 | `album`, `crearAlbum`, README | |
+| Favoritas (fotos) | 收藏 | `misFotosDetalle`, `sinFavoritas`, `soloFavoritas` | Igual que en radios. |
+| Administrar fotos / Mis fotos | 管理照片 / 我的照片 | `administrarFotos`, `misFotos` | |
+| Reducir (foto al guardar) | 缩小 | `reducidas`, `infoReducida`, `fases.reduciendo` | No «压缩» (sugiere pérdida de calidad/compresión). |
+| Fondos animados / animación | 动态背景 / 动画 | `destino`, `destinoCorto` | WebP animado = 动态 WebP. |
+| Procedencia / vía | 来源 | `via`, `infoProcedencia` | Museo = 博物馆. |
+| Fases en curso | «…中…» | `fases`, `cancelando` | 连接中… / 下载中… / 检查中… / 缩小中… / 取消中…. |
+| Mis equipos / equipo | 我的球队 / 球队 | `misEquipos`, `nEquipos` (n 支球队) | Clasificador 支. |
+| Estados del partido | 进行中 / 已结束 / 已推迟 / 中场休息 / 加时 | `enVivo`, `finalPartido`, `aplazado`, `descanso`, `prorroga` | Estados con «已…». |
+| Cuarto / periodo | 第N节 (sin espacios) | `cuarto`, `tercio` | Excepción al espaciado, como las fechas. Vale para baloncesto, fútbol americano y hockey. |
+| Fútbol americano / hockey | 美式橄榄球 / 冰球 | `deportes` | |
 
 ## Tipografía y formato
 
 | Tema | Regla |
 |---|---|
-| Espacios | Espacio de medio ancho entre cifras/latín y hanzi (`3 张照片`, `含 MP3 的`, `5 秒`), salvo antes de `%` (`100%`, `45%`), en fechas (`1月5日`) y en `U盘`. En el README, igual: `100% 时`, `0% = 黑屏`. |
+| Espacios | Espacio de medio ancho entre cifras/latín y hanzi (`3 张照片`, `含 MP3 的`, `5 秒`), salvo antes de `%` (`100%`, `45%`), en fechas (`1月5日`), en marcadores (`第4节`) y en `U盘`. En el README, igual: `100% 时`, `0% = 黑屏`. |
 | Puntuación | Comillas “…” para nombres (`删除“x”`). Dos puntos de ancho completo `：` tras etiquetas y avisos (`已收藏：x`, `已创建氛围：x`, `无法播放：x`). Tras un punto chino `。` no se deja espacio. |
 | Mayúsculas | El chino no distingue; los nombres propios latinos (DeAmbient Mode, Samsung, Apps2Samsung, MP3, OK) se conservan tal cual. |
 | Fechas | `1月5日 星期一` (larga) / `1月5日 周一` (corta) / `… · 第2周` (semana ISO). Los días abreviados del pronóstico son `周日…周六` (2 caracteres, caben en las columnas de 28–32 px). |

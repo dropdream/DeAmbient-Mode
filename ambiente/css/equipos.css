@@ -1,0 +1,68 @@
+/* Mis equipos: tarjeta con los próximos partidos (js/equipos.js) y escudos en el menú (js/equipos-menu.js).
+   Sin flex gap, ni inset, ni aspect-ratio (Chrome 56/69): las separaciones van con márgenes. */
+
+/* ---------- Tarjeta ---------- */
+/* equipos.js la coloca (left/top) en el rincón opuesto al reloj, fuera del clima, los cuadros y el crédito.
+   No lleva z-index: el atenuador (z-index 1) la oscurece igual que al reloj. */
+#equipos {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 720px;
+  box-sizing: border-box;
+  padding: 10px 30px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0) 40%), rgba(10,12,18,.72);
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 10px 40px rgba(0,0,0,.25);
+  font-family: var(--fuente);
+  font-weight: 300;
+  text-shadow: 0 1px 8px rgba(0,0,0,.35);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: 0 0;
+  transition: opacity 1s ease, visibility 0s linear 1s;
+}
+#equipos.visible { opacity: 1; visibility: visible; transition: opacity 1s ease, transform 1.2s ease; }
+/* Deriva anti-quemado (lenta) y cambio de rincón (fundido corto de salida): la duración va aquí y no en un style en línea. */
+#equipos.visible.lenta { transition: opacity 1s ease, transform 4s ease; }
+#equipos.rincon { transition: opacity .35s ease, visibility 0s linear .35s; }
+/* Los avisos de arranque y de brillo (arriba, al centro) suben un poco: no deben rozar la tarjeta. */
+#equipos ~ #aviso { top: 40px; }
+/* Con el menú o el panel abiertos, o con el reloj oculto (OK), la tarjeta se va con el reloj. */
+body.oculto #equipos.visible, body.menu-abierto #equipos.visible, body.panel-abierto #equipos.visible {
+  opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s;
+}
+
+#equipos .eq-fila { display: flex; align-items: center; height: 92px; border-radius: 14px; }
+#equipos .eq-fila + .eq-fila { border-top: 1px solid rgba(255,255,255,.12); }
+#equipos.pildora { padding-top: 0; padding-bottom: 0; }
+#equipos .eq-escudo { display: block; width: 64px; height: 64px; flex: none; }
+#equipos .eq-escudo img { display: block; width: 64px; height: 64px; object-fit: contain; }
+/* Rejilla fija: el centro mide siempre lo mismo (cabe «112–104»), así el texto no se mueve al pasar a EN VIVO. */
+#equipos .eq-centro { display: block; flex: none; width: 156px; text-align: center; white-space: nowrap; }
+#equipos .eq-vs { font-size: 22px; opacity: .7; letter-spacing: 1px; }
+#equipos .eq-marcador { display: inline-block; font-size: 38px; font-weight: 400; font-variant-numeric: tabular-nums; }
+#equipos .eq-marcador.eq-largo { font-size: 32px; }
+#equipos .eq-marcador i { font-style: normal; margin: 0 .1em; opacity: .5; }
+#equipos .eq-texto { display: block; flex: 1; min-width: 0; margin-left: 20px; }
+#equipos .eq-l1 { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 28px; line-height: 1.25; }
+#equipos .eq-l1 b { font-weight: 400; }
+/* Segunda línea: 24 px y al 80 % (con el fondo al 68 % da más de 4,5:1 hasta sobre una foto blanca). */
+#equipos .eq-l2 { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 24px; line-height: 1.3; opacity: .8; }
+#equipos .eq-envivo { display: inline-block; padding: 1px 10px 0; border-radius: 6px; background: #d6342c; color: #fff; font-size: 20px; font-weight: 400; letter-spacing: 1px; vertical-align: 2px; text-shadow: none; }
+#equipos .eq-vivo .eq-marcador { color: #fff; }
+/* Realce breve cuando cambia el marcador de un partido en juego */
+#equipos .eq-cambio { animation: eq-fondo 3.5s ease-out; }
+#equipos .eq-cambio .eq-marcador { animation: eq-marcador 3.5s ease-out; }
+#equipos .eq-cambio .eq-marcador.eq-largo { animation-name: eq-marcador-largo; }   /* 3 cifras: menos crecimiento, para no tocar los escudos */
+@keyframes eq-fondo { 0% { background: rgba(255,213,74,.32); } 100% { background: rgba(255,213,74,0); } }
+@keyframes eq-marcador { 0% { color: #ffd54a; transform: scale(1.22); } 30% { color: #ffd54a; transform: scale(1.22); } 100% { color: #fff; transform: scale(1); } }
+
+@keyframes eq-marcador-largo { 0% { color: #ffd54a; transform: scale(1.12); } 30% { color: #ffd54a; transform: scale(1.12); } 100% { color: #fff; transform: scale(1); } }
+
+/* ---------- Escudos en las listas del menú ---------- */
+#menu-lista .mini.mini-escudo { background: rgba(255,255,255,.06); }
+#menu-lista .mini.mini-escudo img { left: 28px; width: 72px; height: 72px; object-fit: contain; }

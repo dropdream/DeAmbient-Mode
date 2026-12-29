@@ -6,7 +6,7 @@
 
 *本翻译由 Claude 完成，欢迎社区校对（提交 Pull Request 或 Issue）。*
 
-![Version](https://img.shields.io/badge/version-1.9.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.10.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![DeAmbient Mode 在三星 The Frame 上的效果](docs/screenshots/home.jpg)
 
@@ -31,7 +31,17 @@
 
 DeAmbient Mode 是一款普通的电视应用（不使用 Art Mode），能把屏幕变成宁静的氛围显示屏：循环播放的自然风光视频、时钟、日期、天气，还可以按需播放背景音乐。一切都用电视遥控器操作。
 
-**当前版本：1.9.0** · 已在三星 The Frame 32 英寸（QN32LS03BB，Tizen 6.5）和 43 英寸（QN43LS03TA，2020 款，Tizen 5.5）上测试。
+**当前版本：1.10.0** · 已在三星 The Frame 32 英寸（QN32LS03BB，Tizen 6.5）和 43 英寸（QN43LS03TA，2020 款，Tizen 5.5）上测试。
+
+### 1.10.0 新功能
+
+- **下载内容**：在 **氛围 → 下载内容** 中输入网址（用屏幕键盘，或 USB/蓝牙键盘），电视就会下载照片（JPG、PNG、WebP）、动画（动态 WebP 或 [Lottie](https://lottiefiles.com)）、MP4 视频（H.264），或整个**合集**（一个小型 JSON 文件，参见 [docs/coleccion.md](docs/coleccion.md)）。推荐的来源有 GitHub/jsDelivr、Internet Archive 和 Cloudflare R2，但任何可直接访问的 `https` 链接都可以；Google Drive 和 Dropbox 的分享链接由应用自动转换（Drive 在文件较大时会失败）。
+- **安全且可取消**：每个文件和总进度都有进度条，并提供*取消下载*；文件在保存前会按其真实内容进行检查：绝不会是 HTML 或代码，还会检查大小、电视的可用空间（放不下就不会开始）以及电视能否播放该视频。你输入的网址会被记住，所有下载的内容都可以在菜单中删除。
+- **各归其位**：照片进入 *艺术 → 我的照片*，动画进入*动态背景*，视频进入 *氛围 → 我的视频*，并在屏幕上标注作者和许可协议。
+- **收藏的照片和相册**：在 *我的氛围 → 管理照片* 中标记收藏，并创建把U盘中的照片与已下载的照片混合在一起的**相册**（U盘中的照片只在插着U盘时显示）。相册和其他氛围一样：全屏、单幅装框或画廊墙、随机顺序、切换间隔和 ◀ 面板。
+- **我的球队**：在 *菜单 → 我的球队* 中最多选择 3 支球队（足球、NBA、NFL、MLB、NHL），屏幕上会显示一张卡片，包含下一场比赛（队徽、对手、赛事、按你电视所在时区显示的日期和时间）、比赛进行时的实时比分以及结束后的最终结果。数据来自 ESPN（非官方公开 API，无需密钥：可能随时变动，出错时卡片会自动隐藏）。
+- **下载的照片更小了**：下载的照片会按屏幕尺寸缩小后保存（一幅几 MB 的博物馆作品只剩几百 KB，肉眼看不出损失），来自合集的作品会在署名中显示博物馆（*艺术家 · 博物馆 · 来源：Wallside*，例如 *Rembrandt · Rijksmuseum · 来源：Wallside*）。
+- **◀ 面板不再缩小画面**（部分电视，感谢 @raby，[#11](https://github.com/dropdream/DeAmbient-Mode/pull/11)），并可用 `tools/check-width.js` 检查（[#12](https://github.com/dropdream/DeAmbient-Mode/pull/12)）。
 
 ### 1.9.0 新功能
 
@@ -57,6 +67,9 @@ DeAmbient Mode 是一款普通的电视应用（不使用 Art Mode），能把�
   - *单幅装框*：一次显示一件作品，装入白色、米白色或黑色卡纸的画框，挂在柔和照明的墙上。
   - *画廊墙*：最多三件装框作品，一次更换一件（同时最多播放一个视频，这样性能较弱的电视也能保持流畅）。
   画框始终位于屏幕的空闲区域，避开时钟。展示方式、卡纸、**顺序**（按顺序或随机：每次应用启动时以及每轮播放结束后重新洗牌）和**切换间隔**（15 秒、30 秒、1、2、5、10 或 30 分钟；视频会播放到结束）之后都可以在 *氛围 → 我的氛围 → 创建氛围 → 你的氛围* 中修改。
+- **下载内容**（**氛围 → 下载内容**）：可从任意可直接访问的 `https` 链接下载照片（JPG、PNG、WebP）、动态 WebP、[Lottie](https://lottiefiles.com) 动画（canvas 渲染，不含外部图片）、MP4 视频（H.264，最高 1920×1080）和合集（`docs/coleccion.md`），带进度条和*取消下载*。它会转换 Google Drive 和 Dropbox 的分享链接，记住你输入的网址，检查真实类型、大小、可用空间以及电视能否播放该视频，并且绝不保存代码。照片进入 *艺术 → 我的照片*，动画进入 *动态背景*，视频进入 *我的视频*，并在屏幕上标注作者和许可协议；可在 *下载内容 → 已下载内容* 中删除。
+- **收藏的照片和相册**：*我的氛围 → 管理照片* 会列出已下载的照片和U盘中的照片；按 OK 标记收藏，按 ▶ 打开选项。*创建相册* 可以混合这两类照片（仅收藏，或全部），并像你的其他氛围一样显示。
+- **我的球队**（*菜单 → 我的球队*）：一张显示最多 3 支球队（足球、NBA、NFL、MLB、NHL）下一场比赛的卡片：队徽、对手、赛事、按你电视所在时区显示的日期和时间；比赛进行时显示实时比分，结束后显示最终结果。它位于时钟的对角位置，会避开天气、画框和作品署名，随调暗功能变暗，并像时钟一样缓慢漂移。数据来自 ESPN（非官方公开 API，无需密钥；出错时卡片会隐藏）。
 - **12 种时钟样式**：电子 24h、电子 12h，以及 10 种指针式设计：白瓷、预报（12 小时天气圆环）、圆环、计时码表、扇形、轨道、数字刻度、轮廓、浅色浮雕和深色浮雕。
 - **时钟自定义**：7 种字体、3 种大小、5 个屏幕位置、3 种日期格式（完整、简短、含周数），可以显示或隐藏日期、天气和正在播放的歌曲。在菜单中移动选择时，样式会实时预览。
 - **天气**数据来自 [Open-Meteo](https://open-meteo.com)（无需 API 密钥），共有 4 种布局：
@@ -135,6 +148,7 @@ DeAmbient Mode 是一款普通的电视应用（不使用 Art Mode），能把�
 | `ambiente/js/cuadros.js` | 配卡纸的装框作品（单幅装框和画廊墙模式） |
 | `ambiente/js/clima.js` | 天气卡片、横条和竖列 |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | 在电视上下载视频 · 视频氛围列表 |
+| `ambiente/js/descargas.js` · `ambiente/lib/` | 下载内容：网址转换、真实类型检查、下载以及已下载列表 · [lottie-web](https://github.com/airbnb/lottie-web) *light canvas* 版本（MIT） |
 | `ambiente/js/menu.js` | 侧边菜单 |
 | `ambiente/js/i18n.js` | 8 种语言的文本 |
 | `ambiente/js/novedades.js` | 新版本提示（读取已发布的版本号） |
@@ -147,13 +161,16 @@ DeAmbient Mode 是一款普通的电视应用（不使用 Art Mode），能把�
 | `tools/screenshots.js` | 重新生成 README 截图 |
 | `tools/make-thumbs.js` | 重新生成菜单缩略图 |
 | `tools/check-menu.js` | 检查菜单在每种语言下是否都能完整显示 |
-| `tools/check-width.js` | 检查打开和关闭 ◀ 面板与菜单时页面宽度是否保持 1920 像素 |
+| `tools/probar-descargas/` | 在电脑浏览器（Chromium 69）中测试*下载内容*：真实文件、模拟电视和菜单 |
+| `docs/coleccion.md` · `docs/ejemplos/` | 合集文件格式 · 一个小型示例合集 |
+| `tools/check-width.js` | 检查打开和关闭 ◀ 面板及菜单时，页面宽度是否始终保持 1920 像素 |
 
 ### 已知限制
 
 - 保存在 Art Mode 中的照片（“My Photos”）无法被应用访问；请使用U盘。
 - Spotify、YouTube Music 等流媒体服务无法在应用内播放。
-- 电视浏览器是 Chromium 85：较新的 CSS/JS 特性可能无法使用（参见 [CONTRIBUTING](CONTRIBUTING.md)）。
+- 电视浏览器是 Chromium 85（Tizen 6.5）、69（Tizen 5.5）或 56（Tizen 4.0）：较新的 CSS/JS 特性可能无法使用（参见 [CONTRIBUTING](CONTRIBUTING.md)）。
+- 下载的视频必须是 H.264 编码的 MP4（最高 1920×1080）；Google Drive 链接在文件较大时经常失败。Lottie 动画是绘制在 canvas 上的，所以非常复杂的动画帧率可能低于 30 fps。
 - 日语、韩语和中文使用电视上已安装的字体。如果电视没有这些字体，这些语言就不会出现在语言列表中。
 
 ### 参与贡献
@@ -173,7 +190,7 @@ DeAmbient Mode 是一款普通的电视应用（不使用 Art Mode），能把�
 - 作者：**ECEDO** · 2026
 - 背景视频：[Pixabay](https://pixabay.com/videos/)（Pixabay 内容许可，需另行下载），作者：[favorisxp](https://pixabay.com/users/favorisxp-7789641/)、[tommyvideo](https://pixabay.com/users/tommyvideo-3092371/)、[mario_krimer](https://pixabay.com/users/mario_krimer-34815979/)、[amit_artios](https://pixabay.com/users/amit_artios-34265881/)、[olenchic](https://pixabay.com/users/olenchic-16658974/) 和 [motionvision](https://pixabay.com/users/motionvision-8194567/)。每段视频的页面链接见 `ambiente/data/catalogo.js`。
 - 艺术：[National Gallery of Art](https://www.nga.gov/open-access-images.html) 和 [Cleveland Museum of Art](https://www.clevelandart.org/open-access) 的开放访问内容（CC0） · 太空：[NASA Image and Video Library](https://images.nasa.gov)（NASA 并不为本项目背书）
-- 天气：[Open-Meteo](https://open-meteo.com) · 电台目录：[Radio Browser](https://www.radio-browser.info)
+- 天气：[Open-Meteo](https://open-meteo.com) · 电台目录：[Radio Browser](https://www.radio-browser.info) · 体育：[ESPN](https://www.espn.com)（非官方 API）
 - 字体：Josefin Sans、Cormorant Garamond、Playfair Display、Quicksand、Bebas Neue、Space Mono —— SIL Open Font License（[OFL.txt](ambiente/fonts/OFL.txt)）
 
 DeAmbient Mode 是一个独立项目，与三星没有任何关联，也未获得三星的认可或背书。“Samsung”“The Frame”和“Tizen”是其各自所有者的商标。

@@ -6,7 +6,7 @@
 
 *Traduzione a cura di Claude, in attesa di revisione da parte di madrelingua: correzioni e suggerimenti della community sono i benvenuti (con una pull request o aprendo una issue).*
 
-![Version](https://img.shields.io/badge/version-1.9.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.10.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![DeAmbient Mode su un Samsung The Frame](docs/screenshots/home.jpg)
 
@@ -31,7 +31,17 @@
 
 DeAmbient Mode è una normale app per la TV (non usa la modalità Art) che trasforma lo schermo in un ambiente rilassante: un video di natura in loop, l'orologio, la data, il meteo e, se vuoi, musica di sottofondo. Tutto si controlla con il telecomando della TV.
 
-**Versione attuale: 1.9.0** · Testata su Samsung The Frame da 32" (QN32LS03BB, Tizen 6.5) e da 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Versione attuale: 1.10.0** · Testata su Samsung The Frame da 32" (QN32LS03BB, Tizen 6.5) e da 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### Novità della versione 1.10.0
+
+- **Scarica contenuti**: in **Ambienti → Scarica contenuti** scrivi un indirizzo web (con la tastiera sullo schermo, o una tastiera USB/Bluetooth) e la TV scarica una foto (JPG, PNG, WebP), un'animazione (WebP animato o [Lottie](https://lottiefiles.com)), un video MP4 (H.264) o un'intera **raccolta** (un piccolo file JSON, vedi [docs/coleccion.md](docs/coleccion.md)). Fonti consigliate: GitHub/jsDelivr, Internet Archive e Cloudflare R2, ma va bene qualsiasi link `https` diretto; i link di condivisione di Google Drive e Dropbox vengono convertiti dall'app (Drive non funziona con i file grandi).
+- **Sicuro e annullabile**: una barra di avanzamento per ogni file e una totale, *Annulla download*, e il file viene controllato in base al suo contenuto reale prima di essere salvato: mai HTML né codice, dimensione, spazio libero sulla TV (non inizia se non c'è spazio) e che la TV sia in grado di riprodurre il video. I tuoi indirizzi vengono ricordati e tutto ciò che hai scaricato si può eliminare dal menu.
+- **Ogni cosa va al suo posto**: le foto in *Arte → Le mie foto*, le animazioni in *Sfondi animati*, i video in *Ambienti → I miei video*, con autore e licenza sullo schermo.
+- **Foto preferite e album**: in *I miei ambienti → Gestisci foto* segna le preferite e crea **album** che uniscono foto di una chiavetta USB e foto scaricate (quelle della USB si vedono solo con la chiavetta inserita). Un album è un ambiente come gli altri: schermo intero, *Quadro* o *Galleria*, ordine casuale, intervallo di cambio e il pannello ◀.
+- **Le mie squadre**: scegli fino a 3 squadre (calcio, NBA, NFL, MLB, NHL) in *Menu → Le mie squadre* e lo schermo mostra una card con la prossima partita (stemmi, avversario, competizione, giorno e ora nel fuso orario della tua TV), il risultato in diretta mentre giocano e il risultato finale. Dati ESPN (API pubblica non ufficiale, senza chiave: può cambiare senza preavviso e, se non funziona, la card si nasconde).
+- **Foto scaricate più leggere**: le foto scaricate vengono salvate ridimensionate alle dimensioni dello schermo (un'opera di museo da diversi MB scende a qualche centinaio di KB, senza perdere nulla di visibile) e quelle delle raccolte mostrano il museo nella didascalia (*Autore · Museo · tramite Fonte*, ad es. *Rembrandt · Rijksmuseum · tramite Wallside*).
+- **Il pannello ◀ non rimpicciolisce più l'immagine** su alcune TV (grazie a @raby, [#11](https://github.com/dropdream/DeAmbient-Mode/pull/11)), e `tools/check-width.js` lo verifica ([#12](https://github.com/dropdream/DeAmbient-Mode/pull/12)).
 
 ### Novità della versione 1.9.0
 
@@ -57,6 +67,9 @@ DeAmbient Mode è una normale app per la TV (non usa la modalità Art) che trasf
   - *Quadro*: un'opera alla volta in una cornice con passepartout bianco, crema o nero, su una parete con luce soffusa.
   - *Galleria*: fino a tre quadri alla parete che cambiano uno alla volta (al massimo un video in riproduzione, così le TV meno potenti restano fluide).
   I quadri si dispongono sempre nell'area libera dello schermo, lontano dall'orologio. Presentazione, passepartout, **ordine** (in ordine o casuale: rimescolato a ogni avvio dell'app e al termine di ogni giro) e **intervallo di cambio** (*Cambia ogni*: 15 s, 30 s, 1, 2, 5, 10 o 30 min; i video vengono riprodotti fino alla fine) si possono modificare in seguito da *Ambienti → I miei ambienti → Crea ambiente → il tuo ambiente*.
+- **Scarica contenuti** (**Ambienti → Scarica contenuti**): foto (JPG, PNG, WebP), WebP animato, animazioni [Lottie](https://lottiefiles.com) (renderer canvas, senza immagini esterne), video MP4 (H.264, fino a 1920×1080) e raccolte (`docs/coleccion.md`) da qualsiasi link `https` diretto, con barra di avanzamento e *Annulla download*. Converte i link di condivisione di Google Drive e Dropbox, ricorda i tuoi indirizzi, verifica il tipo reale, la dimensione, lo spazio libero e che la TV possa riprodurre il video, e non salva mai codice. Le foto vanno in *Arte → Le mie foto*, le animazioni in *Sfondi animati* e i video in *I miei video*, con autore e licenza sullo schermo; si eliminano da *Scarica contenuti → Scaricati*.
+- **Foto preferite e album**: *I miei ambienti → Gestisci foto* elenca le foto scaricate e quelle della tua chiavetta USB; OK segna una preferita, ▶ apre le sue opzioni. *Crea album* unisce i due tipi (solo le preferite, o tutte) e si mostra come uno qualsiasi dei tuoi ambienti.
+- **Le mie squadre** (*Menu → Le mie squadre*): una card con la prossima partita di fino a 3 squadre (calcio, NBA, NFL, MLB, NHL): stemmi, avversario, competizione, giorno e ora nel fuso orario della tua TV; il risultato in diretta durante la partita e quello finale al termine. Sta nell'angolo opposto all'orologio, evita il meteo, i quadri e la didascalia dell'opera, segue l'attenuazione e si sposta come l'orologio. Dati ESPN (API pubblica non ufficiale, senza chiave; se non funziona, la card si nasconde).
 - **12 stili di orologio**: Digitale 24 h, Digitale 12 h e 10 modelli analogici: Porcellana, Previsioni (anello con il meteo delle prossime 12 ore), Anello, Cronografo, Settore, Orbitale, Numeri, Contorno, Rilievo chiaro e Rilievo scuro.
 - **Personalizzazione dell'orologio**: 7 caratteri, 3 dimensioni, 5 posizioni sullo schermo, 3 formati di data (estesa, breve, con numero della settimana), con la possibilità di mostrare o nascondere la data, il meteo e il brano in riproduzione. Gli stili si vedono in anteprima in tempo reale mentre scorri il menu.
 - **Meteo** da [Open-Meteo](https://open-meteo.com) (senza chiave API), in 4 layout:
@@ -135,6 +148,7 @@ L'app compare poi nell'elenco delle app della TV con il nome **Ambiente**.
 | `ambiente/js/cuadros.js` | Quadri con passepartout (modalità quadro e galleria) |
 | `ambiente/js/clima.js` | Card, barra e colonna del meteo |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | Download dei video sulla TV · elenco degli ambienti video |
+| `ambiente/js/descargas.js` · `ambiente/lib/` | Scarica contenuti: conversione degli indirizzi, verifica del tipo reale, download ed elenco dei contenuti scaricati · build *light canvas* di [lottie-web](https://github.com/airbnb/lottie-web) (MIT) |
 | `ambiente/js/menu.js` | Menu laterale |
 | `ambiente/js/i18n.js` | Testi in 8 lingue |
 | `ambiente/js/novedades.js` | Avviso di nuova versione (legge il numero di versione pubblicato) |
@@ -147,13 +161,16 @@ L'app compare poi nell'elenco delle app della TV con il nome **Ambiente**.
 | `tools/screenshots.js` | Rigenera le schermate del README |
 | `tools/make-thumbs.js` | Rigenera le miniature del menu |
 | `tools/check-menu.js` | Verifica che il menu stia nello spazio disponibile in ogni lingua |
+| `tools/probar-descargas/` | Test di *Scarica contenuti* in un browser del PC (Chromium 69): file reali, una TV simulata e i menu |
+| `docs/coleccion.md` · `docs/ejemplos/` | Formato del file di raccolta · una piccola raccolta di esempio |
 | `tools/check-width.js` | Verifica che la pagina resti larga 1920 px quando il pannello ◀ e il menu si aprono e si chiudono |
 
 ### Limitazioni note
 
 - Le foto salvate nella modalità Art («Le mie foto») non sono accessibili alle app: usa una chiavetta USB.
 - Spotify, YouTube Music e altri servizi di streaming non si possono riprodurre all'interno dell'app.
-- Il browser della TV è Chromium 85: le funzioni CSS/JS più recenti potrebbero non funzionare (vedi [CONTRIBUTING](CONTRIBUTING.md)).
+- Il browser della TV è Chromium 85 (Tizen 6.5), 69 (Tizen 5.5) o 56 (Tizen 4.0): le funzioni CSS/JS più recenti potrebbero non funzionare (vedi [CONTRIBUTING](CONTRIBUTING.md)).
+- I video scaricati devono essere MP4 con H.264 fino a 1920×1080; i link di Google Drive spesso falliscono con i file grandi. Le animazioni Lottie vengono disegnate su un canvas, quindi quelle molto complesse possono andare sotto i 30 fps.
 - Giapponese, coreano e cinese usano i caratteri installati sulla TV. Se una TV non li ha, queste lingue non compaiono nell'elenco delle lingue.
 
 ### Come contribuire
@@ -173,7 +190,7 @@ Fork e pull request sono i benvenuti: nuovi stili di orologio, ambienti, traduzi
 - Creato da **ECEDO** · 2026
 - Video di sfondo: [Pixabay](https://pixabay.com/videos/) (Pixabay Content License, da scaricare separatamente) di [favorisxp](https://pixabay.com/users/favorisxp-7789641/), [tommyvideo](https://pixabay.com/users/tommyvideo-3092371/), [mario_krimer](https://pixabay.com/users/mario_krimer-34815979/), [amit_artios](https://pixabay.com/users/amit_artios-34265881/), [olenchic](https://pixabay.com/users/olenchic-16658974/) e [motionvision](https://pixabay.com/users/motionvision-8194567/). La pagina di ogni video è indicata in `ambiente/data/catalogo.js`.
 - Arte: contenuti open access (CC0) della [National Gallery of Art](https://www.nga.gov/open-access-images.html) e del [Cleveland Museum of Art](https://www.clevelandart.org/open-access) · Spazio: [NASA Image and Video Library](https://images.nasa.gov) (la NASA non sostiene questo progetto)
-- Meteo: [Open-Meteo](https://open-meteo.com) · Elenco delle radio: [Radio Browser](https://www.radio-browser.info)
+- Meteo: [Open-Meteo](https://open-meteo.com) · Elenco delle radio: [Radio Browser](https://www.radio-browser.info) · Sport: [ESPN](https://www.espn.com) (API non ufficiale)
 - Caratteri: Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))
 
 DeAmbient Mode è un progetto indipendente, non affiliato né approvato da Samsung. «Samsung», «The Frame» e «Tizen» sono marchi dei rispettivi proprietari.

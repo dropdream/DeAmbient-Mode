@@ -38,6 +38,16 @@ Para futuros traductores y revisores del idioma francés. Fuente: revisión nati
 | noche despejada | **Nuit claire** | `clima.nocheDespejada` | Pareja de «Dégagé» (día) |
 | nevadas / chubascos | **Averses de neige** / **Averses** | `clima.nevadas`, `clima.chubascos` | «Neige» (`nieve`) = nieve en general |
 | protección anti-quemado | **Protection contre la rémanence** | README | «Protection de l’écran» es vago |
+| descargar contenido / download content | **Télécharger du contenu** | `descargarContenido`, README | «Télécharger» se reserva para descargar de la red; guardar en la TV sigue siendo «Enregistrer» |
+| lo descargado / downloaded | **Contenu téléchargé** (entrada) · **Téléchargements** (sección, plural) · **Téléchargées** (fotos) | `loDescargado`, `seccionDescargas`, `borrarLoDescargado`, `fotosDescargadas` | |
+| dirección web / web address | **adresse web** · «Mes adresses» | `direccionWeb`, `misFuentes`, `olvidarDireccion` | No «URL» ni «lien» en los menús; «lien» solo para enlaces de compartir («Liens de partage») |
+| administrar fotos | **Gérer les photos** | `administrarFotos`, README | |
+| álbum | **album** (m.) | `crearAlbum`, `album`, README | «Créer un album» |
+| reducida al guardar / reduciendo | **réduite** (resultado) · **Redimensionnement…** (fase) | `reducidas`, `infoReducida`, `fases.reduciendo` | «Réduction» sola = descuento |
+| museo / vía | **Musée** · **via** | `infoMuseo`, `via` | «via» en minúscula, sin cursiva |
+| Mis equipos | **Mes équipes** (f.) · carte (tarjeta) | `misEquipos`, `mostrarTarjeta`, `ninguno` («Aucune») | «carte» va con «Afficher la carte» dentro de *Mes équipes*: el contexto evita leerla como «mapa» |
+| en vivo / final / aplazado / descanso / prórroga | **EN DIRECT** · **Terminé** · **Reporté** · **Mi-temps** · **Prolong.** | marcador de la tarjeta | Periodos: **QT1–QT4** (quart-temps, baloncesto/NFL), **P1–P3** (hockey) |
+| unidades de tamaño | **Ko**, **Mo** (con NBSP y coma decimal) | `errEspacio`, `errGrande`, `tam()` | Nunca KB/MB en francés |
 
 ## Colisiones señaladas por el revisor y cómo se resolvieron
 

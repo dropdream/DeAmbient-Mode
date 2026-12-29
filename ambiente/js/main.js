@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.9.0';
+  var VERSION = '1.10.0';
   var S = window.AMBIENTE || {};
   var $ = function (id) { return document.getElementById(id); };
 
@@ -25,6 +25,30 @@
     if (diagEnviar) diagEnviar({ tipo: 'error', version: VERSION, error: e });
     return typeof onerrorPrevio === 'function' ? onerrorPrevio.apply(this, arguments) : false;
   };
+
+  // Qué sensores y APIs de presencia, movimiento o luz ambiente expone la TV a las apps (solo diagnóstico: se
+  // listan nombres, no se usa ninguno). Cada parte va en su try/catch: una API ausente o con error no rompe nada.
+  function sensoresDeLaTv() {
+    var r = { sensorservice: null, tizen: [], webapis: [], ventana: [] };
+    var re = /sensor|motion|presence|proxim|human|occupan|ambient|illumin|light|lux|gyro|accel|pir|radar|distance|gesture|orientation/i;
+    function nombres(obj) {
+      var l = [];
+      try { l = Object.getOwnPropertyNames(obj); } catch (e) { try { for (var k in obj) l.push(k); } catch (e2) { /* nada */ } }
+      return l;
+    }
+    try {
+      if (typeof tizen === 'undefined') r.sensorservice = 'sin tizen';
+      else if (!tizen.sensorservice || typeof tizen.sensorservice.getAvailableSensors !== 'function') r.sensorservice = 'no existe tizen.sensorservice.getAvailableSensors';
+      else {
+        var lista = tizen.sensorservice.getAvailableSensors();
+        r.sensorservice = lista && lista.length !== undefined ? Array.prototype.slice.call(lista) : lista;
+      }
+    } catch (e) { r.sensorservice = 'error: ' + (e && e.name) + ' ' + (e && e.message); }
+    try { if (typeof tizen !== 'undefined') r.tizen = nombres(tizen).filter(function (k) { return re.test(k); }); } catch (e) { /* nada */ }
+    try { if (typeof webapis !== 'undefined') r.webapis = nombres(webapis).filter(function (k) { return re.test(k); }); } catch (e) { /* nada */ }
+    try { r.ventana = nombres(window).filter(function (k) { return /Sensor$|^Device(Motion|Orientation)|^ondevice/.test(k); }); } catch (e) { /* nada */ }
+    return r;
+  }
 
   // ¿Puede esta TV dibujar japonés, coreano y chino? Se compara con un carácter inexistente (U+FFFF): si
   // la fuente no tiene los glifos sale el "cuadro" de siempre, del mismo ancho y con el mismo dibujo.
@@ -207,7 +231,8 @@
       orden: ORDENES.indexOf(a.orden) >= 0 ? a.orden : 'ordenado',
       cadaSeg: INTERVALOS.indexOf(a.cadaSeg) >= 0 ? a.cadaSeg : intervaloPorDefecto(),
       grosor: GROSORES.indexOf(a.grosor) >= 0 ? a.grosor : 'medio',
-      marco: MARCOS.indexOf(a.marco) >= 0 ? a.marco : 'negro'
+      marco: MARCOS.indexOf(a.marco) >= 0 ? a.marco : 'negro',
+      auto: a.auto === 'descargadas' ? 'descargadas' : undefined   // "Mis fotos": se arma sola con las fotos descargadas
     };
   }
   estado.misAmbientes = estado.misAmbientes.filter(function (a) { return a && a.id; }).map(normalizarAmbiente);
@@ -221,12 +246,33 @@
     return partes.join(' · ');
   }
 
+  // Línea de crédito de lo descargado: licencia y procedencia ("CC BY 4.0 · raw.githubusercontent.com").
+  function fuenteDe(d) { return [d.licencia, d.procedencia].filter(Boolean).join(' · '); }
+
+  // Crédito en pantalla de lo descargado: «Título» y debajo «Artista · Museo · vía Procedencia» cuando la colección
+  // trae museo; sin museo, como siempre: «Artista · Licencia · Procedencia».
+  function creditoDe(d) {
+    if (!d.museo) return { titulo: d.titulo, autor: d.autor, fuente: fuenteDe(d) };
+    return { titulo: d.titulo, autor: [d.autor, d.museo, d.procedencia ? T().via(d.procedencia) : ''].filter(Boolean).join(' · ') };
+  }
+
+  function creditoEscena(e) {
+    var c = creditoDe(e.dl);
+    c.titulo = e.nombre;
+    return c;
+  }
+
   function escenaPropia(a) {
-    var e = { id: a.id, nombre: a.nombre, propio: true, detalle: resumenAmbiente(a), modo: a.modo,
+    var e = { id: a.id, nombre: a.auto ? T().misFotos : a.nombre, propio: true, auto: a.auto, detalle: resumenAmbiente(a), modo: a.modo,
       aleatorio: a.orden === 'aleatorio', cadaSeg: a.cadaSeg };
+    // Lo descargado trae autor y licencia: se muestran como el crédito de las galerías.
+    e.alMostrar = function (p) { mostrarCredito(creditoDe(p)); };
+    e.alFallar = function () { aviso(T().albumSinArchivos, 6000); };
     if (a.modo === 'pantalla') {
       e.tipo = 'fotos';
-      e.fotos = a.items.map(function (i) { return { src: i.uri, tipo: i.tipo }; });
+      e.fotos = a.items.map(function (i) {
+        return { src: i.uri, tipo: i.tipo, titulo: i.titulo, autor: i.autor, licencia: i.licencia, museo: i.museo, procedencia: i.procedencia, fuente: fuenteDe(i) };
+      });
     } else {
       e.tipo = 'cuadros';
       e.piezas = a.items.slice(); // Cuadros puede barajarla: no debe tocar la lista guardada
@@ -274,6 +320,19 @@
   function escenas() {
     var lista = [];
     estado.misAmbientes.forEach(function (a) { lista.push(escenaPropia(conPrevia(a))); });
+    (window.Descargas ? window.Descargas.lista() : []).forEach(function (d) {
+      if (d.clase === 'foto') return; // las fotos van juntas en "Mis fotos" y en los álbumes
+      var e = { id: 'dl-' + d.id, nombre: d.titulo, descargado: true, dl: d, autor: d.autor };
+      if (d.clase === 'video') { e.tipo = 'video'; e.grupo = 'misvideos'; e.src = d.uri; }
+      else if (d.clase === 'lottie') e.tipo = 'lottie';
+      else {
+        // WebP animado: una sola imagen que se queda (el intervalo enorme evita que se reinicie).
+        e.tipo = 'fotos';
+        e.cadaSeg = 86400;
+        e.fotos = [{ src: d.uri, tipo: 'imagen', titulo: d.titulo, autor: d.autor, fuente: fuenteDe(d) }];
+      }
+      lista.push(e);
+    });
     (window.Videos ? window.Videos.lista() : []).forEach(function (v) {
       lista.push({ id: v.id, tipo: 'video', grupo: v.grupo, nombre: v[estado.idioma] || v.en || v.es || v.id, autor: v.autor });
     });
@@ -294,6 +353,46 @@
     var l = escenas();
     for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
     return l[0];
+  }
+
+  // ---------- Mis fotos (descargadas) ----------
+  // Las fotos descargadas forman solas el ambiente "Mis fotos" (Arte → Mis fotos): un ambiente propio más,
+  // con presentación, orden e intervalo del panel ◀. Se actualiza cuando se descarga o se borra una foto.
+  var firmaDescargas = '';
+  function sincronizarDescargas() {
+    if (!window.Descargas) return false;
+    var lista = window.Descargas.lista();
+    var firma = lista.map(function (d) { return d.id; }).join(',');
+    if (firma === firmaDescargas) return false;
+    firmaDescargas = firma;
+    var fotos = lista.filter(function (d) { return d.clase === 'foto'; });
+    var pos = -1;
+    estado.misAmbientes.forEach(function (a, i) { if (a.auto === 'descargadas') pos = i; });
+    var items = fotos.map(function (f) {
+      return { uri: f.uri, tipo: 'imagen', titulo: f.titulo, autor: f.autor, licencia: f.licencia, museo: f.museo, procedencia: f.procedencia, dl: f.id };
+    });
+    if (!items.length) {
+      if (pos >= 0) estado.misAmbientes.splice(pos, 1);
+    } else if (pos < 0) {
+      estado.misAmbientes.push(normalizarAmbiente({ id: 'mis-fotos', nombre: 'Mis fotos', uri: '', items: items, modo: 'pantalla', orden: 'aleatorio', auto: 'descargadas' }));
+    } else {
+      estado.misAmbientes[pos].items = items;
+    }
+    guardar('misAmbientes', estado.misAmbientes);
+    return true;
+  }
+  // ¿El ambiente elegido ya no existe (se borró lo descargado)? Vuelve al de siempre.
+  function ambienteDescargadoCambio() {
+    var id = idPrevia || estado.escena;
+    var hay = escenas().some(function (e) { return e.id === id; });
+    if (!hay && (id === 'mis-fotos' || id.indexOf('dl-') === 0)) {
+      idPrevia = null;
+      estado.escena = S.escenaInicial || 'aurora';
+      guardar('escena', estado.escena);
+      aplicarEscena();
+    } else if (id === 'mis-fotos') {
+      aplicarEscena();
+    }
   }
 
   // ---------- Reloj ----------
@@ -435,6 +534,7 @@
         window.Cuadros.reubicar();
       }
     }
+    if (window.Equipos) window.Equipos.ubicar(); // la tarjeta de Mis equipos va al rincón que queden libre el reloj y el clima
     var t = 'translate(' + Math.round(nx - c.offsetLeft) + 'px,' + Math.round(ny - c.offsetTop) + 'px) scale(' +
       (Math.floor(k * 1000) / 1000) + ')';
     if (t === ultimoEncuadre) return;
@@ -727,6 +827,7 @@
     el.classList.remove('visible');
     clearTimeout(temporizadorCredito);
     if (!item || typeof item === 'string' || !item.titulo) return;
+    if (item.museo) item = creditoDe(item); // lo descargado con museo: «Artista · Museo · vía Procedencia»
     temporizadorCredito = setTimeout(function () {
       $('credito-titulo').textContent = item.titulo + (item.fecha ? ', ' + item.fecha : '');
       $('credito-autor').textContent = [item.autor, item.fuente].filter(Boolean).join(' · ');
@@ -822,12 +923,61 @@
     };
     img.onerror = function () {
       // Foto ilegible (o USB retirado): salta a la siguiente sin quedar en bucle infinito.
-      if (n === cargaFoto && escena === escenaActiva && ++intentosFallidos < lista.length) siguienteFoto();
+      if (n !== cargaFoto || escena !== escenaActiva) return;
+      if (++intentosFallidos < lista.length) siguienteFoto();
+      else if (escena.alFallar) escena.alFallar(); // todo el álbum falló (p. ej. era del USB y no está puesto)
     };
     img.src = src;
   }
 
+  // ---------- Animaciones Lottie (solo render canvas) ----------
+  // La biblioteca (lib/lottie_light_canvas.min.js, 200 KB sin comprimir, MIT) se carga la primera vez que
+  // hace falta. En la TV de 2020 midió 59 fps con 0 cuadros lentos; el render SVG daba 4 fps y no se usa.
+  var lottieAnim = null, lottieCarga = 0;
+  function detenerLottie() {
+    lottieCarga++;
+    if (lottieAnim) { try { lottieAnim.destroy(); } catch (e) { /* ya liberada */ } lottieAnim = null; }
+    $('lottie-fondo').innerHTML = '';
+  }
+  function cargarLibLottie(listo) {
+    if (window.lottie) { listo(true); return; }
+    var sc = document.createElement('script');
+    sc.onload = function () { listo(!!window.lottie); };
+    sc.onerror = function () { listo(false); };
+    sc.src = 'lib/lottie_light_canvas.min.js';
+    document.head.appendChild(sc);
+  }
+  function iniciarLottie(escena) {
+    detenerLottie();
+    var n = lottieCarga;
+    var fallo = function (invalida) {
+      if (n !== lottieCarga || escena !== escenaActiva) return;
+      if (invalida && window.Descargas) window.Descargas.invalidar(escena.dl.id);
+      if (idPrevia) { idPrevia = null; aplicarEscena(); return; }
+      aviso(T().errorAnimacion, 5000);
+      estado.escena = 'aurora'; // sin guardarla: al reabrir se vuelve a intentar
+      aplicarEscena();
+    };
+    window.Descargas.leerTexto(escena.dl, function (err, texto) {
+      if (n !== lottieCarga || escena !== escenaActiva) return;
+      var datos = null;
+      if (!err) { try { datos = JSON.parse(texto); } catch (e) { /* archivo dañado */ } }
+      if (!datos) { fallo(true); return; }
+      cargarLibLottie(function (ok) {
+        if (n !== lottieCarga || escena !== escenaActiva) return;
+        if (!ok) { fallo(false); return; }
+        try {
+          lottieAnim = window.lottie.loadAnimation({ container: $('lottie-fondo'), renderer: 'canvas', loop: true, autoplay: true,
+            animationData: datos, rendererSettings: { preserveAspectRatio: 'xMidYMid slice', clearCanvas: true, dpr: 1 } });
+        } catch (e) { fallo(false); return; }
+        mostrarCredito(creditoEscena(escena), 15000);
+      });
+    });
+  }
+
   // ---------- Videos ----------
+  // Qué archivo reproduce un ambiente de video: el descargado por la persona o el del catálogo.
+  function fuenteVideo(escena) { return escena.src || window.Videos.fuente(escena.id); }
   var video = $('video');
   function reproducirVideo(src, enBucle) {
     video.classList.remove('listo');
@@ -880,6 +1030,15 @@
     }
     if (escenaActiva.tipo !== 'video') return;
     // El archivo descargado (o el de la PC) no se pudo leer: se intenta en línea antes de rendirse.
+    if (escenaActiva.descargado) {
+      // Video descargado que no se pudo leer (borrado o dañado): se olvida y se avisa.
+      if (window.Descargas) window.Descargas.invalidar(escenaActiva.dl.id);
+      if (idPrevia) { idPrevia = null; aplicarEscena(); return; }
+      aviso(T().sinVideo, 5000);
+      estado.escena = 'aurora';
+      aplicarEscena();
+      return;
+    }
     var enLinea = window.Videos.invalidar(escenaActiva.id);
     if (enLinea && video.getAttribute('src') !== enLinea) { reproducirVideo(enLinea); return; }
     if (idPrevia) { idPrevia = null; aplicarEscena(); return; } // vista previa fallida: vuelve al ambiente de siempre
@@ -909,7 +1068,7 @@
   var ganchosFondo = {
     reanudar: function () {
       if (cedido && estado.escena === 'aurora') { var id = cedido; cedido = null; estado.escena = id; aplicarEscena(); }
-      else if (escenaActiva.tipo === 'video') reproducirVideo(window.Videos.fuente(escenaActiva.id));
+      else if (escenaActiva.tipo === 'video') reproducirVideo(fuenteVideo(escenaActiva));
     },
     aurora: function () {
       cedido = escenaActiva.id;
@@ -969,6 +1128,8 @@
     // El video del ambiente anterior se suelta antes de empezar el nuevo. Soltado después, se llevaba
     // también el primer video de una presentación propia, y no se veía nada nuevo durante 10 minutos.
     if (escenaActiva.tipo !== 'video') soltarVideo();
+    if (escenaActiva.tipo !== 'lottie') detenerLottie();
+    if (escenaActiva.tipo === 'lottie') iniciarLottie(escenaActiva);
     if (escenaActiva.tipo === 'cuadros' && escenaActiva.galeria && window.Cuadros) {
       // Galería enmarcada: las obras de la galería, una a la vez con paspartú; el crédito se muestra aparte.
       cargarGaleria(escenaActiva, function () {
@@ -997,9 +1158,10 @@
       }
     }
     if (escenaActiva.tipo === 'video') {
-      reproducirVideo(window.Videos.fuente(escenaActiva.id));
-      if (!idPrevia) window.Videos.descargarTodo(escenaActiva.id); // el que se ve, primero (una vista previa no descarga)
-      if (escenaActiva.autor) mostrarCredito({ titulo: escenaActiva.nombre, autor: escenaActiva.autor, fuente: 'Pixabay' }, 15000);
+      reproducirVideo(fuenteVideo(escenaActiva));
+      if (!idPrevia && !escenaActiva.descargado) window.Videos.descargarTodo(escenaActiva.id); // el que se ve, primero (una vista previa no descarga)
+      if (escenaActiva.descargado) mostrarCredito(creditoEscena(escenaActiva), 15000);
+      else if (escenaActiva.autor) mostrarCredito({ titulo: escenaActiva.nombre, autor: escenaActiva.autor, fuente: 'Pixabay' }, 15000);
     }
     if (window.FondoQuieto) window.FondoQuieto.escena(escenaActiva.tipo === 'video', ganchosFondo);
   }
@@ -1131,6 +1293,7 @@
       actualizarReloj();
       pintarClima();
       if (window.Musica) window.Musica.pintar();
+      if (window.Equipos) window.Equipos.pintar();
     },
     OPCIONES_RELOJ: OPCIONES_RELOJ,
     reloj: function () { return estado.reloj; },
@@ -1192,10 +1355,11 @@
       if (e.propio) {
         var a = null;
         estado.misAmbientes.forEach(function (x) { if (x.id === e.id) a = x; });
-        if (a) return fusionar(base, { clase: 'propio', modo: a.modo, paspartu: a.paspartu, grosor: a.grosor, marco: a.marco, orden: a.orden, cadaSeg: a.cadaSeg });
+        var conInfo = !!a && a.items.some(function (i) { return i.titulo; });
+        if (a) return fusionar(base, { clase: 'propio', conInfo: conInfo, auto: a.auto, modo: a.modo, paspartu: a.paspartu, grosor: a.grosor, marco: a.marco, orden: a.orden, cadaSeg: a.cadaSeg });
       }
       if (e.galeria) return fusionar(base, fusionar({ clase: 'arte' }, ajustesGaleria(e.id, true)));
-      return fusionar(base, { clase: e.tipo === 'video' ? 'video' : 'otro' });
+      return fusionar(base, { clase: e.tipo === 'video' || e.descargado ? 'video' : 'otro' });
     },
     // Muestra un cambio sin guardarlo (al recorrer el panel); restaurarAjustes() lo deshace.
     previewAjustes: function (cambios) {
@@ -1240,6 +1404,14 @@
     // Título, autor, fecha, procedencia y licencia de la obra que se ve (null si no hay datos).
     infoObra: function () {
       var t = T(), e = escenaActiva, it = null;
+      if (e.descargado) {
+        return { titulo: e.dl.titulo, autor: e.dl.autor, fecha: '', museo: e.dl.museo || '', procedencia: e.dl.procedencia, licencia: e.dl.licencia };
+      }
+      if (e.propio) {
+        it = e.tipo === 'cuadros' ? (window.Cuadros && window.Cuadros.actual()) : (e.fotos || [])[fotoIdx];
+        if (!it || !it.titulo) return null;
+        return { titulo: it.titulo, autor: it.autor || '', fecha: '', museo: it.museo || '', procedencia: it.procedencia || '', licencia: it.licencia || '' };
+      }
       if (e.tipo === 'video') {
         return { titulo: e.nombre, autor: e.autor || '', fecha: '', procedencia: e.autor ? 'Pixabay' : '', licencia: e.autor ? t.licencias.pixabay : '' };
       }
@@ -1251,6 +1423,8 @@
       }
       return null;
     },
+    // ¿El ambiente que se ve muestra el crédito de la obra (galerías de arte y videos con autor)?
+    tieneCredito: function () { return !!(escenaActiva.galeria || (escenaActiva.tipo === 'video' && escenaActiva.autor)); },
     resumenAmbiente: resumenAmbiente,
     // datos: { nombre, uri, items: [{ uri, tipo }], modo, paspartu } (orden y cadaSeg son opcionales)
     crearAmbiente: function (datos) {
@@ -1274,6 +1448,7 @@
     reservaClima: function () { return document.body.classList.contains('oculto') ? { arriba: 0, abajo: 0, izq: 0, der: 0 } : reservaClima(); },
     borrarAmbiente: function (id) {
       idPrevia = null;
+      if (id === 'mis-fotos') return; // se arma sola con las fotos descargadas
       estado.misAmbientes = estado.misAmbientes.filter(function (a) { return a.id !== id; });
       guardar('misAmbientes', estado.misAmbientes);
       if (estado.escena === id) { estado.escena = S.escenaInicial || 'aurora'; guardar('escena', estado.escena); }
@@ -1342,6 +1517,11 @@
     if (!c || !u || c.lat !== u.lat || c.lon !== u.lon || !(Date.now() - c.t < 24 * 3600000)) return;
     if (c.actual && Array.isArray(c.diario)) { ultimoClima = c.actual; diario = c.diario; }
   })();
+  if (window.Descargas) {
+    sincronizarDescargas();
+    ambienteDescargadoCambio();
+    window.Descargas.alCambiar(function () { if (sincronizarDescargas()) ambienteDescargadoCambio(); });
+  }
   aplicarEscena();
   aplicarReloj();
   requestAnimationFrame(dibujar);
@@ -1357,8 +1537,8 @@
   setInterval(desplazarPanel, 5 * 60 * 1000);
   setTimeout(function () { aviso(T().pistaMenu, 5000); }, 1500);
 
-  // Diagnóstico opcional: envía a la PC lo que la app puede leer en la TV, los errores de JavaScript y si la
-  // TV tiene fuentes para japonés, coreano y chino (detalle.*.dibujoDistinto o ancho distinto = hay glifos).
+  // Diagnóstico opcional: envía a la PC lo que la app puede leer en la TV, los errores de JavaScript, los sensores
+  // que expone la TV y si tiene fuentes para japonés, coreano y chino (detalle.*.dibujoDistinto o ancho distinto = hay glifos).
   if (S.diagnostico && window.Fotos) {
     var enviar = informar;
     setTimeout(function () {
@@ -1370,6 +1550,11 @@
         info.fuentesCjk = medirCjk();
         info.errores = erroresJs;
         enviar(info);
+        // una línea aparte: qué sensores (movimiento, presencia, luz) deja leer la TV a las apps
+        var sen = sensoresDeLaTv();
+        sen.tipo = 'sensores';
+        sen.version = VERSION;
+        enviar(sen);
         diagEnviar = enviar; // desde ahora cada error nuevo se envía al momento
       });
     }, 3000);

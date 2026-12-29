@@ -38,6 +38,23 @@ Para futuros traductores y revisores del idioma alemán. Fuente: revisión nativ
 | fechas y hora | «Montag, 5. Januar» · corta «Mo, 5. Jan» | `fecha*`, `am/pm` | 24 h por defecto; AM/PM en 12 h; porcentaje «45 %» con espacio |
 | plurales | `Foto/Fotos`, `Video/Videos`; «Titel» y «ausgewählt» invariables | `nFotos`, `nVideos`, `nCanciones`, `nSeleccionados` | Probar 0, 1 y varios |
 | comillas | „…“ | `eliminar`, README | |
+| descargar / descargado / descargas | **herunterladen** · **Heruntergeladen(es)** · **Downloads** (sección) | `descargarContenido`, `loDescargado`, `fotosDescargadas`, README | «Inhalte herunterladen» es el nombre del menú; «Download» solo como sustantivo («Download abbrechen») |
+| dirección web | **Webadresse** / **Adresse** | `direccionWeb`, `misFuentes` («Meine Adressen») | No usar «URL» en la interfaz |
+| colección (archivo) | **Sammlung** | `errDescarga.coleccion`, `ayuda`, README | |
+| elemento (de una descarga) | **Element/Elemente** | `nElementos`, `descargadoOk` | |
+| reducida al guardar | **verkleinert** | `reducidas`, `infoReducida`, `fases.reduciendo` | No «skaliert» ni «komprimiert» |
+| álbum | **Album** (pl. Alben) | `album`, `crearAlbum`, README | |
+| administrar fotos | **Fotos verwalten** | `administrarFotos`, README | |
+| enlaces de compartir | **Freigabelinks** | `ayuda.enlaces`, README | |
+| dominio público | **gemeinfrei** | `ayuda`, `licencias` | |
+| vía (procedencia) | **via** | `via` | No «über» |
+| museo | **Museum** | `infoMuseo` | |
+| equipo (deportes) | **Team** (pl. Teams) | `misEquipos`, `nEquipos`, README | «Meine Teams»; no «Mannschaft» (larga) |
+| tarjeta (Mis equipos) | **Karte** | `mostrarTarjeta`, README | Igual que en la Wetteranzeige («Karte · 3 Tage») |
+| en vivo / marcador | **LIVE** · **Live-Ergebnis** | `enVivo`, `pistaEquipos` | |
+| final / aplazado / descanso / prórroga | **Endstand** · **Verschoben** · **Halbzeit** · **Verl.** | `finalPartido`, `aplazado`, `descanso`, `prorroga` | |
+| cuarto / tercio | **n. Viertel** · **n. Drittel** | `cuarto`, `tercio` | Formas cortas si no caben: Q1 · 1. Dr. |
+| deporte | **Sportart** | `deporte` | Fútbol americano = «American Football»; hockey = «Eishockey» |
 
 ## Colisiones detectadas y cómo se resolvieron
 
