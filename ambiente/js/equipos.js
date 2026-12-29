@@ -376,7 +376,7 @@
 
   // ---------- Tarjeta ----------
   var tarjeta = null, claveActual = '', filasVista = [], visible = false, decision = null, ultimaEntrada = '', ultimaCajaCuadros = '', cajaVista = null;
-  var derivaTarjeta = { x: 0, y: 0 };
+  var derivaTarjeta = { x: 0, y: 0 }, enFundido = false, temporizadorRincon = null, ocultoPorMenu = false;
   var marcadores = {}, realce = {};   // último marcador de cada equipo y hasta cuándo brilla el que acaba de cambiar (S8)
 
   function crearTarjeta() {
@@ -421,6 +421,8 @@
     visible = false;
     decision = null;
     ultimaEntrada = '';
+    clearTimeout(temporizadorRincon);
+    enFundido = false;
     if (!tarjeta) { avisarCuadros(null); return; }
     tarjeta.className = '';
     tarjeta.innerHTML = '';
@@ -483,11 +485,38 @@
     return r.length ? r : [caja];
   }
 
+  // La duración de la transición la pone el CSS (equipos.css), nunca un style en línea: un style.transition en línea
+  // anula las reglas del menú y del fundido de salida (R4). 'ninguna' la quita solo un instante; '4s' es la deriva.
   function aplicarPosicion(d, duracion) {
     var s = tarjeta.style;
-    s.transition = duracion === 'ninguna' ? 'none' : 'opacity 1s ease, transform ' + (duracion || '1.2s') + ' ease';
+    tarjeta.classList.toggle('lenta', duracion === '4s');
+    if (duracion === 'ninguna') s.transition = 'none';
     s.transform = 'translate(' + Math.round(d.x + derivaTarjeta.x) + 'px,' + Math.round(d.y + derivaTarjeta.y) + 'px) scale(' + d.k + ')';
     if (duracion === 'ninguna') { void tarjeta.offsetWidth; s.transition = ''; }
+  }
+
+  // Cambio de rincón (R1): la tarjeta no viaja en diagonal por encima del reloj; se funde donde estaba y reaparece, también
+  // con fundido, en el rincón nuevo.
+  function cambiarDeRincon() {
+    enFundido = true;
+    tarjeta.classList.add('rincon');
+    tarjeta.classList.remove('visible', 'lenta');
+    clearTimeout(temporizadorRincon);
+    temporizadorRincon = setTimeout(function () {
+      enFundido = false;
+      if (!decision || !visible) return;
+      aplicarPosicion(decision, 'ninguna');
+      tarjeta.classList.remove('rincon');
+      tarjeta.classList.add('visible');
+    }, 400);
+  }
+
+  // Escalas que se prueban, de mayor a menor: las del reloj y además 0,8 y 0,7 absolutas (con el reloj Grande, sin ellas, la
+  // tarjeta no bajaba de 0,92 y se ocultaba aunque cupiera algo más pequeño: R2). Nunca por debajo de 0,68.
+  function escalonar(base) {
+    var l = base.concat([0.8, 0.7]).sort(function (a, b) { return b - a; }), r = [];
+    l.forEach(function (x) { if (x >= 0.68 && (!r.length || r[r.length - 1] - x >= 0.03)) r.push(x); });
+    return r;
   }
 
   // Dónde va: el rincón opuesto al reloj, fuera de la barra o columna del clima, del reloj y del crédito. Si no cabe
@@ -496,12 +525,13 @@
   function ubicar() {
     if (!tarjeta || !visible || !filasVista.length) return;
     var b = document.body.classList;
-    if (b.contains('menu-abierto') || b.contains('panel-abierto')) { avisarCuadros(null); return; }
+    if (b.contains('menu-abierto') || b.contains('panel-abierto')) { ocultoPorMenu = true; tarjeta.classList.remove('lenta'); avisarCuadros(null); return; }
     var rz = App.reservaClima(), cajas = cajasReloj(App.cajaReloj()), credito = zonaCredito();
     var pos = App.reloj().posicion || 'abajo-izq';
+    var enmarcado = b.contains('tipo-cuadros') && !!(App.tieneCredito && App.tieneCredito());   // arte enmarcado: una obra con su título
     var k0 = 0.5 + 0.5 * (parseFloat(getComputedStyle(document.body).getPropertyValue('--escala')) || 1);   // S3: sigue el tamaño del reloj (Pequeño .8 · Mediano 1 · Grande 1,18), sin volver ilegible el texto
     var entrada = [JSON.stringify(rz), JSON.stringify(cajas.map(function (x) { return [Math.round(x.x), Math.round(x.y), Math.round(x.w), Math.round(x.h)]; })),
-      JSON.stringify(credito), pos, k0, claveActual].join('|');
+      JSON.stringify(credito), pos, k0, enmarcado, claveActual].join('|');
     if (entrada !== ultimaEntrada) {
       ultimaEntrada = entrada;
       var x0 = rz.izq ? rz.izq + AIRE : MX, x1 = 1920 - (rz.der ? rz.der + AIRE : MX);
@@ -509,17 +539,18 @@
       var v = pos.indexOf('abajo') === 0 ? 'abajo' : pos.indexOf('arriba') === 0 ? 'arriba' : 'centro';
       var hz = pos.indexOf('-izq') > 0 ? 'izq' : pos.indexOf('-der') > 0 ? 'der' : 'centro';
       var ov = v === 'abajo' ? 'arriba' : 'abajo', oh = hz === 'izq' ? 'der' : 'izq';
+      // En arte enmarcado se prueba primero el rincón del lado del reloj (encima o debajo de él): deja a la obra el lado opuesto entero (R3).
       var candidatas = v === 'centro' ? [['arriba', 'der'], ['arriba', 'izq'], ['abajo', 'der'], ['abajo', 'izq']] :
-        [[ov, oh], [ov, hz], [v, oh], [v, hz]];
+        enmarcado ? [[ov, hz], [ov, oh], [v, oh], [v, hz]] : [[ov, oh], [ov, hz], [v, oh], [v, hz]];
       var intentar = function (modo) {
         renderizar(modo);
         var w = modo === 'pildora' ? ANCHO_PILDORA : ANCHO;
-        var h = tarjeta.offsetHeight || 100, escalas = modo === 'pildora' ? [k0, k0 * 0.88] : [k0, k0 * 0.88, k0 * 0.78], j, i;
+        var h = tarjeta.offsetHeight || 100, escalas = escalonar(modo === 'pildora' ? [k0, k0 * 0.88] : [k0, k0 * 0.88, k0 * 0.78]), j, i;
         for (j = 0; j < escalas.length; j++) {
           if (escalas[j] < 0.68) continue;
           for (i = 0; i < candidatas.length; i++) {
             var cw = w * escalas[j], ch = h * escalas[j];
-            var r = { x: candidatas[i][1] === 'izq' ? x0 : x1 - cw, y: candidatas[i][0] === 'arriba' ? y0 : y1 - ch, w: cw, h: ch, k: escalas[j], modo: modo };
+            var r = { x: candidatas[i][1] === 'izq' ? x0 : x1 - cw, y: candidatas[i][0] === 'arriba' ? y0 : y1 - ch, w: cw, h: ch, k: escalas[j], modo: modo, rincon: candidatas[i].join('-') };
             if (!choca(r, cajas, 30) && !(credito && choca(r, credito, 20))) return r;
           }
         }
@@ -527,18 +558,34 @@
       };
       var anterior = decision;
       decision = intentar('completa') || (filasVista[0].f.tipo === 'vivo' ? intentar('pildora') : null);
-      if (decision) decision.animar = !!anterior && anterior.modo === decision.modo;
+      if (decision) {
+        var mismoModo = !!anterior && anterior.modo === decision.modo;
+        decision.animar = mismoModo && anterior.rincon === decision.rincon;      // mismo rincón: se desliza
+        decision.cambioRincon = mismoModo && anterior.rincon !== decision.rincon;   // otro rincón: fundido (R1)
+      }
     }
     if (!decision) {
-      tarjeta.classList.remove('visible');
+      clearTimeout(temporizadorRincon);
+      enFundido = false;
+      tarjeta.classList.remove('visible', 'rincon', 'lenta');
       avisarCuadros(null);
       return;
     }
-    var primera = !tarjeta.classList.contains('visible');
-    tarjeta.classList.add('visible');
-    aplicarPosicion(decision, decision.animar && !primera ? undefined : 'ninguna');
+    var cuadros = b.contains('oculto') ? null : decision;
+    if (enFundido) { avisarCuadros(cuadros); return; }   // el temporizador la coloca cuando termine el fundido
+    // Si estaba oculta (menú, panel, OK o sin sitio) aparece ya en su sitio, sin viajar desde donde estuvo.
+    var primera = !tarjeta.classList.contains('visible') || ocultoPorMenu || b.contains('oculto');
+    ocultoPorMenu = false;
+    // (sin transiciones —una hoja que las quite, o una TV que las desactive— no hay fundido ni espera: va directa)
+    if (decision.cambioRincon && !primera && parseFloat(getComputedStyle(tarjeta).transitionDuration) > 0) {
+      decision.cambioRincon = false;
+      cambiarDeRincon();
+    } else {
+      tarjeta.classList.add('visible');
+      aplicarPosicion(decision, decision.animar && !primera ? undefined : 'ninguna');
+    }
     decision.animar = true;
-    avisarCuadros(b.contains('oculto') ? null : decision);
+    avisarCuadros(cuadros);
   }
 
   // Los cuadros de la pared se apartan de la tarjeta.
@@ -553,7 +600,10 @@
   // Corre la tarjeta unos píxeles de vez en cuando (como el reloj) para no dejar imágenes fijas.
   function derivar() {
     derivaTarjeta = { x: Math.round((Math.random() - 0.5) * 20), y: Math.round((Math.random() - 0.5) * 16) };
-    if (tarjeta && visible && decision) aplicarPosicion(decision, '4s');
+    if (tarjeta && visible && decision && !enFundido) {
+      aplicarPosicion(decision, '4s');
+      setTimeout(function () { if (tarjeta) tarjeta.classList.remove('lenta'); }, 4300);   // la clase lenta no debe quedarse: pisaría el fundido del menú
+    }
   }
 
   // ---------- Reloj de trabajo ----------
