@@ -26,6 +26,9 @@
   transition: opacity 1s ease, visibility 0s linear 1s;
 }
 #equipos.visible { opacity: 1; visibility: visible; transition: opacity 1s ease, transform 1.2s ease; }
+/* Deriva anti-quemado (lenta) y cambio de rincón (fundido corto de salida): la duración va aquí y no en un style en línea. */
+#equipos.visible.lenta { transition: opacity 1s ease, transform 4s ease; }
+#equipos.rincon { transition: opacity .35s ease, visibility 0s linear .35s; }
 /* Los avisos de arranque y de brillo (arriba, al centro) suben un poco: no deben rozar la tarjeta. */
 #equipos ~ #aviso { top: 40px; }
 /* Con el menú o el panel abiertos, o con el reloj oculto (OK), la tarjeta se va con el reloj. */
@@ -54,8 +57,11 @@ body.oculto #equipos.visible, body.menu-abierto #equipos.visible, body.panel-abi
 /* Realce breve cuando cambia el marcador de un partido en juego */
 #equipos .eq-cambio { animation: eq-fondo 3.5s ease-out; }
 #equipos .eq-cambio .eq-marcador { animation: eq-marcador 3.5s ease-out; }
+#equipos .eq-cambio .eq-marcador.eq-largo { animation-name: eq-marcador-largo; }   /* 3 cifras: menos crecimiento, para no tocar los escudos */
 @keyframes eq-fondo { 0% { background: rgba(255,213,74,.32); } 100% { background: rgba(255,213,74,0); } }
 @keyframes eq-marcador { 0% { color: #ffd54a; transform: scale(1.22); } 30% { color: #ffd54a; transform: scale(1.22); } 100% { color: #fff; transform: scale(1); } }
+
+@keyframes eq-marcador-largo { 0% { color: #ffd54a; transform: scale(1.12); } 30% { color: #ffd54a; transform: scale(1.12); } 100% { color: #fff; transform: scale(1); } }
 
 /* ---------- Escudos en las listas del menú ---------- */
 #menu-lista .mini.mini-escudo { background: rgba(255,255,255,.06); }
