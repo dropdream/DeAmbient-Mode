@@ -24,7 +24,7 @@ Para futuros traductores y revisores. Fuente de verdad: `ambiente/js/i18n.js` (b
 | fuente (tipografía) | **carattere** | `fuente`, README | No «font» ni «fonte». |
 | fuente (procedencia) | **fonte** | `infoProcedencia` | Solo procedencia de la obra. |
 | clima | **meteo** | `relojClima`, `mostrarClima`, `disenoClima` | |
-| tarjeta (de clima) | **Card** | `opciones.diseno.tarjeta`, README | «Scheda» también significa pestaña o tarjeta SIM; se usa el anglicismo «card». |
+| tarjeta (de clima / de equipos) | **Card** | `opciones.diseno.tarjeta`, `mostrarTarjeta`, README | «Scheda» también significa pestaña o tarjeta SIM; se usa el anglicismo «card». La misma decisión para la card del clima y la de equipos. |
 | radio / emisora | **stazione** (radio) | `radios`, `sinDecodificador` | No «emittente». |
 | canción | **brano** (pl. brani) | `nCanciones` | No «canzone». |
 | memoria USB | **chiavetta USB** («USB» sola si falta sitio) | `conectaUsbMusica`, `conectaUsb` | En `conectaUsb` se usa «una USB» por el límite de 34 caracteres. |
@@ -34,6 +34,20 @@ Para futuros traductores y revisores. Fuente de verdad: `ambiente/js/i18n.js` (b
 | eliminar / quitar | **Elimina** (borrar) / **Rimuovi** (sacar de una lista) | `eliminar*`, `quitarFavorita` | |
 | activado / desactivado | **Disattivata**; en interruptores con poco sitio, **Off** | `desactivada`, `detalleGuardarVideos` | «No:» no se lee como estado de interruptor. |
 | acerca de | **Informazioni** | `acercaDe` | Como Samsung. |
+| descargar / descarga (download) | **scaricare** (verbo) · **download** (sustantivo, invariable) | `descargarContenido`, `seccionDescargas`, `cancelarDescarga`, `borrarTodoDescargado` | «I download» = los archivos descargados. «Scaricati/Scaricate» para listas (concuerdan con *elementi* o *foto*). |
+| Descargar contenido | **Scarica contenuti** | `descargarContenido`, README | En plural. |
+| elemento (item) | **elemento** (pl. elementi) | `nElementos`, `descargadoOk`, `algunosFallaron` | Número + «elementi» + participio: «3 elementi scaricati». |
+| colección (collection) | **raccolta** | `errDescarga.coleccion`, `ayuda.listaFormatos`, README | No «collezione». |
+| dirección web | **indirizzo (web)** | `direccionWeb`, `misFuentes`, `olvidarDireccion` | No «URL» en la interfaz. |
+| enlace de compartir | **link di condivisione** | `ayuda.enlaces`, README | «Link» invariable. |
+| reducir al guardar (resize) | **ridimensionare** / «Ridimensionamento…» | `reducidas`, `infoReducida`, `fases.reduciendo` | No «ridurre» suelto (se confunde con rebajar la calidad o el precio). |
+| álbum | **album** (invariable, m.) | `crearAlbum`, `album`, README | Sin tilde. |
+| Administrar fotos | **Gestisci foto** | `administrarFotos`, README | |
+| museo / vía (crédito de la obra) | **Museo** · **tramite** X | `infoMuseo`, `via` | «Autore · Museo · tramite Wikimedia». |
+| crédito de la obra en pantalla | **didascalia** | README | No «credito». |
+| Mis equipos / equipo | **Le mie squadre** / **squadra** (f.) | `misEquipos`, `nEquipos`, `ninguno` | `ninguno` = «Nessuna» (concuerda con *squadra*). |
+| EN VIVO / Final / Aplazado / Descanso / Prórroga | **LIVE** / **Finale** / **Rinviata** / **Intervallo** / **Suppl.** | `enVivo`, `finalPartido`, `aplazado`, `descanso`, `prorroga` | Como en Sky Sport y Diretta.it. «Rinviata» concuerda con *partita*. Cuartos «Q1…», tiempos de hockey «T1…». |
+| espacio insuficiente | **Spazio insufficiente** | `errEspacio` | |
 
 ## Formato
 
@@ -59,3 +73,4 @@ Para futuros traductores y revisores. Fuente de verdad: `ambiente/js/i18n.js` (b
 | **Indietro** vs Return | Una sola palabra para la tecla en README y app. |
 | **Elimina** vs **Rimuovi** | Elimina = borrar un ambiente; Rimuovi = sacar una radio de preferiti. |
 | **Luminosità** vs livello | El README usa «luminosità a riposo» (nombre de la opción), no «livello a riposo». |
+| **Le mie foto** (`misFotos`, `destino.foto`) vs carpeta «Le mie foto» del modo Art de Samsung | El README ya distingue las dos con «nella modalità Art» en «Limitazioni note». No hace falta cambiar nada, pero mantener esa precisión siempre que se nombren las dos. |

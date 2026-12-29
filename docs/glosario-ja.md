@@ -32,6 +32,23 @@ Para futuros traductores o revisores del japonés. Fuente: revisión nativa de 1
 | Espacio (tecla) | スペース | `pistaEspacio` | No 空白: es lo que dicen los teclados de TV. |
 | Agradecimientos | スペシャルサンクス | `agradecimientos`, README | 謝辞 es de tesis o libro. |
 | Orden / cambiar cada | 順序 / 切り替え間隔 | `orden`, `cambiarCada` | Intervalos en 秒 / 分. |
+| Descargar contenido / Descargas | コンテンツをダウンロード / ダウンロード | `descargarContenido`, `seccionDescargas`, README | |
+| Lo descargado / descargadas | ダウンロード済み | `loDescargado`, `fotosDescargadas`, `misFotosDetalle` | |
+| Cancelar (descarga) | キャンセル / キャンセル中… | `cancelarDescarga`, `cancelando`, `errDescarga.cancelada`, README | No usar 中止 (中止中 suena mal). |
+| Dirección web / mis direcciones | Webアドレス / 保存したアドレス | `direccionWeb`, `misFuentes`, errores | No usar マイアドレス (se lee como dirección postal o de correo). |
+| Fuentes recomendadas | おすすめの入手先 | `ayuda.fuentes`, README | No usar 取得元. |
+| Mis fotos / Mis videos | マイ写真 / マイ動画 | `misFotos`, `grupoMisVideos`, `destino` | Como マイシーン. |
+| Administrar fotos | 写真の管理 | `administrarFotos`, README | |
+| Álbum | アルバム | `album`, `crearAlbum` | |
+| Del USB | USBの写真 | `fotosUsb` | Igual que USBの音楽. |
+| Museo (ficha de obra) | 所蔵 | `infoMuseo` | Campo de ficha, no lugar. |
+| vía X (procedencia) | X 経由 | `via` | |
+| Reducida al guardar / Reduciendo | 保存時に縮小 / サイズ調整中… | `infoReducida`, `fases.reduciendo`, `reducidas` | |
+| Elementos (contador) | n件 | `nElementos`, `descargadoOk`, `algunosFallaron` | |
+| Mis equipos / equipo | マイチーム / チーム (n + チーム) | `misEquipos`, `nEquipos`, README | |
+| En vivo / Final / Descanso / Prórroga | ライブ / 試合終了 / ハーフタイム / 延長 | Tarjeta de equipos | |
+| Cuarto / Tercio (periodo) | 第nQ / 第nP | `cuarto`, `tercio` | Como en las retransmisiones japonesas. |
+| Datos de ESPN (no oficial) | ESPNのデータ（非公式） | `datosEspn`, README | En README: ESPNから取得します (con verbo), y APIキー不要 en vez de キー不要. |
 
 ## Colisiones señaladas y cómo se resolvieron
 
@@ -47,7 +64,7 @@ Para futuros traductores o revisores del japonés. Fuente: revisión nativa de 1
 ## Tratamiento, tipografía y formato
 
 - **Registro**: etiquetas y valores de fila en forma plana; avisos (toasts) en です・ます (`pistaMenu`, `nadaElegido`, `creado`, `eliminado`, `favoritaAnadida`…).
-- **Nombres propios** (escenas, emisoras) van entre 「」: `シーン「X」を作成しました`, `「X」を再生できません`.
+- **Nombres propios** (escenas, emisoras) van entre 「」: `シーン「X」を作成しました`, `「X」を再生できません`, `チーム「X」を追加しました` (sin `: ` de ancho medio).
 - **Puntuación**: `：` y `（）` de ancho completo en textos y README (incluidos `ソフト（明）`, `パブリックドメイン（CC0）`). Excepción: fechas del reloj, `1月5日(月)`, con paréntesis de ancho medio. En README no se tocan bloques de código, rutas ni URLs.
 - **Fechas**: `fecha` = «1月5日 月曜日»; `fechaCorta` = «1月5日(月)»; `fechaSemana` = «1月5日(月) · 第2週». `fechaSemana` recibe el día completo y usa solo su primer carácter (`dia.charAt(0)`).
 - **Hora de 12 h**: 午前/午後 va **delante** de la hora («午後11:30»).

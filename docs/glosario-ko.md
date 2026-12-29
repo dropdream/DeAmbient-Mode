@@ -1,6 +1,6 @@
 # Glosario coreano (ko) de DeAmbient Mode
 
-Para futuros traductores del coreano. Revisión nativa de 1.9.0 aplicada a `ambiente/js/i18n.js` (bloque `ko`) y `README.ko.md`. Los términos de abajo están fijados: usar el mismo en la app y en el README.
+Para futuros traductores del coreano. Revisiones nativas de 1.9.0 y 1.10.0 aplicadas a `ambiente/js/i18n.js` (bloque `ko`) y `README.ko.md`. Los términos de abajo están fijados: usar el mismo en la app y en el README.
 
 Registro: 해요체. Peticiones con -세요, avisos con -어요, rótulos en sustantivo (sin verbo). Los símbolos ▶ ▲ ▼ ★ · … y las marcas (DeAmbient Mode, USB, OK, MP3, Samsung, Apps2Samsung) no se traducen.
 
@@ -36,7 +36,23 @@ Registro: 해요체. Peticiones con -세요, avisos con -어요, rótulos en sus
 | plurales | sin plural | `nFotos` (사진 3장), `nVideos` (동영상 3개), `nSeleccionados` (3개 선택됨), `nCanciones` (3곡) | Contadores: 장 (fotos), 개 (videos/elementos), 곡 (canciones). 0 queda bien. |
 | continuar (asistente) | 다음 | `continuar` | Como el botón de los asistentes de Samsung. |
 | no se encontró | …을/를 찾지 못했어요 | `sinFotos`, `noHayMusica` | Resultado de una búsqueda, no «no hay». |
-| con conexión | 인터넷 연결 | `sinConexion`, `sinGaleria` | Mismo término en los dos. |
+| con conexión | 인터넷 연결 | `sinConexion`, `sinGaleria`, `errDescarga.red` | Mismo término en todos. |
+| descargar / download | 다운로드 | `descargarContenido`, `seccionDescargas`, `loDescargado` (다운로드한 항목) | Para traer contenido de internet. «Guardar videos de los ambientes» sigue siendo **TV에 저장**. |
+| contenido | 콘텐츠 | `descargarContenido` | No 컨텐츠. |
+| dirección web | 웹 주소 | `direccionWeb`, `misFuentes` (내 웹 주소) | Nunca «주소» a secas en rótulos (se lee como dirección postal). |
+| borrar archivos / olvidar dirección | 삭제 / 지우기 | `borrarLoDescargado` / `olvidarDireccion` | 삭제 = archivos en la TV; 지우기 = quitar de la lista. |
+| reducir (tamaño de foto) | 크기 조정 / 줄이다 | `fases.reduciendo` (크기 조정 중…), `reducidas`, `infoReducida` | `reducidas`: 화면 크기에 맞게 줄인 사진 N장. |
+| álbum / administrar fotos | 앨범 / 사진 관리 | `album`, `crearAlbum`, `administrarFotos` | |
+| museo (ficha de obra) | 소장처 | `infoMuseo` | No 박물관. |
+| dónde se ve | 보는 곳 | `infoDestino` | No 위치 (reservado al reloj). |
+| vía (fuente) | X 제공 | `via` | |
+| animación / WebP animado | 애니메이션 / 움직이는 WebP | `destinoCorto`, `nombreFormato` | «Fondos animados» = 움직이는 배경. |
+| mis equipos / equipo | 내 팀 / 팀 | `misEquipos`, `anadirEquipo` (팀 추가), `quitarEquipo` (팀 제거) | Contador: 팀 (3팀). Avisos en 해요체 (`equipoAnadido`: 팀을 추가했어요). |
+| en vivo (marcador) | 경기 중 | `enVivo` | No 생중계 (eso es la retransmisión). |
+| final / aplazado / descanso / prórroga | 경기 종료 / 경기 연기 / 하프타임 / 연장 | `finalPartido`, `aplazado`, `descanso`, `prorroga` | |
+| cuarto / periodo (hockey) | N쿼터 / N피리어드 | `cuarto`, `tercio` | |
+| escudo del equipo | 엠블럼 | README | |
+| deportes | 축구, 농구, 미식축구, 야구, 아이스하키 | `deportes` | |
 
 ## Colisiones señaladas por el revisor y cómo se resolvieron
 
@@ -52,4 +68,6 @@ Registro: 해요체. Peticiones con -세요, avisos con -어요, rótulos en sus
 | **Emisora**: 방송 / 방송국 | **방송국** siempre (también en `sinDecodificador`). |
 | **우아한체** («hacerse el elegante») | Error de sentido: ahora **엘레강트** (préstamo habitual en diseño). |
 | **Colores** sin -색 (크림, 검정, 초록, 파랑) | Todos con -색; `marcos.negro` también (검은색). |
+| **위치 vs «dónde se ve»** (1.10.0): `infoDestino` usaba 표시 위치 | **보는 곳** (el valor es una ruta de menú); 위치 queda reservado a la posición del reloj. |
+| **"내 사진" doble** (1.10.0): el de la app (*아트 → 내 사진*) vs el de Samsung Art Mode | En el README, el de Samsung se escribe «아트 모드의 "내 사진"». |
 | **am/pm detrás de la hora** (`menu.js` `textoHora`) | Fallo de código, no de traducción: en ko/ja/zh va delante, como ya hace el reloj con `AMPM_ANTES` (`main.js`). Aviso aparte para quien toque `menu.js`. |

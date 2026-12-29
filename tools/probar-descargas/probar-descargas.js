@@ -342,6 +342,17 @@ async function main() {
     await wait(400);
     f = (await filas()).join(' | ');
     ok(/1 foto reducida al tamaño de la pantalla/.test(f) && /MB → |KB → /.test(f), 'el resultado muestra «foto reducida» y el peso antes → después', f);
+    // los tamaños se escriben en el idioma: francés «1,5 Mo → 288 Ko» (coma decimal, espacio insecable); inglés con punto
+    await run(`App.setIdioma('fr'); Menu.refrescar()`);
+    await wait(300);
+    f = (await filas()).join(' | ');
+    ok(/\d,\d Mo → \d+ Ko/.test(f), 'en francés el tamaño sale «1,5 Mo → 288 Ko» (coma decimal, Ko/Mo, espacio insecable)', f);
+    await run(`App.setIdioma('en'); Menu.refrescar()`);
+    await wait(300);
+    f = (await filas()).join(' | ');
+    ok(/\d\.\d MB → \d+ KB/.test(f), 'en inglés el tamaño sale «1.5 MB → 288 KB» (punto decimal)', f);
+    await run(`App.setIdioma('es'); Menu.refrescar()`);
+    await wait(300);
     await run(`Menu.cerrar()`);
     // destino automático
     let escenas = await run('JSON.parse(JSON.stringify(App.escenas().map(function (e) { return { id: e.id, nombre: e.nombre, tipo: e.tipo, grupo: e.grupo || null, auto: e.auto || null }; })))');

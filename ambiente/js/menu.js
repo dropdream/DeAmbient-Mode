@@ -928,7 +928,13 @@
   // Los títulos de lo descargado los pone quien publica el archivo: se acortan para que quepan en dos líneas.
   function corto(s, n) { s = String(s || ''); return s.length > (n || 38) ? s.slice(0, (n || 38) - 1) + '…' : s; }
 
-  function tam(b) { return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (Math.round(b / 104857.6) / 10) + ' MB'; }
+  // Tamaño de un archivo en el idioma de la app: unidades (Ko/Mo en francés) y coma decimal donde se usa («1,5 Mo»).
+  function tam(b) {
+    var u = App.t().tamanoUnidades || { kb: 'KB', mb: 'MB', coma: false, sep: ' ' };
+    var n = b < 1048576 ? Math.max(1, Math.round(b / 1024)) : Math.round(b / 104857.6) / 10, s = String(n);
+    if (u.coma) s = s.replace('.', ',');
+    return s + u.sep + (b < 1048576 ? u.kb : u.mb);
+  }
 
   function resumenDescargas(t) {
     var D = window.Descargas, n = D.lista().length;
