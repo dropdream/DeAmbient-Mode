@@ -365,7 +365,7 @@
 
   function guardado() {
     var o = {}, i, k;
-    var volatiles = /^ambiente\.(climaCache|catalogo|videosLocales|novedades|copiasBorradas|descargas|fuentesDescarga|fotosFavoritas)$/;
+    var volatiles = /^ambiente\.(climaCache|catalogo|videosLocales|novedades|copiasBorradas|descargas|fuentesDescarga|fotosFavoritas|equiposCache)$/;
     try {
       for (i = 0; i < localStorage.length; i++) {
         k = localStorage.key(i);
@@ -576,6 +576,9 @@
   });
 
   pasosDescargas();
+
+  // Mis equipos (js/autoprueba-equipos.js)
+  if (window.AutopruebaEquipos) window.AutopruebaEquipos(paso, { espera: espera, informe: informe, memoria: memoria });
 
   paso('restaurar ambiente y ajustes', function (fin) {
     cerrarTodo(function () {

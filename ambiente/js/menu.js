@@ -274,6 +274,7 @@
       items.push({ texto: t.relojClima, icono: 'reloj', detalle: t.opciones.tipo[r.tipo], sub: 'reloj' });
       items.push({ texto: t.atenuacion, icono: 'atenuacion', detalle: resumenAtenuacion(t), sub: 'atenuacion' });
       items.push({ texto: t.ubicacion, icono: 'ubicacion', detalle: App.ubicacion().nombre, sub: 'ubicacion' });
+      if (window.Equipos) items.push({ texto: t.misEquipos, icono: 'equipos', detalle: window.Equipos.resumen(), sub: 'equipos' });
       items.push({ texto: t.idioma, icono: 'idioma', detalle: t.nombreIdioma, sub: 'idioma' });
       items.push({ texto: t.acercaDe, icono: 'info', detalle: textoVersion(t), sub: 'acerca' });
       return t.menu;
@@ -882,6 +883,30 @@
     }
   };
   GRUPOS.forEach(function (g) { NIVELES['ambientes:' + g] = nivelGrupo(g); });
+
+  // Mis equipos (js/equipos-menu.js): sus niveles y lo que necesitan del menú.
+  if (window.EquiposMenu && window.Equipos) {
+    window.EquiposMenu.registrar(NIVELES, ICONOS, {
+      items: function () { return items; },
+      nivel: nivel,
+      subir: function () { pila.pop(); claves.pop(); },
+      irA: function (niveles) {
+        pila = niveles.slice();
+        claves = niveles.map(function () { return null; });
+        construir();
+        foco = primerEnfocable();
+      },
+      enfocar: function (ids) {   // el foco pasa a la primera de estas filas que exista
+        construir();
+        for (var n = 0; n < ids.length; n++) {
+          for (var i = 0; i < items.length; i++) if (items[i].id === ids[n]) { foco = i; return; }
+        }
+        foco = primerEnfocable();
+      },
+      refrescar: function () { if (abierto && !escribiendo()) pintar(); },
+      aviso: function (texto) { App.aviso(texto); }
+    });
+  }
 
   // ---------- Asistente de ambientes propios ----------
   function resumenArchivos(t, archivos) {

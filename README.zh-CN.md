@@ -39,6 +39,7 @@ DeAmbient Mode 是一款普通的电视应用（不使用 Art Mode），能把�
 - **安全且可取消**：每个文件和整体都有进度条，并提供*取消下载*；文件在保存前会按其真实内容进行检查：绝不会是 HTML 或代码，还会检查大小、电视的可用空间（放不下就不会开始）以及电视能否播放该视频。你输入的网址会被记住，所有下载的内容都可以在菜单中删除。
 - **各归其位**：照片进入 *艺术 → 我的照片*，动画进入*动态背景*，视频进入 *氛围 → 我的视频*，并在屏幕上标注作者和许可协议。
 - **收藏的照片和相册**：在 *我的氛围 → 管理照片* 中标记收藏，并创建把U盘中的照片与已下载的照片混合在一起的**相册**（U盘中的照片只在插着U盘时显示）。相册和其他氛围一样：全屏、单幅装框或画廊墙、随机顺序、切换间隔和 ◀ 面板。
+- **我的球队**：在 *菜单 → 我的球队* 中最多选择 3 支球队（足球、NBA、NFL、MLB、NHL），屏幕上会显示一张卡片，包含下一场比赛（队徽、对手、赛事、按你电视所在时区显示的日期和时间）、比赛进行时的实时比分以及结束后的最终结果。数据来自 ESPN（非官方公开 API，无需密钥：可能随时变动，出错时卡片会自动隐藏）。
 
 ### 1.9.0 新功能
 
@@ -66,6 +67,7 @@ DeAmbient Mode 是一款普通的电视应用（不使用 Art Mode），能把�
   画框始终位于屏幕的空闲区域，避开时钟。展示方式、卡纸、**顺序**（按顺序或随机：每次应用启动时以及每轮播放结束后重新洗牌）和**切换间隔**（15 秒、30 秒、1、2、5、10 或 30 分钟；视频会播放到结束）之后都可以在 *氛围 → 我的氛围 → 创建氛围 → 你的氛围* 中修改。
 - **下载内容**（**氛围 → 下载内容**）：可从任意可直接访问的 `https` 链接下载照片（JPG、PNG、WebP）、动态 WebP、[Lottie](https://lottiefiles.com) 动画（canvas 渲染，不含外部图片）、MP4 视频（H.264，最高 1920×1080）和合集（`docs/coleccion.md`），带进度条和*取消下载*。它会转换 Google Drive 和 Dropbox 的分享链接，记住你输入的网址，检查真实类型、大小、可用空间以及电视能否播放该视频，并且绝不保存代码。照片进入 *艺术 → 我的照片*，动画进入*动态背景*，视频进入*我的视频*，并在屏幕上标注作者和许可协议；可在 *下载内容 → 已下载* 中删除。
 - **收藏的照片和相册**：*我的氛围 → 管理照片* 会列出已下载的照片和U盘中的照片；按 OK 标记收藏，按 ▶ 打开选项。*创建相册* 可以混合这两类照片（仅收藏，或全部），并像你的其他氛围一样显示。
+- **我的球队**（*菜单 → 我的球队*）：一张显示最多 3 支球队（足球、NBA、NFL、MLB、NHL）下一场比赛的卡片：队徽、对手、赛事、按你电视所在时区显示的日期和时间；比赛进行时显示实时比分，结束后显示最终结果。它位于时钟的对角位置，会避开天气、画框和作品署名，随调暗功能变暗，并像时钟一样缓慢漂移。数据来自 ESPN（非官方公开 API，无需密钥；出错时卡片会隐藏）。
 - **12 种时钟样式**：电子 24h、电子 12h，以及 10 种指针式设计：白瓷、预报（12 小时天气圆环）、圆环、计时码表、扇形、轨道、数字刻度、轮廓、浅色浮雕和深色浮雕。
 - **时钟自定义**：7 种字体、3 种大小、5 个屏幕位置、3 种日期格式（完整、简短、含周数），可以显示或隐藏日期、天气和正在播放的歌曲。在菜单中移动选择时，样式会实时预览。
 - **天气**数据来自 [Open-Meteo](https://open-meteo.com)（无需 API 密钥），共有 4 种布局：
@@ -185,7 +187,7 @@ DeAmbient Mode 是一款普通的电视应用（不使用 Art Mode），能把�
 - 作者：**ECEDO** · 2026
 - 背景视频：[Pixabay](https://pixabay.com/videos/)（Pixabay 内容许可，需另行下载），作者：[favorisxp](https://pixabay.com/users/favorisxp-7789641/)、[tommyvideo](https://pixabay.com/users/tommyvideo-3092371/)、[mario_krimer](https://pixabay.com/users/mario_krimer-34815979/)、[amit_artios](https://pixabay.com/users/amit_artios-34265881/)、[olenchic](https://pixabay.com/users/olenchic-16658974/) 和 [motionvision](https://pixabay.com/users/motionvision-8194567/)。每段视频的页面链接见 `ambiente/data/catalogo.js`。
 - 艺术：[National Gallery of Art](https://www.nga.gov/open-access-images.html) 和 [Cleveland Museum of Art](https://www.clevelandart.org/open-access) 的开放访问内容（CC0） · 太空：[NASA Image and Video Library](https://images.nasa.gov)（NASA 并不为本项目背书）
-- 天气：[Open-Meteo](https://open-meteo.com) · 电台目录：[Radio Browser](https://www.radio-browser.info)
+- 天气：[Open-Meteo](https://open-meteo.com) · 电台目录：[Radio Browser](https://www.radio-browser.info) · 体育：[ESPN](https://www.espn.com)（非官方 API）
 - 字体：Josefin Sans、Cormorant Garamond、Playfair Display、Quicksand、Bebas Neue、Space Mono —— SIL Open Font License（[OFL.txt](ambiente/fonts/OFL.txt)）
 
 DeAmbient Mode 是一个独立项目，与三星没有任何关联，也未获得三星的认可或背书。“Samsung”“The Frame”和“Tizen”是其各自所有者的商标。
