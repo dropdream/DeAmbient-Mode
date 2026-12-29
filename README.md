@@ -151,6 +151,7 @@ The app then appears in the TV's app list as **Ambiente**.
 | `tools/make-thumbs.js` | Regenerate the menu thumbnails |
 | `ambiente/js/autoprueba.js` | Self-test for test packages only: `tools/deploy.ps1 -Autoprueba -LogUrl …` makes the app walk its menus by itself and report (off in the repository) |
 | `tools/check-menu.js` | Check that the menu fits in every language |
+| `tools/check-width.js` | Check that the page stays 1920 px wide as the ◀ panel and the menu open and close |
 
 ### Known limitations
 
@@ -292,6 +293,7 @@ La app aparece en la lista de apps de la TV como **Ambiente**.
 | `tools/make-thumbs.js` | Vuelve a generar las miniaturas del menú |
 | `ambiente/js/autoprueba.js` | Autoprueba solo para paquetes de prueba: `tools/deploy.ps1 -Autoprueba -LogUrl …` hace que la app recorra sola sus menús e informe (apagada en el repositorio) |
 | `tools/check-menu.js` | Comprueba que el menú cabe en todos los idiomas |
+| `tools/check-width.js` | Comprueba que la página sigue en 1920 px de ancho al abrir y cerrar el panel ◀ y el menú |
 
 ### Limitaciones conocidas
 

@@ -147,6 +147,7 @@ Die App erscheint anschließend in der App-Liste des Fernsehers als **Ambiente**
 | `tools/screenshots.js` | Erzeugt die Screenshots im README neu |
 | `tools/make-thumbs.js` | Erzeugt die Menü-Vorschaubilder neu |
 | `tools/check-menu.js` | Prüft, ob das Menü in jeder Sprache passt |
+| `tools/check-width.js` | Prüft, ob die Seite beim Öffnen und Schließen von ◀ Panel und Menü 1920 px breit bleibt |
 
 ## Bekannte Einschränkungen
 

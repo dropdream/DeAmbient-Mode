@@ -147,6 +147,7 @@ L’application apparaît ensuite dans la liste des applications de la TV sous l
 | `tools/screenshots.js` | Régénère les captures d’écran du README |
 | `tools/make-thumbs.js` | Régénère les miniatures du menu |
 | `tools/check-menu.js` | Vérifie que le menu tient dans toutes les langues |
+| `tools/check-width.js` | Vérifie que la page reste large de 1920 px quand le panneau ◀ et le menu s’ouvrent et se ferment |
 
 ### Limitations connues
 

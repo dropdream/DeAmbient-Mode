@@ -148,6 +148,7 @@ DeAmbient Mode は、テレビの通常のアプリ（アートモードは使�
 | `tools/screenshots.js` | READMEのスクリーンショットを再生成 |
 | `tools/make-thumbs.js` | メニューのサムネイルを再生成 |
 | `tools/check-menu.js` | すべての言語でメニューが収まるかを確認 |
+| `tools/check-width.js` | ◀パネルとメニューを開閉してもページの幅が1920pxのままかを確認 |
 
 ### 既知の制限
 
