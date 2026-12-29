@@ -401,7 +401,9 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
   --m-foco: rgba(120,150,255,.26);
   --m-foco-borde: rgba(168,191,255,.7);
   --m-linea: rgba(255,255,255,.1);
-  position: absolute;
+  /* fixed y no absolute: así el panel ◀, cerrado fuera de la pantalla a la derecha, no ensancha la página,
+     que la TV achicaría para mostrarla entera. La página no se desplaza: queda en el mismo lugar. */
+  position: fixed;
   top: 0;
   left: 0;
   width: 640px;
