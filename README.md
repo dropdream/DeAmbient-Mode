@@ -43,6 +43,8 @@ DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the scr
 - **Each thing goes where it belongs**: photos to *Art → My photos*, animations to *Animated backgrounds*, videos to *Ambiences → My videos*, with the author and licence on screen.
 - **Favourite photos and albums**: in *My ambiences → Manage photos* mark favourites and create **albums** that mix photos from a USB drive and downloaded ones (the USB ones only show while the drive is plugged in). An album is an ambience like any other: full screen, framed or gallery wall, random order, change interval and the ◀ panel.
 - **My teams**: pick up to 3 teams (football/soccer, NBA, NFL, MLB, NHL) in *Menu → My teams* and the screen shows a card with their next match (crests, opponent, competition, day and time in your TV's time zone), the live score while they play and the final result afterwards. Data from ESPN (unofficial public API, no key: it can change without notice, and the card hides itself if it fails).
+- **Lighter downloaded photos**: downloaded photos are saved reduced to the screen size (a museum artwork of several MB ends up at a few hundred KB, with nothing visible lost), and those from collections show the museum in the credit (*Artist · Museum · via Source*, e.g. *Rembrandt · Rijksmuseum · via Wallside*).
+- **The ◀ panel no longer shrinks the picture** on some TVs (thanks to @raby, [#11](https://github.com/dropdream/DeAmbient-Mode/pull/11)), and `tools/check-width.js` checks it ([#12](https://github.com/dropdream/DeAmbient-Mode/pull/12)).
 
 ### What's new in 1.9.0
 
@@ -200,6 +202,8 @@ DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la
 - **Cada cosa va a su sitio**: las fotos a *Arte → Mis fotos*, las animaciones a *Fondos animados*, los videos a *Ambientes → Mis videos*, con el autor y la licencia en pantalla.
 - **Fotos favoritas y álbumes**: en *Mis ambientes → Administrar fotos* marca favoritas y crea **álbumes** que mezclan fotos de un USB y descargadas (las del USB solo se ven con el USB puesto). Un álbum es un ambiente como cualquier otro: pantalla completa, enmarcado o pared de galería, orden aleatorio, intervalo de cambio y el panel ◀.
 - **Mis equipos**: elige hasta 3 equipos (fútbol, NBA, NFL, MLB, NHL) en *Menú → Mis equipos* y la pantalla muestra una tarjeta con su próximo partido (escudos, rival, competición, día y hora de tu TV), el marcador en vivo mientras juegan y el resultado al terminar. Datos de ESPN (API pública no oficial, sin clave: puede cambiar sin aviso, y si falla la tarjeta se oculta).
+- **Fotos descargadas más ligeras**: las fotos descargadas se guardan reducidas al tamaño de la pantalla (una obra de museo de varios MB queda en unos cientos de KB, sin perder nada visible) y las de colecciones muestran el museo en el crédito (*Artista · Museo · vía Fuente*, p. ej. *Rembrandt · Rijksmuseum · vía Wallside*).
+- **El panel ◀ ya no achica la imagen** en algunas TV (gracias a @raby, [#11](https://github.com/dropdream/DeAmbient-Mode/pull/11)), y `tools/check-width.js` lo comprueba ([#12](https://github.com/dropdream/DeAmbient-Mode/pull/12)).
 
 ### Novedades de la 1.9.0
 

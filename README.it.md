@@ -40,6 +40,8 @@ DeAmbient Mode è una normale app per la TV (non usa la modalità Art) che trasf
 - **Ogni cosa va al suo posto**: le foto in *Arte → Le mie foto*, le animazioni in *Sfondi animati*, i video in *Ambienti → I miei video*, con autore e licenza sullo schermo.
 - **Foto preferite e album**: in *I miei ambienti → Gestisci foto* segna le preferite e crea **album** che uniscono foto di una chiavetta USB e foto scaricate (quelle della USB si vedono solo con la chiavetta inserita). Un album è un ambiente come gli altri: schermo intero, *Quadro* o *Galleria*, ordine casuale, intervallo di cambio e il pannello ◀.
 - **Le mie squadre**: scegli fino a 3 squadre (calcio, NBA, NFL, MLB, NHL) in *Menu → Le mie squadre* e lo schermo mostra una card con la prossima partita (stemmi, avversario, competizione, giorno e ora nel fuso orario della tua TV), il risultato in diretta mentre giocano e il risultato finale. Dati ESPN (API pubblica non ufficiale, senza chiave: può cambiare senza preavviso e, se non funziona, la card si nasconde).
+- **Foto scaricate più leggere**: le foto scaricate vengono salvate ridimensionate alle dimensioni dello schermo (un'opera di museo da diversi MB scende a qualche centinaio di KB, senza perdere nulla di visibile) e quelle delle raccolte mostrano il museo nella didascalia (*Autore · Museo · tramite Fonte*, ad es. *Rembrandt · Rijksmuseum · tramite Wallside*).
+- **Il pannello ◀ non rimpicciolisce più l'immagine** su alcune TV (grazie a @raby, [#11](https://github.com/dropdream/DeAmbient-Mode/pull/11)), e `tools/check-width.js` lo verifica ([#12](https://github.com/dropdream/DeAmbient-Mode/pull/12)).
 
 ### Novità della versione 1.9.0
 
