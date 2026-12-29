@@ -161,6 +161,7 @@ DeAmbient Mode 是一款普通的电视应用（不使用 Art Mode），能把�
 | `tools/check-menu.js` | 检查菜单在每种语言下是否都能完整显示 |
 | `tools/probar-descargas/` | 在电脑浏览器（Chromium 69）中测试*下载内容*：真实文件、模拟电视和菜单 |
 | `docs/coleccion.md` · `docs/ejemplos/` | 合集文件格式 · 一个小型示例合集 |
+| `tools/check-width.js` | 检查打开和关闭 ◀ 面板与菜单时页面宽度是否保持 1920 像素 |
 
 ### 已知限制
 

@@ -161,6 +161,7 @@ L’application apparaît ensuite dans la liste des applications de la TV sous l
 | `tools/check-menu.js` | Vérifie que le menu tient dans toutes les langues |
 | `tools/probar-descargas/` | Tests de *Télécharger du contenu* dans un navigateur du PC (Chromium 69) : fichiers réels, une TV simulée et les menus |
 | `docs/coleccion.md` · `docs/ejemplos/` | Format du fichier de collection · une petite collection d’exemple |
+| `tools/check-width.js` | Vérifie que la page reste large de 1920 px quand le panneau ◀ et le menu s’ouvrent et se ferment |
 
 ### Limitations connues
 

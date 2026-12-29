@@ -162,6 +162,7 @@ DeAmbient Mode は、テレビの通常のアプリ（アートモードは使�
 | `tools/check-menu.js` | すべての言語でメニューが収まるかを確認 |
 | `tools/probar-descargas/` | PCのブラウザ（Chromium 69）での*コンテンツをダウンロード*のテスト：実際のファイル、模擬テレビ、メニュー |
 | `docs/coleccion.md` · `docs/ejemplos/` | コレクションファイルの形式 · 小さなサンプルコレクション |
+| `tools/check-width.js` | ◀パネルとメニューを開閉してもページの幅が1920pxのままかを確認 |
 
 ### 既知の制限
 

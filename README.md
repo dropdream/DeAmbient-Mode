@@ -165,6 +165,7 @@ The app then appears in the TV's app list as **Ambiente**.
 | `tools/check-menu.js` | Check that the menu fits in every language |
 | `tools/probar-descargas/` | Tests of *Download content* in a PC browser (Chromium 69): real files, a simulated TV and the menus |
 | `docs/coleccion.md` · `docs/ejemplos/` | Collection file format · a small example collection |
+| `tools/check-width.js` | Check that the page stays 1920 px wide as the ◀ panel and the menu open and close |
 
 ### Known limitations
 
@@ -321,6 +322,7 @@ La app aparece en la lista de apps de la TV como **Ambiente**.
 | `tools/check-menu.js` | Comprueba que el menú cabe en todos los idiomas |
 | `tools/probar-descargas/` | Pruebas de *Descargar contenido* en un navegador de la PC (Chromium 69): archivos reales, una TV simulada y los menús |
 | `docs/coleccion.md` · `docs/ejemplos/` | Formato del archivo de colección · una colección de ejemplo pequeña |
+| `tools/check-width.js` | Comprueba que la página sigue en 1920 px de ancho al abrir y cerrar el panel ◀ y el menú |
 
 ### Limitaciones conocidas
 

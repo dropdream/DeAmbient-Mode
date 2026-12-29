@@ -161,6 +161,7 @@ L'app compare poi nell'elenco delle app della TV con il nome **Ambiente**.
 | `tools/check-menu.js` | Verifica che il menu stia nello spazio disponibile in ogni lingua |
 | `tools/probar-descargas/` | Test di *Scarica contenuti* in un browser del PC (Chromium 69): file reali, una TV simulata e i menu |
 | `docs/coleccion.md` · `docs/ejemplos/` | Formato del file di raccolta · una piccola raccolta di esempio |
+| `tools/check-width.js` | Verifica che la pagina resti larga 1920 px quando il pannello ◀ e il menu si aprono e si chiudono |
 
 ### Limitazioni note
 

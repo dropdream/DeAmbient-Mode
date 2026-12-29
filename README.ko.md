@@ -161,6 +161,7 @@ PC와 같은 네트워크에 연결된 Samsung Tizen TV, [Node.js](https://nodej
 | `tools/check-menu.js` | 모든 언어에서 메뉴가 화면에 맞는지 확인 |
 | `tools/probar-descargas/` | PC 브라우저(Chromium 69)에서 *콘텐츠 다운로드* 테스트: 실제 파일, 시뮬레이션한 TV, 메뉴 |
 | `docs/coleccion.md` · `docs/ejemplos/` | 컬렉션 파일 형식 · 작은 예제 컬렉션 |
+| `tools/check-width.js` | ◀ 패널과 메뉴를 열고 닫아도 페이지 너비가 1920px로 유지되는지 확인 |
 
 ## 알려진 제한 사항
 

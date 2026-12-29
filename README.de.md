@@ -161,6 +161,7 @@ Die App erscheint anschließend in der App-Liste des Fernsehers als **Ambiente**
 | `tools/check-menu.js` | Prüft, ob das Menü in jeder Sprache passt |
 | `tools/probar-descargas/` | Tests von *Inhalte herunterladen* in einem PC-Browser (Chromium 69): echte Dateien, ein simulierter Fernseher und die Menüs |
 | `docs/coleccion.md` · `docs/ejemplos/` | Format der Sammlungsdatei · eine kleine Beispielsammlung |
+| `tools/check-width.js` | Prüft, ob die Seite beim Öffnen und Schließen von ◀ Panel und Menü 1920 px breit bleibt |
 
 ## Bekannte Einschränkungen
 
