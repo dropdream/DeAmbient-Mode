@@ -393,17 +393,26 @@
       })();
     });
 
-    paso('descargas: cancelar a mitad', function (fin) {
-      var antes = D.lista().length, cancelado = false;
-      bajar(URL_MP4, function (r) {
-        if (noRed(r)) { informe.avisos.push('descargas: sin red, cancelación no verificada'); fin(true, 'omitido (sin red)'); return; }
-        // En una red muy rápida la descarga puede terminar antes de que llegue la orden: no es un fallo de la app.
-        if (r && r.ok) { informe.avisos.push('descargas: la descarga terminó antes de poder cancelarla'); fin(true, 'terminó antes de cancelar'); return; }
-        var limpio = D.lista().length === antes;
-        fin(!!(r && !r.ok && r.error && r.error.error === 'cancelada') && limpio, 'resultado ' + JSON.stringify(r && r.error) + (limpio ? '' : ' · quedó algo registrado'));
-      }, function (j) {
-        if (!cancelado && j.fase === 'descargando') { cancelado = true; D.cancelar(); }
-      });
+    // Se cancela una colección de 3 fotos grandes (3,8 + 3,5 + 1,5 MB, direcciones que ningún otro paso usa: así no se adoptan ya guardadas)
+    // en cuanto empieza a bajar la segunda: con un solo archivo pequeño la TV termina antes de que llegue la orden y no se prueba nada.
+    paso('descargas: cancelar a mitad de una colección', function (fin) {
+      var NGA = 'https://api.nga.gov/iiif/';
+      var antes = D.lista().length, cancelado = false, t0 = Date.now();
+      var e = D.importarColeccion({ format: 'deambient-collection', version: 1, title: 'Autoprueba: cancelar', author: 'Autoprueba', license: 'CC0', source: 'autoprueba',
+        items: [{ url: NGA + 'fa6c1ed4-837b-454b-89cd-603f26e9575d/full/!4000,4000/0/default.jpg', title: 'Grande 1' },
+          { url: NGA + '2998741e-e4cd-4462-9f8a-685ae0433fea/full/!4000,4000/0/default.jpg', title: 'Grande 2' },
+          { url: NGA + '365b5dfe-d315-4c52-9fed-e68b307f9ac0/full/!3000,3000/0/default.jpg', title: 'Grande 3' }] });
+      if (e) { fin(false, 'no empezó: ' + JSON.stringify(e)); return; }
+      (function sondear() {
+        var j = D.trabajo();
+        if (j && !cancelado && j.i >= 1 && j.fase === 'descargando') { cancelado = true; D.cancelar(); }
+        if (j && Date.now() - t0 < 80000) { espera(30, sondear); return; }
+        var r = D.resultado();
+        if (noRed(r) || (r && r.n === 0 && r.error && r.error.error === 'red')) { informe.avisos.push('descargas: sin red, cancelación no verificada'); fin(true, 'omitido (sin red)'); return; }
+        if (!cancelado) { informe.avisos.push('descargas: la colección terminó sin llegar a cancelarla (¿ya estaban guardadas?)'); fin(true, 'terminó antes de cancelar'); return; }
+        var nuevas = D.lista().length - antes;
+        fin(!!(r && !r.ok && r.error && r.error.error === 'cancelada') && nuevas <= 1, 'resultado ' + JSON.stringify(r && r.error) + ' · quedaron ' + nuevas + ' obra(s) (solo la primera, ya completa) · ' + Math.round((Date.now() - t0) / 1000) + ' s');
+      })();
     });
 
     paso('descargas: álbum con fotos del USB y descargadas', function (fin) {
@@ -871,6 +880,8 @@
       memoriaFinalMB: memoria(),
       nodosDom: document.getElementsByTagName('*').length,
       tiempoTotalMs: Date.now() - informe.t0,
+      // En qué pasos hubo cuadros lentos (para saber si es la reducción de una foto, el recorrido del menú…): «paso: n lentos, peor X ms»
+      cuadrosLentosPorPaso: informe.pasos.filter(function (p) { return p.cuadrosLentos > 0; }).map(function (p) { return p.paso + ': ' + p.cuadrosLentos + ' lentos, peor ' + p.peorCuadroMs + ' ms'; }),
       resumenPasos: informe.pasos.map(function (p) { return p.paso + ' ' + (p.ok ? 'ok' : 'FALLO') + ' ' + p.ms + ' ms, ' + p.cuadrosLentos + ' lentos'; })
     };
     informar({ resumen: 'AUTOPRUEBA fin', fin: resumen });

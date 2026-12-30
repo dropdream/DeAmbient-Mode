@@ -1554,6 +1554,15 @@
   if (window.Descargas) {
     // La caché rotativa nunca borra las obras de un álbum ni la que se ve, y no renueva con un video o una animación sonando.
     window.Descargas.conectar({
+      // Una obra se bajó de nuevo (su archivo se había perdido) con otra dirección de archivo: los álbumes que la tenían pasan a la nueva
+      reemplazar: function (vieja, nueva) {
+        var cambio = false;
+        estado.misAmbientes.forEach(function (a) {
+          if (a.auto) return;
+          a.items.forEach(function (i) { if (i.uri === vieja) { i.uri = nueva; cambio = true; } });
+        });
+        if (cambio) guardar('misAmbientes', estado.misAmbientes);
+      },
       albumes: function () {
         var r = {};
         estado.misAmbientes.forEach(function (a) { if (!a.auto) a.items.forEach(function (i) { r[i.uri] = 1; }); });

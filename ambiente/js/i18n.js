@@ -231,7 +231,8 @@ window.TEXTOS = {
       lottie: 'Animación Lottie no válida', coleccion: 'Archivo de colección no válido', guardar: 'No se pudo guardar en la TV',
       red: 'No se pudo descargar: sin conexión o dirección caída',
       indice: 'El índice no tiene ninguna colección válida', indiceEnIndice: 'Esa dirección es un índice, no una colección',
-      maxRotativas: 'Ya está el máximo de colecciones rotativas (3)', sinFotos: 'La colección no tiene fotos que rotar'
+      maxRotativas: 'Ya está el máximo de colecciones rotativas (3)', sinFotos: 'La colección no tiene fotos que rotar',
+      yaEstan: 'Todas las obras de esa colección ya están guardadas con otra dirección'
     },
     errEspacio: function (n, l) { return 'Poco espacio en la TV: el archivo pesa ' + n + ' MB y quedan ' + l + ' MB'; },
     errGrande: function (mb) { return 'Archivo demasiado grande' + (mb ? ' (' + mb + ' MB)' : ''); },
@@ -541,7 +542,8 @@ window.TEXTOS = {
       lottie: 'Not a valid Lottie animation', coleccion: 'Not a valid collection file', guardar: 'Could not save to the TV',
       red: 'Could not download: no connection or the address is down',
       indice: 'The index has no valid collection', indiceEnIndice: 'That address is an index, not a collection',
-      maxRotativas: 'The maximum of rotating collections (3) is reached', sinFotos: 'The collection has no photos to rotate'
+      maxRotativas: 'The maximum of rotating collections (3) is reached', sinFotos: 'The collection has no photos to rotate',
+      yaEstan: 'All the works of that collection are already saved from another address'
     },
     errEspacio: function (n, l) { return 'Not enough space on the TV: the file is ' + n + ' MB and ' + l + ' MB are left'; },
     errGrande: function (mb) { return 'File too big' + (mb ? ' (' + mb + ' MB)' : ''); },
@@ -853,7 +855,8 @@ window.TEXTOS = {
       lottie: 'Animazione Lottie non valida', coleccion: 'File di raccolta non valido', guardar: 'Impossibile salvare sulla TV',
       red: 'Download non riuscito: nessuna connessione o indirizzo non raggiungibile',
       indice: 'L’indice non contiene nessuna raccolta valida', indiceEnIndice: 'Questo indirizzo è un indice, non una raccolta',
-      maxRotativas: 'Hai già il massimo di raccolte a rotazione (3)', sinFotos: 'La raccolta non ha foto da ruotare'
+      maxRotativas: 'Hai già il massimo di raccolte a rotazione (3)', sinFotos: 'La raccolta non ha foto da ruotare',
+      yaEstan: 'Tutte le opere di questa raccolta sono già salvate con un altro indirizzo'
     },
     errEspacio: function (n, l) { return 'Spazio insufficiente sulla TV: il file pesa ' + n + ' MB e restano ' + l + ' MB liberi'; },
     errGrande: function (mb) { return 'File troppo grande' + (mb ? ' (' + mb + ' MB)' : ''); },
@@ -1174,7 +1177,8 @@ window.TEXTOS = {
       lottie: 'Animation Lottie non valide', coleccion: 'Fichier de collection non valide', guardar: 'Impossible d’enregistrer sur la TV',
       red: 'Échec du téléchargement : pas de connexion ou adresse indisponible',
       indice: 'L’index ne contient aucune collection valide', indiceEnIndice: 'Cette adresse est un index, pas une collection',
-      maxRotativas: 'Le maximum de collections tournantes est atteint (3)', sinFotos: 'La collection n’a pas de photos à faire tourner'
+      maxRotativas: 'Le maximum de collections tournantes est atteint (3)', sinFotos: 'La collection n’a pas de photos à faire tourner',
+      yaEstan: 'Toutes les œuvres de cette collection sont déjà gardées via une autre adresse'
     },
     errEspacio: function (n, l) { return 'Pas assez d’espace sur la TV : le fichier fait ' + n + ' Mo et il reste ' + l + ' Mo'; },
     errGrande: function (mb) { return 'Fichier trop volumineux' + (mb ? ' (' + mb + ' Mo)' : ''); },
@@ -1492,7 +1496,8 @@ window.TEXTOS = {
       lottie: 'Ungültige Lottie-Animation', coleccion: 'Ungültige Sammlungsdatei', guardar: 'Speichern auf dem TV fehlgeschlagen',
       red: 'Download fehlgeschlagen: keine Verbindung oder Adresse nicht erreichbar',
       indice: 'Der Index enthält keine gültige Sammlung', indiceEnIndice: 'Diese Adresse ist ein Index, keine Sammlung',
-      maxRotativas: 'Die Höchstzahl rotierender Sammlungen (3) ist erreicht', sinFotos: 'Die Sammlung hat keine Fotos zum Rotieren'
+      maxRotativas: 'Die Höchstzahl rotierender Sammlungen (3) ist erreicht', sinFotos: 'Die Sammlung hat keine Fotos zum Rotieren',
+      yaEstan: 'Alle Werke dieser Sammlung sind schon unter einer anderen Adresse gespeichert'
     },
     errEspacio: function (n, l) { return 'Zu wenig Speicher auf dem TV: Datei ' + n + ' MB, noch ' + l + ' MB frei'; },
     errGrande: function (mb) { return 'Datei zu groß' + (mb ? ' (' + mb + ' MB)' : ''); },
@@ -1806,7 +1811,8 @@ window.TEXTOS = {
       lottie: 'Lottieアニメーションが正しくありません', coleccion: 'コレクションファイルが正しくありません', guardar: 'テレビに保存できませんでした',
       red: 'ダウンロードできませんでした（接続がないか、アドレスが無効）',
       indice: 'このインデックスに有効なコレクションがありません', indiceEnIndice: 'このアドレスはコレクションではなくインデックスです',
-      maxRotativas: 'ローテーション中のコレクションが上限（3件）です', sinFotos: 'ローテーションできる写真がコレクションにありません'
+      maxRotativas: 'ローテーション中のコレクションが上限（3件）です', sinFotos: 'ローテーションできる写真がコレクションにありません',
+      yaEstan: 'このコレクションの作品はすべて別のアドレスで保存済みです'
     },
     errEspacio: function (n, l) { return 'テレビの空き容量が足りません（ファイル' + n + ' MB・空き' + l + ' MB）'; },
     errGrande: function (mb) { return 'ファイルが大きすぎます' + (mb ? '（' + mb + ' MB）' : ''); },
@@ -2120,7 +2126,8 @@ window.TEXTOS = {
       lottie: '올바른 Lottie 애니메이션이 아니에요', coleccion: '올바른 컬렉션 파일이 아니에요', guardar: 'TV에 저장하지 못했어요',
       red: '다운로드하지 못했어요 (인터넷 연결이 없거나 주소에 접속할 수 없어요)',
       indice: '이 색인에 올바른 컬렉션이 없습니다', indiceEnIndice: '이 주소는 컬렉션이 아니라 색인입니다',
-      maxRotativas: '순환 컬렉션이 최대(3개)입니다', sinFotos: '순환할 사진이 컬렉션에 없습니다'
+      maxRotativas: '순환 컬렉션이 최대(3개)입니다', sinFotos: '순환할 사진이 컬렉션에 없습니다',
+      yaEstan: '이 컬렉션의 작품은 모두 다른 주소로 이미 저장되어 있습니다'
     },
     errEspacio: function (n, l) { return 'TV 저장 공간이 부족해요 (파일 ' + n + ' MB, 남은 공간 ' + l + ' MB)'; },
     errGrande: function (mb) { return '파일이 너무 커요' + (mb ? ' (' + mb + ' MB)' : ''); },
@@ -2436,7 +2443,8 @@ window.TEXTOS = {
       lottie: 'Lottie 动画无效', coleccion: '合集文件无效', guardar: '无法保存到电视',
       red: '下载失败：无网络连接或网址无法访问',
       indice: '此索引中没有有效的合集', indiceEnIndice: '此网址是索引，不是合集',
-      maxRotativas: '轮换合集已达上限（3 个）', sinFotos: '该合集中没有可轮换的照片'
+      maxRotativas: '轮换合集已达上限（3 个）', sinFotos: '该合集中没有可轮换的照片',
+      yaEstan: '该合集的所有作品已通过其他网址保存'
     },
     errEspacio: function (n, l) { return '电视存储空间不足：文件 ' + n + ' MB，剩余 ' + l + ' MB'; },
     errGrande: function (mb) { return '文件太大' + (mb ? '（' + mb + ' MB）' : ''); },

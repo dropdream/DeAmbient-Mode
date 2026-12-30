@@ -31,6 +31,7 @@ const RUTAS = {
   '/falso.mp4': { file: 'pagina.html', tipo: 'video/mp4' },              // una página con nombre de video
   '/lento.png': { file: 'foto.png', tipo: 'image/png', lento: true }
 };
+let HTML_ACTIVO = false;   // /__html/1: las direcciones con «s=r» contestan una página HTML con código 200 (como Drive o un cortafuegos); /__html/0 lo quita
 let SIN_RED = false;   // /__sinred/1 corta la red de los fixtures (la conexión se destruye); /__sinred/0 la devuelve
 function servidorFixtures() {
   const atender = (req, res) => {
@@ -38,7 +39,9 @@ function servidorFixtures() {
     if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
     const u = decodeURIComponent(req.url.split('?')[0]);
     if (u === '/__sinred/1' || u === '/__sinred/0') { SIN_RED = u.endsWith('1'); res.writeHead(200, cors); return res.end('ok'); }
+    if (u === '/__html/1' || u === '/__html/0') { HTML_ACTIVO = u.endsWith('1'); res.writeHead(200, cors); return res.end('ok'); }
     if (SIN_RED) { req.socket.destroy(); return; }
+    if (HTML_ACTIVO && /s=r(&|$)/.test(req.url)) { res.writeHead(200, Object.assign({ 'Content-Type': 'image/jpeg' }, cors)); return res.end('<!doctype html><title>Aviso</title><p>Demasiadas descargas</p>'); }
     const r = RUTAS[u] || { file: u.replace(/^\//, '') };
     const esArchivo = (x) => { try { return fs.statSync(x).isFile(); } catch (e) { return false; } };   // M10: «/» es una carpeta (EISDIR)
     let f = path.join(FIX, path.basename(r.file));
@@ -132,6 +135,11 @@ async function main() {
     fs.writeFileSync(path.join(GEN, 'hevc.json'), coleccionDe('HEVC sin type', [1, 2, 3, 4].map((i) => ({ url: `foto.jpg?s=h&n=${i}`, title: 'H ' + i }))
       .concat([1, 2].map((i) => ({ url: `video-hevc.mp4?s=h&n=${i}`, title: 'HEVC ' + i })))));
     fs.writeFileSync(path.join(GEN, 'indice-n4.json'), JSON.stringify({ format: 'deambient-index', version: 1, title: 'Índice N4', collections: [{ url: 'winter-36.json', title: 'Winter 36', count: 36 }] }));
+    fs.writeFileSync(path.join(GEN, 'rot-r.json'), coleccionDe('Rotativa R', fotosDe('r', 36)));
+    fs.writeFileSync(path.join(GEN, 'vacio.jpg'), '');
+    fs.writeFileSync(path.join(GEN, 'rot-vacia.json'), coleccionDe('Con archivos vacíos', fotosDe('v', 4).concat([1, 2].map((i) => ({ url: `vacio.jpg?s=v&n=${i}`, type: 'photo', title: 'Vacía ' + i })))));
+    fs.writeFileSync(path.join(GEN, 'repite-a.json'), coleccionDe('Repite la A', fotosDe('a', 8)));
+    fs.writeFileSync(path.join(GEN, 'rot-lenta12.json'), coleccionDe('Lenta 12', fotosDe('slow', 12)));
     fs.writeFileSync(path.join(GEN, 'rot-lenta.json'), coleccionDe('Lenta', fotosDe('slow', 8)));
     fs.writeFileSync(path.join(GEN, 'winter-36.json'), coleccionDe('Winter 36', fotosDe('w', 36)));
     ['e', 'f', 'g'].forEach((k) => fs.writeFileSync(path.join(GEN, `rot-${k}.json`), coleccionDe('Rotativa ' + k.toUpperCase(), fotosDe(k, 30))));
@@ -289,7 +297,8 @@ async function main() {
       // ---- Caché rotativa ----
       await run('Descargas.borrarTodo()');
       await run(`window.__albumes = {}; window.__pantalla = ''; window.__ocupada = false;
-        Descargas.conectar({ albumes: function () { return window.__albumes; }, enPantalla: function () { return window.__pantalla; }, ocupada: function () { return window.__ocupada; } })`);
+        Descargas.conectar({ albumes: function () { return window.__albumes; }, enPantalla: function () { return window.__pantalla; }, ocupada: function () { return window.__ocupada; },
+          reemplazar: function (a, b) { (window.__reemplazos = window.__reemplazos || []).push([a, b]); } })`);
       const rotar = (id, op) => run(`new Promise(function (ok) { var e = Descargas.renovar(${JSON.stringify(id)}, ${JSON.stringify(op)}, function (r) { ok(JSON.parse(JSON.stringify(r))); }); if (e) ok(e); })`);
       const fotos = () => run('JSON.parse(JSON.stringify(Descargas.lista("foto")))');
       await run('Descargas.limpiarResultado()');
@@ -390,7 +399,8 @@ async function main() {
       await run('Descargas.borrarTodo(); Descargas.limpiarResultado()');
       await run(`window.__albumes = {}; window.__pantalla = ''; window.__albumesFalla = false; window.__ocupada = false;
         Descargas.conectar({ albumes: function () { if (window.__albumesFalla) throw new Error('sin álbumes'); return window.__albumes; },
-          enPantalla: function () { return window.__pantalla; }, ocupada: function () { return window.__ocupada; } })`);
+          enPantalla: function () { return window.__pantalla; }, ocupada: function () { return window.__ocupada; },
+          reemplazar: function (a, b) { (window.__reemplazos = window.__reemplazos || []).push([a, b]); } })`);
       const iniciarYEsperar = async (url, op) => { await run(`Descargas.iniciar(${JSON.stringify(url)}${op ? ', ' + JSON.stringify(op) : ''})`); await esperarFin(40000); return run('JSON.parse(JSON.stringify(Descargas.resultado()))'); };
       const sinTrabajos = async (max = 12000) => { for (let t = 0; t < max; t += 100) { if (!(await run('Descargas.enCurso()'))) return true; await wait(100); } return false; };
       const fuenteDe = (url) => run(`JSON.parse(JSON.stringify(Descargas.fuentes().filter(function (f) { return f.url === ${JSON.stringify(url)}; })[0] || null))`);
@@ -569,13 +579,16 @@ async function main() {
         await run(`(function(){ var o = HTMLVideoElement.prototype.canPlayType; window.__sinH264 = false; HTMLVideoElement.prototype.canPlayType = function (t) { return window.__sinH264 ? '' : 'probably'; }; })()`);
         const dl = (dias, k) => 'dl-' + (Date.now() - dias * 86400000).toString(36) + 'zz-' + k + '.jpg';
         const viejo0 = dl(3, 0), viejo1 = dl(5, 1), joven = dl(0, 2);
-        const registrado = await run('Descargas.lista()[0].nombre');
+        // R6: una obra registrada de hace días que perdió solo el campo `nombre`: su archivo (visible en la `uri`) no es huérfano
+        const registrado = dl(4, 9);
+        await run(`(function () { var it = Descargas.lista()[0]; it.nombre = ''; it.uri = 'file:///opt/usr/home/owner/apps_rw/AmbFrame01/data/' + ${JSON.stringify(registrado)}; })()`);
         await run(`__mock.sembrar(${JSON.stringify(registrado)}, 3000); __mock.sembrar(${JSON.stringify(viejo0)}, 3000000); __mock.sembrar(${JSON.stringify(viejo1)}, 1000000); __mock.sembrar(${JSON.stringify(joven)}, 2000); __mock.sembrar('dl-sin-hora-0.jpg', 2000); __mock.sembrar('otra-cosa.dat', 500)`);
         await run('Descargas.barrerHuerfanos()');
         await wait(400);
         const fsB = Object.keys(await run('__mock.fs()')), reg = registrado;
         ok(fsB.indexOf(viejo0) < 0 && fsB.indexOf(viejo1) < 0 && fsB.indexOf(reg) >= 0 && fsB.indexOf(joven) >= 0 && fsB.indexOf('dl-sin-hora-0.jpg') >= 0 && fsB.indexOf('otra-cosa.dat') >= 0,
           'I4/N2: se borran los dl-* sin registrar de más de un día; se quedan lo registrado, lo de hoy, lo que no tiene hora y lo ajeno', fsB);
+        await run(`Descargas.lista()[0].nombre = ${JSON.stringify(registrado)}`);   // (se devuelve el campo para que el borrado posterior encuentre su archivo)
         await run(`['${joven}', 'dl-sin-hora-0.jpg', 'otra-cosa.dat'].forEach(function (n) { tizen.filesystem.deleteFile('wgt-private/' + n, function () {}, function () {}); })`);
       }
 
@@ -651,6 +664,95 @@ async function main() {
       await wait(400);
       await sinTrabajos(20000);
       ok(m8.e === null && m8.visible && (await run('window.__rM8')) && (await run('window.__rM8.ok')) && (await run('window.__rM8.n')) === 2, 'M8: la renovación pedida de la otra colección no se pierde: se hace al terminar la que corría', { m8, r: await run('window.__rM8') });
+
+      // ---- Tercera revisión de Opus ----
+      // R1 · una página HTML pasajera no veta obras buenas para siempre
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-r.json', { rotativa: 12 });
+      const idR1 = await run('Descargas.rotativas()[0]');
+      await run(`fetch(${JSON.stringify(BASE + '__html/1')})`);
+      for (let k = 0; k < 4; k++) rr = await rotar(idR1, { k: 3 });
+      await run(`fetch(${JSON.stringify(BASE + '__html/0')})`);
+      let fr1 = await fuenteDe(BASE + 'rot-r.json');
+      ok(!rr.ok && Object.keys(fr1.rot.mal || {}).length === 0, 'R1: con HTML en todas las obras durante 4 renovaciones no se veta ninguna', { mal: Object.keys(fr1.rot.mal || {}).length, rr: rr.error });
+      rr = await rotar(idR1, { k: 3 });
+      ok(rr.ok && rr.n === 3, 'R1: con el servidor recuperado, la siguiente renovación trae obras', rr);
+      // … y la red de seguridad: si lo que falta está todo vetado, se olvidan los vetos (una vez por semana como mucho)
+      const vetarTodo = (malVaciado) => run(`(function () { var f = Descargas.fuentes().filter(function (x) { return x.rot; })[0]; f.rot.mal = {};
+        f.rot.lista.forEach(function (e) { if (!Descargas.lista().some(function (x) { return x.url === e.url; })) f.rot.mal[e.url] = 1; }); f.rot.malVaciado = ${malVaciado}; })()`);
+      await vetarTodo(0);
+      rr = await rotar(idR1, { k: 3 });
+      ok(rr.ok && rr.n === 3, 'R1: con todo vetado se vacían los vetos y se vuelve a intentar', rr);
+      await vetarTodo('Date.now()');
+      rr = await rotar(idR1, { k: 3 });
+      ok(rr.ok && rr.n === 0, 'R1: pero no más de una vez por semana', rr);
+      // un archivo vacío (0 bytes) tampoco veta
+      await reiniciarCuenta();
+      r = await iniciarYEsperar(BASE + 'rot-vacia.json', { rotativa: 6 });
+      const fv = await fuenteDe(BASE + 'rot-vacia.json');
+      ok(r.ok && r.fallos === 2 && fv && Object.keys(fv.rot.mal || {}).length === 0 && (await run('Descargas.lista().length')) === 4, 'R1: 2 archivos vacíos fallan pero no quedan vetados', { r, mal: fv && fv.rot.mal });
+
+      // R2 · la cifra que se confirma es el tope de lo que se borra (el cálculo cambia al contar lo adoptado como rotativo)
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-e.json', { rotativa: 12 });
+      await iniciarYEsperar(BASE + 'rot-f.json', { rotativa: 12 });
+      await iniciarYEsperar(BASE + 'winter-36.json');
+      await run(`Descargas.lista('foto').filter(function (x) { return /s=w/.test(x.url); }).forEach(function (x) { x.bytes = 1153434; })`);   // 1,1 MB por obra
+      const idsW = await run(`Descargas.lista('foto').filter(function (x) { return /s=w/.test(x.url); }).map(function (x) { return x.id; })`);
+      const borradasDe = (ids) => run(`${JSON.stringify(ids)}.filter(function (id) { return !Descargas.buscar(id); }).length`);
+      const anunciado = await run(`Descargas.sobrantes(${JSON.stringify(BASE + 'winter-36.json')}, 12)`);
+      await iniciarYEsperar(BASE + 'winter-36.json', { rotativa: 12, borrarMax: anunciado });
+      const borradas = await borradasDe(idsW);
+      ok(anunciado > 0 && borradas <= anunciado, 'R2: la confirmación anunció ' + anunciado + ' y se borraron ' + borradas + ' (nunca más de lo anunciado)', { anunciado, borradas });
+      // sin el tope (como antes) la operación sí borra más que lo anunciado con esos tamaños
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-e.json', { rotativa: 12 });
+      await iniciarYEsperar(BASE + 'rot-f.json', { rotativa: 12 });
+      await iniciarYEsperar(BASE + 'winter-36.json');
+      await run(`Descargas.lista('foto').filter(function (x) { return /s=w/.test(x.url); }).forEach(function (x) { x.bytes = 1153434; })`);
+      const idsW2 = await run(`Descargas.lista('foto').filter(function (x) { return /s=w/.test(x.url); }).map(function (x) { return x.id; })`);
+      const anunciado2 = await run(`Descargas.sobrantes(${JSON.stringify(BASE + 'winter-36.json')}, 12)`);
+      await iniciarYEsperar(BASE + 'winter-36.json', { rotativa: 12 });
+      const borradas2 = await borradasDe(idsW2);
+      ok(borradas2 > anunciado2, 'R2 (control): sin pasar el tope, la misma operación borra más de lo anunciado (' + borradas2 + ' > ' + anunciado2 + ')', { anunciado2, borradas2 });
+
+      // R3 · cancelar «Guardar todo» de una rotativa devuelve la marca rotativa a lo que ya rotaba
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-lenta12.json', { rotativa: 6 });
+      const enDisco3 = await run(`Descargas.lista('foto').map(function (x) { return x.titulo; })`);
+      let ultimaFuera = 0;
+      for (let i = 1; i <= 12; i++) if (enDisco3.indexOf('SLOW ' + i) < 0) ultimaFuera = i;
+      await run(`Descargas.iniciar(${JSON.stringify(BASE + 'rot-lenta12.json')})`);
+      for (let t = 0; t < 600; t++) { const j = await run('Descargas.trabajo()'); if (!j || (j.actual === 'SLOW ' + ultimaFuera && j.fase === 'descargando')) break; await wait(5); }
+      await run('Descargas.cancelar()');
+      await sinTrabajos();
+      ok((await run('Descargas.lista("foto").length')) <= 6 && (await run('Descargas.lista("foto").every(function (x) { return x.rotativa; })')) && (await run('Descargas.rotativas().length')) === 1,
+        'R3: tras cancelar «Guardar todo» siguen rotando las mismas (no quedan fijas de más)', { n: await run('Descargas.lista("foto").length'), rotan: await run('Descargas.lista("foto").filter(function (x) { return x.rotativa; }).length') });
+
+      // R4 · si todas las obras ya están guardadas por otra dirección, se dice eso
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-a.json');
+      r = await iniciarYEsperar(BASE + 'repite-a.json', { rotativa: 6 });
+      ok(!r.ok && r.error && r.error.error === 'yaEstan' && (await run('Descargas.rotativas().length')) === 0 && (await run('Descargas.lista("foto").length')) === 8, 'R4: «ya están guardadas con otra dirección» (no «sin fotos») y no se crea una rotativa vacía', r);
+
+      // R5 · «Descargar de nuevo» repara una obra cuyo archivo se perdió: la ★ y el álbum pasan a la nueva
+      if (modo === 'tv') {
+        await reiniciarCuenta();
+        await run(`Descargas.conectar({ albumes: function () { return {}; }, enPantalla: function () { return ''; }, ocupada: function () { return false; },
+          reemplazar: function (a, b) { (window.__reemplazos = window.__reemplazos || []).push([a, b]); } })`);
+        await descargar(BASE + 'foto.jpg');
+        const it0 = await run('Descargas.lista()[0]');
+        await run(`Descargas.alternarFavorita(${JSON.stringify(it0.uri)}); window.__reemplazos = []; tizen.filesystem.deleteFile('wgt-private/${it0.nombre}', function () {}, function () {})`);
+        await wait(150);
+        r = await descargar(BASE + 'foto.jpg');
+        const it1 = await run('Descargas.lista()[0]');
+        const rem = await run('window.__reemplazos');
+        ok(r && r.ok && r.n === 1 && !r.yaEstaba && (await run('Descargas.lista().length')) === 1 && it1.uri !== it0.uri && Object.keys(await run('__mock.fs()')).indexOf(it1.nombre) >= 0
+          && (await run(`Descargas.esFavorita(${JSON.stringify(it1.uri)})`)) && !(await run(`Descargas.esFavorita(${JSON.stringify(it0.uri)})`)) && rem.length === 1 && rem[0][0] === it0.uri && rem[0][1] === it1.uri,
+          'R5: con el archivo perdido se baja de nuevo; la ★ pasa a la nueva dirección y el álbum recibe el cambio', { r, rem });
+        r = await descargar(BASE + 'foto.jpg');
+        ok(r && r.ok && r.yaEstaba, 'R5: y con el archivo en su sitio, vuelve a darse por guardada', r);
+      }
 
       // ---- Las fotos se reducen al tamaño de la pantalla al guardarse ----
       await run('Descargas.borrarTodo()');

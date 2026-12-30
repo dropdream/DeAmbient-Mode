@@ -740,7 +740,8 @@
               if (sobra !== null && sobra < 0) { App.aviso(t.faltaEspacio); return; }
               if (sobran > 0 && !confirmarBorrado) { confirmarBorrado = true; return; }   // primer OK: avisa cuántas se borrarán
               confirmarBorrado = false;
-              empezarDeIndice(c.url, { rotativa: R.OBRAS_DEF, desdeIndice: true });
+              // lo que se confirmó (sobran) es el tope de lo que se borra: la operación no borra más
+              empezarDeIndice(c.url, { rotativa: R.OBRAS_DEF, desdeIndice: true, borrarMax: sobran });
             } });
         }
       }
