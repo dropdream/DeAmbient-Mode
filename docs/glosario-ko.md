@@ -57,6 +57,9 @@ Registro: 해요체. Peticiones con -세요, avisos con -어요, rótulos en sus
 | caché rotativa | **순환 캐시** | `rotativa*`, `guardarRotativa`, `dejarDeRotar`, README | «순환»: las obras nuevas sustituyen a las más antiguas |
 | obras guardadas | **저장할 작품 수** | `obrasGuardadas`, `nObrasGuardadas` | Contador de obras: 점 |
 | renovar / conservar (obra) | **교체** / **유지** | `renovarAhora`, `conservarObra`, `obraConservada` | «새로 고침» solo para la lista (`actualizarLista`) |
+| pared / wall (1.12.0) | **벽** | `pared`, `paredes.*`, README | El fondo detrás del cuadro; «Ninguna» = sin pared (el paspartú llena la pantalla). Por revisar |
+| ocultar por inactividad / hide when idle (1.12.0) | **미사용 시 숨기기** | `ocultarSinUsar`, README | Oculta widgets y crédito; distinto de atenuar (`despuesDe`). Por revisar |
+| sonando / playing (1.12.0) | **재생 중** | `sonando` | Delante del detalle de la emisora que suena. Por revisar |
 
 ## Colisiones señaladas por el revisor y cómo se resolvieron
 

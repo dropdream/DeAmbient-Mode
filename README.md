@@ -3,7 +3,7 @@
 **An open-source replacement for Samsung's discontinued Ambient Mode, for The Frame and other Tizen TVs.**
 **Un reemplazo de código abierto para el Modo Ambiente que Samsung dejó de ofrecer, para The Frame y otras TV Tizen.**
 
-![Version](https://img.shields.io/badge/version-1.11.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.12.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 [English](#english) · [Español](#español) · [Italiano](README.it.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
 
@@ -34,7 +34,15 @@
 
 DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the screen into a calm ambient display: a looping nature video, a clock, the date, the weather and, if you want, background music. Everything is controlled with the TV remote.
 
-**Current version: 1.11.0** · Tested on Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) and 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Current version: 1.12.0** · Tested on Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) and 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### What's new in 1.12.0
+
+- **Frame mode, like The Frame's art mode**: the artwork is now the background and stays put. The clock, weather, My teams and the artwork credit go in front of it, at the sides or in a band below depending on the artwork's shape, in ink that suits the mat. Hiding them or opening a menu never moves the picture. Framed ambiences you already had take this style.
+- **Walls**: in the ◀ panel, *Wall* hangs the frame on smooth plaster, concrete, painted brick, wood, linen, wallpaper or a plain dark wall (*None* lets the mat fill the screen). Gallery walls can use them too.
+- **OK hides everything**: widgets and credit, in every mode. They also hide by themselves after 10 minutes without the remote (*Clock & weather → Hide when idle*: 5 to 60 minutes, or off); any key brings them back.
+- **Easier to read over photos and video**: the widgets sit on a translucent dark card.
+- **New side menus**: a floating card, a light pill on the focused row, and the artwork's title and artist at the top of the ◀ panel.
 
 ### What's new in 1.11.0
 
@@ -73,9 +81,9 @@ DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the scr
   - Press ◀ to see each work **entire** (over a blurred backdrop) or **framed** with a mat (colour, width and frame of your choice), and its title, artist, date, source and licence in large type.
 - **Your own photos and videos**: create an ambience from any folder on a USB drive, choosing which photos and videos to show and how:
   - *Full screen*: a slideshow (slow zoom on photos, one per minute; each video plays to the end).
-  - *Framed*: one piece at a time in a frame with a white, cream or black mat, on a softly lit wall.
+  - *Framed*: one piece at a time, fixed in the centre as the background, with a mat in six colours and, if you like, a wall and frame; the widgets go in front.
   - *Gallery wall*: up to three framed pieces that change one at a time (at most one video playing, so slower TVs stay smooth).
-  The frames always sit in the free area of the screen, away from the clock. Presentation, mat, **order** (in order or random: reshuffled every time the app starts and after every round) and **how often it changes** (15 s, 30 s, 1, 2, 5, 10 or 30 min; videos play to the end) can be changed later from *Ambiences → My ambiences → Create ambience → your ambience*.
+  In *Gallery wall* the frames sit in the free area of the screen, away from the clock. Presentation, mat, **order** (in order or random: reshuffled every time the app starts and after every round) and **how often it changes** (15 s, 30 s, 1, 2, 5, 10 or 30 min; videos play to the end) can be changed later from *Ambiences → My ambiences → Create ambience → your ambience*.
 - **Download content** (**Ambiences → Download content**): photos (JPG, PNG, WebP), animated WebP, [Lottie](https://lottiefiles.com) animations (canvas renderer, no external images), MP4 videos (H.264, up to 1920×1080) and collections (`docs/coleccion.md`) from any direct `https` link, with a progress bar and *Cancel*. A collection **index** lists many collections to pick from, and an online collection can be kept as a **rotating cache** of a few works renewed daily. It converts Google Drive and Dropbox share links, remembers your addresses, checks the real type, size, free space and that the TV can play the video, and never saves code. Photos go to *Art → My photos*, animations to *Animated backgrounds* and videos to *My videos*, with author and licence on screen; delete them from *Download content → Downloaded*.
 - **Favourite photos and albums**: *My ambiences → Manage photos* lists the downloaded photos and the ones on your USB drive; OK marks a favourite, ▶ opens its options. *Create album* mixes both kinds (only favourites, or all) and shows them like any of your ambiences.
 - **My teams** (*Menu → My teams*): a card with the next match of up to 3 teams (football/soccer, NBA, NFL, MLB, NHL): crests, opponent, competition, day and time in your TV's time zone; the live score while they play and the final result afterwards. It sits in the corner opposite the clock, avoids the weather, the frames and the artwork credit, fades with the dimmer and drifts like the clock. Data from ESPN (unofficial public API, no key; if it fails the card hides itself).
@@ -104,7 +112,7 @@ DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the scr
 | ▶ (right) | Open the side menu |
 | ◀ (left) | Open the panel on the right: settings and information of what's on screen |
 | ▲ / ▼ | Brightness (▲ again at 100 % at night: turn off night dimming for tonight) |
-| OK | Show / hide the clock |
+| OK | Show / hide the widgets and the artwork credit |
 | Play/Pause | Pause or resume music |
 | CH+ / CH- (or ⏭ / ⏮) | Next / previous station or song |
 | Stop | Turn music off |
@@ -155,6 +163,7 @@ The app then appears in the TV's app list as **Ambiente**.
 | `ambiente/js/fondo-quieto.js` | Fallback when a station needs the normal `<audio>`: the video is replaced by a still frame (slow zoom) while it plays |
 | `ambiente/js/pantalla.js` | Turns off Samsung's screensaver while the app is in view (`webapis.appcommon.setScreenSaver`) |
 | `ambiente/js/cuadros.js` | Framed pieces with a mat (framed and gallery wall modes) |
+| `ambiente/js/capa.js` | Widget layer in front of a framed artwork (sides or bottom band) |
 | `ambiente/js/clima.js` | Weather card, bar and column |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | Video downloads on the TV · list of video ambiences |
 | `ambiente/js/descargas.js` · `ambiente/lib/` | Download content: address conversion, real-type checks, download and the downloaded list · [lottie-web](https://github.com/airbnb/lottie-web) *light canvas* build (MIT) |
@@ -199,7 +208,15 @@ Forks and pull requests are welcome: new clock styles, ambiences, translations (
 
 DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la pantalla en un ambiente tranquilo: un video de naturaleza en bucle, reloj, fecha, clima y, si quieres, música de fondo. Todo se maneja con el control remoto.
 
-**Versión actual: 1.11.0** · Probada en Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5) y 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Versión actual: 1.12.0** · Probada en Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5) y 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### Novedades de la 1.12.0
+
+- **Modo Cuadro como el de The Frame**: la obra pasa a ser el fondo y no se mueve. El reloj, el clima, Mis equipos y el crédito van por delante, a los lados o en una banda abajo según la forma de la obra, con una tinta acorde al paspartú. Ocultarlos o abrir un menú nunca mueve el cuadro. Los cuadros que ya tenías toman este estilo.
+- **Paredes**: en el panel ◀, *Pared* cuelga el cuadro sobre yeso liso, hormigón, ladrillo pintado, madera, lino, papel tapiz o una pared oscura lisa (con *Ninguna*, el paspartú llena la pantalla). La galería también puede usarlas.
+- **OK oculta todo**: widgets y crédito, en todos los modos. También se ocultan solos a los 10 minutos sin usar el control (*Reloj y clima → Ocultar sin usar el mando*: de 5 a 60 minutos, o desactivado); cualquier tecla los devuelve.
+- **Se lee mejor sobre fotos y video**: los widgets van sobre una tarjeta oscura translúcida.
+- **Menús laterales nuevos**: una tarjeta flotante, el foco en una píldora clara y, arriba del panel ◀, el título y el autor de la obra.
 
 ### Novedades de la 1.11.0
 
@@ -238,9 +255,9 @@ DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la
   - Con ◀ ves cada obra **entera** (sobre un fondo difuminado) o **enmarcada** con paspartú (color, grosor y marco a tu gusto), y su título, autor, fecha, origen y licencia en letra grande.
 - **Tus fotos y videos**: crea un ambiente con cualquier carpeta de una memoria USB, eligiendo qué fotos y videos mostrar y cómo:
   - *Pantalla completa*: presentación (zoom lento en las fotos, una por minuto; cada video se ve completo).
-  - *Cuadro*: una obra a la vez, enmarcada con paspartú blanco, crema o negro, sobre una pared con luz suave.
+  - *Cuadro*: una obra a la vez, fija en el centro como fondo, con paspartú en seis colores y, si quieres, pared y marco; los widgets van por delante.
   - *Galería*: hasta tres cuadros en la pared que cambian de a uno (como mucho un video a la vez, para que las TV más lentas vayan fluidas).
-  Los cuadros siempre se ubican en la zona libre de la pantalla, fuera del reloj. La presentación, el paspartú, el **orden** (en orden o aleatorio: se baraja cada vez que arranca la app y al completar cada vuelta) y **cada cuánto cambia** (15 s, 30 s, 1, 2, 5, 10 o 30 min; los videos siguen hasta el final) se cambian después en *Ambientes → Mis ambientes → Crear ambiente → tu ambiente*.
+  En *Galería* los cuadros se ubican en la zona libre de la pantalla, fuera del reloj. La presentación, el paspartú, el **orden** (en orden o aleatorio: se baraja cada vez que arranca la app y al completar cada vuelta) y **cada cuánto cambia** (15 s, 30 s, 1, 2, 5, 10 o 30 min; los videos siguen hasta el final) se cambian después en *Ambientes → Mis ambientes → Crear ambiente → tu ambiente*.
 - **Descargar contenido** (**Ambientes → Descargar contenido**): fotos (JPG, PNG, WebP), WebP animado, animaciones [Lottie](https://lottiefiles.com) (render canvas, sin imágenes externas), videos MP4 (H.264, hasta 1920×1080) y colecciones (`docs/coleccion.md`) desde cualquier enlace `https` directo, con barra de avance y *Cancelar*. Un **índice** de colecciones permite elegir entre muchas, y una colección en línea puede quedar como **caché rotativa** de unas pocas obras que se renuevan cada día. Convierte los enlaces de compartir de Google Drive y Dropbox, recuerda tus direcciones, comprueba el tipo real, el tamaño, el espacio libre y que la TV pueda reproducir el video, y nunca guarda código. Las fotos van a *Arte → Mis fotos*, las animaciones a *Fondos animados* y los videos a *Mis videos*, con autor y licencia en pantalla; se borran desde *Descargar contenido → Lo descargado*.
 - **Fotos favoritas y álbumes**: *Mis ambientes → Administrar fotos* lista las fotos descargadas y las de tu USB; OK marca una favorita, ▶ abre sus opciones. *Crear álbum* mezcla las dos clases (solo favoritas, o todas) y se muestra como cualquiera de tus ambientes.
 - **Mis equipos** (*Menú → Mis equipos*): una tarjeta con el próximo partido de hasta 3 equipos (fútbol, NBA, NFL, MLB, NHL): escudos, rival, competición, día y hora de la zona horaria de tu TV; el marcador en vivo mientras juegan y el resultado al terminar. Va en el rincón opuesto al reloj, esquiva el clima, los cuadros y el crédito de la obra, se atenúa con el atenuador y se desplaza como el reloj. Datos de ESPN (API pública no oficial, sin clave; si falla, la tarjeta se oculta).
@@ -269,7 +286,7 @@ DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la
 | ▶ (derecha) | Abre el menú lateral |
 | ◀ (izquierda) | Abre el panel de la derecha: ajustes e información de lo que se ve |
 | ▲ / ▼ | Brillo (▲ otra vez al 100 % de noche: quita la atenuación nocturna de esta noche) |
-| OK | Muestra u oculta el reloj |
+| OK | Muestra u oculta los widgets y el crédito de la obra |
 | Play/Pausa | Pausa o reanuda la música |
 | CH+ / CH- (o ⏭ / ⏮) | Radio o canción siguiente / anterior |
 | Stop | Apaga la música |
@@ -320,6 +337,7 @@ La app aparece en la lista de apps de la TV como **Ambiente**.
 | `ambiente/js/fondo-quieto.js` | Respaldo cuando una emisora necesita el `<audio>` normal: el video se cambia por un fotograma fijo (con zoom lento) mientras suena |
 | `ambiente/js/pantalla.js` | Apaga el protector de pantalla de Samsung mientras la app está a la vista (`webapis.appcommon.setScreenSaver`) |
 | `ambiente/js/cuadros.js` | Cuadros con paspartú (modos cuadro y galería) |
+| `ambiente/js/capa.js` | Capa de widgets por delante del cuadro (lados o banda) |
 | `ambiente/js/clima.js` | Tarjeta, barra y columna del clima |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | Descarga de videos en la TV · lista de ambientes de video |
 | `ambiente/js/descargas.js` · `ambiente/lib/` | Descargar contenido: conversión de direcciones, comprobación del tipo real, descarga y lista de lo descargado · compilación *light canvas* de [lottie-web](https://github.com/airbnb/lottie-web) (MIT) |

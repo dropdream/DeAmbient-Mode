@@ -52,6 +52,9 @@ Para futuros traductores y revisores del idioma francés. Fuente: revisión nati
 | caché rotativa | **cache tournant** | `rotativa*`, `guardarRotativa`, `dejarDeRotar`, README | «tournant»: las obras nuevas sustituyen a las más antiguas |
 | obras guardadas | **œuvres gardées** | `obrasGuardadas`, `nObrasGuardadas` | «œuvre» como en `nObras` |
 | renovar / conservar (obra) | **renouveler** / **garder** | `renovarAhora`, `conservarObra`, `obraConservada` | «actualiser» solo para la lista (`actualizarLista`) |
+| pared / wall (1.12.0) | **Mur** | `pared`, `paredes.*`, README | El fondo detrás del cuadro; «Ninguna» = sin pared (el paspartú llena la pantalla). Por revisar |
+| ocultar por inactividad / hide when idle (1.12.0) | **Masquer si inactif** | `ocultarSinUsar`, README | Oculta widgets y crédito; distinto de atenuar (`despuesDe`). Por revisar |
+| sonando / playing (1.12.0) | **En lecture** | `sonando` | Delante del detalle de la emisora que suena. Por revisar |
 
 ## Colisiones señaladas por el revisor y cómo se resolvieron
 

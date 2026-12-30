@@ -59,6 +59,9 @@ Para futuros traductores y revisores del idioma alemán. Fuente: revisión nativ
 | caché rotativa | **rotierender Cache** | `rotativa*`, `guardarRotativa`, `dejarDeRotar`, README | «rotierend»: las obras nuevas sustituyen a las más antiguas |
 | obras guardadas | **Gespeicherte Werke** | `obrasGuardadas`, `nObrasGuardadas` | «Werk» = obra (como en `nObras`) |
 | renovar / conservar (obra) | **erneuern** / **behalten** | `renovarAhora`, `conservarObra`, `obraConservada` | No «aktualisieren» para las obras (sí para la lista: `actualizarLista`) |
+| pared / wall (1.12.0) | **Wand** | `pared`, `paredes.*`, README | El fondo detrás del cuadro; «Ninguna» = sin pared (el paspartú llena la pantalla). Por revisar |
+| ocultar por inactividad / hide when idle (1.12.0) | **Bei Inaktivität ausblenden** | `ocultarSinUsar`, README | Oculta widgets y crédito; distinto de atenuar (`despuesDe`). Por revisar |
+| sonando / playing (1.12.0) | **Läuft** | `sonando` | Delante del detalle de la emisora que suena. Por revisar |
 
 ## Colisiones detectadas y cómo se resolvieron
 

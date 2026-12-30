@@ -52,6 +52,9 @@ Para futuros traductores o revisores del idioma `zh` (bloque `zh` de `ambiente/j
 | caché rotativa | **轮换缓存** | `rotativa*`, `guardarRotativa`, `dejarDeRotar`, README | «轮换»: las obras nuevas sustituyen a las más antiguas |
 | obras guardadas | **保存的作品数** | `obrasGuardadas`, `nObrasGuardadas` | Contador de obras: 件 |
 | renovar / conservar (obra) | **更新** / **保留** | `renovarAhora`, `conservarObra`, `obraConservada` | «刷新» solo para la lista (`actualizarLista`) |
+| pared / wall (1.12.0) | **墙面** | `pared`, `paredes.*`, README | El fondo detrás del cuadro; «Ninguna» = sin pared (el paspartú llena la pantalla). Por revisar |
+| ocultar por inactividad / hide when idle (1.12.0) | **无操作时隐藏** | `ocultarSinUsar`, README | Oculta widgets y crédito; distinto de atenuar (`despuesDe`). Por revisar |
+| sonando / playing (1.12.0) | **播放中** | `sonando` | Delante del detalle de la emisora que suena. Por revisar |
 
 ## Tipografía y formato
 

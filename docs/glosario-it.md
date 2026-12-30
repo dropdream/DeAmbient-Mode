@@ -52,6 +52,9 @@ Para futuros traductores y revisores. Fuente de verdad: `ambiente/js/i18n.js` (b
 | caché rotativa | **cache a rotazione** | `rotativa*`, `guardarRotativa`, `dejarDeRotar`, README | Las obras nuevas sustituyen a las más antiguas |
 | obras guardadas | **opere salvate** | `obrasGuardadas`, `nObrasGuardadas` | «opera» como en `nObras` |
 | renovar / conservar (obra) | **rinnovare** / **conservare** | `renovarAhora`, `conservarObra`, `obraConservada` | «aggiornare» solo para la lista (`actualizarLista`) |
+| pared / wall (1.12.0) | **Parete** | `pared`, `paredes.*`, README | El fondo detrás del cuadro; «Ninguna» = sin pared (el paspartú llena la pantalla). Por revisar |
+| ocultar por inactividad / hide when idle (1.12.0) | **Nascondi se inattivo** | `ocultarSinUsar`, README | Oculta widgets y crédito; distinto de atenuar (`despuesDe`). Por revisar |
+| sonando / playing (1.12.0) | **In riproduzione** | `sonando` | Delante del detalle de la emisora que suena. Por revisar |
 
 ## Formato
 
