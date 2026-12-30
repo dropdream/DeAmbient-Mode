@@ -113,6 +113,9 @@ body.modo-arte .foto.saliendo { transform: none; }
     linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.35) 100%);
 }
 body.tipo-cuadros #cuadros { opacity: 1; }
+/* La pared en su propia capa: sin esto la TV la vuelve a pintar entera cada vez que algo se funde encima
+   (OK, el menú), y con hormigón, madera o lino eso son tirones. */
+body.tipo-cuadros #cuadros { will-change: transform; }
 .cuadro {
   position: absolute;
   box-sizing: content-box;
@@ -405,8 +408,8 @@ body.reloj-analogico.con-digital #ampm {
 body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala)); }
 
 /* ---------- Paneles laterales (menú ▶ y panel ◀) ---------- */
-/* Tarjeta flotante, translúcida al 86 %, con el foco en píldora clara. Solo se animan transform y opacity
-   (TV lenta): sin backdrop-filter, mask-image ni gap (Chrome 56 y 69). */
+/* Tarjeta flotante, translúcida al 86 %, con el foco en píldora clara. Entra y sale solo con opacity (TV
+   lenta): sin desplazarse, y sin backdrop-filter, mask-image ni gap (Chrome 56 y 69). */
 #menu {
   --m-texto: #f2efe8;
   --m-tenue: rgba(242,239,232,.74);
@@ -416,8 +419,8 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
   --m-oscuro: #121418;
   --m-oscuro-tenue: rgba(18,20,24,.7);
   --m-linea: rgba(255,255,255,.14);
-  /* fixed y no absolute: así la tarjeta, corrida al cerrarse, no ensancha la página, que la TV achicaría
-     para mostrarla entera. La página no se desplaza: queda en el mismo lugar. */
+  /* fixed y no absolute: la tarjeta no cuenta para el ancho de la página, que la TV achicaría para
+     mostrarla entera. */
   position: fixed;
   top: 48px;
   left: 48px;
@@ -437,12 +440,11 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
   flex-direction: column;
   opacity: 0;
   visibility: hidden;
-  transform: translateX(-24px);
-  transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+  transition: opacity .2s ease, visibility 0s linear .2s;
 }
 /* Panel de ajustes de la obra: la misma tarjeta, a la derecha (se abre con ◀) */
-#menu.derecha { left: auto; right: 48px; transform: translateX(24px); }
-#menu.abierto, #menu.derecha.abierto { opacity: 1; visibility: visible; transform: translateX(0); transition: opacity .2s ease, transform .2s ease; }
+#menu.derecha { left: auto; right: 48px; }
+#menu.abierto { opacity: 1; visibility: visible; transition: opacity .2s ease; }
 #menu svg { display: block; width: 100%; height: 100%; }
 
 /* Cabecera de la raíz: marca + nombre de la app */

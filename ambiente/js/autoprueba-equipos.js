@@ -159,7 +159,7 @@
           espera(500, function () {
             var despues = u.memoria();
             informe.memoriaEquipos = { antesMB: antes, despuesMB: despues };
-            fin(antes === null || despues === null || despues - antes < 30, 'antes ' + antes + ' MB, después ' + despues + ' MB (25 vueltas de la tarjeta)');
+            fin(antes === null || despues === null || despues - antes < 30, 'antes ' + u.textoMB(antes) + ', después ' + u.textoMB(despues) + ' (25 vueltas de la tarjeta)');
           });
           return;
         }

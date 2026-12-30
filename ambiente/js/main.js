@@ -1436,7 +1436,9 @@
       reiniciarOcultar();
     },
     // Autoprueba: como si la última tecla hubiera sido hace esos minutos.
-    sinUsar: function (min) { reiniciarInactividad(min); reiniciarOcultar(min); },
+    // (quita antes la atenuación por inactividad: si no, con sinUsar(0) la pantalla seguiría atenuada y la
+    // tecla siguiente solo la despertaría)
+    sinUsar: function (min) { inactivo = false; aplicarBrillo(); reiniciarInactividad(min); reiniciarOcultar(min); },
     // Autoprueba: como recién arrancada en un Cuadro, donde el bloque del reloj nunca se ha medido.
     olvidarCajaReloj: function () { cajaReloj = null; },
     OPCIONES_ATENUACION: OPCIONES_ATENUACION,

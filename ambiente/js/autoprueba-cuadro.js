@@ -5,7 +5,7 @@ window.AutopruebaCuadro = function (paso, ayuda) {
   'use strict';
 
   var App = window.App, Menu = window.Menu, TECLA = window.TECLA;
-  var espera = ayuda.espera, informe = ayuda.informe, memoria = ayuda.memoria;
+  var espera = ayuda.espera, informe = ayuda.informe, memoria = ayuda.memoria, textoMB = ayuda.textoMB;
   var FORMAS = { '4:3': 4 / 3, '1.85': 1.85, '2.3': 2.3, '2:3': 2 / 3 };
   // Tabla de la especificación: dónde van los widgets según el grosor del paspartú y la proporción de la obra.
   var TABLA = {
@@ -45,6 +45,36 @@ window.AutopruebaCuadro = function (paso, ayuda) {
     if (!m) return '';
     var r = m.getBoundingClientRect();
     return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(',');
+  }
+  // En la TV los fundidos empiezan tarde: en vez de un tiempo fijo, se espera a que se cumpla (con tope).
+  function cuando(cumple, listo) {
+    var t0 = Date.now();
+    (function mirar() {
+      if (cumple() || Date.now() - t0 > 5000) { listo(); return; }
+      espera(150, mirar);
+    })();
+  }
+  function fundido(x, visible) { return function () { return visible ? opacidad(x) > 0.99 : opacidad(x) < 0.01; }; }
+  // El menú abierto del todo y quieto: dos medidas iguales seguidas.
+  function menuQuieto(listo) {
+    var antes = '';
+    cuando(function () {
+      var r = $('menu').getBoundingClientRect(), ahora = [r.left, r.top, r.width, r.height].join(',');
+      var quieto = Menu.abierto() && opacidad('menu') > 0.99 && ahora === antes;
+      antes = ahora;
+      return quieto;
+    }, listo);
+  }
+  // Peor intervalo entre cuadros hasta que se llame a lo devuelto, que responde { n, peor, ms }.
+  function contarCuadros() {
+    var n = 0, peor = 0, ult = 0, t0 = Date.now(), vivo = true;
+    (function cuenta(t) {
+      if (!vivo) return;
+      if (ult) { n++; if (t - ult > peor) peor = t - ult; }
+      ult = t || 0;
+      requestAnimationFrame(cuenta);
+    })(0);
+    return function () { vivo = false; return { n: n, peor: Math.round(peor), ms: Date.now() - t0 }; };
   }
   function dibujar(asp) {
     var c = document.createElement('canvas');
@@ -115,58 +145,58 @@ window.AutopruebaCuadro = function (paso, ayuda) {
     }, function () { fin(!mal.length, mal.join('; ') || casos.length + ' casos sin cortes'); });
   }, 60000);
 
-  // Cuadros por segundo mientras la capa se funde (OK dos veces), con cada pared. Madera es la más pesada.
+  // Cuadros por segundo mientras la capa se funde (OK dos veces), con cada pared. Antes se pone cada una una vez:
+  // la primera vez la TV tiene que pintarla (y la primera de todas, preparar lo que comparten), y eso se anota aparte.
   paso('cuadro: fps y memoria con cada pared', function (fin) {
-    var datos = [], mal = [];
+    var datos = [], mal = [], alPonerla = {};
     enOrden(App.PAREDES, function (p, sig) {
-      poner('4:3', 'crema', 'medio', p, function () {
-        var n = 0, peor = 0, ult = 0, t0 = Date.now(), vivo = true;
-        (function cuenta(t) {
-          if (!vivo) return;
-          if (ult) { n++; if (t - ult > peor) peor = t - ult; }
-          ult = t || 0;
-          requestAnimationFrame(cuenta);
-        })(0);
-        tecla(TECLA.OK);
-        espera(1300, function () {
+      var parar = contarCuadros();
+      poner('4:3', 'crema', 'medio', p, function () { alPonerla[p] = parar().peor; sig(); });
+    }, function () {
+      enOrden(App.PAREDES, function (p, sig) {
+        poner('4:3', 'crema', 'medio', p, function () {
+          var parar = contarCuadros();
           tecla(TECLA.OK);
           espera(1300, function () {
-            vivo = false;
-            var fps = Math.round(n * 1000 / (Date.now() - t0));
-            datos.push(p + ' ' + fps + ' fps, peor ' + Math.round(peor) + ' ms, ' + memoria() + ' MB');
-            cortes().forEach(function (m) { mal.push(p + ': ' + m); });
-            sig();
+            tecla(TECLA.OK);
+            espera(1300, function () {
+              var c = parar();
+              datos.push(p + ' ' + Math.round(c.n * 1000 / c.ms) + ' fps, peor ' + c.peor + ' ms (al ponerla ' + alPonerla[p] + ' ms), ' + textoMB(memoria()));
+              cortes().forEach(function (m) { mal.push(p + ': ' + m); });
+              sig();
+            });
           });
         });
+      }, function () {
+        informe.paredes = datos;
+        fin(!mal.length, (mal.length ? mal.join('; ') + ' · ' : '') + datos.join(' | '));
       });
-    }, function () {
-      informe.paredes = datos;
-      fin(!mal.length, (mal.length ? mal.join('; ') + ' · ' : '') + datos.join(' | '));
     });
-  }, 60000);
+  }, 90000);
 
   paso('cuadro: OK oculta widgets y crédito sin mover la obra', function (fin) {
     var mal = [];
     poner('2.3', 'crema', 'medio', 'ninguna', function () {
       var antes = obra();
       tecla(TECLA.OK);
-      espera(1400, function () {
+      cuando(function () { return fundido('capa', false)() && fundido('credito', false)(); }, function () {
         if (opacidad('capa') > 0.01) mal.push('los widgets siguen a la vista');
         if (opacidad('credito') > 0.01) mal.push('el crédito sigue a la vista');
         if (obra() !== antes) mal.push('la obra se movió con OK');
         tecla(TECLA.OK);
-        espera(1400, function () {
+        cuando(fundido('capa', true), function () {
           if (opacidad('capa') < 0.99) mal.push('OK no los devolvió');
           tecla(TECLA.DER);
-          espera(900, function () {
-            if (opacidad('capa') > 0.01) mal.push('con el menú abierto siguen los widgets');
+          cuando(fundido('capa', false), function () {
+            if (!Menu.abierto()) mal.push('el menú no se abrió con ▶');
+            else if (opacidad('capa') > 0.01) mal.push('con el menú abierto siguen los widgets');
             if (obra() !== antes) mal.push('la obra se movió con el menú');
             Menu.cerrar();
             tecla(TECLA.IZQ);
-            espera(900, function () {
+            menuQuieto(function () {
               if (obra() !== antes) mal.push('la obra se movió con el panel ◀');
               Menu.cerrar();
-              espera(1400, function () { fin(!mal.length, mal.join('; ') || 'obra en ' + antes); });
+              cuando(fundido('capa', true), function () { fin(!mal.length, mal.join('; ') || 'obra en ' + antes); });
             });
           });
         });
@@ -216,20 +246,24 @@ window.AutopruebaCuadro = function (paso, ayuda) {
       return Math.round(r.height);
     }
     tecla(TECLA.DER);
-    espera(700, function () {
+    menuQuieto(function () {
+      // Sin menú no se sigue: un OK aquí ocultaría los widgets en vez de entrar en la primera fila.
+      if (!Menu.abierto()) { fin(false, 'el menú no se abrió con ▶'); return; }
       var alto = medir('menú', false);
       var iconos = document.querySelectorAll('#menu-lista .icono').length;
       if (!iconos) mal.push('la raíz no tiene iconos');
       tecla(TECLA.OK);
-      espera(500, function () {
-        if (document.querySelectorAll('#menu-lista .icono').length) mal.push('un submenú tiene iconos');
-        Menu.cerrar();
-        tecla(TECLA.IZQ);
-        espera(700, function () {
-          medir('panel ◀', true);
-          if (!document.querySelector('#menu-titulo .obra')) mal.push('el panel ◀ no muestra la obra');
+      cuando(function () { return !document.querySelectorAll('#menu-lista .icono').length; }, function () {
+        menuQuieto(function () {
+          if (document.querySelectorAll('#menu-lista .icono').length) mal.push('un submenú tiene iconos');
           Menu.cerrar();
-          espera(400, function () { fin(!mal.length, mal.join('; ') || 'menú de ' + alto + ' px de alto'); });
+          tecla(TECLA.IZQ);
+          menuQuieto(function () {
+            medir('panel ◀', true);
+            if (!document.querySelector('#menu-titulo .obra')) mal.push('el panel ◀ no muestra la obra');
+            Menu.cerrar();
+            espera(400, function () { fin(!mal.length, mal.join('; ') || 'menú de ' + alto + ' px de alto'); });
+          });
         });
       });
     });
