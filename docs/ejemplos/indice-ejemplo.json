@@ -1,0 +1,28 @@
+{
+  "format": "deambient-index",
+  "version": 1,
+  "title": "DeAmbient · índice de ejemplo",
+  "source": "DeAmbient Mode",
+  "site": "https://github.com/dropdream/DeAmbient-Mode",
+  "collections": [
+    {
+      "url": "coleccion-ejemplo.json",
+      "title": "Public-domain paintings",
+      "description": "Three paintings from the National Gallery of Art and a small Lottie animation.",
+      "orientation": "landscape",
+      "count": 4
+    },
+    {
+      "url": "https://thewallside.com/api/deambient/winter.json",
+      "title": "Winter & snow",
+      "description": "Snowy landscapes from public-domain museum collections.",
+      "orientation": "landscape",
+      "count": 36
+    },
+    {
+      "url": "https://thewallside.com/api/deambient/vertical.json",
+      "title": "Vertical art",
+      "orientation": "portrait"
+    }
+  ]
+}
