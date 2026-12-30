@@ -205,6 +205,7 @@ Fork e pull request sono i benvenuti: nuovi stili di orologio, ambienti, traduzi
 - Creato da **ECEDO** · 2026
 - Video di sfondo: [Pixabay](https://pixabay.com/videos/) (Pixabay Content License, da scaricare separatamente) di [favorisxp](https://pixabay.com/users/favorisxp-7789641/), [tommyvideo](https://pixabay.com/users/tommyvideo-3092371/), [mario_krimer](https://pixabay.com/users/mario_krimer-34815979/), [amit_artios](https://pixabay.com/users/amit_artios-34265881/), [olenchic](https://pixabay.com/users/olenchic-16658974/) e [motionvision](https://pixabay.com/users/motionvision-8194567/). La pagina di ogni video è indicata in `ambiente/data/catalogo.js`.
 - Arte: contenuti open access (CC0) della [National Gallery of Art](https://www.nga.gov/open-access-images.html) e del [Cleveland Museum of Art](https://www.clevelandart.org/open-access) · Spazio: [NASA Image and Video Library](https://images.nasa.gov) (la NASA non sostiene questo progetto)
+- Collezioni d’arte: [Wallside](https://github.com/wallsideapp) (indice di collezioni e arte di musei di pubblico dominio)
 - Meteo: [Open-Meteo](https://open-meteo.com) · Elenco delle radio: [Radio Browser](https://www.radio-browser.info) · Sport: [ESPN](https://www.espn.com) (API non ufficiale)
 - Caratteri: Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))
 

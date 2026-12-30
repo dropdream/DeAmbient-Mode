@@ -205,6 +205,7 @@ Forks und Pull Requests sind willkommen: neue Uhrenstile, Szenen, Übersetzungen
 - Entwickelt von **ECEDO** · 2026
 - Hintergrundvideos: [Pixabay](https://pixabay.com/videos/) (Pixabay Content License, werden separat heruntergeladen) von [favorisxp](https://pixabay.com/users/favorisxp-7789641/), [tommyvideo](https://pixabay.com/users/tommyvideo-3092371/), [mario_krimer](https://pixabay.com/users/mario_krimer-34815979/), [amit_artios](https://pixabay.com/users/amit_artios-34265881/), [olenchic](https://pixabay.com/users/olenchic-16658974/) und [motionvision](https://pixabay.com/users/motionvision-8194567/). Die Seite jedes Videos steht in `ambiente/data/catalogo.js`.
 - Kunst: Open Access (CC0) der [National Gallery of Art](https://www.nga.gov/open-access-images.html) und des [Cleveland Museum of Art](https://www.clevelandart.org/open-access) · Weltraum: [NASA Image and Video Library](https://images.nasa.gov) (die NASA unterstützt dieses Projekt nicht)
+- Kunstsammlungen: [Wallside](https://github.com/wallsideapp) (Sammlungsindex und gemeinfreie Museumskunst)
 - Wetter: [Open-Meteo](https://open-meteo.com) · Radioverzeichnis: [Radio Browser](https://www.radio-browser.info) · Sport: [ESPN](https://www.espn.com) (inoffizielle API)
 - Schriften: Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))
 

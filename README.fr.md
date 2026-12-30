@@ -205,6 +205,7 @@ Les forks et les pull requests sont les bienvenus : nouveaux styles d’horloge
 - Créé par **ECEDO** · 2026
 - Vidéos de fond : [Pixabay](https://pixabay.com/videos/) (licence de contenu Pixabay, téléchargées séparément) réalisées par [favorisxp](https://pixabay.com/users/favorisxp-7789641/), [tommyvideo](https://pixabay.com/users/tommyvideo-3092371/), [mario_krimer](https://pixabay.com/users/mario_krimer-34815979/), [amit_artios](https://pixabay.com/users/amit_artios-34265881/), [olenchic](https://pixabay.com/users/olenchic-16658974/) et [motionvision](https://pixabay.com/users/motionvision-8194567/). La page de chaque vidéo est indiquée dans `ambiente/data/catalogo.js`.
 - Art : [National Gallery of Art](https://www.nga.gov/open-access-images.html) et [Cleveland Museum of Art](https://www.clevelandart.org/open-access), accès libre (CC0) · Espace : [NASA Image and Video Library](https://images.nasa.gov) (la NASA ne cautionne pas ce projet)
+- Collections d’art : [Wallside](https://github.com/wallsideapp) (index de collections et art de musées du domaine public)
 - Météo : [Open-Meteo](https://open-meteo.com) · Annuaire de radios : [Radio Browser](https://www.radio-browser.info) · Sport : [ESPN](https://www.espn.com) (API non officielle)
 - Polices : Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))
 

@@ -206,6 +206,7 @@ DeAmbient Mode は、テレビの通常のアプリ（アートモードは使�
 - 制作：**ECEDO** · 2026
 - 背景動画：[Pixabay](https://pixabay.com/videos/)（Pixabay コンテンツライセンス。別途ダウンロードします）。制作者：[favorisxp](https://pixabay.com/users/favorisxp-7789641/)、[tommyvideo](https://pixabay.com/users/tommyvideo-3092371/)、[mario_krimer](https://pixabay.com/users/mario_krimer-34815979/)、[amit_artios](https://pixabay.com/users/amit_artios-34265881/)、[olenchic](https://pixabay.com/users/olenchic-16658974/)、[motionvision](https://pixabay.com/users/motionvision-8194567/)。各動画のページは `ambiente/data/catalogo.js` に記載しています。
 - アート：[National Gallery of Art](https://www.nga.gov/open-access-images.html) と [Cleveland Museum of Art](https://www.clevelandart.org/open-access) のオープンアクセス（CC0） · 宇宙：[NASA Image and Video Library](https://images.nasa.gov)（NASAは本プロジェクトを承認・支持していません）
+- アートコレクション：[Wallside](https://github.com/wallsideapp)（コレクションのインデックスとパブリックドメインの美術館作品）
 - 天気：[Open-Meteo](https://open-meteo.com) · ラジオディレクトリ：[Radio Browser](https://www.radio-browser.info) · スポーツ：[ESPN](https://www.espn.com)（非公式API）
 - フォント：Josefin Sans、Cormorant Garamond、Playfair Display、Quicksand、Bebas Neue、Space Mono — SIL Open Font License（[OFL.txt](ambiente/fonts/OFL.txt)）
 

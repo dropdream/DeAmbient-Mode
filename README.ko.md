@@ -205,6 +205,7 @@ PC와 같은 네트워크에 연결된 Samsung Tizen TV, [Node.js](https://nodej
 - 제작: **ECEDO** · 2026
 - 배경 영상: [Pixabay](https://pixabay.com/videos/)(Pixabay Content License, 별도로 다운로드됨). 제작자: [favorisxp](https://pixabay.com/users/favorisxp-7789641/), [tommyvideo](https://pixabay.com/users/tommyvideo-3092371/), [mario_krimer](https://pixabay.com/users/mario_krimer-34815979/), [amit_artios](https://pixabay.com/users/amit_artios-34265881/), [olenchic](https://pixabay.com/users/olenchic-16658974/), [motionvision](https://pixabay.com/users/motionvision-8194567/). 각 영상의 페이지는 `ambiente/data/catalogo.js`에 나와 있습니다.
 - 아트: [National Gallery of Art](https://www.nga.gov/open-access-images.html) 및 [Cleveland Museum of Art](https://www.clevelandart.org/open-access) 오픈 액세스(CC0) · 우주: [NASA Image and Video Library](https://images.nasa.gov)(NASA는 이 프로젝트를 보증하지 않습니다)
+- 미술 컬렉션: [Wallside](https://github.com/wallsideapp) (컬렉션 인덱스와 퍼블릭 도메인 미술관 작품)
 - 날씨: [Open-Meteo](https://open-meteo.com) · 라디오 디렉터리: [Radio Browser](https://www.radio-browser.info) · 스포츠: [ESPN](https://www.espn.com)(비공식 API)
 - 글꼴: Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))
 
