@@ -161,6 +161,8 @@ window.TEXTOS = {
     grosores: { fino: 'Fino', medio: 'Medio', grueso: 'Grueso' },
     marco: 'Marco',
     marcos: { ninguno: 'Sin marco', negro: 'Negro', blanco: 'Blanco', madera: 'Madera', dorado: 'Dorado' },
+    pared: 'Pared',
+    paredes: { ninguna: 'Ninguna', yeso: 'Yeso liso', hormigon: 'Hormigón', ladrillo: 'Ladrillo pintado', madera: 'Madera', lino: 'Lino', papel: 'Papel tapiz', oscura: 'Oscura lisa' },
     infoObra: 'Información de la obra',
     infoAutor: 'Autor',
     infoFecha: 'Fecha',
@@ -472,6 +474,8 @@ window.TEXTOS = {
     grosores: { fino: 'Thin', medio: 'Medium', grueso: 'Thick' },
     marco: 'Frame',
     marcos: { ninguno: 'No frame', negro: 'Black', blanco: 'White', madera: 'Wood', dorado: 'Gold' },
+    pared: 'Wall',
+    paredes: { ninguna: 'None', yeso: 'Smooth plaster', hormigon: 'Concrete', ladrillo: 'Painted brick', madera: 'Wood', lino: 'Linen', papel: 'Wallpaper', oscura: 'Plain dark' },
     infoObra: 'About this work',
     infoAutor: 'Artist',
     infoFecha: 'Date',
@@ -785,6 +789,8 @@ window.TEXTOS = {
     grosores: { fino: 'Sottile', medio: 'Medio', grueso: 'Spesso' },
     marco: 'Cornice',
     marcos: { ninguno: 'Senza cornice', negro: 'Nera', blanco: 'Bianca', madera: 'Legno', dorado: 'Dorata' },
+    pared: 'Parete', // TODO revisión
+    paredes: { ninguna: 'Nessuna', yeso: 'Intonaco liscio', hormigon: 'Cemento', ladrillo: 'Mattoni dipinti', madera: 'Legno', lino: 'Lino', papel: 'Carta da parati', oscura: 'Scura liscia' }, // TODO revisión
     infoObra: 'Informazioni sull\'opera',
     infoAutor: 'Autore',
     infoFecha: 'Data',
@@ -1107,6 +1113,8 @@ window.TEXTOS = {
     grosores: { fino: 'Fin', medio: 'Moyen', grueso: 'Épais' },
     marco: 'Cadre',
     marcos: { ninguno: 'Sans cadre', negro: 'Noir', blanco: 'Blanc', madera: 'Bois', dorado: 'Doré' },
+    pared: 'Mur', // TODO revisión
+    paredes: { ninguna: 'Aucun', yeso: 'Plâtre lisse', hormigon: 'Béton', ladrillo: 'Brique peinte', madera: 'Bois', lino: 'Lin', papel: 'Papier peint', oscura: 'Sombre uni' }, // TODO revisión
     infoObra: 'Informations sur l’œuvre',
     infoAutor: 'Artiste',
     infoFecha: 'Date',
@@ -1426,6 +1434,8 @@ window.TEXTOS = {
     grosores: { fino: 'Schmal', medio: 'Mittel', grueso: 'Breit' },
     marco: 'Rahmen',
     marcos: { ninguno: 'Kein Rahmen', negro: 'Schwarz', blanco: 'Weiß', madera: 'Holz', dorado: 'Gold' },
+    pared: 'Wand', // TODO revisión
+    paredes: { ninguna: 'Keine', yeso: 'Glattputz', hormigon: 'Beton', ladrillo: 'Gestrichener Ziegel', madera: 'Holz', lino: 'Leinen', papel: 'Tapete', oscura: 'Dunkel, glatt' }, // TODO revisión
     infoObra: 'Infos zum Werk',
     infoAutor: 'Künstler',
     infoFecha: 'Datum',
@@ -1741,6 +1751,8 @@ window.TEXTOS = {
     grosores: { fino: '狭い', medio: '標準', grueso: '広い' },
     marco: 'フレーム',
     marcos: { ninguno: 'なし', negro: 'ブラック', blanco: 'ホワイト', madera: '木目', dorado: 'ゴールド' },
+    pared: '壁', // TODO revisión
+    paredes: { ninguna: 'なし', yeso: '漆喰', hormigon: 'コンクリート', ladrillo: '塗装レンガ', madera: '木目', lino: 'リネン', papel: '壁紙', oscura: '無地ダーク' }, // TODO revisión
     infoObra: '作品情報',
     infoAutor: '作者',
     infoFecha: '制作年',
@@ -2056,6 +2068,8 @@ window.TEXTOS = {
     grosores: { fino: '얇게', medio: '보통', grueso: '두껍게' },
     marco: '프레임',
     marcos: { ninguno: '없음', negro: '검은색', blanco: '흰색', madera: '나무', dorado: '금색' },
+    pared: '벽', // TODO revisión
+    paredes: { ninguna: '없음', yeso: '석고', hormigon: '콘크리트', ladrillo: '칠한 벽돌', madera: '나무', lino: '리넨', papel: '벽지', oscura: '어두운 단색' }, // TODO revisión
     infoObra: '작품 정보',
     infoAutor: '작가',
     infoFecha: '제작 연도',
@@ -2373,6 +2387,8 @@ window.TEXTOS = {
     grosores: { fino: '窄', medio: '中', grueso: '宽' },
     marco: '画框',
     marcos: { ninguno: '无', negro: '黑色', blanco: '白色', madera: '木纹', dorado: '金色' },
+    pared: '墙面', // TODO revisión
+    paredes: { ninguna: '无', yeso: '平整石膏', hormigon: '混凝土', ladrillo: '刷漆砖墙', madera: '木纹', lino: '亚麻', papel: '壁纸', oscura: '深色纯色' }, // TODO revisión
     infoObra: '作品信息',
     infoAutor: '作者',
     infoFecha: '年代',

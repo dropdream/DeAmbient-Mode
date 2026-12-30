@@ -215,6 +215,9 @@
   var PASPARTUS = ['blanco', 'crema', 'negro', 'gris', 'verde', 'azul'];
   var GROSORES = ['fino', 'medio', 'grueso'];
   var MARCOS = ['ninguno', 'negro', 'blanco', 'madera', 'dorado'];
+  // Pared del modo Cuadro y de la galería. 'ninguna' (sin moldura, el paspartú llena la pantalla) es la de siempre
+  // para un cuadro, también para los creados antes de la 1.12; la galería la toma como 'oscura'.
+  var PAREDES = ['ninguna', 'yeso', 'hormigon', 'ladrillo', 'madera', 'lino', 'papel', 'oscura'];
   var PRESENTACIONES_ARTE = ['completa', 'enmarcada']; // galerías de arte: entera sobre fondo difuminado, o enmarcada
   var ORDENES = ['ordenado', 'aleatorio'];
   var INTERVALOS = [15, 30, 60, 120, 300, 600, 1800];
@@ -232,6 +235,7 @@
       cadaSeg: INTERVALOS.indexOf(a.cadaSeg) >= 0 ? a.cadaSeg : intervaloPorDefecto(),
       grosor: GROSORES.indexOf(a.grosor) >= 0 ? a.grosor : 'medio',
       marco: MARCOS.indexOf(a.marco) >= 0 ? a.marco : 'negro',
+      pared: PAREDES.indexOf(a.pared) >= 0 ? a.pared : 'ninguna',
       auto: a.auto === 'descargadas' ? 'descargadas' : undefined   // "Mis fotos": se arma sola con las fotos descargadas
     };
   }
@@ -279,6 +283,7 @@
       e.paspartu = a.paspartu;
       e.grosor = a.grosor;
       e.marco = a.marco;
+      e.pared = a.pared;
     }
     return e;
   }
@@ -299,6 +304,7 @@
       paspartu: PASPARTUS.indexOf(g.paspartu) >= 0 ? g.paspartu : 'blanco',
       grosor: GROSORES.indexOf(g.grosor) >= 0 ? g.grosor : 'medio',
       marco: MARCOS.indexOf(g.marco) >= 0 ? g.marco : 'negro',
+      pared: PAREDES.indexOf(g.pared) >= 0 ? g.pared : 'ninguna',
       cadaSeg: INTERVALOS.indexOf(g.cadaSeg) >= 0 ? g.cadaSeg : (S.segundosPorObra || 90)
     };
   }
@@ -310,7 +316,7 @@
   function conPrevia(a) {
     return previaAj && previaAj.id === a.id ? normalizarAmbiente(fusionar(a, previaAj.cambios)) : a;
   }
-  var CAMBIOS_DE_ESTILO = ['paspartu', 'grosor', 'marco'];
+  var CAMBIOS_DE_ESTILO = ['paspartu', 'grosor', 'marco', 'pared'];
   function soloEstilo(cambios) {
     for (var k in cambios) if (CAMBIOS_DE_ESTILO.indexOf(k) < 0) return false;
     return true;
@@ -340,7 +346,7 @@
       var aj = ajustesGaleria(g.id), enmarcada = aj.presentacion === 'enmarcada';
       var e = { id: g.id, tipo: enmarcada ? 'cuadros' : 'fotos', galeria: g, nombre: g[estado.idioma] || g.en || g.es || g.id,
         detalle: (T().grupos[g.grupo] || '') + ' · ' + (window.Galerias ? window.Galerias.nombreFuente(g.fuente) : g.fuente),
-        paspartu: aj.paspartu, grosor: aj.grosor, marco: aj.marco, cadaSeg: aj.cadaSeg };
+        paspartu: aj.paspartu, grosor: aj.grosor, marco: aj.marco, pared: aj.pared, cadaSeg: aj.cadaSeg };
       if (enmarcada) e.modo = 'cuadro'; // una obra a la vez, con paspartú
       lista.push(e);
     });
@@ -479,7 +485,33 @@
     cambio = poner('ampm', sufijo) || cambio;
     if (window.Relojes) window.Relojes.actualizar(d, { formato24: formato24, pronostico: pronostico });
     cambio = poner('fecha', textoFecha(d, t, relojVisible.formatoFecha)) || cambio;
-    if (cambio) { aplicarBrillo(); encuadrar(); } // una vez por minuto
+    if (cambio) { aplicarBrillo(); encuadrar(); pintarCapa(); } // una vez por minuto
+  }
+
+  function pintarCapa(rehacer) { if (window.Capa) window.Capa.pintar(rehacer); }
+
+  // Lo que la capa del modo Cuadro escribe (js/capa.js): sigue la vista previa del menú, como el reloj.
+  function datosCapa() {
+    var r = relojVisible, t = T(), d = new Date(), h = d.getHours();
+    var formato24 = r.tipo !== 'digital12' && S.formato24h !== false;
+    var datos = {
+      hora: (formato24 ? dosDigitos(h) : h % 12 || 12) + ':' + dosDigitos(d.getMinutes()),
+      ampm: formato24 ? '' : (h < 12 ? t.am : t.pm), ampmAntes: !!AMPM_ANTES[estado.idioma],
+      fecha: r.fecha ? textoFecha(d, t, r.formatoFecha) : '',
+      clima: null,
+      radio: r.musica && document.body.classList.contains('con-musica') ? $('musica-nombre').textContent : ''
+    };
+    if (r.clima && ultimoClima) {
+      var info = describirClima(ultimoClima.weather_code, ultimoClima.is_day === 1);
+      var dias = diasVigentes(), hoy = dias[0] && dias[0].fecha === fechaIso(d) ? dias[0] : null;
+      datos.clima = {
+        icono: ICONOS[info[0]], temp: ultimoClima.temperature_2m, desc: info[1] ? t.clima[info[1]] : '', hoy: hoy,
+        dias: (hoy ? dias.slice(1) : dias).slice(0, 5).map(function (x) {
+          return { nombre: t.diasAbrev[x.dia], icono: ICONOS[x.icono], max: x.max, min: x.min };
+        })
+      };
+    }
+    return datos;
   }
 
   // ---------- Apariencia del reloj, fecha y clima ----------
@@ -513,6 +545,7 @@
     pintarVistaClima(r);
     encuadrar('ya');
     if (escenaActiva.tipo === 'cuadros' && window.Cuadros) window.Cuadros.reubicar();
+    pintarCapa(true);
   }
 
   // ---------- Encuadre del reloj ----------
@@ -580,6 +613,7 @@
     // de los márgenes). The Frame es QLED: basta con poco.
     deriva = { x: Math.round((Math.random() - 0.5) * 24), y: Math.round((Math.random() - 0.5) * 20) };
     encuadrar();
+    if (window.Capa) window.Capa.derivar(deriva);
   }
 
   // Nada debe desplazar la página: un foco o el teclado de la TV podrían hacerlo y descuadrar el
@@ -673,6 +707,7 @@
     $('clima-desc').textContent = desc + (ciudad ? ' · ' + ciudad : '');
     pintarVistaClima(relojVisible);
     encuadrar();
+    pintarCapa();
   }
 
   // ---------- Clima con pronóstico: tarjeta, barra o columna ----------
@@ -866,6 +901,13 @@
       el.classList.add('visible');
       if (ms) temporizadorCredito = setTimeout(function () { el.classList.remove('visible'); }, ms);
     }, 1200);
+  }
+
+  // El crédito de la obra para la capa del modo Cuadro: título (con fecha) y las líneas de autor y origen.
+  function creditoObra(p) {
+    if (!p || !p.titulo) return null;
+    var c = p.museo || p.fuente === undefined ? creditoDe(p) : p;
+    return { titulo: c.titulo + (p.fecha ? ', ' + p.fecha : ''), autor: c.autor || '', fuente: c.fuente || '' };
   }
 
   // Fondo difuminado de las galerías: la obra se dibuja en un canvas de 32×18 que el CSS estira a
@@ -1150,8 +1192,11 @@
     clearTimeout(avisoCarga);
     if (videoEnPresentacion) { videoEnPresentacion = false; document.body.classList.remove('presentacion-video'); }
     if (window.Cuadros) {
-      if (escenaActiva.tipo === 'cuadros' && !escenaActiva.galeria) window.Cuadros.iniciar(escenaActiva, escenaActiva.cadaSeg || S.segundosPorFoto || 60);
-      else window.Cuadros.detener(); // (una galería enmarcada empieza cuando llegan sus obras, más abajo)
+      // (una galería enmarcada empieza sin obras: se ve ya el paspartú o la pared, y las obras llegan más abajo)
+      if (escenaActiva.tipo === 'cuadros') {
+        if (escenaActiva.galeria) escenaActiva.piezas = [];
+        window.Cuadros.iniciar(escenaActiva, escenaActiva.cadaSeg || S.segundosPorFoto || 60);
+      } else window.Cuadros.detener();
     }
     clearTimeout(reintentoGaleria);
     cargaFoto++; // descarta fotos que aún estén cargando del ambiente anterior
@@ -1379,6 +1424,9 @@
     INTERVALOS: INTERVALOS,
     GROSORES: GROSORES,
     MARCOS: MARCOS,
+    PAREDES: PAREDES,
+    datosCapa: datosCapa,
+    creditoObra: creditoObra,
     PRESENTACIONES_ARTE: PRESENTACIONES_ARTE,
     // ---- Panel de la obra ----
     // Los ajustes guardados del ambiente que se ve: { clase: 'propio' | 'arte' | 'video' | 'otro', nombre, … }
@@ -1388,7 +1436,7 @@
         var a = null;
         estado.misAmbientes.forEach(function (x) { if (x.id === e.id) a = x; });
         var conInfo = !!a && a.items.some(function (i) { return i.titulo; });
-        if (a) return fusionar(base, { clase: 'propio', conInfo: conInfo, auto: a.auto, modo: a.modo, paspartu: a.paspartu, grosor: a.grosor, marco: a.marco, orden: a.orden, cadaSeg: a.cadaSeg });
+        if (a) return fusionar(base, { clase: 'propio', conInfo: conInfo, auto: a.auto, modo: a.modo, paspartu: a.paspartu, grosor: a.grosor, marco: a.marco, pared: a.pared, orden: a.orden, cadaSeg: a.cadaSeg });
       }
       if (e.galeria) return fusionar(base, fusionar({ clase: 'arte' }, ajustesGaleria(e.id, true)));
       return fusionar(base, { clase: e.tipo === 'video' || e.descargado ? 'video' : 'otro' });
@@ -1478,8 +1526,9 @@
       guardar('misAmbientes', estado.misAmbientes);
       if (estado.escena === id) aplicarEscena();
     },
-    cajaReloj: function () { return document.body.classList.contains('oculto') ? null : cajaReloj; },
-    reservaClima: function () { return document.body.classList.contains('oculto') ? { arriba: 0, abajo: 0, izq: 0, der: 0 } : reservaClima(); },
+    // (OK solo oculta: los cuadros de la galería no se mueven)
+    cajaReloj: function () { return cajaReloj; },
+    reservaClima: reservaClima,
     borrarAmbiente: function (id) {
       idPrevia = null;
       if (id === 'mis-fotos') return; // se arma sola con las fotos descargadas

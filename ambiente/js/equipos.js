@@ -351,10 +351,11 @@
     return c.length > 16 ? c.slice(0, 15) + '…' : c;
   }
 
-  function fila(t, e, f, nivel, cambio) {
+  // Las partes de una fila: escudos, «vs» o marcador y las dos líneas de texto (null si el partido no es de ese equipo).
+  function partesFila(t, e, f, nivel) {
     var ev = f.ev, yo = ev.eq[0].id === e.id ? 0 : 1;
     var a = ev.eq[yo], b = ev.eq[1 - yo];
-    if (ev.eq[0].id !== e.id && ev.eq[1].id !== e.id) return '';
+    if (ev.eq[0].id !== e.id && ev.eq[1].id !== e.id) return null;
     nivel = nivel || 0;
     var rival = nivel >= 1 ? b.corto : b.nombre;
     var comp = nivel === 0 || nivel === 1 ? ev.comp : nivel === 2 ? compAbreviada(e, ev) : '';
@@ -369,9 +370,15 @@
       l1 = f.tipo === 'vivo' ? '<span class="eq-envivo">' + t.enVivo + '</span> ' + esc(textoVivo(t, e, ev)) :
         '<b>' + t.finalPartido + '</b>' + (new Date(ev.fecha).toDateString() === new Date().toDateString() ? '' : ' · ' + esc(textoDia(t, ev.fecha)));
     }
+    return { tipo: f.tipo, a: img(a), medio: medio, b: img(b), l1: l1, l2: l2 };
+  }
+
+  function fila(t, e, f, nivel, cambio) {
+    var p = partesFila(t, e, f, nivel);
+    if (!p) return '';
     // Rejilla fija: escudo · centro de ancho fijo («vs» o marcador) · escudo · texto. Nada salta al pasar a EN VIVO.
-    return '<div class="eq-fila eq-' + f.tipo + (cambio ? ' eq-cambio' : '') + '">' + img(a) + '<span class="eq-centro">' + medio + '</span>' + img(b) +
-      '<span class="eq-texto"><span class="eq-l1">' + l1 + '</span><span class="eq-l2">' + l2 + '</span></span></div>';
+    return '<div class="eq-fila eq-' + p.tipo + (cambio ? ' eq-cambio' : '') + '">' + p.a + '<span class="eq-centro">' + p.medio + '</span>' + p.b +
+      '<span class="eq-texto"><span class="eq-l1">' + p.l1 + '</span><span class="eq-l2">' + p.l2 + '</span></span></div>';
   }
 
   // ---------- Tarjeta ----------
@@ -405,8 +412,19 @@
     return vivas.concat(otras);
   }
 
+  // La capa del modo Cuadro (js/capa.js) pinta los partidos a su manera: sin nombres ni liga.
+  function partidos(max) {
+    var t = App.t();
+    return filasAhora().slice(0, max).map(function (r) {
+      var p = partesFila(t, r.e, r.f, 0);
+      return p && { tipo: p.tipo, a: p.a, medio: p.medio, b: p.b, estado: p.l1 };
+    }).filter(Boolean);
+  }
+  function avisarCapa() { if (window.Capa) window.Capa.pintar(); }
+
   function pintar() {
     var t = App.t(), filas = filasAhora();
+    avisarCapa();
     if (!filas.length) { quitarTarjeta(); return; }
     crearTarjeta();
     var clave = App.idioma() + '|' + (App.reloj().tipo === 'digital12') + '|' + filas.map(function (r) { return fila(t, r.e, r.f, 0, r.cambio); }).join('');
@@ -794,6 +812,7 @@
     enDemo: function () { return !!demo; },
     demo: activarDemo,
     pintar: pintar,
+    partidos: partidos,
     ubicar: ubicar,
     tic: tic,
     reiniciar: reiniciar,

@@ -73,6 +73,7 @@
     document.body.classList.toggle('musica-pausada', !!fuente && pausada);
     $('musica-nombre').textContent = fuente ? tituloActual() + (pausada ? ' · ' + App.t().pausada : '') : '';
     if (App.encuadrar) App.encuadrar(); // la línea de música cambia el alto del reloj
+    if (window.Capa) window.Capa.pintar();
     return sonando;
   }
 

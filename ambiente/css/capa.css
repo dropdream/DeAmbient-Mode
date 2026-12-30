@@ -1,0 +1,201 @@
+/* Modo Cuadro (js/cuadros.js y js/capa.js) y paredes.
+   Chrome 56/69: sin backdrop-filter, sin inset, sin flex gap. Solo se anima la opacidad. */
+
+/* ---------- Cuadro sin pared: el paspartú llena la pantalla y la TV es el marco ---------- */
+#cuadros.sin-pared { background-image: radial-gradient(ellipse 80% 70% at 50% 35%, rgba(255,255,255,.05), rgba(255,255,255,0) 70%); }
+#cuadros.sin-pared.paspartu-blanco { background-color: #f2efe8; }
+#cuadros.sin-pared.paspartu-crema { background-color: #e7dcc5; }
+#cuadros.sin-pared.paspartu-negro { background-color: #161616; }
+#cuadros.sin-pared.paspartu-gris { background-color: #8e9096; }
+#cuadros.sin-pared.paspartu-verde { background-color: #6f8a76; }
+#cuadros.sin-pared.paspartu-azul { background-color: #2f4468; }
+#cuadros .cuadro .bisel { display: none; }
+#cuadros .cuadro.sola { background: none; box-shadow: none; }
+#cuadros .cuadro.sola .obra { box-shadow: none; }
+#cuadros .cuadro.sola .bisel { display: block; }
+.bisel { position: absolute; left: -9px; top: -9px; right: -9px; bottom: -9px; border: 9px solid transparent; }
+
+/* ---------- Paredes (luz cenital y sombra del suelo encima de cada textura) ---------- */
+/* El grano es un solo PNG de 128×128 (ruido.png) compartido por yeso, hormigón, ladrillo y lino. */
+#cuadros.p-oscura { background-color: #2a2724; }
+#cuadros.p-yeso {
+  background-color: #ddd7ca;
+  background-image:
+    radial-gradient(ellipse 75% 65% at 50% 28%, rgba(255,250,238,.40), rgba(255,250,238,0) 70%),
+    linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(60,40,20,.24) 100%),
+    radial-gradient(ellipse 40% 30% at 18% 70%, rgba(120,100,70,.10), rgba(120,100,70,0)),
+    radial-gradient(ellipse 35% 28% at 80% 20%, rgba(255,255,255,.10), rgba(255,255,255,0)),
+    url(ruido.png);
+}
+#cuadros.p-hormigon {
+  background-color: #8c8d8a;
+  background-image:
+    radial-gradient(ellipse 75% 65% at 50% 28%, rgba(255,255,255,.20), rgba(255,255,255,0) 70%),
+    linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.34) 100%),
+    linear-gradient(90deg, rgba(0,0,0,.22) 0, rgba(0,0,0,.22) 2px, rgba(255,255,255,.10) 2px, rgba(255,255,255,.10) 3px, rgba(0,0,0,0) 3px),
+    linear-gradient(0deg, rgba(0,0,0,.20) 0, rgba(0,0,0,.20) 2px, rgba(255,255,255,.09) 2px, rgba(255,255,255,.09) 3px, rgba(0,0,0,0) 3px),
+    radial-gradient(ellipse 22% 18% at 30% 40%, rgba(0,0,0,.10), rgba(0,0,0,0)),
+    radial-gradient(ellipse 26% 20% at 72% 62%, rgba(255,255,255,.08), rgba(255,255,255,0)),
+    url(ruido.png), url(ruido.png);
+  background-size: auto, auto, 960px 100%, 100% 540px, auto, auto, 128px 128px, 190px 190px;
+  background-position: 0 0, 0 0, 480px 0, 0 270px, 0 0, 0 0, 0 0, 40px 70px;
+}
+#cuadros.p-ladrillo {
+  background-color: #e4e0d8;
+  background-image:
+    radial-gradient(ellipse 75% 65% at 50% 28%, rgba(255,255,255,.35), rgba(255,255,255,0) 70%),
+    linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(40,30,20,.26) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='120'><path d='M0 60H240M0 0H240M60 0V60M180 0V60M0 60V120M120 60V120M240 60V120' stroke='%23b9b3a6' stroke-width='4' fill='none'/><path d='M0 62H240M0 2H240' stroke='%23ffffff' stroke-opacity='.55' stroke-width='2' fill='none'/></svg>"),
+    url(ruido.png);
+}
+#cuadros.p-madera {
+  background-color: #94693f;
+  background-image:
+    radial-gradient(ellipse 75% 65% at 50% 28%, rgba(255,236,200,.22), rgba(255,236,200,0) 70%),
+    linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.34) 100%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.42) 0, rgba(0,0,0,.42) 3px, rgba(255,230,190,.12) 3px, rgba(255,230,190,.12) 4px, rgba(0,0,0,0) 4px, rgba(0,0,0,0) 160px),
+    linear-gradient(90deg, rgba(255,235,200,.10) 0, rgba(255,235,200,.10) 160px, rgba(0,0,0,.08) 160px, rgba(0,0,0,.08) 320px, rgba(0,0,0,0) 320px, rgba(0,0,0,0) 480px),
+    repeating-linear-gradient(90deg, rgba(60,30,5,.16) 0, rgba(60,30,5,.16) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 7px),
+    repeating-linear-gradient(90deg, rgba(255,225,170,.09) 0, rgba(255,225,170,.09) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 11px);
+  background-size: auto, auto, 160px 100%, 480px 100%, auto, auto;
+}
+#cuadros.p-lino {
+  background-color: #a3a893;
+  background-image:
+    radial-gradient(ellipse 75% 65% at 50% 28%, rgba(255,250,236,.30), rgba(255,250,236,0) 70%),
+    linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(50,40,20,.26) 100%),
+    repeating-linear-gradient(0deg, rgba(60,45,20,.10) 0, rgba(60,45,20,.10) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 3px),
+    repeating-linear-gradient(90deg, rgba(255,250,235,.12) 0, rgba(255,250,235,.12) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 4px),
+    url(ruido.png);
+}
+#cuadros.p-papel {
+  background-color: #34443f;
+  background-image:
+    radial-gradient(ellipse 75% 65% at 50% 28%, rgba(220,245,235,.14), rgba(220,245,235,0) 70%),
+    linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.34) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><g fill='none' stroke='%23cfe6dc' stroke-opacity='.10' stroke-width='1.5'><path d='M0 48L48 0L96 48L48 96Z'/><path d='M48 20Q58 34 48 48Q38 34 48 20ZM48 76Q58 62 48 48Q38 62 48 76ZM20 48Q34 38 48 48Q34 58 20 48ZM76 48Q62 38 48 48Q62 58 76 48Z'/></g><g fill='%23cfe6dc' fill-opacity='.13'><circle cx='0' cy='0' r='3'/><circle cx='96' cy='0' r='3'/><circle cx='0' cy='96' r='3'/><circle cx='96' cy='96' r='3'/><circle cx='48' cy='48' r='2.5'/></g></svg>");
+}
+
+/* ---------- La capa de widgets por delante de la obra ---------- */
+/* En modo Cuadro, el reloj, el clima, Mis equipos y el crédito de siempre no se usan. */
+body.modo-cuadro #panel, body.modo-cuadro #barra-clima, body.modo-cuadro #equipos, body.modo-cuadro #credito { display: none !important; }
+
+#capa {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--fuente);
+  font-weight: 300;
+  color: var(--t1);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 1s ease, visibility 0s linear 1s;
+}
+body.modo-cuadro #capa { visibility: visible; opacity: 1; transition: opacity 1s ease; }
+body.modo-cuadro #capa.saliendo { opacity: 0; }
+
+.capa-tono { display: none; position: absolute; top: 0; width: 352px; height: 1080px; }
+.capa-tono.der { right: 0; }
+.capa-detras, .capa-corte { display: none; position: absolute; }
+.capa-col { position: absolute; top: 92px; width: 300px; height: 896px; transition: transform 4s ease; }
+.capa-col.izq { left: 36px; }
+.capa-col.der { left: 1584px; }
+.capa-etiqueta { display: none; position: absolute; transition: opacity 1s ease; }
+.capa-etiqueta.saliendo { opacity: 0; }
+.capa-fila { position: absolute; top: 944px; height: 108px; display: none; align-items: center; justify-content: space-between; white-space: nowrap; transition: transform 4s ease; }
+
+#capa svg { display: block; width: 100%; height: 100%; }
+#capa .c-min { color: var(--t2); }
+
+/* Hora y fecha */
+#capa .c-hora { line-height: 1; white-space: nowrap; font-weight: var(--peso); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+#capa .c-medir { display: inline-block; }
+#capa .c-ampm { display: inline-block; font-size: .28em; letter-spacing: 0; margin-left: 8px; color: var(--t2); }
+#capa .c-ampm:first-child { margin: 0 8px 0 0; }
+#capa .c-fecha { color: var(--t2); white-space: nowrap; line-height: 1.25; }
+
+/* Clima */
+#capa .c-ahora { display: flex; align-items: center; }
+#capa .c-icono { display: block; flex: none; width: 50px; height: 50px; margin-right: 8px; }
+#capa .c-temp { flex: none; line-height: 1; font-weight: 400; }
+#capa .c-datos { display: block; flex: 1; min-width: 0; margin-left: 12px; line-height: 1.25; white-space: normal; }
+#capa .c-desc { display: block; }
+#capa .c-rango { display: block; white-space: nowrap; }
+#capa .c-rango .c-min { margin-left: 12px; }
+#capa .c-semana { display: flex; }
+#capa .c-dia { text-align: center; line-height: 1.25; white-space: nowrap; }
+#capa .c-dnombre { font-size: 19px; color: var(--t2); letter-spacing: .5px; }
+#capa .c-dtemp { font-variant-numeric: tabular-nums; }
+
+/* Mis equipos (escudos y «vs» con las clases de la tarjeta) */
+#capa .c-eqfila { display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }
+#capa .eq-escudo { display: block; flex: none; }
+#capa .eq-escudo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#capa .eq-centro { display: block; flex: 1; text-align: center; }
+#capa .eq-vs { font-size: 22px; color: var(--t2); }
+#capa .eq-marcador { font-weight: 400; font-variant-numeric: tabular-nums; }
+#capa .eq-marcador i { font-style: normal; margin: 0 .1em; }
+#capa .c-eqestado { text-align: center; white-space: nowrap; overflow: hidden; line-height: 1.25; }
+#capa .c-eqestado b { font-weight: 400; }
+#capa .eq-envivo { display: inline-block; padding: 1px 8px 0; border-radius: 6px; background: #d6342c; color: #fff; font-size: 17px; font-weight: 400; letter-spacing: 1px; vertical-align: 2px; }
+
+/* Radio y crédito (una línea cada uno) */
+#capa .c-radio, #capa .c-titulo, #capa .c-autor { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+#capa .c-titulo { font-size: 22px; font-style: italic; }
+#capa .c-autor { font-size: 20px; color: var(--t2); }
+
+/* A los lados */
+#capa .capa-col .c-sec.con-linea { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--t3); }
+#capa .capa-col .c-hora { font-size: calc(115px * var(--ajuste)); }
+#capa .capa-col .c-fecha { font-size: 24px; margin-top: 10px; }
+#capa .capa-col .c-temp { font-size: 66px; }
+#capa .capa-col .c-datos { font-size: 24px; }
+#capa .capa-col .c-rango { font-size: 23px; }
+#capa .capa-col .c-semana { margin-top: 14px; }
+#capa .capa-col .c-dia { flex: 1; }
+#capa .capa-col .c-dicono { width: 34px; height: 34px; margin: 6px auto; }
+#capa .capa-col .c-dtemp span { display: block; font-size: 23px; }
+#capa .capa-col .c-partido { padding: 10px 0; }
+#capa .capa-col .c-partido + .c-partido { border-top: 1px solid var(--t3); }
+#capa .capa-col .eq-escudo { width: 50px; height: 50px; }
+#capa .capa-col .eq-marcador { font-size: 36px; }
+#capa .capa-col .eq-marcador.eq-largo { font-size: 32px; }
+#capa .capa-col .c-eqestado { font-size: 24px; margin-top: 4px; }
+#capa .capa-col.der .c-radio { position: absolute; left: 0; right: 0; bottom: 0; font-size: 26px; }
+#capa .capa-col.izq .c-credito { position: absolute; left: 0; right: 0; bottom: 0; }
+
+/* En banda */
+#capa .capa-fila .c-sec { flex: none; }
+#capa .capa-fila .c-hora { font-size: calc(76px * var(--ajuste)); }
+#capa .capa-fila .c-fecha { font-size: 20px; margin-top: 4px; }
+#capa .capa-fila .c-temp { font-size: 56px; }
+#capa .capa-fila .c-datos { max-width: 130px; font-size: 21px; line-height: 1.2; }
+#capa .capa-fila .c-rango { font-size: 21px; }
+#capa .capa-fila .c-dia { width: 77px; flex: none; line-height: 1.2; }
+#capa .capa-fila .c-dicono { width: 32px; height: 32px; margin: 3px auto; }
+#capa .capa-fila .c-dtemp span { font-size: 20px; margin: 0 2px; }
+#capa .capa-fila .c-equipos { display: flex; }
+#capa .capa-fila .c-partido { width: 192px; }
+#capa .capa-fila .c-partido + .c-partido { margin-left: 34px; }
+#capa .capa-fila .eq-escudo { width: 40px; height: 40px; }
+#capa .capa-fila .eq-marcador { font-size: 31px; }
+#capa .capa-fila .eq-marcador.eq-largo { font-size: 27px; }
+#capa .capa-fila .c-eqestado { font-size: 22px; }
+#capa .capa-fila .c-credito { flex: 0 1 335px; min-width: 220px; }
+#capa .capa-fila .c-radio { font-size: 22px; margin-top: 6px; }
+
+/* ---------- Cuándo se oculta ---------- */
+/* Con el menú ▶ o el panel ◀ se ocultan los widgets y el crédito (en Cuadro y en Galería) y la obra no se mueve.
+   Excepción: en «Reloj y clima» y «Mis equipos» los widgets siguen a la vista, para ver lo que se cambia. */
+body.modo-cuadro.menu-abierto #capa, body.modo-cuadro.panel-abierto #capa { opacity: 0; }
+body.modo-cuadro.menu-abierto.vista-widgets #capa { opacity: 1; }
+body.modo-cuadro.menu-abierto.vista-widgets #capa.saliendo { opacity: 0; }
+body.tipo-cuadros.menu-abierto:not(.vista-widgets) #panel, body.tipo-cuadros.panel-abierto #panel,
+body.tipo-cuadros.menu-abierto:not(.vista-widgets) #barra-clima, body.tipo-cuadros.panel-abierto #barra-clima { opacity: 0; }
+/* OK deja solo la obra: ni widgets, ni crédito, ni paspartú de detrás. */
+body.modo-cuadro.oculto #capa { opacity: 0; }
+body.modo-cuadro.oculto.menu-abierto.vista-widgets #capa { opacity: 1; }

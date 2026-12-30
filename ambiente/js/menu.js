@@ -28,6 +28,7 @@
   var claves = [null];  // junto a `pila`: qué elemento abrió cada nivel (para volver a él con Atrás)
   var COLOR_PASPARTU = { blanco: '#f2efe8', crema: '#e7dcc5', negro: '#161616', gris: '#8e9096', verde: '#6f8a76', azul: '#2f4468' };
   var COLOR_MARCO = { ninguno: 'transparent', negro: '#15120f', blanco: '#f5f3ee', madera: '#8b5a2b', dorado: '#c9a64d' };
+  var COLOR_PARED = { ninguna: 'transparent', yeso: '#ddd7ca', hormigon: '#8c8d8a', ladrillo: '#e4e0d8', madera: '#94693f', lino: '#a3a893', papel: '#34443f', oscura: '#2a2724' };
   var musicaUsb = { estado: '', carpetas: [] };
   var listaFotos = null;     // lista de "Mis fotos" que se ve: { tipo: 'dl' | 'fav' } o { carpeta }
   var objeto = null;         // foto o archivo descargado cuyas opciones se ven: { uri, titulo, dl, foto }
@@ -86,6 +87,7 @@
     galeria: '<rect x="2" y="6" width="6" height="9" rx=".5"/><rect x="9.5" y="4" width="5" height="13" rx=".5"/><rect x="16" y="7" width="6" height="8" rx=".5"/><path d="M2 20.5h20"/>',
     paspartu: '<rect x="3" y="3" width="18" height="18" rx="1"/><rect x="8" y="8" width="8" height="8"/>',
     grosor: '<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 8h18M3 16h18"/><rect x="8" y="8" width="8" height="8"/>',
+    pared: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9.5h18M3 14.5h18M9 4v5.5M15 9.5v5M9 14.5V20"/>',
     marco: '<rect x="2" y="2" width="20" height="20"/><path d="M2 2l4.5 4.5M22 2l-4.5 4.5M2 22l4.5-4.5M22 22l-4.5-4.5"/><rect x="6.5" y="6.5" width="11" height="11"/>',
     editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
     atenuacion: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
@@ -208,11 +210,14 @@
     return t.version + ' ' + App.VERSION + (nueva ? ' · ' + t.versionNueva(nueva) : '');
   }
 
-  // Paspartú (color y grosor) y marco del panel de la obra.
-  function filasEnmarcado(t, a) {
+  // Paspartú (color y grosor), pared y marco del panel de la obra. galeria: varias obras (siempre con pared).
+  function filasEnmarcado(t, a, galeria) {
+    var pared = galeria && a.pared === 'ninguna' ? 'oscura' : a.pared;
     items.push({ texto: t.paspartu, icono: 'paspartu', valor: t.paspartus[a.paspartu], sub: 'p:paspartu' });
     items.push({ texto: t.grosorPaspartu, icono: 'grosor', valor: t.grosores[a.grosor], sub: 'p:grosor' });
-    items.push({ texto: t.marco, icono: 'marco', valor: t.marcos[a.marco], sub: 'p:marco' });
+    items.push({ texto: t.pared, icono: 'pared', valor: t.paredes[pared], sub: 'p:pared' });
+    // Sin pared no hay marco: la TV es el marco.
+    if (pared !== 'ninguna') items.push({ texto: t.marco, icono: 'marco', valor: t.marcos[a.marco], sub: 'p:marco' });
   }
 
   // Resumen para la raíz: "Noche · 10 min", o "Desactivada" si no hay nada activo.
@@ -289,7 +294,7 @@
       var a = App.ajustesEscena();
       if (a.clase === 'propio') {
         items.push({ texto: t.presentacion, icono: a.modo, valor: t.modos[a.modo], sub: 'p:modo' });
-        if (a.modo !== 'pantalla') filasEnmarcado(t, a);
+        if (a.modo !== 'pantalla') filasEnmarcado(t, a, a.modo === 'galeria');
         items.push({ texto: t.orden, icono: 'orden', valor: t.ordenes[a.orden], sub: 'p:orden' });
         items.push({ texto: t.cambiarCada, icono: 'intervalo', valor: t.intervalo(a.cadaSeg), sub: 'p:intervalo' });
         if (a.conInfo) items.push({ texto: t.infoObra, icono: 'info', sub: 'p:info' }); // fotos descargadas: autor y licencia
@@ -340,6 +345,17 @@
           accion: function () { App.setAjustes({ grosor: g }); } });
       });
       return t.grosorPaspartu;
+    },
+    'p:pared': function (t) {
+      var a = App.ajustesEscena(), galeria = a.modo === 'galeria';
+      var actual = galeria && a.pared === 'ninguna' ? 'oscura' : a.pared;
+      App.PAREDES.forEach(function (p) {
+        if (galeria && p === 'ninguna') return;
+        items.push({ texto: t.paredes[p], color: COLOR_PARED[p], marcado: actual === p,
+          previa: function () { App.previewAjustes({ pared: p }); },
+          accion: function () { App.setAjustes({ pared: p }); } });
+      });
+      return t.pared;
     },
     'p:marco': function (t) {
       var a = App.ajustesEscena();
@@ -1411,7 +1427,16 @@
     return li;
   }
 
+  // Dentro de «Reloj y clima» y «Mis equipos» los widgets siguen a la vista aunque haya cuadros (vista previa).
+  function vistaWidgets() {
+    var ver = abierto && modo === 'menu' && pila.some(function (l) { return l === 'reloj' || l === 'equipos'; });
+    if (document.body.classList.contains('vista-widgets') === ver) return;
+    document.body.classList.toggle('vista-widgets', ver);
+    if (window.Capa) window.Capa.pintar();
+  }
+
   function pintar() {
+    vistaWidgets();
     construir();
     pintarMarco();
     if (!enfocable(foco)) foco = primerEnfocable();
@@ -1638,6 +1663,7 @@
     menu.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('menu-abierto');
     document.body.classList.remove('panel-abierto');
+    vistaWidgets();
     App.encuadrar('rapido');
     clearTimeout(temporizadorCierre);
   }

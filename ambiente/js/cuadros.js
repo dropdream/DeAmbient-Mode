@@ -1,6 +1,8 @@
-// Cuadros con paspartú sobre una pared: una obra a la vez (modo 'cuadro') o varias (modo 'galeria').
-// Las obras son fotos y videos del USB. Los cuadros se acomodan en la zona libre de la pantalla,
-// fuera del reloj, para que el paspartú claro nunca quede detrás del texto.
+// Cuadros: una obra a la vez (modo 'cuadro') o varias en la pared (modo 'galeria').
+// Las obras son fotos y videos del USB o de una galería de arte.
+// Modo cuadro: la obra es el fondo, centrada y fija; los widgets van por delante (js/capa.js). Sin pared, el
+// paspartú llena la pantalla (la TV es el marco); con pared, el cuadro va en una caja fija con los lados libres.
+// Modo galería: los cuadros se acomodan en la zona libre de la pantalla, fuera del reloj.
 // En la TV más lenta solo un video se decodifica con fluidez: nunca hay más de un video a la vez.
 (function () {
   'use strict';
@@ -14,6 +16,10 @@
   var AIRE = 60;         // separación con el reloj
   var SEPARACION = 70;   // entre cuadros de la galería
   var MAX_GALERIA = 3;
+  var MARGEN_SOLA = { fino: 48, medio: 100, grueso: 180 };   // cuadro sin pared: margen mínimo según el grosor
+  var CAJA_PARED = { x: 361, y: 100, w: 1198, h: 880 };      // cuadro con pared: caja fija que deja libres los lados
+  var PASPARTU = { blanco: '#f2efe8', crema: '#e7dcc5', negro: '#161616', gris: '#8e9096', verde: '#6f8a76', azul: '#2f4468' };
+  var pared = 'ninguna', grosor = 'medio';
 
   var escena = null, piezas = [], idx = -1, seg = 60, ultima = null;
   var gen = 0;           // cambia al iniciar/detener: descarta cargas de un ambiente anterior
@@ -119,14 +125,34 @@
     };
   }
 
-  // Modo cuadro: la zona libre donde la obra queda más grande.
-  function mejorEncaje(w, h) {
-    var mejor = null;
-    zonasLibres().forEach(function (z) {
-      var e = encajar(w, h, z);
-      if (!mejor || e.area > mejor.area) mejor = e;
-    });
-    return mejor;
+  // Modo cuadro sin pared: la obra entera (sin recorte), centrada, lo más grande que deja el margen. No depende
+  // de los widgets, del menú ni del panel.
+  function encajarSola(w, h) {
+    var m = MARGEN_SOLA[grosor] || 100, asp = w / h;
+    var ancho = Math.min(1920 - 2 * m, (1080 - 2 * m) * asp);
+    var pw = Math.round(ancho), ph = Math.round(ancho / asp);
+    return { sola: true, pw: pw, ph: ph, x: Math.round((1920 - pw) / 2), y: Math.round((1080 - ph) / 2) };
+  }
+
+  // Modo cuadro con pared: el cuadro entero (moldura incluida) es el mayor que cabe en la caja fija.
+  function encajarEnPared(w, h) {
+    var mat = Math.round(Math.max(22 * escalaMat, Math.min(90 * escalaMat, CAJA_PARED.h * 0.075 * escalaMat)));
+    var borde = mat + moldura;
+    var k = Math.min((CAJA_PARED.w - 2 * borde) / w, (CAJA_PARED.h - 2 * borde) / h);
+    var pw = Math.round(w * k), ph = Math.round(h * k);
+    return { pw: pw, ph: ph, mat: mat, x: Math.round(960 - (pw + 2 * borde) / 2), y: Math.round(540 - (ph + 2 * borde) / 2) };
+  }
+
+  // El mismo bisel a 45° (9 px hacia afuera) en la obra y en el paspartú de detrás de la banda.
+  function mezclar(hex, hacia, k) {
+    var n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255];
+    return 'rgb(' + c.map(function (v) { return Math.round(v * (1 - k) + hacia * k); }).join(',') + ')';
+  }
+  function biselar(el, paspartu) {
+    var base = PASPARTU[paspartu] || PASPARTU.blanco, osc = paspartu === 'negro' || paspartu === 'azul';
+    var claro = mezclar(base, 255, osc ? 0.22 : 0.6), oscuro = mezclar(base, 0, osc ? 0.55 : 0.16);
+    el.style.borderColor = claro + ' ' + oscuro + ' ' + oscuro + ' ' + claro;
+    el.style.boxShadow = '0 0 0 1px ' + (osc ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.28)');
   }
 
   // Modo galería: huecos iguales en fila (o en columna si la zona es alta) dentro de la zona mayor.
@@ -149,18 +175,26 @@
   function ubicar(nodo, medio, e) {
     medio.style.width = e.pw + 'px';
     medio.style.height = e.ph + 'px';
-    nodo.style.padding = e.mat + 'px';
-    nodo.style.borderWidth = moldura + 'px';
+    nodo.classList.toggle('sola', !!e.sola);
+    nodo.style.padding = e.sola ? '0' : e.mat + 'px';
+    nodo.style.borderWidth = e.sola ? '0' : moldura + 'px';
     nodo.style.left = e.x + 'px';
     nodo.style.top = e.y + 'px';
+    if (e.sola) biselar(nodo.querySelector('.bisel'), escena.paspartu || 'blanco');
   }
 
   function encajeDe(i, w, h) {
-    return escena.modo === 'galeria' ? encajar(w, h, cajas[i]) : mejorEncaje(w, h);
+    if (escena.modo === 'galeria') return encajar(w, h, cajas[i]);
+    return pared === 'ninguna' ? encajarSola(w, h) : encajarEnPared(w, h);
+  }
+
+  // En modo cuadro la capa de widgets sigue a la obra (js/capa.js).
+  function avisarCapa(e, p, relevo) {
+    if (escena.modo === 'cuadro' && window.Capa) window.Capa.obra({ x: e.x, y: e.y, w: e.pw, h: e.ph }, p, relevo);
   }
 
   // Pone una obra en un hueco con fundido; la anterior se desvanece y se libera.
-  function poner(i, medio, w, h) {
+  function poner(i, medio, w, h, p) {
     var nodo = document.createElement('div');
     nodo.className = 'cuadro';
     var obra = document.createElement('div');
@@ -168,7 +202,11 @@
     medio.className = 'pieza';
     obra.appendChild(medio);
     nodo.appendChild(obra);
-    ubicar(nodo, medio, encajeDe(i, w, h));
+    var bisel = document.createElement('div');
+    bisel.className = 'bisel';
+    nodo.appendChild(bisel);
+    var encaje = encajeDe(i, w, h);
+    ubicar(nodo, medio, encaje);
     cont.appendChild(nodo);
     void nodo.offsetWidth;
 
@@ -189,7 +227,8 @@
       vn.classList.remove('visible');
       setTimeout(function () { soltar(vm); if (vn.parentNode) vn.parentNode.removeChild(vn); }, 2600);
     }
-    slots[i] = { nodo: nodo, medio: medio, w: w, h: h, pendiente: null, carga: slots[i] ? slots[i].carga : 0 };
+    slots[i] = { nodo: nodo, medio: medio, w: w, h: h, pieza: p, pendiente: null, carga: slots[i] ? slots[i].carga : 0 };
+    avisarCapa(encaje, p, !!esperar);
   }
 
   // ---------- Elección de la próxima obra ----------
@@ -244,8 +283,7 @@
         return;
       }
       fallos = 0;
-      poner(i, m, w, h);
-      slots[i].pieza = p;
+      poner(i, m, w, h, p);
       if (escena.alMostrar && escena.modo === 'cuadro') escena.alMostrar(p); // crédito de la obra (galerías enmarcadas)
       if (m.tagName !== 'VIDEO') return;
       var unico = piezas.length === 1;
@@ -275,7 +313,7 @@
   }
 
   // ---------- API ----------
-  function detener() {
+  function limpiar() {
     gen++;
     clearTimeout(temporizador);
     slots.forEach(function (s) { if (s) soltar(s.medio); });
@@ -285,11 +323,24 @@
     escena = null;
   }
 
-  // Color del paspartú, grosor y marco (clases del contenedor + medidas).
+  function detener() {
+    limpiar();
+    if (window.Capa) window.Capa.quitar();
+  }
+
+  // Color del paspartú, grosor, marco y pared (clases del contenedor + medidas).
   function aplicarEstilo(e) {
-    cont.className = 'paspartu-' + (e.paspartu || 'blanco') + ' marco-' + (e.marco || 'negro');
+    var galeria = e.modo === 'galeria';
+    pared = e.pared || 'ninguna';
+    if (galeria && pared === 'ninguna') pared = 'oscura';   // la galería siempre tiene pared
+    grosor = e.grosor || 'medio';
+    cont.className = 'paspartu-' + (e.paspartu || 'blanco') + ' marco-' + (e.marco || 'negro') +
+      (pared === 'ninguna' ? ' sin-pared' : ' p-' + pared);
     moldura = MOLDURAS[e.marco] !== undefined ? MOLDURAS[e.marco] : 12;
-    escalaMat = ESCALA_MAT[e.grosor] || 1;
+    escalaMat = ESCALA_MAT[grosor] || 1;
+    if (!window.Capa) return;
+    if (galeria) window.Capa.quitar();
+    else window.Capa.escena({ paspartu: e.paspartu || 'blanco', pared: pared });
   }
 
   // Cambia el estilo de lo que ya se ve, sin recargar las obras (vista previa al recorrer el panel).
@@ -300,7 +351,7 @@
   }
 
   function iniciar(e, segundos) {
-    detener();
+    limpiar();
     escena = e;
     piezas = (e.piezas || []).slice();
     seg = segundos || 60;
@@ -331,11 +382,16 @@
       if (nuevas.length !== cajas.length) { iniciar(escena, seg); return; }
       cajas = nuevas;
     }
-    slots.forEach(function (s, i) { if (s && s.nodo) ubicar(s.nodo, s.medio, encajeDe(i, s.w, s.h)); });
+    slots.forEach(function (s, i) {
+      if (!s || !s.nodo) return;
+      var encaje = encajeDe(i, s.w, s.h);
+      ubicar(s.nodo, s.medio, encaje);
+      avisarCapa(encaje, s.pieza, false);
+    });
   }
 
   window.Cuadros = {
-    iniciar: iniciar, detener: detener, reubicar: reubicar, estilo: estilo,
+    iniciar: iniciar, detener: detener, reubicar: reubicar, estilo: estilo, biselar: biselar, PASPARTU: PASPARTU,
     // La obra del primer hueco (la única en modo cuadro).
     actual: function () { return slots[0] && slots[0].pieza ? slots[0].pieza : null; },
     // Todas las obras que se ven ahora (la galería muestra hasta tres)
