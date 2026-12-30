@@ -408,6 +408,7 @@
       items.push({ texto: t.version, lectura: true, valor: App.VERSION });
       if (nueva) items.push({ texto: t.versionNueva(nueva), detalle: t.comoActualizar, lectura: true, aviso: true });
       items.push({ texto: t.creador, lectura: true, valor: App.CREADOR });
+      items.push({ texto: 'Wallside', detalle: t.creditoWallside, lectura: true });
       items.push({ seccion: t.agradecimientos });
       GRACIAS.forEach(function (g) { items.push({ texto: g.usuario, detalle: t[g.clave], lectura: true }); });
       return t.acercaDe;
