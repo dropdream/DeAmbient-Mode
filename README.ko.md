@@ -31,7 +31,9 @@
 
 DeAmbient Mode는 일반 TV 앱(아트 모드를 사용하지 않음)으로, 화면을 차분한 앰비언트 디스플레이로 바꿔 줍니다. 반복 재생되는 자연 영상, 시계, 날짜, 날씨, 그리고 원하면 배경 음악까지 보여 줍니다. 모든 조작은 TV 리모컨으로 합니다.
 
-**현재 버전: 1.11.0** · Samsung The Frame 32인치(QN32LS03BB, Tizen 6.5)와 43인치(QN43LS03TA, 2020년형, Tizen 5.5)에서 테스트했습니다.
+**현재 버전: 1.11.0** · Samsung The Frame 43인치(QN43LS03TA, 2020년형, Tizen 5.5)에서 테스트했습니다.
+
+**출시 예정: 1.12**(테스트 중): The Frame 스타일의 액자 모드(작품을 매트 중앙에 배치, 벽 질감 선택 가능, 위젯은 앞에 표시)와 더 간결한 새 사이드 패널.
 
 ## 1.11.0의 새 기능
 
@@ -196,6 +198,7 @@ PC와 같은 네트워크에 연결된 Samsung Tizen TV, [Node.js](https://nodej
 - 제작: **ECEDO** · 2026
 - 배경 영상: [Pixabay](https://pixabay.com/videos/)(Pixabay Content License, 별도로 다운로드됨). 제작자: [favorisxp](https://pixabay.com/users/favorisxp-7789641/), [tommyvideo](https://pixabay.com/users/tommyvideo-3092371/), [mario_krimer](https://pixabay.com/users/mario_krimer-34815979/), [amit_artios](https://pixabay.com/users/amit_artios-34265881/), [olenchic](https://pixabay.com/users/olenchic-16658974/), [motionvision](https://pixabay.com/users/motionvision-8194567/). 각 영상의 페이지는 `ambiente/data/catalogo.js`에 나와 있습니다.
 - 아트: [National Gallery of Art](https://www.nga.gov/open-access-images.html) 및 [Cleveland Museum of Art](https://www.clevelandart.org/open-access) 오픈 액세스(CC0) · 우주: [NASA Image and Video Library](https://images.nasa.gov)(NASA는 이 프로젝트를 보증하지 않습니다)
+- 미술 컬렉션: [Wallside](https://github.com/wallsideapp) (컬렉션 인덱스와 퍼블릭 도메인 미술관 작품)
 - 날씨: [Open-Meteo](https://open-meteo.com) · 라디오 디렉터리: [Radio Browser](https://www.radio-browser.info) · 스포츠: [ESPN](https://www.espn.com)(비공식 API)
 - 글꼴: Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))
 
