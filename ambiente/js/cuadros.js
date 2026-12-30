@@ -337,6 +337,8 @@
   window.Cuadros = {
     iniciar: iniciar, detener: detener, reubicar: reubicar, estilo: estilo,
     // La obra del primer hueco (la única en modo cuadro).
-    actual: function () { return slots[0] && slots[0].pieza ? slots[0].pieza : null; }
+    actual: function () { return slots[0] && slots[0].pieza ? slots[0].pieza : null; },
+    // Todas las obras que se ven ahora (la galería muestra hasta tres)
+    visibles: function () { return slots.filter(function (s) { return s && s.pieza; }).map(function (s) { return s.pieza; }); }
   };
 })();

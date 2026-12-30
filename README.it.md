@@ -6,7 +6,7 @@
 
 *Traduzione a cura di Claude, in attesa di revisione da parte di madrelingua: correzioni e suggerimenti della community sono i benvenuti (con una pull request o aprendo una issue).*
 
-![Version](https://img.shields.io/badge/version-1.10.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.11.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![DeAmbient Mode su un Samsung The Frame](docs/screenshots/home.jpg)
 
@@ -31,7 +31,13 @@
 
 DeAmbient Mode è una normale app per la TV (non usa la modalità Art) che trasforma lo schermo in un ambiente rilassante: un video di natura in loop, l'orologio, la data, il meteo e, se vuoi, musica di sottofondo. Tutto si controlla con il telecomando della TV.
 
-**Versione attuale: 1.10.0** · Testata su Samsung The Frame da 32" (QN32LS03BB, Tizen 6.5) e da 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Versione attuale: 1.11.0** · Testata su Samsung The Frame da 32" (QN32LS03BB, Tizen 6.5) e da 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### Novità della versione 1.11.0
+
+- **Indici di raccolte**: un sito con molte raccolte può pubblicare un *indice* (formato in [docs/coleccion.md](docs/coleccion.md)). Digita il suo indirizzo in **Ambienti → Scarica contenuti** e la TV mostra l’elenco (nome, numero di opere, orizzontale o verticale); sceglierne una la importa. Funziona già oggi con l’indice di Wallside (28 raccolte di arte dei musei di pubblico dominio).
+- **Cache a rotazione per le raccolte online**: invece di salvare un’intera raccolta (circa 24 MB), si tengono solo 12 opere (6, 12 o 24, a scelta) che si rinnovano ogni giorno: le nuove sostituiscono le più vecchie. I preferiti, le opere dei tuoi album e quella mostrata non vengono mai eliminati. 12 opere occupano circa 8 MB, i 50 MB che la TV tiene liberi non vengono mai toccati e, senza rete, non succede nulla di visibile (ciò che è salvato resta). Nelle opzioni dell’indirizzo: *Rinnova ora*, *Opere salvate*, *Smetti di ruotare*. Nel pannello ◀ l’opera indica che verrà rinnovata e si può conservare (★). Se avevi salvato l’intera raccolta, scegliere la cache a rotazione chiede conferma e dice quante opere verranno eliminate.
+- **Titoli lunghi**: titoli fino a 120 caratteri (prima venivano tagliati a 80), abbreviati con «…» sullo schermo. *Le mie foto* riceve i rinnovi senza riavviare una presentazione a schermo intero (incorniciata e galleria si rifanno una sola volta, dopo il rinnovo).
 
 ### Novità della versione 1.10.0
 

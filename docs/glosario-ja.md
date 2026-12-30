@@ -49,6 +49,10 @@ Para futuros traductores o revisores del japonés. Fuente: revisión nativa de 1
 | En vivo / Final / Descanso / Prórroga | ライブ / 試合終了 / ハーフタイム / 延長 | Tarjeta de equipos | |
 | Cuarto / Tercio (periodo) | 第nQ / 第nP | `cuarto`, `tercio` | Como en las retransmisiones japonesas. |
 | Datos de ESPN (no oficial) | ESPNのデータ（非公式） | `datosEspn`, README | En README: ESPNから取得します (con verbo), y APIキー不要 en vez de キー不要. |
+| índice (de colecciones) | **インデックス** | `indiceDetalle`, `nColecciones`, `indiceTitulo`, README | |
+| caché rotativa | **ローテーション（キャッシュ）** | `rotativa*`, `guardarRotativa`, `dejarDeRotar`, README | 画面ではキャッシュを省いて「ローテーション」とだけ書く所もある |
+| obras guardadas | **保存する作品数** | `obrasGuardadas`, `nObrasGuardadas` | 作品の数え方は「点」 |
+| renovar / conservar (obra) | **更新** / **残す** | `renovarAhora`, `conservarObra`, `obraConservada` | 作品が入れ替わるのは「入れ替え」, la lista se «更新» |
 
 ## Colisiones señaladas y cómo se resolvieron
 

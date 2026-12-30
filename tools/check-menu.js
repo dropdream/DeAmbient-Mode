@@ -116,9 +116,19 @@ async function main() {
     const mk = (id, clase, formato, titulo) => ({ id, clase, formato, url: 'https://ejemplo.org/' + id, nombre: '', ruta: '', uri: 'icon.png?' + id, titulo, autor: 'Autora de prueba',
       licencia: 'CC BY 4.0', museo: 'Museo de prueba con un nombre bastante largo', procedencia: 'ejemplo.org', bytes: 2400000, w: 1920, h: 1080, fecha: 1, fuente: 'f1',
       antes: clase === 'foto' ? { bytes: 8400000, w: 5000, h: 3333 } : undefined });
-    const DESCARGAS = [mk('d1', 'foto', 'jpg', 'Foto de prueba con un título bastante largo para ver cómo se corta'), mk('d2', 'animado', 'webp-anim', 'Animación'),
+    const T120 = 'Un título de ciento veinte caracteres como máximo, que es lo que admite una colección, para comprobar que nada se rompe en pantalla ni en el menú';
+    const DESCARGAS = [Object.assign(mk('d1', 'foto', 'jpg', T120.slice(0, 119) + '…'), { fuente: 'f3', rotativa: true }), mk('d2', 'animado', 'webp-anim', 'Animación'),
       mk('d3', 'lottie', 'json', 'Lottie'), mk('d4', 'video', 'mp4', 'Video descargado')];
-    const FUENTES = [{ id: 'f1', url: 'https://raw.githubusercontent.com/usuario/repositorio/main/coleccion.json', titulo: 'Colección de prueba', n: 4, fecha: 1 }];
+    // 1.11.0: un índice de colecciones y una colección con caché rotativa, para recorrer sus niveles.
+    const COLS = [{ url: 'https://ejemplo.org/a.json', titulo: T120.slice(0, 119) + '…', descripcion: T120.slice(0, 119) + '…', orientacion: 'landscape', n: 36 },
+      { url: 'https://ejemplo.org/b.json', titulo: 'Arte vertical', descripcion: '', orientacion: 'portrait', n: 20 },
+      { url: 'https://ejemplo.org/c.json', titulo: 'Mixta', descripcion: 'Sin cantidad', orientacion: 'mixed', n: 0 }];
+    const LISTA = Array.from({ length: 20 }, (_, i) => ({ url: 'https://ejemplo.org/f' + i + '.jpg', titulo: 'Obra ' + i, autor: 'A', licencia: '', museo: '', fuente: '', tipo: 'photo' }));
+    const FUENTES = [{ id: 'f1', url: 'https://raw.githubusercontent.com/usuario/repositorio/main/coleccion.json', titulo: 'Colección de prueba', n: 4, fecha: 1 },
+      { id: 'f2', url: 'https://ejemplo.org/indice.json', titulo: 'Índice de prueba con un nombre bastante largo', tipo: 'indice', n: 3, fecha: 1,
+        indice: { titulo: 'Índice de prueba con un nombre bastante largo', fuente: 'Fuente de prueba', sitio: 'https://ejemplo.org', colecciones: COLS } },
+      { id: 'f3', url: 'https://ejemplo.org/rotativa.json', titulo: T120.slice(0, 119) + '…', n: 1, fecha: 1,
+        rot: { n: 12, lista: LISTA, orden: LISTA.map((_, i) => i), pos: 12, ultima: Date.now() - 86400000, proxima: 0, fallos: 1, estado: 'red', vuelta: 1 } }];
     const MEDIOS = [{ nombre: 'Vacaciones 2026', origen: 'usb', uri: 'file:///usb/v', archivos: [1, 2, 3].map((i) => ({ uri: 'icon.png?u' + i, titulo: 'Foto ' + i, tipo: 'imagen' })) }];
 
     for (const l of LANGS) {
@@ -163,7 +173,7 @@ async function main() {
       await nivel([], 0, 37);
       // Panel de la derecha (◀): ambiente propio con cuadros, galería de arte enmarcada y galería entera. Entra con OK y vuelve con ▶.
       await run(`Menu.cerrar()`);
-      for (const [escena, ajustes] of [['mio-a', { modo: 'cuadro' }], ['nga-impresionismo', { presentacion: 'enmarcada' }], ['nasa-nebulosas', {}]]) {
+      for (const [escena, ajustes] of [['mio-a', { modo: 'cuadro' }], ['nga-impresionismo', { presentacion: 'enmarcada' }], ['nasa-nebulosas', {}], ['mis-fotos', {}]]) {
         await run(`App.setEscena('${escena}'); ${Object.keys(ajustes).length ? `App.setAjustes(${JSON.stringify(ajustes)});` : ''}`);
         await wait(300);
         await tecla(37);

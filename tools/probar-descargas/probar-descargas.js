@@ -31,15 +31,22 @@ const RUTAS = {
   '/falso.mp4': { file: 'pagina.html', tipo: 'video/mp4' },              // una página con nombre de video
   '/lento.png': { file: 'foto.png', tipo: 'image/png', lento: true }
 };
+let HTML_ACTIVO = false;   // /__html/1: las direcciones con «s=r» contestan una página HTML con código 200 (como Drive o un cortafuegos); /__html/0 lo quita
+let SIN_RED = false;   // /__sinred/1 corta la red de los fixtures (la conexión se destruye); /__sinred/0 la devuelve
 function servidorFixtures() {
-  return http.createServer((req, res) => {
+  const atender = (req, res) => {
     const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Range', 'Access-Control-Expose-Headers': 'Content-Length, Content-Range' };
     if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
     const u = decodeURIComponent(req.url.split('?')[0]);
+    if (u === '/__sinred/1' || u === '/__sinred/0') { SIN_RED = u.endsWith('1'); res.writeHead(200, cors); return res.end('ok'); }
+    if (u === '/__html/1' || u === '/__html/0') { HTML_ACTIVO = u.endsWith('1'); res.writeHead(200, cors); return res.end('ok'); }
+    if (SIN_RED) { req.socket.destroy(); return; }
+    if (HTML_ACTIVO && /s=r(&|$)/.test(req.url)) { res.writeHead(200, Object.assign({ 'Content-Type': 'image/jpeg' }, cors)); return res.end('<!doctype html><title>Aviso</title><p>Demasiadas descargas</p>'); }
     const r = RUTAS[u] || { file: u.replace(/^\//, '') };
+    const esArchivo = (x) => { try { return fs.statSync(x).isFile(); } catch (e) { return false; } };   // M10: «/» es una carpeta (EISDIR)
     let f = path.join(FIX, path.basename(r.file));
-    if (!fs.existsSync(f)) f = path.join(GEN, path.basename(r.file));
-    if (!fs.existsSync(f) || r.file.indexOf('..') >= 0) { res.writeHead(404, cors); return res.end('no'); }
+    if (!esArchivo(f)) f = path.join(GEN, path.basename(r.file));
+    if (!esArchivo(f) || r.file.indexOf('..') >= 0) { res.writeHead(404, cors); return res.end('no'); }
     const datos = fs.readFileSync(f);
     const tipo = r.tipo || TIPOS[path.extname(f)] || 'application/octet-stream';
     if (r.lento) {
@@ -56,7 +63,8 @@ function servidorFixtures() {
     }
     res.writeHead(200, Object.assign({ 'Content-Type': tipo, 'Content-Length': datos.length }, cors));
     res.end(datos);
-  });
+  };
+  return http.createServer((req, res) => { if (/s=slow/.test(req.url)) setTimeout(() => atender(req, res), 250); else atender(req, res); });
 }
 
 async function cdp(wsUrl) {
@@ -117,6 +125,33 @@ async function main() {
       fs.writeFileSync(path.join(GEN, nombre), Buffer.from(b64, 'base64'));
       return fs.statSync(path.join(GEN, nombre)).size;
     };
+    // Colecciones de 8 fotos (cada una con direcciones distintas) para la caché rotativa, y un índice de 150 entradas.
+    ['a', 'b', 'c', 'd'].forEach((k) => fs.writeFileSync(path.join(GEN, `rot-${k}.json`), JSON.stringify({ format: 'deambient-collection', version: 1, title: 'Rotativa ' + k.toUpperCase(),
+      items: Array.from({ length: 8 }, (_, i) => ({ url: `foto.jpg?s=${k}&n=${i + 1}`, type: 'photo', title: `${k.toUpperCase()} ${i + 1}` })) })));
+    const fotosDe = (k, n) => Array.from({ length: n }, (_, i) => ({ url: `foto.jpg?s=${k}&n=${i + 1}`, type: 'photo', title: `${k.toUpperCase()} ${i + 1}` }));
+    const coleccionDe = (titulo, items) => JSON.stringify({ format: 'deambient-collection', version: 1, title: titulo, items });
+    // N1: una colección que comparte 8 obras con la «A» y 3 con unas sueltas; N8: videos HEVC sin `type`; N4: un índice de la colección de 36
+    fs.writeFileSync(path.join(GEN, 'mezcla.json'), coleccionDe('Mezcla', fotosDe('a', 8).concat(fotosDe('q', 6))));
+    fs.writeFileSync(path.join(GEN, 'hevc.json'), coleccionDe('HEVC sin type', [1, 2, 3, 4].map((i) => ({ url: `foto.jpg?s=h&n=${i}`, title: 'H ' + i }))
+      .concat([1, 2].map((i) => ({ url: `video-hevc.mp4?s=h&n=${i}`, title: 'HEVC ' + i })))));
+    fs.writeFileSync(path.join(GEN, 'indice-n4.json'), JSON.stringify({ format: 'deambient-index', version: 1, title: 'Índice N4', collections: [{ url: 'winter-36.json', title: 'Winter 36', count: 36 }] }));
+    fs.writeFileSync(path.join(GEN, 'rot-r.json'), coleccionDe('Rotativa R', fotosDe('r', 36)));
+    fs.writeFileSync(path.join(GEN, 'vacio.jpg'), '');
+    fs.writeFileSync(path.join(GEN, 'rot-vacia.json'), coleccionDe('Con archivos vacíos', fotosDe('v', 4).concat([1, 2].map((i) => ({ url: `vacio.jpg?s=v&n=${i}`, type: 'photo', title: 'Vacía ' + i })))));
+    fs.writeFileSync(path.join(GEN, 'repite-a.json'), coleccionDe('Repite la A', fotosDe('a', 8)));
+    fs.writeFileSync(path.join(GEN, 'rot-lenta12.json'), coleccionDe('Lenta 12', fotosDe('slow', 12)));
+    fs.writeFileSync(path.join(GEN, 'rot-lenta.json'), coleccionDe('Lenta', fotosDe('slow', 8)));
+    fs.writeFileSync(path.join(GEN, 'winter-36.json'), coleccionDe('Winter 36', fotosDe('w', 36)));
+    ['e', 'f', 'g'].forEach((k) => fs.writeFileSync(path.join(GEN, `rot-${k}.json`), coleccionDe('Rotativa ' + k.toUpperCase(), fotosDe(k, 30))));
+    // I1: `type` es opcional: 4 fotos y 2 videos, ninguno con `type`
+    fs.writeFileSync(path.join(GEN, 'mixta.json'), coleccionDe('Sin type', [1, 2, 3, 4].map((i) => ({ url: `foto.jpg?s=m&n=${i}`, title: 'M ' + i }))
+      .concat([1, 2].map((i) => ({ url: `video.mp4?s=m&n=${i}`, title: 'Video ' + i })))));
+    // C1: una colección que comparte dos obras con la «A»
+    fs.writeFileSync(path.join(GEN, 'comparte.json'), coleccionDe('Comparte', [{ url: 'foto.jpg?s=a&n=1' }, { url: 'foto.jpg?s=a&n=2' }, { url: 'foto.jpg?s=z&n=9' }]));
+    fs.writeFileSync(path.join(GEN, 'indice-largo.json'), JSON.stringify({ format: 'deambient-index', version: 1, title: 'Largo',
+      collections: [{ url: 'https://ejemplo.org/' + 'x'.repeat(600), title: 'Dirección de 600 caracteres' }, { url: 'c.json', title: 'Normal' }] }));
+    fs.writeFileSync(path.join(GEN, 'indice-150.json'), JSON.stringify({ format: 'deambient-index', version: 1, title: 'Muchas',
+      collections: Array.from({ length: 150 }, (_, i) => ({ url: `c${i}.json`, title: 'Colección ' + i })) }));
     const tamGrande = await generar('grande.jpg', 4800, 3200, 'image/jpeg', 0.95, false);
     const tamVertical = await generar('vertical.jpg', 2000, 3000, 'image/jpeg', 0.95, false);
     const tamAlfa = await generar('grande-alfa.png', 3000, 2000, 'image/png', 1, true);
@@ -224,6 +259,501 @@ async function main() {
       ok((await run('Descargas.fuentes()')).some((x) => /coleccion\.json$/.test(x.url) && x.titulo === 'Colección de prueba' && x.n === 4), 'recuerda la dirección de la colección', await run('Descargas.fuentes()'));
       r = await descargar(BASE + 'coleccion-mala.json'); ok(!r.ok, 'colección inválida', r);
 
+      // ---- Títulos: 120 caracteres, con «…» si se cortan ----
+      const largo = 'T'.repeat(300);
+      const lc = await run(`JSON.stringify(Descargas.leerColeccion({ format: 'deambient-collection', title: ${JSON.stringify(largo)}, items: [{ url: 'https://x.example/a.jpg', title: ${JSON.stringify(largo)} }, { url: 'https://x.example/b.jpg', title: ${JSON.stringify('Corto')} }] }))`).then(JSON.parse);
+      ok(lc.elementos[0].titulo.length === 120 && /…$/.test(lc.elementos[0].titulo) && lc.titulo.length === 120, 'título de 300 caracteres → 120 con «…» (el de la colección también)', lc.elementos[0].titulo.length);
+      ok(lc.elementos[1].titulo === 'Corto', 'un título corto no se toca');
+      ok((await run(`Descargas.txt(${JSON.stringify('a'.repeat(120))}).length`)) === 120, 'un texto de exactamente 120 no se corta');
+
+      // ---- Índice de colecciones ----
+      await run('Descargas.borrarTodo()');
+      r = await descargar(BASE + 'indice.json');
+      ok(r.ok && r.n === 0 && r.indice === 3, 'un índice no descarga nada: 3 colecciones válidas de 6 entradas', r);
+      ok((await run('Descargas.lista().length')) === 0, 'un índice no registra ninguna obra');
+      if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).length === 0, 'el archivo temporal del índice se borra', await run('__mock.fs()'));
+      const fi = (await run('JSON.parse(JSON.stringify(Descargas.fuentes()))')).filter((x) => x.tipo === 'indice')[0];
+      ok(fi && fi.titulo === 'Índice de prueba' && fi.indice.fuente === 'Pruebas' && fi.indice.sitio === 'https://ejemplo.org', 'el índice se recuerda con título, fuente y sitio', fi && fi.indice);
+      const cs = fi ? fi.indice.colecciones : [];
+      ok(cs.length === 3 && cs[0].url === BASE + 'coleccion.json' && cs[0].orientacion === 'landscape' && cs[0].n === 4 && cs[0].descripcion === 'Cuatro elementos',
+        'dirección relativa resuelta, orientación, número y descripción', cs[0]);
+      ok(cs[2] && cs[2].titulo.length === 120 && /…$/.test(cs[2].titulo) && cs[2].orientacion === '' && cs[2].n === 0, 'título de 300 → 120 con «…»; orientación y cantidad inválidas se ignoran', cs[2]);
+      ok(!cs.some((c) => /inseguro/.test(c.url)) && cs.every((c) => c.titulo), 'se saltan las entradas sin título y las http');
+      ok(!!(await run(`Descargas.indice(${JSON.stringify(fi && fi.id)})`)), 'Descargas.indice(id) devuelve la lista');
+      r = await descargar(BASE + 'indice-wallside.json');
+      ok(r.ok && r.indice === 28, 'el índice actual de Wallside (deambient-collection con collections y sin items) se lee: 28 colecciones', r);
+      const wl = (await run('JSON.parse(JSON.stringify(Descargas.fuentes()))')).filter((x) => /wallside/.test(x.url))[0].indice;
+      ok(wl.colecciones.some((c) => c.orientacion === 'portrait') && wl.colecciones.every((c) => c.n === 36 || c.n > 0) && wl.fuente === 'Wallside' && wl.sitio === 'https://thewallside.com',
+        'Wallside: orientaciones, cantidades, fuente (provider) y sitio', wl.colecciones[0]);
+      r = await descargar(BASE + 'indice-vacio.json'); ok(!r.ok && r.error.error === 'indice', 'un índice sin ninguna colección válida se rechaza', r);
+      r = await descargar(BASE + 'indice-150.json'); ok(r.ok && r.indice === 100, 'un índice de 150 entradas: se leen 100', r);
+      await run(`Descargas.iniciar(${JSON.stringify(BASE + 'indice-en-indice.json')}, { desdeIndice: true })`); await esperarFin();
+      r = await run('JSON.parse(JSON.stringify(Descargas.resultado()))');
+      ok(!r.ok && r.error.error === 'indiceEnIndice', 'al elegir una entrada que es un índice: se rechaza (un índice no contiene índices)', r);
+      r = await descargar(BASE + 'indice-en-indice.json'); ok(r.ok && r.indice === 1, 'escribir la dirección de un índice sí lo lee (la regla es para lo elegido dentro de otro)', r);
+      ok((await run(`Descargas.leerColeccion({ format: 'deambient-index', collections: [{ url: 'https://x.example/c.json', title: 'C' }] }).error`)) === 'coleccion', 'leerColeccion no acepta un índice');
+      if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).length === 0, 'los índices no dejan archivos', await run('__mock.fs()'));
+
+      // ---- Caché rotativa ----
+      await run('Descargas.borrarTodo()');
+      await run(`window.__albumes = {}; window.__pantalla = ''; window.__ocupada = false;
+        Descargas.conectar({ albumes: function () { return window.__albumes; }, enPantalla: function () { return window.__pantalla; }, ocupada: function () { return window.__ocupada; },
+          reemplazar: function (a, b) { (window.__reemplazos = window.__reemplazos || []).push([a, b]); } })`);
+      const rotar = (id, op) => run(`new Promise(function (ok) { var e = Descargas.renovar(${JSON.stringify(id)}, ${JSON.stringify(op)}, function (r) { ok(JSON.parse(JSON.stringify(r))); }); if (e) ok(e); })`);
+      const fotos = () => run('JSON.parse(JSON.stringify(Descargas.lista("foto")))');
+      await run('Descargas.limpiarResultado()');
+      await run(`Descargas.iniciar(${JSON.stringify(BASE + 'coleccion-rotativa.json')}, { rotativa: 6 })`); await esperarFin();
+      r = await run('JSON.parse(JSON.stringify(Descargas.resultado()))');
+      ok(r.ok && r.n === 6, 'rotativa: de las 20 obras se guardan 6', r);
+      const fid = await run('Descargas.rotativas()[0]');
+      let er = await run(`JSON.parse(JSON.stringify(Descargas.estadoRotativa(${JSON.stringify(fid)})))`);
+      ok(er && er.n === 6 && er.enTv === 6 && er.total === 20 && er.sustituibles === 6, 'estado: 6 de 20, todas sustituibles', er);
+      ok((await fotos()).every((x) => x.rotativa && x.fuente === fid), 'las obras quedan marcadas como rotativas de esa colección');
+      ok((await run('Descargas.fuentes()')).some((x) => x.rot && x.rot.lista.length === 20 && x.rot.orden.length === 20), 'la dirección recuerda la lista de 20 obras y su orden');
+      // A) renovar 2 sin protegidas: entran 2 y salen las 2 más antiguas
+      const antesA = (await fotos()).sort((a, b) => a.fecha - b.fecha || a.id.localeCompare(b.id, 'en', { numeric: true }));
+      let rr = await rotar(fid, { visible: true, k: 2 });
+      ok(rr.ok && rr.n === 2, 'renovar: se bajan 2 obras nuevas', rr);
+      let desp = await fotos();
+      const ids = desp.map((x) => x.id);
+      ok(desp.length === 6 && !desp.some((x) => x.id === antesA[0].id || x.id === antesA[1].id) && antesA.slice(2).every((x) => ids.indexOf(x.id) >= 0),
+        'quedan 6: salieron las 2 más antiguas y se conservaron las otras 4', desp.map((x) => x.titulo));
+      if (modo === 'tv') {
+        const arch = Object.keys(await run('__mock.fs()'));
+        ok(arch.length === 6 && !arch.some((n) => n === antesA[0].nombre || n === antesA[1].nombre), 'en la TV se borraron los archivos de las salientes y no queda ninguno de más', arch);
+      }
+      // B) favorita, álbum y obra en pantalla no se borran
+      const lis = (await fotos()).sort((a, b) => a.fecha - b.fecha || a.id.localeCompare(b.id, 'en', { numeric: true }));
+      const [f0, f1, f2, f3] = lis;
+      await run(`Descargas.alternarFavorita(${JSON.stringify(f0.uri)})`);
+      await run(`window.__albumes[${JSON.stringify(f1.uri)}] = 1; window.__pantalla = ${JSON.stringify(f2.uri)}`);
+      const esR = (x) => run(`Descargas.esRotativa(Descargas.buscar(${JSON.stringify(x.id)}))`);
+      ok(!(await esR(f0)) && !(await esR(f1)) && (await esR(f2)) && (await esR(f3)), 'favorita y de álbum ya no son rotativas; la de pantalla sí (solo se salva de borrarse)');
+      rr = await rotar(fid, { k: 4 });   // 6 + 4 = 10; sustituibles: 3 viejas (f3…) + 4 nuevas
+      ok(rr.ok && rr.n === 4, 'renovar 4 más', rr);
+      ok((await run('Descargas.resultado().n')) === 2, 'la renovación en segundo plano no deja mensaje (queda el de la visible, 2 obras)', await run('Descargas.resultado()'));
+      desp = await fotos();
+      const idsB = desp.map((x) => x.id);
+      ok([f0, f1, f2].every((x) => idsB.indexOf(x.id) >= 0), 'la favorita, la del álbum y la que se ve se conservan', desp.map((x) => x.titulo));
+      er = await run(`JSON.parse(JSON.stringify(Descargas.estadoRotativa(${JSON.stringify(fid)})))`);
+      ok(er.sustituibles === 6 && desp.length === 9, 'las protegidas no cuentan en N: 6 sustituibles + 3 protegidas', er);
+      ok(!desp.some((x) => x.id === f3.id) && desp.filter((x) => x.fecha <= f3.fecha).length === 3, 'salió la más antigua de las sustituibles (no una protegida)', desp.map((x) => x.titulo));
+      await run(`window.__pantalla = ''; window.__albumes = {}`);
+      // C) ajustar N
+      await run(`Descargas.ajustarRotativa(${JSON.stringify(fid)}, 7)`);
+      ok((await run(`Descargas.estadoRotativa(${JSON.stringify(fid)}).n`)) === 6, 'un número que no es 6, 12 ni 24 se ignora');
+      await run(`Descargas.ajustarRotativa(${JSON.stringify(fid)}, 12)`);
+      ok((await run(`Descargas.estadoRotativa(${JSON.stringify(fid)}).n`)) === 12, 'se ajusta a 12 obras');
+      await run(`Descargas.ajustarRotativa(${JSON.stringify(fid)}, 6)`);
+      // D) sin red: no se borra nada y se reintenta más tarde
+      const antesRed = (await fotos()).map((x) => x.id).sort();
+      await run(`fetch(${JSON.stringify(BASE + '__sinred/1')})`);
+      rr = await rotar(fid, {});
+      await run(`fetch(${JSON.stringify(BASE + '__sinred/0')})`);
+      er = await run(`JSON.parse(JSON.stringify(Descargas.estadoRotativa(${JSON.stringify(fid)})))`);
+      ok(!rr.ok && rr.error.error === 'red', 'sin red: la renovación falla en silencio', rr);
+      ok(JSON.stringify((await fotos()).map((x) => x.id).sort()) === JSON.stringify(antesRed), 'sin red no se borra nada', await fotos());
+      ok(er.estado === 'red' && er.fallos === 1 && er.proxima > Date.now() + 3000000, 'se anota «sin red» y se reintenta en ~1 h', er);
+      if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).length === antesRed.length, 'sin red no quedan temporales', await run('__mock.fs()'));
+      // E) poco espacio (solo la TV informa su espacio)
+      if (modo === 'tv') {
+        await run('__mock.libre(30 * 1048576)');
+        rr = await rotar(fid, {});
+        er = await run(`JSON.parse(JSON.stringify(Descargas.estadoRotativa(${JSON.stringify(fid)})))`);
+        ok(!rr.ok && rr.error.error === 'espacio' && er.estado === 'espacio', 'con menos de RESERVA + 10 MB libres no renueva', { rr, er });
+        await run('__mock.libre(285 * 1048576)');
+      }
+      // F) una descarga manual tiene prioridad sobre una renovación en segundo plano
+      await run('Descargas.limpiarResultado()');
+      ok((await run(`Descargas.renovar(${JSON.stringify(fid)}, { k: 1 })`)) === null && (await run('Descargas.trabajo()')) === null, 'una renovación en segundo plano no cuenta como trabajo visible');
+      ok((await run(`Descargas.iniciar(${JSON.stringify(BASE + 'foto.png')})`)) === null, 'una descarga manual no recibe «ocupado»: espera a la renovación');
+      await esperarFin(30000);
+      r = await run('JSON.parse(JSON.stringify(Descargas.resultado()))');
+      ok(r && r.ok && r.n === 1 && r.clases[0] === 'foto', 'la descarga manual se hace después de la renovación', r);
+      // G) topes de espacio
+      const cupo = (l, b) => run(`Descargas.cupoRotativo(${l}, ${b})`);
+      const MB = 1048576;
+      ok((await cupo(77 * MB, 8 * MB)) === 20 * MB, 'cupo con la 43″ de hoy (77 MB libres, 8 MB rotativos): 20 MB', await cupo(77 * MB, 8 * MB));
+      ok((await cupo(40 * MB, 8 * MB)) === 3 * MB, 'cupo con 40 MB libres: nunca invade la reserva, queda el mínimo de 3 MB', await cupo(40 * MB, 8 * MB));
+      ok((await cupo('null', 0)) === 12 * MB, 'sin datos del espacio: 12 MB');
+      // H) dejar de rotar conserva lo que hay
+      const nAntes = (await fotos()).length;
+      await run(`Descargas.dejarDeRotar(${JSON.stringify(fid)})`);
+      ok((await run('Descargas.rotativas().length')) === 0 && (await fotos()).length === nAntes && (await fotos()).every((x) => !x.rotativa), 'dejar de rotar: se conserva todo y deja de ser rotativo');
+      // I) borrar lo descargado de una rotativa también la detiene; y el máximo de 3
+      await run('Descargas.borrarTodo()');
+      for (const k of ['a', 'b', 'c']) { await run(`Descargas.iniciar(${JSON.stringify(BASE + `rot-${k}.json`)}, { rotativa: 6 })`); await esperarFin(); }
+      ok((await run('Descargas.rotativas().length')) === 3 && (await fotos()).length === 18, 'tres colecciones rotativas a la vez (18 obras)', await run('Descargas.rotativas().length'));
+      const e4 = await run(`Descargas.iniciar(${JSON.stringify(BASE + 'rot-d.json')}, { rotativa: 6 })`);
+      ok(e4 && e4.error === 'maxRotativas', 'la cuarta se rechaza (máximo 3)', e4);
+      await run('Descargas.borrarDeFuente(Descargas.rotativas()[0])');
+      ok((await run('Descargas.rotativas().length')) === 2 && (await fotos()).length === 12, 'borrar lo descargado de una rotativa la detiene', await run('Descargas.rotativas().length'));
+      await run('Descargas.olvidarFuente(Descargas.rotativas()[0])');
+      ok((await run('Descargas.rotativas().length')) === 1 && (await fotos()).length === 12 && (await fotos()).filter((x) => x.rotativa).length === 6, 'olvidar la dirección conserva lo descargado pero ya no se renueva', await fotos());
+      await run('Descargas.borrarTodo()');
+      ok((await run('Descargas.rotativas().length')) === 0, 'borrar todo detiene las rotativas');
+      if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).length === 0, 'al borrar no queda ningún archivo', await run('__mock.fs()'));
+      await run('Descargas.conectar(null)');
+
+      // ---- Revisión de Opus (1.11.0): un caso por hallazgo ----
+      await run('Descargas.borrarTodo(); Descargas.limpiarResultado()');
+      await run(`window.__albumes = {}; window.__pantalla = ''; window.__albumesFalla = false; window.__ocupada = false;
+        Descargas.conectar({ albumes: function () { if (window.__albumesFalla) throw new Error('sin álbumes'); return window.__albumes; },
+          enPantalla: function () { return window.__pantalla; }, ocupada: function () { return window.__ocupada; },
+          reemplazar: function (a, b) { (window.__reemplazos = window.__reemplazos || []).push([a, b]); } })`);
+      const iniciarYEsperar = async (url, op) => { await run(`Descargas.iniciar(${JSON.stringify(url)}${op ? ', ' + JSON.stringify(op) : ''})`); await esperarFin(40000); return run('JSON.parse(JSON.stringify(Descargas.resultado()))'); };
+      const sinTrabajos = async (max = 12000) => { for (let t = 0; t < max; t += 100) { if (!(await run('Descargas.enCurso()'))) return true; await wait(100); } return false; };
+      const fuenteDe = (url) => run(`JSON.parse(JSON.stringify(Descargas.fuentes().filter(function (f) { return f.url === ${JSON.stringify(url)}; })[0] || null))`);
+      const uriDe = (n) => run(`Descargas.lista('foto').filter(function (x) { return /n=${n}$/.test(x.url); })[0].uri`);
+      const hay = (uri) => run(`Descargas.lista().some(function (x) { return x.uri === ${JSON.stringify(uri)}; })`);
+      const reiniciarCuenta = async () => { await run('Descargas.borrarTodo()'); await run('Descargas.limpiarResultado()'); await run(`window.__albumes = {}; window.__pantalla = ''; window.__albumesFalla = false`); };
+
+      // C1 · «Guardar todo» de una colección que ya rotaba no borra favoritas ni obras de álbumes ni la que se ve
+      await reiniciarCuenta();
+      r = await iniciarYEsperar(BASE + 'rot-a.json', { rotativa: 6 });
+      ok(r.ok && r.n === 6, 'C1: rotativa de 6 sobre una colección de 8', r);
+      const aUris = await run(`Descargas.lista('foto').map(function (x) { return x.uri; })`);
+      await run(`Descargas.alternarFavorita(${JSON.stringify(aUris[0])}); Descargas.alternarFavorita(${JSON.stringify(aUris[1])}); window.__albumes[${JSON.stringify(aUris[2])}] = 1; window.__albumes[${JSON.stringify(aUris[3])}] = 1; window.__pantalla = ${JSON.stringify(aUris[4])}`);
+      r = await iniciarYEsperar(BASE + 'rot-a.json');
+      ok(r.ok && r.n === 8, 'C1: «Guardar las 8» da 8 obras', r);
+      ok(await run(`${JSON.stringify(aUris.slice(0, 5))}.every(function (u) { return Descargas.lista().some(function (x) { return x.uri === u; }); })`), 'C1: las 2 favoritas, las 2 del álbum y la que se ve siguen con la MISMA dirección de archivo', await run('Descargas.lista().length'));
+      ok(await run(`Descargas.esFavorita(${JSON.stringify(aUris[0])}) && Descargas.esFavorita(${JSON.stringify(aUris[1])})`), 'C1: las favoritas siguen siendo favoritas');
+      ok((await run('Descargas.rotativas().length')) === 0 && (await run('Descargas.lista("foto").every(function (x) { return !x.rotativa; })')), 'C1: la colección deja de rotar y sus obras quedan fijas');
+      // … también cuando otra colección comparte la obra
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-a.json');
+      const compartida = await uriDe(1);
+      await run(`Descargas.alternarFavorita(${JSON.stringify(compartida)})`);
+      r = await iniciarYEsperar(BASE + 'comparte.json');
+      ok(r.ok && r.n === 3 && (await hay(compartida)) && (await run(`Descargas.esFavorita(${JSON.stringify(compartida)})`)), 'C1: «guardar todo» de otra colección que comparte la obra no quita su ★', r);
+      ok((await run('Descargas.lista("foto").length')) === 9, 'C1: las obras compartidas no se duplican (8 + 1 nueva)', await run('Descargas.lista("foto").length'));
+
+      // M2 · una descarga fallida no cambia nada: si «Guardar todo» falla por la red, la colección sigue rotando
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-b.json', { rotativa: 6 });
+      await run(`fetch(${JSON.stringify(BASE + '__sinred/1')})`);
+      r = await iniciarYEsperar(BASE + 'rot-b.json');
+      await run(`fetch(${JSON.stringify(BASE + '__sinred/0')})`);
+      ok(!r.ok && r.error && r.error.error === 'red' && (await run('Descargas.rotativas().length')) === 1, 'M2: sin red, «Guardar todo» falla y la colección sigue rotando', r);
+
+      // M3 · con la colección entera ya en la TV, «Guardar 6» adopta las obras: no da error y libera espacio
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-c.json');
+      ok((await run('Descargas.lista("foto").length')) === 8, 'M3: las 8 obras ya están en la TV');
+      r = await iniciarYEsperar(BASE + 'rot-c.json', { rotativa: 6 });
+      ok(r.ok && r.n === 6 && r.error === null, 'M3: la rotativa de 6 adopta lo que ya está y dice ok (nunca «ok:false» sin error)', r);
+      ok((await run('Descargas.lista("foto").length')) === 6 && (await run('Descargas.lista("foto").every(function (x) { return x.rotativa; })')) && (await run('Descargas.rotativas().length')) === 1,
+        'M3: quedan 6 obras, rotativas (salieron las 2 más antiguas)', await run('Descargas.lista("foto").length'));
+      // la misma elección con las 36 de «winter» y favoritas: las favoritas no cuentan en N y se quedan
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'winter-36.json');
+      const w = await run(`Descargas.lista('foto').map(function (x) { return x.uri; })`);
+      await run(`Descargas.alternarFavorita(${JSON.stringify(w[0])}); window.__albumes[${JSON.stringify(w[1])}] = 1`);
+      r = await iniciarYEsperar(BASE + 'winter-36.json', { rotativa: 12 });
+      ok(r.ok && r.n === 14 && (await hay(w[0])) && (await hay(w[1])), 'M3: con 36 ya guardadas, rotativa de 12: se quedan 12 + la favorita + la del álbum', r);
+
+      // M4 · cancelar la primera carga no deja una colección «rotando» a medias
+      await reiniciarCuenta();
+      await run(`Descargas.iniciar(${JSON.stringify(BASE + 'rot-lenta.json')}, { rotativa: 6 })`);
+      for (let t = 0; t < 120 && (await run('Descargas.lista("foto").length')) < 1; t++) await wait(25);
+      await run('Descargas.cancelar()');
+      await sinTrabajos();
+      ok((await run('Descargas.rotativas().length')) === 0 && (await run('Descargas.lista("foto").length')) < 6, 'M4: cancelar la primera carga no deja la rotación activa', await fuenteDe(BASE + 'rot-lenta.json'));
+      ok(await run('Descargas.lista("foto").every(function (x) { return !x.rotativa; })'), 'M4: lo que llegó se queda como descarga normal');
+
+      // I4 · la dirección rotativa se registra ANTES de la primera obra (un apagón no deja obras sueltas sin dueño)
+      await reiniciarCuenta();
+      await run(`Descargas.iniciar(${JSON.stringify(BASE + 'rot-lenta.json')}, { rotativa: 6 })`);
+      let visto = false;
+      for (let t = 0; t < 120; t++) {
+        const e = await run(`({ n: Descargas.lista('foto').length, f: Descargas.fuentes().some(function (f) { return !!f.rot; }), j: Descargas.enCurso() })`);
+        if (e.n >= 1 && e.j) { visto = e.f; break; }
+        await wait(25);
+      }
+      await sinTrabajos();
+      ok(visto, 'I4: con la primera obra ya guardada y la carga en marcha, la dirección ya figura como rotativa');
+
+      // I1 · en una colección sin `type`, los videos no entran en la rotación ni se quedan guardados
+      await reiniciarCuenta();
+      await run('window.__sinH264 = false');
+      r = await iniciarYEsperar(BASE + 'mixta.json', { rotativa: 6 });
+      const fm = await fuenteDe(BASE + 'mixta.json');
+      ok(r.ok && (await run('Descargas.lista("video").length')) === 0 && (await run('Descargas.lista().length')) === 4, 'I1: de 4 fotos y 2 videos sin `type` solo se guardan las 4 fotos', { r, n: await run('Descargas.lista().length') });
+      ok(fm && fm.rot && Object.keys(fm.rot.mal || {}).length === 2 && r.fallos === 2, 'I1: los 2 videos se descartan de la lista y no se vuelven a pedir', fm && fm.rot && fm.rot.mal);
+      rr = await rotar(fm.id, { k: 2 });
+      ok((await run('Descargas.lista("video").length')) === 0 && (await run('Descargas.lista().length')) === 4, 'I1: otra renovación no baja los videos', { rr, n: await run('Descargas.lista().length') });
+
+      // I2 · borrar, olvidar o dejar de rotar mientras corre una renovación silenciosa no resucita la colección
+      for (const accion of ['dejarDeRotar', 'olvidarFuente', 'borrarDeFuente', 'borrarTodo']) {
+        await reiniciarCuenta();
+        await iniciarYEsperar(BASE + 'rot-e.json', { rotativa: 12 });
+        const idE = await run('Descargas.rotativas()[0]');
+        const n0 = await run('Descargas.lista("foto").length');
+        await run(`Descargas.renovar(${JSON.stringify(idE)}, { k: 3 }); Descargas.${accion}(${accion === 'borrarTodo' ? '' : JSON.stringify(idE)})`);
+        await sinTrabajos(15000);
+        await wait(300);
+        const quedan = await run('Descargas.lista("foto").length'), rotan = await run('Descargas.rotativas().length');
+        const esperadas = accion === 'borrarDeFuente' || accion === 'borrarTodo' ? 0 : n0;
+        ok(rotan === 0 && quedan === esperadas, `I2: «${accion}» con una renovación en marcha: ya no rota y no entra nada más (${quedan} obras)`, { rotan, quedan, esperadas });
+      }
+
+      // I3 · con 3 rotativas el cupo se reparte: N efectivo por colección
+      await reiniciarCuenta();
+      ok((await run('Descargas.obrasEfectivas(24, null)')) === 24 && (await run('Descargas.obrasEfectivas(12, null)')) === 12, 'I3: una sola colección: caben las 24');
+      for (const k of ['e', 'f', 'g']) await iniciarYEsperar(BASE + `rot-${k}.json`, { rotativa: 24 });
+      let efec = await run('Descargas.rotativas().map(function (id) { return Descargas.estadoRotativa(id); })');
+      ok(efec.length === 3 && efec.every((e) => e.efectivas === 19) && efec[0].enTv === 19, 'I3: 3 colecciones de 24 → solo caben 19 cada una (cupo de 20 MB ÷ 3 ÷ 0,35 MB) y la tercera guarda 19, no 24', efec.map((e) => [e.n, e.efectivas, e.enTv]));
+      const ids3 = await run('Descargas.rotativas()');
+      rr = await rotar(ids3[1], {});
+      const r2 = await rotar(ids3[2], {});
+      efec = await run('Descargas.rotativas().map(function (id) { return Descargas.estadoRotativa(id); })');
+      ok(rr.ok && r2.ok && rr.n <= 5 && efec.every((e) => e.enTv <= 19), 'I3: la renovación diaria baja N/4 (5) y deja cada colección en 19, no vuelve a llenar hasta 24', { rr: rr.n, r2: r2.n, enTv: efec.map((e) => e.enTv) });
+      ok((await run('Descargas.obrasEfectivas(24, Descargas.rotativas()[0])')) === 19 && (await run('Descargas.obrasEfectivas(6, Descargas.rotativas()[0])')) === 6, 'I3: el menú sabe cuántas caben (para avisar en «Obras guardadas»)');
+
+      // M1 · Cancelar anula también la descarga que esperaba a una renovación
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-a.json', { rotativa: 6 });
+      await run(`Descargas.renovar(Descargas.rotativas()[0], { k: 5 }); Descargas.iniciar(${JSON.stringify(BASE + 'foto.png')}); Descargas.cancelar()`);
+      await sinTrabajos(15000);
+      await wait(600);
+      ok(!(await run(`Descargas.lista().some(function (x) { return /foto\.png$/.test(x.url); })`)), 'M1: «Cancelar» durante la espera borra la descarga pendiente: no baja nada');
+
+      // M5 · si no se puede saber qué hay en los álbumes, no se borra nada
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-b.json', { rotativa: 6 });
+      const idB = await run('Descargas.rotativas()[0]');
+      const nB = await run('Descargas.lista("foto").length');
+      const viejasB = (await fotos()).sort((a, b) => a.fecha - b.fecha || a.id.localeCompare(b.id, 'en', { numeric: true })).slice(0, 2).map((x) => x.uri);
+      await run(`window.__albumes[${JSON.stringify(viejasB[0])}] = 1; window.__albumes[${JSON.stringify(viejasB[1])}] = 1; window.__albumesFalla = true`);
+      rr = await rotar(idB, { k: 2 });
+      await run('window.__albumesFalla = false');
+      ok((await hay(viejasB[0])) && (await hay(viejasB[1])) && (await run('Descargas.lista("foto").length')) === nB, 'M5: si no se puede leer qué hay en los álbumes no se borra ninguna obra (las 2 más antiguas eran de un álbum)', { rr, nB });
+      await run('window.__albumes = {}');
+
+      // M7 · un reloj que estuvo adelantado no deja la rotativa sin renovar
+      await run(`Descargas.fuentes().filter(function (f) { return f.rot; })[0].rot.ultima = Date.now() + 9e9; Descargas.fuentes().filter(function (f) { return f.rot; })[0].rot.proxima = Date.now() + 9e9`);
+      await run('Descargas.vigilar()');
+      await sinTrabajos(15000);
+      const ult = await run('Descargas.fuentes().filter(function (f) { return f.rot; })[0].rot.ultima');
+      ok(ult <= Date.now() && ult > Date.now() - 60000, 'M7: con `ultima` en el futuro se renueva igual y se corrige la fecha', ult - Date.now());
+
+      // M8 · «Renovar ahora» con una renovación silenciosa en marcha la hace visible en vez de decir «ocupado»
+      const idM8 = await run('Descargas.rotativas()[0]');
+      const v8 = await run(`(function () { Descargas.renovar(${JSON.stringify(idM8)}, { k: 4 }); var a = Descargas.trabajo(); var e = Descargas.renovar(${JSON.stringify(idM8)}, { visible: true }); return { antes8: a, e8: e, despues8: !!Descargas.trabajo() }; })()`);
+      const { antes8, e8, despues8 } = v8;
+      ok(antes8 === null && e8 === null && despues8, 'M8: pedirla visible con una silenciosa en marcha no responde «ocupado»: pasa a verse', { antes8, e8, despues8 });
+      await esperarFin(20000);
+      await sinTrabajos();
+
+      // M9 · txt no parte un emoji y quita los controles de dirección y C1
+      const t9 = await run(`JSON.stringify([Descargas.txt('a'.repeat(118) + '\ud83d\ude00\ud83d\ude00'), Descargas.txt('a\u202eb\u0085c\u200fd')])`).then(JSON.parse);
+      ok(t9[0].length <= 120 && !/[\ud800-\udbff](?![\udc00-\udfff])/.test(t9[0]) && /…$/.test(t9[0]) && t9[1] === 'a b c d', 'M9: un emoji no se parte y U+202E, U+200F y U+0085 se quitan', t9);
+
+      // M10 · el servidor de pruebas aguanta una petición a «/»
+      const raiz = await run(`fetch(${JSON.stringify(BASE)}).then(function (r) { return r.status; })`);
+      const despuesRaiz = await run(`fetch(${JSON.stringify(BASE + 'foto.jpg')}).then(function (r) { return r.status; })`);
+      ok(raiz === 404 && despuesRaiz === 200, 'M10: pedir «/» da 404 y el servidor sigue vivo', { raiz, despuesRaiz });
+
+      // M6 · sin cuota para guardar el registro no se borran los archivos; se borran cuando por fin se guarda
+      await reiniciarCuenta();
+      await descargar(BASE + 'foto.jpg');
+      const m6 = await run('Descargas.lista()[0]');
+      await run(`(function () { var o = Storage.prototype.setItem; window.__setItem = o; Storage.prototype.setItem = function (k, v) { if (/ambiente\.descargas/.test(k)) throw new Error('QuotaExceededError'); return o.apply(this, arguments); }; })()`);
+      await run(`Descargas.borrar(${JSON.stringify(m6.id)})`);
+      await wait(300);
+      if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).indexOf(m6.nombre) >= 0, 'M6: sin cuota para guardar el registro el archivo NO se borra', await run('__mock.fs()'));
+      await run(`Storage.prototype.setItem = window.__setItem`);
+      await run(`Descargas.alternarFavorita('x://nada'); Descargas.alternarFavorita('x://nada')`);   // un guardado que sí sale
+      await wait(300);
+      if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).indexOf(m6.nombre) < 0, 'M6: cuando por fin se guarda, el archivo se borra', await run('__mock.fs()'));
+      r = await descargar(BASE + 'indice-largo.json');
+      ok(r.ok && r.indice === 1, 'M6: una dirección de índice de 600 caracteres se salta', r);
+
+      // I4 / N2 · restos de un apagón (dl-* sin registrar y de más de un día) se borran al arrancar; lo joven, lo ajeno y lo que no tiene hora no
+      if (modo === 'tv') {
+        await reiniciarCuenta();
+        await descargar(BASE + 'foto.jpg');
+        // El barrido decide al arrancar: se reinicia la página con el registro ya guardado (y archivos nuevos en la carpeta simulada).
+        await c.send('Page.reload', { ignoreCache: true });
+        await wait(1800);
+        await run(`(function(){ var o = HTMLVideoElement.prototype.canPlayType; window.__sinH264 = false; HTMLVideoElement.prototype.canPlayType = function (t) { return window.__sinH264 ? '' : 'probably'; }; })()`);
+        const dl = (dias, k) => 'dl-' + (Date.now() - dias * 86400000).toString(36) + 'zz-' + k + '.jpg';
+        const viejo0 = dl(3, 0), viejo1 = dl(5, 1), joven = dl(0, 2);
+        // R6: una obra registrada de hace días que perdió solo el campo `nombre`: su archivo (visible en la `uri`) no es huérfano
+        const registrado = dl(4, 9);
+        await run(`(function () { var it = Descargas.lista()[0]; it.nombre = ''; it.uri = 'file:///opt/usr/home/owner/apps_rw/AmbFrame01/data/' + ${JSON.stringify(registrado)}; })()`);
+        await run(`__mock.sembrar(${JSON.stringify(registrado)}, 3000); __mock.sembrar(${JSON.stringify(viejo0)}, 3000000); __mock.sembrar(${JSON.stringify(viejo1)}, 1000000); __mock.sembrar(${JSON.stringify(joven)}, 2000); __mock.sembrar('dl-sin-hora-0.jpg', 2000); __mock.sembrar('otra-cosa.dat', 500)`);
+        await run('Descargas.barrerHuerfanos()');
+        await wait(400);
+        const fsB = Object.keys(await run('__mock.fs()')), reg = registrado;
+        ok(fsB.indexOf(viejo0) < 0 && fsB.indexOf(viejo1) < 0 && fsB.indexOf(reg) >= 0 && fsB.indexOf(joven) >= 0 && fsB.indexOf('dl-sin-hora-0.jpg') >= 0 && fsB.indexOf('otra-cosa.dat') >= 0,
+          'I4/N2: se borran los dl-* sin registrar de más de un día; se quedan lo registrado, lo de hoy, lo que no tiene hora y lo ajeno', fsB);
+        await run(`Descargas.lista()[0].nombre = ${JSON.stringify(registrado)}`);   // (se devuelve el campo para que el borrado posterior encuentre su archivo)
+        await run(`['${joven}', 'dl-sin-hora-0.jpg', 'otra-cosa.dat'].forEach(function (n) { tizen.filesystem.deleteFile('wgt-private/' + n, function () {}, function () {}); })`);
+      }
+
+      // ---- Segunda revisión de Opus ----
+      // N1 · elegir una rotativa no adopta ni poda obras de OTRAS colecciones ni descargas sueltas
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-a.json');   // «A» entera: 8 obras
+      for (const n of [1, 2, 3]) await descargar(BASE + `foto.jpg?s=q&n=${n}`);   // 3 sueltas que también están en «Mezcla»
+      r = await iniciarYEsperar(BASE + 'mezcla.json', { rotativa: 6 });
+      const fa = await fuenteDe(BASE + 'rot-a.json');
+      const deA = await run(`Descargas.lista('foto').filter(function (x) { return x.fuente === ${JSON.stringify(fa && fa.id)}; })`);
+      ok(r.ok && deA.length === 8 && deA.every((x) => !x.rotativa), 'N1: la colección entera comparte 8 obras con la rotativa y las conserva TODAS, sin rotar', { r, deA: deA.length });
+      ok((await run('Descargas.lista("foto").length')) === 14, 'N1: A (8) + 3 sueltas + 3 nuevas de la rotativa = 14; no se podó nada ajeno', await run('Descargas.lista("foto").length'));
+      ok((await run('Descargas.lista("foto").filter(function (x) { return !x.fuente || x.fuente !== Descargas.rotativas()[0]; }).every(function (x) { return !x.rotativa; })')), 'N1: las obras de otras direcciones y las sueltas no se marcan como rotativas');
+      rr = await rotar(await run('Descargas.rotativas()[0]'), { k: 3 });
+      ok((await run('Descargas.lista("foto").filter(function (x) { return x.fuente === ' + JSON.stringify(fa && fa.id) + '; }).length')) === 8, 'N1: tras una renovación a A tampoco le falta ninguna', rr);
+
+      // N6 · «Borrar lo descargado» de una colección no se lleva las obras que comparte con otra
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-a.json');
+      await iniciarYEsperar(BASE + 'comparte.json');   // comparte 2 obras con A
+      const fb = await fuenteDe(BASE + 'comparte.json');
+      await run(`Descargas.borrarDeFuente(${JSON.stringify(fb.id)})`);
+      ok((await run('Descargas.lista("foto").length')) === 8, 'N6: «Borrar lo descargado» de B solo quita lo suyo (queda A con sus 8)', await run('Descargas.lista("foto").length'));
+      // … y volver a elegir «Guardar 12» en una que ya rotaba y cancelar no la deja de rotar
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-lenta.json', { rotativa: 6 });
+      await run(`Descargas.iniciar(${JSON.stringify(BASE + 'rot-lenta.json')}, { rotativa: 12 })`);
+      for (let t = 0; t < 200; t++) { const j = await run('Descargas.trabajo()'); if (j && j.n >= 1 && j.fase !== 'conectando' || !(await run('Descargas.enCurso()'))) break; await wait(10); }
+      await run('Descargas.cancelar()');
+      await sinTrabajos();
+      ok((await run('Descargas.rotativas().length')) === 1, 'N6: si ya rotaba, cancelar otra elección de «Guardar 12» no la detiene', await fuenteDe(BASE + 'rot-lenta.json'));
+
+      // N3 · volver a bajar una foto suelta con ★ la deja como está
+      await reiniciarCuenta();
+      await descargar(BASE + 'foto.jpg');
+      const suelta = await run('Descargas.lista()[0]');
+      await run(`Descargas.alternarFavorita(${JSON.stringify(suelta.uri)})`);
+      r = await descargar(BASE + 'foto.jpg');
+      ok(r && r.ok && r.n === 1 && (await run('Descargas.lista().length')) === 1 && (await run('Descargas.lista()[0].uri')) === suelta.uri && (await run(`Descargas.esFavorita(${JSON.stringify(suelta.uri)})`)),
+        'N3: la misma foto suelta otra vez: se da por guardada, misma dirección de archivo y su ★ intacta', r);
+
+      // N8 · lo que se rechaza al validar (HEVC, sin `type`) tampoco se vuelve a pedir
+      await reiniciarCuenta();
+      r = await iniciarYEsperar(BASE + 'hevc.json', { rotativa: 6 });
+      const fh = await fuenteDe(BASE + 'hevc.json');
+      ok(r.ok && (await run('Descargas.lista().length')) === 4 && fh && fh.rot && Object.keys(fh.rot.mal || {}).length === 2, 'N8: los 2 videos HEVC sin `type` (rechazados al validar) quedan descartados', fh && fh.rot && fh.rot.mal);
+
+      // N5 · con poco espacio libre, N se calcula con el último cupo medido (solo la TV informa su espacio)
+      if (modo === 'tv') {
+        await reiniciarCuenta();
+        await iniciarYEsperar(BASE + 'rot-a.json', { rotativa: 12 });
+        const idN5 = await run('Descargas.rotativas()[0]');
+        const medir = () => run('new Promise(function (ok) { Descargas.espacioLibre(ok); })');
+        await medir();
+        const conEspacio = await run(`Descargas.obrasEfectivas(12, ${JSON.stringify(idN5)})`);
+        await run('__mock.libre(64 * 1048576)');
+        await medir();
+        const conPoco = await run(`Descargas.obrasEfectivas(12, ${JSON.stringify(idN5)})`);
+        await run('__mock.libre(285 * 1048576)');
+        await medir();
+        ok(conEspacio === 12 && conPoco === 11, 'N5: con 64 MB libres caben 11 de 12 (cupo dinámico de 4 MB: 64 − 60), con espacio caben las 12', { conEspacio, conPoco });
+      }
+
+      // M8 (resto) · «Renovar ahora» de una colección mientras corre la silenciosa de OTRA: se ve esa y, al acabar, sigue la pedida
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-a.json', { rotativa: 6 });
+      await iniciarYEsperar(BASE + 'rot-b.json', { rotativa: 6 });
+      const idsM8 = await run('Descargas.rotativas()');   // [B, A] (la última primero)
+      const m8 = await run(`(function () { window.__rM8 = null; Descargas.renovar(${JSON.stringify(idsM8[1])}, { k: 2 });
+        var e = Descargas.renovar(${JSON.stringify(idsM8[0])}, { visible: true, k: 2 }, function (r) { window.__rM8 = JSON.parse(JSON.stringify(r)); }); return { e: e, visible: !!Descargas.trabajo() }; })()`);
+      await sinTrabajos(20000);
+      await wait(400);
+      await sinTrabajos(20000);
+      ok(m8.e === null && m8.visible && (await run('window.__rM8')) && (await run('window.__rM8.ok')) && (await run('window.__rM8.n')) === 2, 'M8: la renovación pedida de la otra colección no se pierde: se hace al terminar la que corría', { m8, r: await run('window.__rM8') });
+
+      // ---- Tercera revisión de Opus ----
+      // R1 · una página HTML pasajera no veta obras buenas para siempre
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-r.json', { rotativa: 12 });
+      const idR1 = await run('Descargas.rotativas()[0]');
+      await run(`fetch(${JSON.stringify(BASE + '__html/1')})`);
+      for (let k = 0; k < 4; k++) rr = await rotar(idR1, { k: 3 });
+      await run(`fetch(${JSON.stringify(BASE + '__html/0')})`);
+      let fr1 = await fuenteDe(BASE + 'rot-r.json');
+      ok(!rr.ok && Object.keys(fr1.rot.mal || {}).length === 0, 'R1: con HTML en todas las obras durante 4 renovaciones no se veta ninguna', { mal: Object.keys(fr1.rot.mal || {}).length, rr: rr.error });
+      rr = await rotar(idR1, { k: 3 });
+      ok(rr.ok && rr.n === 3, 'R1: con el servidor recuperado, la siguiente renovación trae obras', rr);
+      // … y la red de seguridad: si lo que falta está todo vetado, se olvidan los vetos (una vez por semana como mucho)
+      const vetarTodo = (malVaciado) => run(`(function () { var f = Descargas.fuentes().filter(function (x) { return x.rot; })[0]; f.rot.mal = {};
+        f.rot.lista.forEach(function (e) { if (!Descargas.lista().some(function (x) { return x.url === e.url; })) f.rot.mal[e.url] = 1; }); f.rot.malVaciado = ${malVaciado}; })()`);
+      await vetarTodo(0);
+      rr = await rotar(idR1, { k: 3 });
+      ok(rr.ok && rr.n === 3, 'R1: con todo vetado se vacían los vetos y se vuelve a intentar', rr);
+      await vetarTodo('Date.now()');
+      rr = await rotar(idR1, { k: 3 });
+      ok(rr.ok && rr.n === 0, 'R1: pero no más de una vez por semana', rr);
+      // un archivo vacío (0 bytes) tampoco veta
+      await reiniciarCuenta();
+      r = await iniciarYEsperar(BASE + 'rot-vacia.json', { rotativa: 6 });
+      const fv = await fuenteDe(BASE + 'rot-vacia.json');
+      ok(r.ok && r.fallos === 2 && fv && Object.keys(fv.rot.mal || {}).length === 0 && (await run('Descargas.lista().length')) === 4, 'R1: 2 archivos vacíos fallan pero no quedan vetados', { r, mal: fv && fv.rot.mal });
+
+      // R2 · la cifra que se confirma es el tope de lo que se borra (el cálculo cambia al contar lo adoptado como rotativo)
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-e.json', { rotativa: 12 });
+      await iniciarYEsperar(BASE + 'rot-f.json', { rotativa: 12 });
+      await iniciarYEsperar(BASE + 'winter-36.json');
+      await run(`Descargas.lista('foto').filter(function (x) { return /s=w/.test(x.url); }).forEach(function (x) { x.bytes = 1153434; })`);   // 1,1 MB por obra
+      const idsW = await run(`Descargas.lista('foto').filter(function (x) { return /s=w/.test(x.url); }).map(function (x) { return x.id; })`);
+      const borradasDe = (ids) => run(`${JSON.stringify(ids)}.filter(function (id) { return !Descargas.buscar(id); }).length`);
+      const anunciado = await run(`Descargas.sobrantes(${JSON.stringify(BASE + 'winter-36.json')}, 12)`);
+      await iniciarYEsperar(BASE + 'winter-36.json', { rotativa: 12, borrarMax: anunciado });
+      const borradas = await borradasDe(idsW);
+      ok(anunciado > 0 && borradas <= anunciado, 'R2: la confirmación anunció ' + anunciado + ' y se borraron ' + borradas + ' (nunca más de lo anunciado)', { anunciado, borradas });
+      // sin el tope (como antes) la operación sí borra más que lo anunciado con esos tamaños
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-e.json', { rotativa: 12 });
+      await iniciarYEsperar(BASE + 'rot-f.json', { rotativa: 12 });
+      await iniciarYEsperar(BASE + 'winter-36.json');
+      await run(`Descargas.lista('foto').filter(function (x) { return /s=w/.test(x.url); }).forEach(function (x) { x.bytes = 1153434; })`);
+      const idsW2 = await run(`Descargas.lista('foto').filter(function (x) { return /s=w/.test(x.url); }).map(function (x) { return x.id; })`);
+      const anunciado2 = await run(`Descargas.sobrantes(${JSON.stringify(BASE + 'winter-36.json')}, 12)`);
+      await iniciarYEsperar(BASE + 'winter-36.json', { rotativa: 12 });
+      const borradas2 = await borradasDe(idsW2);
+      ok(borradas2 > anunciado2, 'R2 (control): sin pasar el tope, la misma operación borra más de lo anunciado (' + borradas2 + ' > ' + anunciado2 + ')', { anunciado2, borradas2 });
+
+      // R3 · cancelar «Guardar todo» de una rotativa devuelve la marca rotativa a lo que ya rotaba
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-lenta12.json', { rotativa: 6 });
+      const enDisco3 = await run(`Descargas.lista('foto').map(function (x) { return x.titulo; })`);
+      let ultimaFuera = 0;
+      for (let i = 1; i <= 12; i++) if (enDisco3.indexOf('SLOW ' + i) < 0) ultimaFuera = i;
+      await run(`Descargas.iniciar(${JSON.stringify(BASE + 'rot-lenta12.json')})`);
+      for (let t = 0; t < 600; t++) { const j = await run('Descargas.trabajo()'); if (!j || (j.actual === 'SLOW ' + ultimaFuera && j.fase === 'descargando')) break; await wait(5); }
+      await run('Descargas.cancelar()');
+      await sinTrabajos();
+      ok((await run('Descargas.lista("foto").length')) <= 6 && (await run('Descargas.lista("foto").every(function (x) { return x.rotativa; })')) && (await run('Descargas.rotativas().length')) === 1,
+        'R3: tras cancelar «Guardar todo» siguen rotando las mismas (no quedan fijas de más)', { n: await run('Descargas.lista("foto").length'), rotan: await run('Descargas.lista("foto").filter(function (x) { return x.rotativa; }).length') });
+
+      // R4 · si todas las obras ya están guardadas por otra dirección, se dice eso
+      await reiniciarCuenta();
+      await iniciarYEsperar(BASE + 'rot-a.json');
+      r = await iniciarYEsperar(BASE + 'repite-a.json', { rotativa: 6 });
+      ok(!r.ok && r.error && r.error.error === 'yaEstan' && (await run('Descargas.rotativas().length')) === 0 && (await run('Descargas.lista("foto").length')) === 8, 'R4: «ya están guardadas con otra dirección» (no «sin fotos») y no se crea una rotativa vacía', r);
+
+      // R5 · «Descargar de nuevo» repara una obra cuyo archivo se perdió: la ★ y el álbum pasan a la nueva
+      if (modo === 'tv') {
+        await reiniciarCuenta();
+        await run(`Descargas.conectar({ albumes: function () { return {}; }, enPantalla: function () { return ''; }, ocupada: function () { return false; },
+          reemplazar: function (a, b) { (window.__reemplazos = window.__reemplazos || []).push([a, b]); } })`);
+        await descargar(BASE + 'foto.jpg');
+        const it0 = await run('Descargas.lista()[0]');
+        await run(`Descargas.alternarFavorita(${JSON.stringify(it0.uri)}); window.__reemplazos = []; tizen.filesystem.deleteFile('wgt-private/${it0.nombre}', function () {}, function () {})`);
+        await wait(150);
+        r = await descargar(BASE + 'foto.jpg');
+        const it1 = await run('Descargas.lista()[0]');
+        const rem = await run('window.__reemplazos');
+        ok(r && r.ok && r.n === 1 && !r.yaEstaba && (await run('Descargas.lista().length')) === 1 && it1.uri !== it0.uri && Object.keys(await run('__mock.fs()')).indexOf(it1.nombre) >= 0
+          && (await run(`Descargas.esFavorita(${JSON.stringify(it1.uri)})`)) && !(await run(`Descargas.esFavorita(${JSON.stringify(it0.uri)})`)) && rem.length === 1 && rem[0][0] === it0.uri && rem[0][1] === it1.uri,
+          'R5: con el archivo perdido se baja de nuevo; la ★ pasa a la nueva dirección y el álbum recibe el cambio', { r, rem });
+        r = await descargar(BASE + 'foto.jpg');
+        ok(r && r.ok && r.yaEstaba, 'R5: y con el archivo en su sitio, vuelve a darse por guardada', r);
+      }
+
       // ---- Las fotos se reducen al tamaño de la pantalla al guardarse ----
       await run('Descargas.borrarTodo()');
       const dimensionesDe = (expr) => run(`new Promise(function (ok) { var b = ${expr}; if (!b) { ok(null); return; } var u = URL.createObjectURL(b), i = new Image();
@@ -237,6 +767,13 @@ async function main() {
       let fd = g && await archivoDe(g);
       ok(fd && fd.w === 1920 && fd.h === 1280 && fd.tipo === 'image/jpeg' && fd.bytes === g.bytes, modo === 'tv' ? 'el archivo guardado mide 1920×1280 y es JPEG' : 'el Blob reducido mide 1920×1280 y es JPEG', fd);
       ok(r.reducidas && r.reducidas.n === 1 && r.reducidas.antes === tamGrande && r.reducidas.despues === g.bytes, 'el resultado informa «antes → después»', r.reducidas);
+      if (modo === 'tv') {
+        // Lo que hace la autoprueba en la TV: abrir el archivo guardado por su dirección file:// y mirar sus medidas. El simulador imita la caché
+        // del navegador por dirección: si el reducido compartiera dirección con el original que se abrió para reducirlo, saldría el original.
+        const porImagen = await run(`new Promise(function (ok) { var i = new Image(); i.onload = function () { ok({ w: i.naturalWidth, h: i.naturalHeight }); }; i.onerror = function () { ok(null); }; i.src = ${JSON.stringify(g.uri)}; })`);
+        ok(porImagen && porImagen.w === 1920 && porImagen.h === 1280, 'TV: abrir el archivo guardado por su dirección da 1920×1280, no el original de 4800×3200', porImagen);
+        ok(/-r\.jpg$/.test(g.nombre) && g.uri.indexOf(g.nombre) > 0, 'TV: el reducido tiene su propio nombre (otra dirección file://), distinto del original', g.nombre);
+      }
       if (modo === 'tv') {
         const fsNom = await run('Object.keys(window.__mock.fs())');
         ok(fsNom.length === 1 && fsNom[0] === g.nombre && /\.jpg$/.test(fsNom[0]), 'solo queda el archivo reducido (sin original ni temporal)', fsNom);
@@ -293,6 +830,47 @@ async function main() {
       await run('Descargas.borrarTodo()');
       ok((await run('Descargas.lista().length')) === 0, 'borra todo');
       if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).length === 0, 'el borrado libera los archivos', await run('__mock.fs()'));
+
+      // ---- I5 · un registro dañado no impide cargar el módulo ni bloquea una descarga ----
+      await run(`(function () {
+        localStorage.setItem('ambiente.descargas', '[null]');
+        localStorage.setItem('ambiente.fuentesDescarga', JSON.stringify([null,
+          { id: 'x1', url: 'https://ejemplo.org/x.json', titulo: 'Sin lista', rot: { n: 12 } },
+          { id: 'x2', url: 'https://ejemplo.org/y.json', titulo: 'Orden roto', rot: { n: 12, lista: [{ url: 'https://ejemplo.org/a.jpg' }], orden: 'no', pos: 'no' } }]));
+      })()`);
+      await c.send('Page.reload', { ignoreCache: true });
+      await wait(1800);
+      ok(await run(`!!window.Descargas && Descargas.lista().length === 0 && Descargas.fuentes().length === 2`), 'I5: con las descargas = [null] el módulo carga igual y descarta lo que no sirve', await run('typeof window.Descargas'));
+      const fx = await run(`JSON.parse(JSON.stringify(Descargas.fuentes()))`);
+      ok(!fx.filter((f) => f.id === 'x1')[0].rot && fx.filter((f) => f.id === 'x2')[0].rot && fx.filter((f) => f.id === 'x2')[0].rot.orden.length === 1, 'I5: una rotativa sin lista pierde solo su `rot`; la de orden roto se arregla', fx);
+      ok(await run(`Descargas.diagnostico().rotativas.length === 1 && Descargas.renovar('x1', {}).error === 'sinRotativa'`), 'I5: el diagnóstico y «renovar» no lanzan con ese registro');
+      r = await descargar(BASE + 'foto.png');
+      ok(r && r.ok && r.n === 1, 'I5: una descarga manual no queda bloqueada', r);
+      if (modo === 'tv') {
+        await run(`__mock.sembrar('dl-resto-9.jpg', 1000)`);
+        await run('Descargas.barrerHuerfanos()');
+        await wait(300);
+        ok(Object.keys(await run('__mock.fs()')).indexOf('dl-resto-9.jpg') >= 0, 'I4: con el registro dañado no se barre ningún archivo (podrían ser de las entradas dañadas)');
+      }
+      await run('localStorage.clear()');
+
+      // ---- N2 · con el registro cortado, ausente o vacío el barrido no borra nada ----
+      if (modo === 'tv') {
+        const viejoR = 'dl-' + (Date.now() - 4 * 86400000).toString(36) + 'zz-0.jpg';
+        const caso = async (nombre, preparar) => {
+          await run(preparar);
+          await c.send('Page.reload', { ignoreCache: true });
+          await wait(1800);
+          await run(`__mock.sembrar(${JSON.stringify(viejoR)}, 5000)`);
+          await run('Descargas.barrerHuerfanos()');
+          await wait(300);
+          ok(Object.keys(await run('__mock.fs()')).indexOf(viejoR) >= 0, 'N2: ' + nombre + ': el barrido no borra los dl-*', Object.keys(await run('__mock.fs()')));
+        };
+        await caso('registro cortado a mitad (JSON roto)', `localStorage.setItem('ambiente.descargas', '[{"id":"a'); localStorage.setItem('ambiente.fuentesDescarga', '[]')`);
+        await caso('clave de descargas ausente', `localStorage.clear(); localStorage.setItem('ambiente.fuentesDescarga', '[]')`);
+        await caso('registro válido pero vacío, con archivos de la app', `localStorage.setItem('ambiente.descargas', '[]'); localStorage.setItem('ambiente.fuentesDescarga', '[]')`);
+        await run('localStorage.clear()');
+      }
     }
 
     // ---------- Pantalla y menú (en modo PC) ----------
@@ -354,6 +932,7 @@ async function main() {
     await run(`App.setIdioma('es'); Menu.refrescar()`);
     await wait(300);
     await run(`Menu.cerrar()`);
+
     // destino automático
     let escenas = await run('JSON.parse(JSON.stringify(App.escenas().map(function (e) { return { id: e.id, nombre: e.nombre, tipo: e.tipo, grupo: e.grupo || null, auto: e.auto || null }; })))');
     const mis = escenas.filter((e) => e.auto === 'descargadas')[0];
@@ -460,6 +1039,193 @@ async function main() {
     await tecla(13); await wait(300);
     ok(n0 > 0 && (await run('Descargas.lista().length')) === 0, 'borra todo lo descargado desde el menú');
     ok(!(await run(`App.escenas().some(function (e) { return e.id === 'mis-fotos'; })`)), '«Mis fotos» desaparece con las fotos');
+    // ---- Índice de colecciones y caché rotativa en el menú ----
+    await run(`Descargas.borrarTodo(); Menu.cerrar(); Menu.abrir()`);
+    await wait(200);
+    await irA('Ambientes'); await tecla(13); await wait(150);
+    await irA('Descargar contenido'); await tecla(13); await wait(150);
+    await run(`(function(){ var i = document.getElementById('buscar'); i.focus(); i.value = ${JSON.stringify(BASE + 'indice.json')}; })()`);
+    await tecla(13);
+    for (let t = 0; t < 80 && (await titulo()) !== 'Índice de prueba'; t++) await wait(100);
+    ok((await titulo()) === 'Índice de prueba', 'al leer un índice se abre su lista de colecciones', await titulo());
+    f = await filas();
+    ok(/^3 colecciones/.test(f[0]) && /Pruebas/.test(f[0]) && /ejemplo\.org/.test(f[0]), 'cabecera: número de colecciones, fuente y sitio', f[0]);
+    ok(f.some((x) => /^Colección de prueba4 obras · horizontal · Cuatro elementos/.test(x)) && f.some((x) => /^Veinte fotos20 obras · vertical · Para la caché rotativa/.test(x)), 'cada colección: título, nº de obras, orientación y descripción', f);
+    const larga = f.filter((x) => /^TTTT/.test(x))[0] || '';
+    ok(larga && larga.length < 80 && /…/.test(larga), 'un título de 120 caracteres se corta con «…» en la lista', larga);
+    ok(f.some((x) => /^Actualizar la lista/.test(x)) && f.some((x) => /^Olvidar esta dirección/.test(x)), 'la lista ofrece Actualizar y Olvidar', f);
+    ok(!(await run('!!Descargas.resultado() && !!Descargas.resultado().indice && document.getElementById("menu-lista").textContent.indexOf("Descargado: 0") >= 0')), 'un índice no aparece como «Descargado: 0 elementos»');
+    await irA('Veinte fotos'); await tecla(13); await wait(300);
+    ok((await titulo()) === 'Veinte fotos', 'elegir una colección abre sus opciones', await titulo());
+    f = await filas();
+    ok(f.some((x) => /^Guardar 12 y renovar cada día/.test(x) && /caché rotativa/.test(x)) && f.some((x) => /^Guardar las 20/.test(x)) && f.some((x) => /^Rotativa: las obras nuevas/.test(x)), 'opciones: guardar 12 y renovar cada día, o guardar las 20', f);
+    // una colección de 4 obras no ofrece rotar (cabe entera)
+    await tecla(37); await wait(150);
+    await irA('Colección de prueba'); await tecla(13); await wait(300);
+    f = await filas();
+    ok(!f.some((x) => /renovar cada día/.test(x)) && f.some((x) => /^Guardar las 4/.test(x)), 'una colección de 4 obras solo ofrece guardarlas todas', f);
+    await tecla(37); await wait(150);
+    await irA('Veinte fotos'); await tecla(13); await wait(300);
+    await irA('Guardar 12'); await tecla(13);
+    for (let t = 0; t < 150 && (!(await run('Descargas.resultado()')) || (await run('!!Descargas.trabajo()'))); t++) await wait(100);
+    await wait(300);
+    ok((await titulo()) === 'Descargar contenido', 'al empezar vuelve a «Descargar contenido» para ver el avance', await titulo());
+    f = (await filas()).join(' | ');
+    ok(/Descargado: 12 elementos/.test(f), 'se guardan 12 de las 20', f);
+    ok((await run('Descargas.lista("foto").length')) === 12 && (await run('Descargas.rotativas().length')) === 1, 'queda una colección rotativa con 12 obras');
+    ok(/Veinte fotosrotativa · 12 de 20/.test(f.replace(/ \| /g, '')) || /rotativa · 12 de 20/.test(f), 'en «Mis direcciones» sale «rotativa · 12 de 20»', f);
+    await irA('Veinte fotos'); await tecla(13); await wait(300);
+    f = await filas();
+    ok(/^Caché rotativa/.test(f[0]) && /12 de 20/.test(f[0]) && f.some((x) => /^Última renovaciónHoy \d\d:\d\d/.test(x)), 'la dirección muestra el estado y la última renovación', f);
+    ok(['Renovar ahora', 'Obras guardadas', 'Dejar de rotar', 'Borrar y dejar de rotar', 'Olvidar esta dirección'].every((x) => f.some((y) => y.indexOf(x) === 0)), 'y ofrece renovar, obras guardadas, dejar de rotar, borrar y olvidar', f);
+    await irA('Obras guardadas'); await tecla(13); await wait(300);
+    f = await filas();
+    ok(f.slice(0, 3).map((x) => x.replace(/≈.*$/, '')).join('|') === '6 obras|12 obras|24 obras', 'obras guardadas: 6, 12 o 24', f);
+    ok(await run(`document.querySelectorAll('#menu-lista li')[1].className.indexOf('marcado') >= 0`), 'la actual (12) está marcada');
+    await irA('6 obras'); await tecla(13); await wait(300);
+    ok((await run('Descargas.lista("foto").length')) === 6, 'bajar a 6 obras borra las 6 más antiguas', await run('Descargas.lista("foto").length'));
+    await run(`Menu.cerrar()`);
+    // El panel ◀ de una obra de la caché: dice que se renovará y deja conservarla
+    await run(`App.setEscena('mis-fotos')`);
+    for (let t = 0; t < 60 && !(await run(`document.querySelectorAll('.foto.visible').length`)); t++) await wait(100);
+    await wait(500);
+    const io2 = await run(`JSON.parse(JSON.stringify(App.infoObra()))`);
+    ok(io2 && io2.rotativa === true && !io2.favorita && io2.uri, 'infoObra: la obra en pantalla es de una caché rotativa', io2);
+    await tecla(37); await wait(500);
+    await irA('Información de la obra'); await tecla(13); await wait(200);
+    f = await filas();
+    ok(f.some((x) => /^Caché rotativaSe renovará pronto/.test(x)) && f.some((x) => /^Conservar esta obra \(★\)/.test(x)), 'el ◀ → información dice «Caché rotativa · Se renovará pronto» y ofrece conservarla', f);
+    await irA('Conservar esta obra'); await tecla(13); await wait(300);
+    ok(await run(`Descargas.esFavorita(${JSON.stringify(io2.uri)})`), 'Conservar la marca como favorita');
+    f = await filas();
+    ok(f.some((x) => /^Obra conservadaFavorita: no se renueva/.test(x)) && !f.some((x) => /^Conservar esta obra/.test(x)), 'y la fila cambia a «Obra conservada»', f);
+    await run(`Menu.cerrar()`);
+    // «Mis fotos» recibe una renovación sin reiniciar la presentación
+    const fotoAntes = await run(`document.getElementById('credito-titulo').textContent`);
+    const idsAntes = await run(`Descargas.lista('foto').map(function (x) { return x.id; }).join()`);
+    const rn = await run(`new Promise(function (ok) { var e = Descargas.renovar(Descargas.rotativas()[0], { k: 2 }, function (r) { ok(JSON.parse(JSON.stringify(r))); }); if (e) ok(e); })`);
+    await wait(500);
+    ok(rn.ok && (await run(`Descargas.lista('foto').map(function (x) { return x.id; }).join()`)) !== idsAntes, 'una renovación cambia las obras de «Mis fotos»', rn);
+    ok((await run(`document.querySelectorAll('.foto.visible').length`)) === 1 && (await run(`document.getElementById('credito-titulo').textContent`)) === fotoAntes, 'la obra que se ve no cambia ni se reinicia la presentación', fotoAntes);
+    ok((await run(`App.escenas().filter(function (e) { return e.id === 'mis-fotos'; })[0].fotos.length`)) === (await run('Descargas.lista("foto").length')), '«Mis fotos» tiene exactamente las obras que hay descargadas');
+    // Olvidar la dirección desde el menú vuelve a «Descargar contenido»
+    await run(`Menu.cerrar(); Menu.abrir()`); await wait(150);
+    await irA('Ambientes'); await tecla(13); await wait(150);
+    await irA('Descargar contenido'); await tecla(13); await wait(150);
+    await irA('Índice de prueba'); await tecla(13); await wait(250);
+    await irA('Olvidar esta dirección'); await tecla(13); await wait(250);
+    ok((await titulo()) === 'Descargar contenido' && !(await filas()).some((x) => /^Índice de prueba/.test(x)), 'Olvidar un índice vuelve a «Descargar contenido» y lo quita de la lista', await titulo());
+    await irA('Veinte fotos'); await tecla(13); await wait(250);
+    await irA('Olvidar esta dirección'); await tecla(13); await wait(250);
+    ok((await titulo()) === 'Descargar contenido' && (await run('Descargas.rotativas().length')) === 0, 'Olvidar una rotativa vuelve a «Descargar contenido» y la detiene', await titulo());
+    await run(`Menu.cerrar(); Descargas.borrarTodo()`);
+    // ---- I6 · en galería las 3 obras que se ven están protegidas y una renovación reinicia la pared una sola vez ----
+    await run(`Menu.cerrar(); Descargas.borrarTodo()`);
+    await run(`Descargas.iniciar(${JSON.stringify(BASE + 'rot-a.json')}, { rotativa: 6 })`);
+    for (let t = 0; t < 200 && (await run('Descargas.enCurso()')); t++) await wait(50);
+    await run(`App.setEscena('mis-fotos'); App.setAjustes({ modo: 'galeria' })`);
+    await wait(3500);
+    const vis = await run(`typeof Cuadros.visibles === 'function' ? Cuadros.visibles().map(function (p) { return p.uri; }) : null`);
+    ok(vis && vis.length === 3, 'I6: Cuadros.visibles() devuelve las 3 obras de la pared de galería', vis);
+    await run(`window.__reinicios = 0; (function () { var o = Cuadros.iniciar; Cuadros.iniciar = function () { window.__reinicios++; return o.apply(this, arguments); }; })()`);
+    await run(`new Promise(function (ok) { var e = Descargas.renovar(Descargas.rotativas()[0], { k: 2 }, function () { ok(1); }); if (e) ok(e); })`);
+    await wait(6500);
+    const reinicios = await run('window.__reinicios');
+    ok(reinicios <= 1, 'I6: una renovación con 2 obras nuevas y 2 salientes reinicia la pared de galería como mucho una vez (' + reinicios + ')', reinicios);
+    ok(vis && await run(`${JSON.stringify(vis)}.every(function (u) { return Descargas.lista().some(function (x) { return x.uri === u; }); })`) || !vis, 'I6: las obras que se veían antes de renovar siguen guardadas');
+    // ---- N7 · con una descarga en marcha la pared no se rehace; al terminar, una sola vez ----
+    await run(`Descargas.borrarTodo()`);
+    await run(`Descargas.iniciar(${JSON.stringify(BASE + 'rot-a.json')}, { rotativa: 6 })`);
+    for (let t = 0; t < 200 && (await run('Descargas.enCurso()')); t++) await wait(50);
+    await run(`App.setEscena('mis-fotos'); App.setAjustes({ modo: 'galeria' })`);
+    await wait(3500);
+    await run(`window.__reinicios2 = 0; window.__enCursoReal = Descargas.enCurso; window.__falsoOcupado = true; Descargas.enCurso = function () { return window.__falsoOcupado; };
+      (function () { var o = Cuadros.iniciar; Cuadros.iniciar = function () { window.__reinicios2++; return o.apply(this, arguments); }; })()`);
+    await run(`Descargas.borrar(Descargas.lista('foto')[0].id)`);   // cambia la lista: arranca la espera
+    await wait(7000);
+    const durante = await run('window.__reinicios2');
+    await run('window.__falsoOcupado = false');
+    await wait(3500);
+    const despuesN7 = await run('window.__reinicios2');
+    ok(durante === 0 && despuesN7 === 1, 'N7: con una descarga en marcha la pared no se rehace (' + durante + '); al terminar, una sola vez (' + despuesN7 + ')', { durante, despuesN7 });
+    await run(`Descargas.enCurso = window.__enCursoReal; App.setEscena('aurora'); Descargas.borrarTodo()`);
+
+    // ---- N4 · «Guardar 12» sobre una colección ya guardada entera pide un segundo OK que dice cuántas se borrarán ----
+    await run(`Descargas.borrarTodo(); localStorage.removeItem('ambiente.fuentesDescarga')`);
+    await run(`Descargas.iniciar(${JSON.stringify(BASE + 'winter-36.json')})`);
+    for (let t = 0; t < 300 && (await run('Descargas.enCurso()')); t++) await wait(50);
+    const w36 = await run(`Descargas.lista('foto').map(function (x) { return x.uri; })`);
+    await run(`Descargas.alternarFavorita(${JSON.stringify(w36[0])}); Descargas.alternarFavorita(${JSON.stringify(w36[1])})`);
+    ok((await run(`Descargas.sobrantes(${JSON.stringify(BASE + 'winter-36.json')}, 12)`)) === 22, 'N4: pasar 36 guardadas (2 con ★) a «12» borraría 22 (las favoritas no cuentan)', await run(`Descargas.sobrantes(${JSON.stringify(BASE + 'winter-36.json')}, 12)`));
+    await run(`Menu.cerrar(); Menu.abrir()`); await wait(200);
+    await irA('Ambientes'); await tecla(13); await wait(150);
+    await irA('Descargar contenido'); await tecla(13); await wait(150);
+    await run(`(function(){ var i = document.getElementById('buscar'); i.focus(); i.value = ${JSON.stringify(BASE + 'indice-n4.json')}; })()`);
+    await tecla(13);
+    for (let t = 0; t < 80 && (await titulo()) !== 'Índice N4'; t++) await wait(100);
+    await irA('Winter 36'); await tecla(13); await wait(300);
+    await irA('Guardar 12'); await tecla(13); await wait(250);
+    f = await filas();
+    ok(f.some((x) => /^Confirmar: borrar 22 obras/.test(x) && /Se borrarán 22 obras; tus favoritas y las de álbumes se quedan/.test(x)), 'N4: el primer OK pide confirmar y dice «se borrarán 22 obras; tus favoritas y las de álbumes se quedan»', f);
+    ok((await run('Descargas.lista("foto").length')) === 36 && (await run('Descargas.rotativas().length')) === 0, 'N4: el primer OK no borra nada ni empieza');
+    ok(await run(`(function () { var t = document.querySelector('#menu-lista li.foco .texto'); return !!t && t.scrollWidth <= t.clientWidth + 1; })()`), 'N4: el texto de confirmación cabe en la fila');
+    await tecla(13);
+    for (let t = 0; t < 300 && (await run('Descargas.enCurso()') || !(await run('Descargas.resultado()'))); t++) await wait(50);
+    await wait(400);
+    ok((await run('Descargas.rotativas().length')) === 1 && (await run('Descargas.lista("foto").length')) === 14 && (await run(`Descargas.esFavorita(${JSON.stringify(w36[0])}) && Descargas.esFavorita(${JSON.stringify(w36[1])})`)),
+      'N4: el segundo OK convierte en rotativa: 12 + las 2 favoritas = 14 obras y las ★ se quedan', await run('Descargas.lista("foto").length'));
+    await run(`Menu.cerrar(); Descargas.borrarTodo()`);
+
+    // ---- I3 · «Obras guardadas» avisa de lo que de verdad cabe cuando hay varias rotativas ----
+    for (const k of ['e', 'f', 'g']) { await run(`Descargas.iniciar(${JSON.stringify(BASE + `rot-${k}.json`)}, { rotativa: 24 })`); for (let t = 0; t < 300 && (await run('Descargas.enCurso()')); t++) await wait(50); }
+    await run(`Menu.cerrar(); Menu.abrir()`); await wait(200);
+    await irA('Ambientes'); await tecla(13); await wait(150);
+    await irA('Descargar contenido'); await tecla(13); await wait(150);
+    await irA('Rotativa E'); await tecla(13); await wait(250);
+    await irA('Obras guardadas'); await tecla(13); await wait(250);
+    f = await filas();
+    ok(f.some((x) => /^24 obras.*solo caben 19/.test(x)) && f.some((x) => /^12 obras/.test(x) && !/solo caben/.test(x)) && /^Obras guardadas/.test(await titulo()), '«Obras guardadas»: con 3 rotativas, 24 avisa «solo caben 19» y 12 no', f);
+    await run(`Menu.cerrar(); Descargas.borrarTodo()`);
+
+    // ---- C2 · la autoprueba no toca lo que ya había en la TV ----
+    await run(`Descargas.borrarTodo()`);
+    await run(`Descargas.iniciar(${JSON.stringify(BASE + 'rot-b.json')}, { rotativa: 6 })`);
+    for (let t = 0; t < 200 && (await run('Descargas.enCurso()')); t++) await wait(50);
+    await descargar(BASE + 'foto.png');
+    const suyas = await run(`Descargas.lista().map(function (x) { return x.id; })`);
+    await run(`Descargas.alternarFavorita(Descargas.lista()[0].uri)`);
+    const favSuya = await run(`Descargas.lista()[0].uri`);
+    const idRot = await run('Descargas.rotativas()[0]');
+    const textoAuto = fs.readFileSync(path.join(RAIZ, 'ambiente', 'js', 'autoprueba.js'), 'utf8')
+      .replace('var ARRANQUE_MS = 25000;', 'var ARRANQUE_MS = 200;')
+      .replace('function ejecutar() {\n    var i = 0;', 'function ejecutar() {\n    pasos = pasos.filter(function (p) { return /^(descargas: (espacio y memoria antes|una foto$|favorita))/.test(p[0]); });\n    var i = 0;');
+    ok(textoAuto.indexOf('pasos = pasos.filter') >= 0, 'C2: (preparación) se puede filtrar el paso de limpieza de la autoprueba');
+    await run(`window.AUTOPRUEBA = null; window.AMBIENTE.autoprueba = true; var sc = document.createElement('script'); sc.text = ${JSON.stringify(textoAuto)}; document.head.appendChild(sc); 1`);
+    for (let t = 0; t < 400 && !(await run('!!window.AUTOPRUEBA')); t++) await wait(250);
+    const auto = await run('JSON.parse(JSON.stringify(window.AUTOPRUEBA))');
+    ok(auto && auto.resumenPasos.some((x) => /favorita, borrar lo descargado/.test(x) && / ok /.test(x)), 'C2: la autoprueba terminó su paso de limpieza', auto && auto.resumenPasos);
+    ok((await run(`${JSON.stringify(suyas)}.every(function (id) { return !!Descargas.buscar(id); })`)), 'C2: las obras de la persona siguen todas ahí tras la limpieza de la autoprueba', await run('Descargas.lista().length'));
+    ok((await run(`Descargas.esFavorita(${JSON.stringify(favSuya)})`)) && (await run('Descargas.rotativas().length')) === 1 && (await run('Descargas.rotativas()[0]')) === idRot, 'C2: su favorita y su colección rotativa siguen igual');
+    await run('Descargas.borrarTodo()');
+
+    // ---- TV: con muchas obras guardadas el recorrido del menú no crece con ellas ----
+    await run(`localStorage.clear()`);
+    const DESC = Array.from({ length: 40 }, (_, i) => ({ id: 'd' + i, clase: 'foto', formato: 'jpg', url: 'https://ejemplo.org/f' + i, nombre: '', ruta: '', uri: 'icon.png?d' + i, titulo: 'Obra ' + i, autor: 'Autora',
+      licencia: 'CC0', museo: 'Museo', procedencia: 'ejemplo.org', bytes: 700000, w: 1920, h: 1235, fecha: i + 1, fuente: 'f1' }));
+    await run(`localStorage.setItem('ambiente.descargas', ${JSON.stringify(JSON.stringify(DESC))}); localStorage.setItem('ambiente.idioma', '"es"'); localStorage.setItem('ambiente.escena', '"aurora"')`);
+    await c.send('Page.reload', { ignoreCache: true });
+    await wait(1800);
+    const textoMenu = fs.readFileSync(path.join(RAIZ, 'ambiente', 'js', 'autoprueba.js'), 'utf8')
+      .replace('var ARRANQUE_MS = 25000;', 'var ARRANQUE_MS = 200;')
+      .replace('function ejecutar() {\n    var i = 0;', 'function ejecutar() {\n    pasos = pasos.filter(function (p) { return p[0] === \'menú completo\'; });\n    var i = 0;');
+    await run(`window.AUTOPRUEBA = null; window.AMBIENTE.autoprueba = true; var sc = document.createElement('script'); sc.text = ${JSON.stringify(textoMenu)}; document.head.appendChild(sc); 1`);
+    const t0m = Date.now();
+    for (let t = 0; t < 700 && !(await run('!!window.AUTOPRUEBA')); t++) await wait(250);
+    const menuAuto = await run('JSON.parse(JSON.stringify(window.AUTOPRUEBA))');
+    const segs = Math.round((Date.now() - t0m) / 1000);
+    ok(menuAuto && menuAuto.resumenPasos.some((x) => /^menú completo ok /.test(x)) && menuAuto.niveles.total <= 80, 'recorrido del menú con 40 obras guardadas: ok, ' + (menuAuto && menuAuto.niveles.total) + ' niveles en ' + segs + ' s (sin tope por nivel eran 40 niveles «objeto» de más)', menuAuto && { niveles: menuAuto.niveles.total, pasos: menuAuto.resumenPasos });
+    await run('localStorage.clear()');
+
     const errs = await run('JSON.stringify(App.errores())');
     ok(errs === '[]', 'ningún error de JavaScript en toda la prueba', errs);
     c.close();

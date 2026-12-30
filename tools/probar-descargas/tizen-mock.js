@@ -5,13 +5,15 @@
 (function () {
   var FS = {};               // nombre -> Uint8Array
   var libre = 285 * 1048576; // espacio libre simulado (la TV de 43" tiene unos 285 MB)
-  var id = 0, activos = {}, registro = [];
+  var id = 0, activos = {}, registro = [], cacheImg = {};
   window.__mock = {
     fs: function () { var o = {}; for (var k in FS) o[k] = FS[k].length; return o; },
     libre: function (v) { if (v !== undefined) libre = v; return libre; },
     registro: function () { return registro; },
     descargasActivas: function () { return Object.keys(activos).length; },
     // un archivo guardado como Blob, para decodificarlo en la prueba (tamaño real, tipo)
+    // un archivo suelto (un resto de un apagón): se siembra en la carpeta sin que nadie lo registre
+    sembrar: function (nombre, bytes) { FS[nombre] = new Uint8Array(bytes); libre -= bytes; },
     blob: function (nombre) { var d = FS[nombre]; return d ? new Blob([d], { type: d[0] === 0xFF ? 'image/jpeg' : d[0] === 0x89 ? 'image/png' : '' }) : null; }
   };
   // La página no puede abrir file:// del simulador: un <img> que apunta a un archivo guardado (dl-…) se lee de FS.
@@ -21,7 +23,12 @@
       configurable: true, enumerable: d.enumerable, get: d.get,
       set: function (v) {
         var m = typeof v === 'string' && /^file:\/\/.*\/(dl-[^\/]+)$/.exec(v);
-        if (m && FS[m[1]]) v = URL.createObjectURL(new Blob([FS[m[1]]]));
+        // Como el navegador de la TV: lo que se abrió una vez por una dirección se sirve de la caché aunque el archivo haya cambiado
+        // (si dos archivos distintos compartieran dirección, el segundo se vería como el primero).
+        if (m && (FS[m[1]] || cacheImg[v])) {
+          if (!cacheImg[v]) cacheImg[v] = URL.createObjectURL(new Blob([FS[m[1]]]));
+          v = cacheImg[v];
+        }
         d.set.call(this, v);
       }
     });
@@ -81,6 +88,7 @@
                 }
               };
             },
+            listFiles: function (bien) { bien(Object.keys(FS).map(function (n) { return { name: n, isDirectory: false }; })); },
             moveTo: function (origen, destino, sobre, bien, mal) {
               var a = origen.split('/').pop(), b = destino.split('/').pop();
               if (!FS[a]) { if (mal) mal({ name: 'NotFoundError' }); return; }

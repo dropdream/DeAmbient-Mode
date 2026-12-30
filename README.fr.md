@@ -6,7 +6,7 @@
 
 <sub>Cette traduction a été réalisée par Claude. Une relecture par la communauté est la bienvenue : n’hésitez pas à proposer vos corrections par pull request ou par issue.</sub>
 
-![Version](https://img.shields.io/badge/version-1.10.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.11.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![DeAmbient Mode sur un Samsung The Frame](docs/screenshots/home.jpg)
 
@@ -31,7 +31,13 @@
 
 DeAmbient Mode est une application TV classique (elle n’utilise pas le mode Art) qui transforme l’écran en un décor apaisant : une vidéo de nature en boucle, l’heure, la date, la météo et, si vous le souhaitez, de la musique en fond sonore. Tout se commande avec la télécommande de la TV.
 
-**Version actuelle : 1.10.0** · Testée sur Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) et 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Version actuelle : 1.11.0** · Testée sur Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) et 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### Nouveautés de la version 1.11.0
+
+- **Index de collections** : un site qui propose beaucoup de collections peut publier un *index* (format dans [docs/coleccion.md](docs/coleccion.md)). Saisissez son adresse dans **Ambiances → Télécharger du contenu** et la TV affiche la liste (nom, nombre d’œuvres, horizontal ou vertical) ; choisissez-en une et elle est importée. Cela fonctionne dès aujourd’hui avec l’index de Wallside (28 collections d’art de musées du domaine public).
+- **Cache tournant pour les collections en ligne** : au lieu de garder une collection entière (environ 24 Mo), on ne garde que 12 œuvres (6, 12 ou 24, au choix) renouvelées chaque jour : les nouvelles remplacent les plus anciennes. Les favorites, celles de vos albums et celle qui s’affiche ne sont jamais supprimées. 12 œuvres occupent environ 8 Mo, les 50 Mo que la TV garde libres ne sont jamais touchés et, sans réseau, rien de visible ne se passe (ce qui est gardé reste). Dans les options de l’adresse : *Renouveler maintenant*, *Œuvres gardées*, *Arrêter la rotation*. Dans le panneau ◀, l’œuvre indique qu’elle sera renouvelée et permet de la garder (★). Si vous aviez gardé toute la collection, choisir le cache tournant demande une confirmation et indique combien d’œuvres seront supprimées.
+- **Titres longs** : titres jusqu’à 120 caractères (ils étaient coupés à 80), abrégés par « … » à l’écran. *Mes photos* reçoit les renouvellements sans relancer un diaporama plein écran (l’encadré et la galerie sont refaits une seule fois, après le renouvellement).
 
 ### Nouveautés de la version 1.10.0
 

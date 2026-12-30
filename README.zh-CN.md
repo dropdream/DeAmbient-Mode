@@ -6,7 +6,7 @@
 
 *本翻译由 Claude 完成，欢迎社区校对（提交 Pull Request 或 Issue）。*
 
-![Version](https://img.shields.io/badge/version-1.10.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.11.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![DeAmbient Mode 在三星 The Frame 上的效果](docs/screenshots/home.jpg)
 
@@ -31,7 +31,13 @@
 
 DeAmbient Mode 是一款普通的电视应用（不使用 Art Mode），能把屏幕变成宁静的氛围显示屏：循环播放的自然风光视频、时钟、日期、天气，还可以按需播放背景音乐。一切都用电视遥控器操作。
 
-**当前版本：1.10.0** · 已在三星 The Frame 32 英寸（QN32LS03BB，Tizen 6.5）和 43 英寸（QN43LS03TA，2020 款，Tizen 5.5）上测试。
+**当前版本：1.11.0** · 已在三星 The Frame 32 英寸（QN32LS03BB，Tizen 6.5）和 43 英寸（QN43LS03TA，2020 款，Tizen 5.5）上测试。
+
+### 1.11.0 新功能
+
+- **合集索引**：拥有许多合集的网站可以发布一个*索引*（格式见 [docs/coleccion.md](docs/coleccion.md)）。在**场景 → 下载内容**中输入索引网址，电视会显示合集列表（名称、作品数量、横向或竖向），选择其中一个即可导入。目前已可使用 Wallside 的索引（28 个公有领域博物馆艺术合集）。
+- **在线合集的轮换缓存**：不再保存整个合集（约 24 MB），而是只保留 12 件作品（可选 6、12 或 24 件），每天更新：新作品替换最旧的作品。收藏的作品、相册中的作品和正在显示的作品永远不会被删除。12 件作品约占 8 MB，不会动用电视保留的 50 MB 空闲空间；没有网络时也不会有任何可见变化（已保存的内容保持不变）。在网址的选项中：*立即更新*、*保存的作品数*、*停止轮换*。在 ◀ 面板中，作品会提示即将被更新，并可选择保留（★）。如果已保存整个合集，选择轮换缓存时会要求确认，并说明将删除多少件作品。
+- **长标题**：标题最多 120 个字符（以前在 80 个字符处被截断），屏幕上以“…”缩略。*我的照片*在全屏幻灯片模式下更新时不会重新开始（相框和画廊模式会在更新结束后重新布置一次）。
 
 ### 1.10.0 新功能
 
