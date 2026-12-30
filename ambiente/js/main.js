@@ -603,7 +603,8 @@
       cajaReloj = { x: nx - se, y: ny - se, w: sw + 2 * se, h: sh + 2 * se };
       // El bloque cambió de tamaño (llegó el clima, cargó la fuente…): los cuadros se apartan.
       // La deriva anti-quemado (unos píxeles) no los mueve: cabe en el aire que dejan.
-      if (antes && (Math.abs(antes.w - cajaReloj.w) > 4 || Math.abs(antes.h - cajaReloj.h) > 4 ||
+      // Sin caja anterior (se venía de un Cuadro, donde este bloque no existe y no se mide) también hay que apartarlos.
+      if ((!antes || Math.abs(antes.w - cajaReloj.w) > 4 || Math.abs(antes.h - cajaReloj.h) > 4 ||
           Math.abs(antes.x - cajaReloj.x) > 40 || Math.abs(antes.y - cajaReloj.y) > 40) &&
           escenaActiva && escenaActiva.tipo === 'cuadros' && window.Cuadros) {
         window.Cuadros.reubicar();
@@ -1435,6 +1436,8 @@
     },
     // Autoprueba: como si la última tecla hubiera sido hace esos minutos.
     sinUsar: function (min) { reiniciarInactividad(min); reiniciarOcultar(min); },
+    // Autoprueba: como recién arrancada en un Cuadro, donde el bloque del reloj nunca se ha medido.
+    olvidarCajaReloj: function () { cajaReloj = null; },
     OPCIONES_ATENUACION: OPCIONES_ATENUACION,
     atenuacion: function () { return estado.atenuacion; },
     setAtenuacion: function (clave, valor) {
@@ -1603,8 +1606,9 @@
       inactivo = false;
       aplicarBrillo();
     }
-    // La primera tecla tras la inactividad solo despierta la pantalla (Return sí sale).
-    if ((dormida || volvio) && ev.keyCode !== TECLA.RETURN && ev.keyCode !== TECLA.ESC) { ev.preventDefault(); return; }
+    // La primera tecla tras la inactividad solo despierta la pantalla. Si devuelve lo que se había ocultado solo,
+    // se consume cualquiera (Atrás no cierra la app); con la pantalla solo atenuada, Return sí sale.
+    if (volvio || (dormida && ev.keyCode !== TECLA.RETURN && ev.keyCode !== TECLA.ESC)) { ev.preventDefault(); return; }
 
     // Play/Pausa, CH+/CH- y demás teclas multimedia funcionan siempre, con o sin menú.
     if (window.Musica && window.Musica.tecla(ev.keyCode)) {

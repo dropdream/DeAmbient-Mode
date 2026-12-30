@@ -69,7 +69,7 @@
   }
 
   // ---------- Dónde caben los cuadros ----------
-  // Zonas rectangulares libres alrededor del reloj (o la pantalla completa si está oculto).
+  // Zonas rectangulares libres alrededor del reloj (o la pantalla completa si aún no se midió).
   function zonasLibres() {
     // La pantalla menos la barra o columna del clima (si hay).
     var rz = (window.App && window.App.reservaClima && window.App.reservaClima()) || { arriba: 0, abajo: 0, izq: 0, der: 0 };
@@ -356,7 +356,7 @@
   }
 
   function iniciar(e, segundos) {
-    limpiar();
+    detener(); // la capa empieza de cero: ni el crédito ni el bisel de la obra anterior (la nueva puede tardar o no llegar)
     escena = e;
     piezas = (e.piezas || []).slice();
     seg = segundos || 60;

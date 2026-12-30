@@ -222,6 +222,31 @@ window.AutopruebaCuadro = function (paso, ayuda) {
     });
   });
 
+  // Del Cuadro a la Galería con el panel ◀ (como lo hace la persona): ningún cuadro queda encima del reloj.
+  paso('cuadro a galería: los cuadros dejan libre el reloj', function (fin) {
+    poner('4:3', 'crema', 'medio', 'ninguna', function () {
+      tecla(TECLA.IZQ);
+      espera(700, function () {
+        App.olvidarCajaReloj();
+        App.actualizarAmbiente(id, { items: [item('4:3'), item('2:3'), item('1.85')], modo: 'galeria' });
+        espera(900, function () {
+          Menu.cerrar();
+          espera(4500, function () {
+            var r = $('contenido').getBoundingClientRect(), piezas = document.querySelectorAll('#cuadros .pieza'), mal = [];
+            [].slice.call(piezas).forEach(function (p, i) {
+              var q = p.getBoundingClientRect();
+              if (Math.min(q.right, r.right) - Math.max(q.left, r.left) > 4 && Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 4)
+                mal.push('el cuadro ' + (i + 1) + ' tapa el reloj');
+            });
+            if (!piezas.length) mal.push('no hay cuadros');
+            if (!r.width) mal.push('no se ve el reloj');
+            fin(!mal.length, mal.join('; ') || piezas.length + ' cuadros fuera del reloj');
+          });
+        });
+      });
+    });
+  });
+
   paso('cuadro: borrar el ambiente de prueba', function (fin) {
     if (id) App.borrarAmbiente(id);
     id = null;

@@ -589,8 +589,7 @@
       avisarCuadros(null);
       return;
     }
-    var cuadros = b.contains('oculto') ? null : decision;
-    if (enFundido) { avisarCuadros(cuadros); return; }   // el temporizador la coloca cuando termine el fundido
+    if (enFundido) { avisarCuadros(decision); return; }   // el temporizador la coloca cuando termine el fundido
     // Si estaba oculta (menú, panel, OK o sin sitio) aparece ya en su sitio, sin viajar desde donde estuvo.
     var primera = !tarjeta.classList.contains('visible') || ocultoPorMenu || b.contains('oculto');
     ocultoPorMenu = false;
@@ -603,7 +602,7 @@
       aplicarPosicion(decision, decision.animar && !primera ? undefined : 'ninguna');
     }
     decision.animar = true;
-    avisarCuadros(cuadros);
+    avisarCuadros(decision);
   }
 
   // Los cuadros de la pared se apartan de la tarjeta.
@@ -818,7 +817,7 @@
     reiniciar: reiniciar,
     // Zona que ocupa la tarjeta (null si no se ve): los cuadros de la pared la esquivan.
     zonaCredito: zonaCredito,
-    caja: function () { return document.body.classList.contains('oculto') ? null : cajaVista; },
+    caja: function () { return cajaVista; },
     // Para la autoprueba: estado interno resumido.
     diagnostico: function () {
       var mostrada = !!tarjeta && tarjeta.classList.contains('visible');
