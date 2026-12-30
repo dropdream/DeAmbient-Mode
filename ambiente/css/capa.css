@@ -172,6 +172,7 @@ body.modo-cuadro #capa.saliendo { opacity: 0; }
 
 /* En banda */
 #capa .capa-fila .c-sec { flex: none; }
+#capa .capa-fila .c-sec + .c-sec { margin-left: 20px; }
 #capa .capa-fila .c-hora { font-size: calc(76px * var(--ajuste)); }
 #capa .capa-fila .c-fecha { font-size: 20px; margin-top: 4px; }
 #capa .capa-fila .c-temp { font-size: 56px; }
