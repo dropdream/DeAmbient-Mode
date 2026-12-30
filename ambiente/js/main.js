@@ -1599,8 +1599,10 @@
   var TECLA = { IZQ: 37, ARRIBA: 38, DER: 39, ABAJO: 40, OK: 13, RETURN: 10009, ESC: 27 };
   window.TECLA = TECLA;
 
+  var devolviendo = false; // la tecla que devolvió los widgets sigue apretada
   document.addEventListener('keydown', function (ev) {
     var volvio = despertar(), dormida = inactivo;
+    if (volvio) devolviendo = true; else if (!ev.repeat) devolviendo = false;
     reiniciarInactividad();
     reiniciarOcultar();
     if (inactivo) {
@@ -1609,7 +1611,10 @@
     }
     // La primera tecla tras la inactividad solo despierta la pantalla. Si devuelve lo que se había ocultado solo,
     // se consume cualquiera (Atrás no cierra la app); con la pantalla solo atenuada, Return sí sale.
-    if (volvio || (dormida && ev.keyCode !== TECLA.RETURN && ev.keyCode !== TECLA.ESC)) { ev.preventDefault(); return; }
+    var atras = ev.keyCode === TECLA.RETURN || ev.keyCode === TECLA.ESC;
+    if (volvio || (dormida && !atras)) { ev.preventDefault(); return; }
+    // Atrás mantenido: sus repeticiones tampoco cierran la app.
+    if (devolviendo && ev.repeat && atras) { ev.preventDefault(); return; }
 
     // Play/Pausa, CH+/CH- y demás teclas multimedia funcionan siempre, con o sin menú.
     if (window.Musica && window.Musica.tecla(ev.keyCode)) {

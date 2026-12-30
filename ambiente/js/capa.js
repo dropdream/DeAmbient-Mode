@@ -266,6 +266,8 @@
 
   function pintar() {
     if (!activo || espera || !window.App || !window.App.datosCapa) return;
+    // Sin obra y fundiéndose: no se redibuja (sin obra todo va a los lados, y la banda saltaría antes de irse).
+    if (!obra && cont.classList.contains('saliendo')) return;
     colocar();
   }
 
@@ -282,7 +284,7 @@
         // Hasta saber la forma de la obra no se sabe si va a los lados o en banda; si tarda, se muestra igual.
         mostrar(estilo.pared !== 'ninguna');
         clearTimeout(temporizador);
-        temporizador = setTimeout(function () { if (activo && !obra) mostrar(true); }, 2500);
+        temporizador = setTimeout(function () { if (activo && !obra) { mostrar(true); pintar(); } }, 2500);
       }
       pintar();
     },
