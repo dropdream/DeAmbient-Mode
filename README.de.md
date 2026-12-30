@@ -6,7 +6,7 @@
 
 <sub>Übersetzung von Claude. Korrekturen durch die Community sind willkommen (Pull Request oder Issue).</sub>
 
-![Version](https://img.shields.io/badge/version-1.10.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.11.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![DeAmbient Mode auf einem Samsung The Frame](docs/screenshots/home.jpg)
 
@@ -31,7 +31,13 @@
 
 DeAmbient Mode ist eine ganz normale TV-App (sie nutzt nicht den Art Mode) und verwandelt den Bildschirm in eine ruhige Ambient-Anzeige: ein Naturvideo in Endlosschleife, Uhr, Datum, Wetter und auf Wunsch Hintergrundmusik. Alles lässt sich mit der Fernbedienung steuern.
 
-**Aktuelle Version: 1.10.0** · Getestet auf dem Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) und 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Aktuelle Version: 1.11.0** · Getestet auf dem Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) und 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+## Neu in 1.11.0
+
+- **Sammlungs-Indizes**: Eine Website mit vielen Sammlungen kann einen *Index* veröffentlichen (Format in [docs/coleccion.md](docs/coleccion.md)). Gib seine Adresse unter **Ambiente → Inhalte herunterladen** ein, und der TV zeigt die Liste (Name, Anzahl der Werke, Quer- oder Hochformat); wähle eine aus, und sie wird importiert. Das funktioniert heute mit dem Index von Wallside (28 Sammlungen gemeinfreier Museumskunst).
+- **Rotierender Cache für Online-Sammlungen**: Statt eine ganze Sammlung zu speichern (etwa 24 MB), bleiben nur 12 Werke (6, 12 oder 24, nach Wahl), die täglich erneuert werden: Neue Werke ersetzen die ältesten. Favoriten, Werke aus Alben und das gerade angezeigte werden nie gelöscht. 12 Werke belegen etwa 8 MB, die 50 MB, die der TV frei hält, bleiben unangetastet, und ohne Netz passiert nichts Sichtbares (Gespeichertes bleibt). In den Optionen der Adresse: *Jetzt erneuern*, *Gespeicherte Werke*, *Rotation beenden*. Im ◀-Panel sagt das Werk, dass es erneuert wird, und lässt sich behalten (★).
+- **Lange Titel**: Titel bis 120 Zeichen (vorher bei 80 abgeschnitten), auf dem Bildschirm mit „…“ gekürzt. *Meine Fotos* übernimmt Erneuerungen, ohne die Diashow neu zu starten.
 
 ## Neu in 1.10.0
 

@@ -190,7 +190,9 @@
     var URL_MP4 = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';                            // H.264, CC0, 1,1 MB
     var URL_LOTTIE = 'https://assets2.lottiefiles.com/packages/lf20_UJNc2t.json';                                        // Lottie, 41 KB
     var URL_HTML = 'https://example.com/';
-    var misAmbientesOriginal = null, memoriaAntes = null, espacioAntes = null, albumId = null;
+    var URL_INDICE = 'https://thewallside.com/api/deambient/index.json';                                                 // índice de Wallside (28 colecciones)
+    var URL_ROTATIVA = 'https://thewallside.com/api/deambient/winter.json';                                              // 36 obras de dominio público
+    var misAmbientesOriginal = null, memoriaAntes = null, espacioAntes = null, albumId = null, fuentesNuevas = [];
 
     function noRed(r) { return r && !r.ok && r.error && r.error.error === 'red'; }
 
@@ -427,6 +429,77 @@
       });
     });
 
+    // Un índice de colecciones (docs/coleccion.md): se lee y se muestra su lista; no descarga ni registra nada.
+    paso('índice: el de Wallside se lee y no descarga nada', function (fin) {
+      var antes = D.lista().length;
+      bajar(URL_INDICE, function (r) {
+        if (noRed(r)) { informe.avisos.push('índice: sin red, índice omitido'); fin(true, 'omitido (sin red)'); return; }
+        var ind = r && r.ok && r.indice ? D.indice(r.fuenteId) : null;
+        if (r && r.fuenteId) fuentesNuevas.push(r.fuenteId);
+        var orient = {};
+        (ind ? ind.colecciones : []).forEach(function (c) { orient[c.orientacion || '?'] = (orient[c.orientacion || '?'] || 0) + 1; });
+        informe.descargas.indice = { colecciones: ind ? ind.colecciones.length : 0, orientaciones: orient, fuente: ind && ind.fuente, sitio: ind && ind.sitio };
+        fin(!!ind && ind.colecciones.length >= 20 && D.lista().length === antes && r.n === 0,
+          (ind ? ind.colecciones.length : 0) + ' colecciones · ' + JSON.stringify(orient) + ' · obras registradas: ' + (D.lista().length - antes));
+      });
+    });
+
+    paso('índice: lo elegido dentro de un índice no puede ser otro índice', function (fin) {
+      var e = D.iniciar(URL_INDICE, { desdeIndice: true });
+      if (e && e.error) { fin(false, 'no empezó: ' + JSON.stringify(e)); return; }
+      (function sondear() {
+        if (D.trabajo()) { espera(100, sondear); return; }
+        var r = D.resultado();
+        if (noRed(r)) { informe.avisos.push('índice: sin red, rechazo no verificado'); fin(true, 'omitido (sin red)'); return; }
+        fin(!!(r && !r.ok && r.error && r.error.error === 'indiceEnIndice'), JSON.stringify(r && r.error));
+      })();
+    });
+
+    // Caché rotativa con una colección real: se guardan 6 de 36, se renuevan 2 (la favorita no sale) y se mide memoria y espacio
+    // antes y después. En la TV de 43" el cupo rotativo es de 20 MB y nunca toca la reserva de 50 MB.
+    paso('caché rotativa: 6 de 36 obras, renovar 2 y conservar la favorita', function (fin) {
+      var mem0 = memoria(), seg0 = Date.now(), id = null, fav = null;
+      D.espacioLibre(function (libre0) {
+        var e = D.iniciar(URL_ROTATIVA, { rotativa: 6 });
+        if (e && e.error) { fin(false, 'no empezó: ' + JSON.stringify(e)); return; }
+        (function sondear() {
+          if (D.trabajo() && Date.now() - seg0 < 180000) { espera(100, sondear); return; }
+          var r = D.resultado();
+          if (r && r.n === 0 && r.error && r.error.error === 'red') { informe.avisos.push('caché rotativa: sin red, omitida'); fin(true, 'omitido (sin red)'); return; }
+          id = D.rotativas()[0];
+          if (id) fuentesNuevas.push(id);
+          var propias = D.lista('foto').filter(function (x) { return x.fuente === id; });
+          var bytes0 = 0;
+          propias.forEach(function (x) { bytes0 += x.bytes || 0; });
+          if (!(r && r.ok && r.n === 6 && id && propias.length === 6)) { fin(false, 'primera carga: ' + JSON.stringify(r && { ok: r.ok, n: r.n, error: r.error }) + ' · en la TV ' + propias.length); return; }
+          fav = propias.sort(function (a, b) { return a.fecha - b.fecha; })[0];
+          D.alternarFavorita(fav.uri);
+          var ids0 = propias.map(function (x) { return x.id; });
+          var t1 = Date.now();
+          var err = D.renovar(id, { visible: true, k: 2 }, function (res) {
+            D.espacioLibre(function (libre1) {
+              var ahora = D.lista('foto').filter(function (x) { return x.fuente === id; });
+              var bytes1 = 0;
+              ahora.forEach(function (x) { bytes1 += x.bytes || 0; });
+              var est = D.estadoRotativa(id);
+              var favSigue = ahora.some(function (x) { return x.id === fav.id; });
+              var salio = ids0.filter(function (i) { return !ahora.some(function (x) { return x.id === i; }); }).length;
+              informe.descargas.rotativa = { primeraCargaSeg: Math.round((t1 - seg0) / 1000), renovacionSeg: Math.round((Date.now() - t1) / 1000), obras: ahora.length, sustituibles: est && est.sustituibles,
+                bytesInicio: bytes0, bytesRenovada: bytes1, memoriaAntesMB: mem0, memoriaDespuesMB: memoria(),
+                espacioAntesMB: libre0 === null ? null : Math.round(libre0 / 1048576), espacioDespuesMB: libre1 === null ? null : Math.round(libre1 / 1048576) };
+              D.alternarFavorita(fav.uri);
+              var dMem = memoria() === null || mem0 === null ? null : memoria() - mem0;
+              if (dMem !== null && dMem > 40) informe.avisos.push('caché rotativa: la memoria subió ' + dMem + ' MB');
+              fin(!!(res && res.ok && res.n === 2) && favSigue && est && est.sustituibles === 6 && ahora.length === 7 && salio === 1,
+                'renovadas ' + (res && res.n) + ' · la favorita ' + (favSigue ? 'sigue' : 'SE BORRÓ') + ' · sustituibles ' + (est && est.sustituibles) + ' · en la TV ' + ahora.length + ' · memoria ' + mem0 + '→' + memoria() +
+                ' MB · espacio libre ' + (libre0 === null ? '?' : Math.round(libre0 / 1048576)) + '→' + (libre1 === null ? '?' : Math.round(libre1 / 1048576)) + ' MB');
+            });
+          });
+          if (err) fin(false, 'no pudo renovar: ' + JSON.stringify(err));
+        })();
+      });
+    });
+
     paso('descargas: favorita, borrar lo descargado y memoria', function (fin) {
       cerrarTodo(function () {
         var f = ultimo('foto');
@@ -437,6 +510,7 @@
         App.setEscena(original.escena);
         var n = D.lista().length;
         D.borrarTodo();
+        fuentesNuevas.forEach(function (id) { D.olvidarFuente(id); });   // el índice y la colección rotativa de las pruebas
         espera(3000, function () {
           D.espacioLibre(function (libre) {
             var vacio = D.lista().length === 0 && !App.escenas().some(function (e) { return e.id === 'mis-fotos' || String(e.id).indexOf('dl-') === 0; });

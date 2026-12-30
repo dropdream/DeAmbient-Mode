@@ -53,6 +53,10 @@ Registro: 해요체. Peticiones con -세요, avisos con -어요, rótulos en sus
 | cuarto / periodo (hockey) | N쿼터 / N피리어드 | `cuarto`, `tercio` | |
 | escudo del equipo | 엠블럼 | README | |
 | deportes | 축구, 농구, 미식축구, 야구, 아이스하키 | `deportes` | |
+| índice (de colecciones) | **색인** | `indiceDetalle`, `nColecciones`, `indiceTitulo`, README | |
+| caché rotativa | **순환 캐시** | `rotativa*`, `guardarRotativa`, `dejarDeRotar`, README | «순환»: las obras nuevas sustituyen a las más antiguas |
+| obras guardadas | **저장할 작품 수** | `obrasGuardadas`, `nObrasGuardadas` | Contador de obras: 점 |
+| renovar / conservar (obra) | **교체** / **유지** | `renovarAhora`, `conservarObra`, `obraConservada` | «새로 고침» solo para la lista (`actualizarLista`) |
 
 ## Colisiones señaladas por el revisor y cómo se resolvieron
 

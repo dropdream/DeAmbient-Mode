@@ -42,9 +42,11 @@ A site with many collections can publish an [**index**](#index-files) that lists
 | `items[].museum` | no | Museum or institution that holds the work (up to 120 characters). |
 | `items[].source` | no | Source of this item; overrides the collection's `source`. |
 
-Texts are plain text (no markup) and are cut at 120 characters. A collection cannot contain other collections.
+Texts are plain text (no markup) and are cut at 120 characters (a cut text ends in “…”). A collection cannot contain other collections.
 
 **Credit on screen.** An item with a `museum` shows its credit as *Title* on the first line and *Artist · Museum · via Source* below it (for example *Rembrandt · Rijksmuseum · via Wallside*), in the same style as the credits of the art galleries. Without a `museum` it stays as before: *Artist · Licence · Source*. The licence is always in the work's information (◀ panel → information).
+
+**Keeping only a few works (rotating cache).** A TV has little free space, so when a collection is chosen from an index the person can keep just 12 of its works (6, 12 or 24) and let the app renew a few each day, replacing the oldest. For that the app re-reads the collection file about once a day and downloads works that are not yet on the TV; only items that are photos (`type` `photo` or no `type`) rotate. Nothing changes for publishers, but a collection with at least 12 photos and stable item addresses works best.
 
 ## What is accepted
 
@@ -160,9 +162,11 @@ El mismo ejemplo de arriba. Los campos van en inglés para que los entienda cual
 | `items[].museum` | no | Museo o institución que guarda la obra (hasta 120 caracteres). |
 | `items[].source` | no | Procedencia de ese elemento; pisa al `source` de la colección. |
 
-Los textos son texto simple (sin formato) y se cortan a 120 caracteres. Una colección no puede contener otras colecciones.
+Los textos son texto simple (sin formato) y se cortan a 120 caracteres (un texto cortado termina en «…»). Una colección no puede contener otras colecciones.
 
 **Crédito en pantalla.** Un elemento con `museum` muestra su crédito como *Título* en la primera línea y *Artista · Museo · vía Procedencia* debajo (por ejemplo *Rembrandt · Rijksmuseum · vía Wallside*), con el mismo estilo que los créditos de las galerías de arte. Sin `museum` queda como antes: *Artista · Licencia · Procedencia*. La licencia siempre está en la información de la obra (panel ◀ → información).
+
+**Guardar solo unas pocas obras (caché rotativa).** Una TV tiene poco espacio libre, así que al elegir una colección de un índice la persona puede guardar solo 12 de sus obras (6, 12 o 24) y dejar que la app renueve unas pocas cada día, sustituyendo las más antiguas. Para eso la app vuelve a leer el archivo de la colección más o menos una vez al día y descarga las obras que aún no están en la TV; solo rotan los elementos que son fotos (`type` `photo` o sin `type`). Para quien publica no cambia nada, pero lo mejor es una colección con al menos 12 fotos y direcciones estables.
 
 ### Qué se acepta
 

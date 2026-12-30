@@ -497,6 +497,7 @@ async function main() {
     await run(`App.setIdioma('es'); Menu.refrescar()`);
     await wait(300);
     await run(`Menu.cerrar()`);
+
     // destino automático
     let escenas = await run('JSON.parse(JSON.stringify(App.escenas().map(function (e) { return { id: e.id, nombre: e.nombre, tipo: e.tipo, grupo: e.grupo || null, auto: e.auto || null }; })))');
     const mis = escenas.filter((e) => e.auto === 'descargadas')[0];
@@ -603,6 +604,86 @@ async function main() {
     await tecla(13); await wait(300);
     ok(n0 > 0 && (await run('Descargas.lista().length')) === 0, 'borra todo lo descargado desde el menú');
     ok(!(await run(`App.escenas().some(function (e) { return e.id === 'mis-fotos'; })`)), '«Mis fotos» desaparece con las fotos');
+    // ---- Índice de colecciones y caché rotativa en el menú ----
+    await run(`Descargas.borrarTodo(); Menu.cerrar(); Menu.abrir()`);
+    await wait(200);
+    await irA('Ambientes'); await tecla(13); await wait(150);
+    await irA('Descargar contenido'); await tecla(13); await wait(150);
+    await run(`(function(){ var i = document.getElementById('buscar'); i.focus(); i.value = ${JSON.stringify(BASE + 'indice.json')}; })()`);
+    await tecla(13);
+    for (let t = 0; t < 80 && (await titulo()) !== 'Índice de prueba'; t++) await wait(100);
+    ok((await titulo()) === 'Índice de prueba', 'al leer un índice se abre su lista de colecciones', await titulo());
+    f = await filas();
+    ok(/^3 colecciones/.test(f[0]) && /Pruebas/.test(f[0]) && /ejemplo\.org/.test(f[0]), 'cabecera: número de colecciones, fuente y sitio', f[0]);
+    ok(f.some((x) => /^Colección de prueba4 obras · horizontal · Cuatro elementos/.test(x)) && f.some((x) => /^Veinte fotos20 obras · vertical · Para la caché rotativa/.test(x)), 'cada colección: título, nº de obras, orientación y descripción', f);
+    const larga = f.filter((x) => /^TTTT/.test(x))[0] || '';
+    ok(larga && larga.length < 80 && /…/.test(larga), 'un título de 120 caracteres se corta con «…» en la lista', larga);
+    ok(f.some((x) => /^Actualizar la lista/.test(x)) && f.some((x) => /^Olvidar esta dirección/.test(x)), 'la lista ofrece Actualizar y Olvidar', f);
+    ok(!(await run('!!Descargas.resultado() && !!Descargas.resultado().indice && document.getElementById("menu-lista").textContent.indexOf("Descargado: 0") >= 0')), 'un índice no aparece como «Descargado: 0 elementos»');
+    await irA('Veinte fotos'); await tecla(13); await wait(300);
+    ok((await titulo()) === 'Veinte fotos', 'elegir una colección abre sus opciones', await titulo());
+    f = await filas();
+    ok(f.some((x) => /^Guardar 12 y renovar cada día/.test(x) && /caché rotativa/.test(x)) && f.some((x) => /^Guardar las 20/.test(x)) && f.some((x) => /^Rotativa: las obras nuevas/.test(x)), 'opciones: guardar 12 y renovar cada día, o guardar las 20', f);
+    // una colección de 4 obras no ofrece rotar (cabe entera)
+    await tecla(37); await wait(150);
+    await irA('Colección de prueba'); await tecla(13); await wait(300);
+    f = await filas();
+    ok(!f.some((x) => /renovar cada día/.test(x)) && f.some((x) => /^Guardar las 4/.test(x)), 'una colección de 4 obras solo ofrece guardarlas todas', f);
+    await tecla(37); await wait(150);
+    await irA('Veinte fotos'); await tecla(13); await wait(300);
+    await irA('Guardar 12'); await tecla(13);
+    for (let t = 0; t < 150 && (!(await run('Descargas.resultado()')) || (await run('!!Descargas.trabajo()'))); t++) await wait(100);
+    await wait(300);
+    ok((await titulo()) === 'Descargar contenido', 'al empezar vuelve a «Descargar contenido» para ver el avance', await titulo());
+    f = (await filas()).join(' | ');
+    ok(/Descargado: 12 elementos/.test(f), 'se guardan 12 de las 20', f);
+    ok((await run('Descargas.lista("foto").length')) === 12 && (await run('Descargas.rotativas().length')) === 1, 'queda una colección rotativa con 12 obras');
+    ok(/Veinte fotosrotativa · 12 de 20/.test(f.replace(/ \| /g, '')) || /rotativa · 12 de 20/.test(f), 'en «Mis direcciones» sale «rotativa · 12 de 20»', f);
+    await irA('Veinte fotos'); await tecla(13); await wait(300);
+    f = await filas();
+    ok(/^Caché rotativa/.test(f[0]) && /12 de 20/.test(f[0]) && f.some((x) => /^Última renovaciónHoy \d\d:\d\d/.test(x)), 'la dirección muestra el estado y la última renovación', f);
+    ok(['Renovar ahora', 'Obras guardadas', 'Dejar de rotar', 'Borrar y dejar de rotar', 'Olvidar esta dirección'].every((x) => f.some((y) => y.indexOf(x) === 0)), 'y ofrece renovar, obras guardadas, dejar de rotar, borrar y olvidar', f);
+    await irA('Obras guardadas'); await tecla(13); await wait(300);
+    f = await filas();
+    ok(f.slice(0, 3).map((x) => x.replace(/≈.*$/, '')).join('|') === '6 obras|12 obras|24 obras', 'obras guardadas: 6, 12 o 24', f);
+    ok(await run(`document.querySelectorAll('#menu-lista li')[1].className.indexOf('marcado') >= 0`), 'la actual (12) está marcada');
+    await irA('6 obras'); await tecla(13); await wait(300);
+    ok((await run('Descargas.lista("foto").length')) === 6, 'bajar a 6 obras borra las 6 más antiguas', await run('Descargas.lista("foto").length'));
+    await run(`Menu.cerrar()`);
+    // El panel ◀ de una obra de la caché: dice que se renovará y deja conservarla
+    await run(`App.setEscena('mis-fotos')`);
+    for (let t = 0; t < 60 && !(await run(`document.querySelectorAll('.foto.visible').length`)); t++) await wait(100);
+    await wait(500);
+    const io2 = await run(`JSON.parse(JSON.stringify(App.infoObra()))`);
+    ok(io2 && io2.rotativa === true && !io2.favorita && io2.uri, 'infoObra: la obra en pantalla es de una caché rotativa', io2);
+    await tecla(37); await wait(500);
+    await irA('Información de la obra'); await tecla(13); await wait(200);
+    f = await filas();
+    ok(f.some((x) => /^Caché rotativaSe renovará pronto/.test(x)) && f.some((x) => /^Conservar esta obra \(★\)/.test(x)), 'el ◀ → información dice «Caché rotativa · Se renovará pronto» y ofrece conservarla', f);
+    await irA('Conservar esta obra'); await tecla(13); await wait(300);
+    ok(await run(`Descargas.esFavorita(${JSON.stringify(io2.uri)})`), 'Conservar la marca como favorita');
+    f = await filas();
+    ok(f.some((x) => /^Obra conservadaFavorita: no se renueva/.test(x)) && !f.some((x) => /^Conservar esta obra/.test(x)), 'y la fila cambia a «Obra conservada»', f);
+    await run(`Menu.cerrar()`);
+    // «Mis fotos» recibe una renovación sin reiniciar la presentación
+    const fotoAntes = await run(`document.getElementById('credito-titulo').textContent`);
+    const idsAntes = await run(`Descargas.lista('foto').map(function (x) { return x.id; }).join()`);
+    const rn = await run(`new Promise(function (ok) { var e = Descargas.renovar(Descargas.rotativas()[0], { k: 2 }, function (r) { ok(JSON.parse(JSON.stringify(r))); }); if (e) ok(e); })`);
+    await wait(500);
+    ok(rn.ok && (await run(`Descargas.lista('foto').map(function (x) { return x.id; }).join()`)) !== idsAntes, 'una renovación cambia las obras de «Mis fotos»', rn);
+    ok((await run(`document.querySelectorAll('.foto.visible').length`)) === 1 && (await run(`document.getElementById('credito-titulo').textContent`)) === fotoAntes, 'la obra que se ve no cambia ni se reinicia la presentación', fotoAntes);
+    ok((await run(`App.escenas().filter(function (e) { return e.id === 'mis-fotos'; })[0].fotos.length`)) === (await run('Descargas.lista("foto").length')), '«Mis fotos» tiene exactamente las obras que hay descargadas');
+    // Olvidar la dirección desde el menú vuelve a «Descargar contenido»
+    await run(`Menu.cerrar(); Menu.abrir()`); await wait(150);
+    await irA('Ambientes'); await tecla(13); await wait(150);
+    await irA('Descargar contenido'); await tecla(13); await wait(150);
+    await irA('Índice de prueba'); await tecla(13); await wait(250);
+    await irA('Olvidar esta dirección'); await tecla(13); await wait(250);
+    ok((await titulo()) === 'Descargar contenido' && !(await filas()).some((x) => /^Índice de prueba/.test(x)), 'Olvidar un índice vuelve a «Descargar contenido» y lo quita de la lista', await titulo());
+    await irA('Veinte fotos'); await tecla(13); await wait(250);
+    await irA('Olvidar esta dirección'); await tecla(13); await wait(250);
+    ok((await titulo()) === 'Descargar contenido' && (await run('Descargas.rotativas().length')) === 0, 'Olvidar una rotativa vuelve a «Descargar contenido» y la detiene', await titulo());
+    await run(`Menu.cerrar(); Descargas.borrarTodo()`);
     const errs = await run('JSON.stringify(App.errores())');
     ok(errs === '[]', 'ningún error de JavaScript en toda la prueba', errs);
     c.close();

@@ -6,7 +6,7 @@
 
 *이 번역은 Claude가 작성했습니다. 커뮤니티의 검수를 환영합니다(풀 리퀘스트 또는 이슈).*
 
-![Version](https://img.shields.io/badge/version-1.10.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.11.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![Samsung The Frame에서 실행 중인 DeAmbient Mode](docs/screenshots/home.jpg)
 
@@ -31,7 +31,13 @@
 
 DeAmbient Mode는 일반 TV 앱(아트 모드를 사용하지 않음)으로, 화면을 차분한 앰비언트 디스플레이로 바꿔 줍니다. 반복 재생되는 자연 영상, 시계, 날짜, 날씨, 그리고 원하면 배경 음악까지 보여 줍니다. 모든 조작은 TV 리모컨으로 합니다.
 
-**현재 버전: 1.10.0** · Samsung The Frame 32인치(QN32LS03BB, Tizen 6.5)와 43인치(QN43LS03TA, 2020년형, Tizen 5.5)에서 테스트했습니다.
+**현재 버전: 1.11.0** · Samsung The Frame 32인치(QN32LS03BB, Tizen 6.5)와 43인치(QN43LS03TA, 2020년형, Tizen 5.5)에서 테스트했습니다.
+
+## 1.11.0의 새 기능
+
+- **컬렉션 색인**: 컬렉션이 많은 사이트는 *색인*을 공개할 수 있습니다(형식은 [docs/coleccion.md](docs/coleccion.md)). **분위기 → 콘텐츠 다운로드**에 색인 주소를 입력하면 TV에 컬렉션 목록(이름, 작품 수, 가로/세로)이 나타나고, 하나를 고르면 가져옵니다. 지금도 Wallside의 색인(퍼블릭 도메인 미술관 작품 컬렉션 28개)과 함께 동작합니다.
+- **온라인 컬렉션용 순환 캐시**: 컬렉션 전체(약 24MB)를 저장하는 대신 매일 교체되는 작품 12점(6·12·24점 중 선택)만 저장합니다. 새 작품이 가장 오래된 작품을 대체하며, 즐겨찾기·앨범의 작품·화면에 나온 작품은 삭제되지 않습니다. 12점은 약 8MB이고, TV가 비워 두는 50MB는 건드리지 않으며, 네트워크가 없어도 눈에 띄는 일은 없습니다(저장된 작품은 그대로). 주소 옵션: *지금 교체*, *저장할 작품 수*, *순환 중지*. ◀ 패널에서는 작품이 곧 교체된다고 알려 주고 유지(★)할 수 있습니다.
+- **긴 제목**: 제목은 120자까지 지원합니다(이전에는 80자에서 잘림). 화면에서는 "…"로 줄여 표시합니다. *내 사진*은 슬라이드쇼를 다시 시작하지 않고 교체를 반영합니다.
 
 ## 1.10.0의 새 기능
 

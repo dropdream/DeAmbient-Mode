@@ -48,6 +48,10 @@ Para futuros traductores o revisores del idioma `zh` (bloque `zh` de `ambiente/j
 | Estados del partido | 进行中 / 已结束 / 已推迟 / 中场休息 / 加时 | `enVivo`, `finalPartido`, `aplazado`, `descanso`, `prorroga` | Estados con «已…». |
 | Cuarto / periodo | 第N节 (sin espacios) | `cuarto`, `tercio` | Excepción al espaciado, como las fechas. Vale para baloncesto, fútbol americano y hockey. |
 | Fútbol americano / hockey | 美式橄榄球 / 冰球 | `deportes` | |
+| índice (de colecciones) | **索引** | `indiceDetalle`, `nColecciones`, `indiceTitulo`, README | |
+| caché rotativa | **轮换缓存** | `rotativa*`, `guardarRotativa`, `dejarDeRotar`, README | «轮换»: las obras nuevas sustituyen a las más antiguas |
+| obras guardadas | **保存的作品数** | `obrasGuardadas`, `nObrasGuardadas` | Contador de obras: 件 |
+| renovar / conservar (obra) | **更新** / **保留** | `renovarAhora`, `conservarObra`, `obraConservada` | «刷新» solo para la lista (`actualizarLista`) |
 
 ## Tipografía y formato
 

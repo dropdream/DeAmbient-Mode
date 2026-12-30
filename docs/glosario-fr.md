@@ -48,6 +48,10 @@ Para futuros traductores y revisores del idioma francés. Fuente: revisión nati
 | Mis equipos | **Mes équipes** (f.) · carte (tarjeta) | `misEquipos`, `mostrarTarjeta`, `ninguno` («Aucune») | «carte» va con «Afficher la carte» dentro de *Mes équipes*: el contexto evita leerla como «mapa» |
 | en vivo / final / aplazado / descanso / prórroga | **EN DIRECT** · **Terminé** · **Reporté** · **Mi-temps** · **Prolong.** | marcador de la tarjeta | Periodos: **QT1–QT4** (quart-temps, baloncesto/NFL), **P1–P3** (hockey) |
 | unidades de tamaño | **Ko**, **Mo** (con NBSP y coma decimal) | `errEspacio`, `errGrande`, `tam()` | Nunca KB/MB en francés |
+| índice (de colecciones) | **index** | `indiceDetalle`, `nColecciones`, `indiceTitulo`, README | |
+| caché rotativa | **cache tournant** | `rotativa*`, `guardarRotativa`, `dejarDeRotar`, README | «tournant»: las obras nuevas sustituyen a las más antiguas |
+| obras guardadas | **œuvres gardées** | `obrasGuardadas`, `nObrasGuardadas` | «œuvre» como en `nObras` |
+| renovar / conservar (obra) | **renouveler** / **garder** | `renovarAhora`, `conservarObra`, `obraConservada` | «actualiser» solo para la lista (`actualizarLista`) |
 
 ## Colisiones señaladas por el revisor y cómo se resolvieron
 

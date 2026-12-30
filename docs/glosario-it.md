@@ -48,6 +48,10 @@ Para futuros traductores y revisores. Fuente de verdad: `ambiente/js/i18n.js` (b
 | Mis equipos / equipo | **Le mie squadre** / **squadra** (f.) | `misEquipos`, `nEquipos`, `ninguno` | `ninguno` = «Nessuna» (concuerda con *squadra*). |
 | EN VIVO / Final / Aplazado / Descanso / Prórroga | **LIVE** / **Finale** / **Rinviata** / **Intervallo** / **Suppl.** | `enVivo`, `finalPartido`, `aplazado`, `descanso`, `prorroga` | Como en Sky Sport y Diretta.it. «Rinviata» concuerda con *partita*. Cuartos «Q1…», tiempos de hockey «T1…». |
 | espacio insuficiente | **Spazio insufficiente** | `errEspacio` | |
+| índice (de colecciones) | **indice** | `indiceDetalle`, `nColecciones`, `indiceTitulo`, README | |
+| caché rotativa | **cache a rotazione** | `rotativa*`, `guardarRotativa`, `dejarDeRotar`, README | Las obras nuevas sustituyen a las más antiguas |
+| obras guardadas | **opere salvate** | `obrasGuardadas`, `nObrasGuardadas` | «opera» como en `nObras` |
+| renovar / conservar (obra) | **rinnovare** / **conservare** | `renovarAhora`, `conservarObra`, `obraConservada` | «aggiornare» solo para la lista (`actualizarLista`) |
 
 ## Formato
 

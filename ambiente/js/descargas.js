@@ -1,4 +1,4 @@
-// Descargar contenido (1.10.0): fotos, animaciones (WebP animado y Lottie), videos MP4 y colecciones desde
+// Descargar contenido (1.10.0, índices y caché rotativa en la 1.11.0): fotos, animaciones (WebP animado y Lottie), videos MP4 y colecciones desde
 // una dirección https. Desde la 1.11.0 también lee índices de colecciones (docs/coleccion.md) y mantiene colecciones
 // «rotativas»: solo unas pocas obras en la TV, que se renuevan a diario (ver «Caché rotativa» más abajo). Nada se guarda sin comprobar antes lo que de verdad es el archivo (sus primeros
 // bytes, no la extensión): jamás se guarda ni se ejecuta código (HTML, JavaScript).

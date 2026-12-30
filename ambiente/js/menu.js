@@ -673,8 +673,9 @@
           } });
       }
       items.push({ texto: t.olvidarDireccion, icono: 'borrar', accion: function () {
-        D.olvidarFuente(f.id);
+        var id = f.id;
         atras();
+        D.olvidarFuente(id);
       } });
       return corto(f.titulo, 28);
     },
@@ -686,7 +687,7 @@
         items.push({ texto: t.nObrasGuardadas(n), detalle: '≈ ' + tam(n * D.ROTATIVA.EST_OBRA), marcado: e.n === n,
           accion: function () { D.ajustarRotativa(claveActual(), n); } });
       });
-      items.push({ texto: t.obrasGuardadasAyuda, info: true });
+      items.push({ texto: t.obrasGuardadasAyuda, lectura: true, dato: true });
       return t.obrasGuardadas;
     },
     // Las colecciones de un índice
@@ -708,8 +709,9 @@
         empezarDeIndice(f.url, {});
       } });
       items.push({ texto: t.olvidarDireccion, icono: 'borrar', accion: function () {
-        D.olvidarFuente(indiceElegido);
+        var id = indiceElegido;
         atras();
+        D.olvidarFuente(id);
       } });
       return corto(ind.titulo || ind.fuente || t.indiceTitulo, 28);
     },
@@ -745,7 +747,7 @@
           if (libreDespues !== null && libreDespues < 0) { App.aviso(t.faltaEspacio); return; }
           empezarDeIndice(c.url, { desdeIndice: true });
         } });
-      if (!c.n || c.n > N) items.push({ texto: t.rotativaExplica, info: true });
+      if (!c.n || c.n > N) items.push({ texto: t.rotativaExplica, lectura: true, dato: true });
       return corto(c.titulo, 28);
     },
     // Todo lo descargado, con su destino
@@ -1224,8 +1226,9 @@
         } });
     }
     items.push({ texto: t.olvidarDireccion, icono: 'borrar', accion: function () {
-      D.olvidarFuente(f.id);
+      var id = f.id;
       atras();
+      D.olvidarFuente(id);
     } });
     return corto(f.titulo, 28);
   }

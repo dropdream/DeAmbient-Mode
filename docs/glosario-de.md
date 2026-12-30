@@ -55,6 +55,10 @@ Para futuros traductores y revisores del idioma alemán. Fuente: revisión nativ
 | final / aplazado / descanso / prórroga | **Endstand** · **Verschoben** · **Halbzeit** · **Verl.** | `finalPartido`, `aplazado`, `descanso`, `prorroga` | |
 | cuarto / tercio | **n. Viertel** · **n. Drittel** | `cuarto`, `tercio` | Formas cortas si no caben: Q1 · 1. Dr. |
 | deporte | **Sportart** | `deporte` | Fútbol americano = «American Football»; hockey = «Eishockey» |
+| índice (de colecciones) | **Index** | `indiceDetalle`, `nColecciones`, `indiceTitulo`, README | No «Verzeichnis» |
+| caché rotativa | **rotierender Cache** | `rotativa*`, `guardarRotativa`, `dejarDeRotar`, README | «rotierend»: las obras nuevas sustituyen a las más antiguas |
+| obras guardadas | **Gespeicherte Werke** | `obrasGuardadas`, `nObrasGuardadas` | «Werk» = obra (como en `nObras`) |
+| renovar / conservar (obra) | **erneuern** / **behalten** | `renovarAhora`, `conservarObra`, `obraConservada` | No «aktualisieren» para las obras (sí para la lista: `actualizarLista`) |
 
 ## Colisiones detectadas y cómo se resolvieron
 
