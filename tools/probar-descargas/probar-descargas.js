@@ -883,7 +883,7 @@ async function main() {
     await wait(1500);
     await run(`(function(){ HTMLVideoElement.prototype.canPlayType = function () { return 'probably'; }; })()`);
     const filas = () => run(`[].slice.call(document.querySelectorAll('#menu-lista li')).map(function (li) { return li.textContent; })`);
-    const titulo = () => run(`document.getElementById('menu-titulo').textContent`);
+    const titulo = () => run(`(document.querySelector('#menu-titulo .tit') || document.getElementById('menu-titulo')).textContent`);
     const irA = async (texto) => {
       for (let k = 0; k < 40; k++) {
         const f = await run(`(function(){ var l=[].slice.call(document.querySelectorAll('#menu-lista li')); var cur=l.findIndex(function(li){return li.className.indexOf('foco')>=0;}); var obj=l.findIndex(function(li){return li.textContent.indexOf(${JSON.stringify(texto)})===0;}); return [cur,obj]; })()`);

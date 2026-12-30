@@ -176,7 +176,8 @@
     var g = leer('ocultarInactivo');
     if (OPCIONES_OCULTAR.indexOf(g) >= 0) return g;
     var d = S.minutosOcultar;
-    return typeof d === 'number' && d >= 0 ? masCercano(OPCIONES_OCULTAR, d) : 10;
+    // (1 o 2 minutos no son «nunca»: el 0 solo vale si se escribe 0)
+    return typeof d === 'number' && d >= 0 ? (d ? masCercano(OPCIONES_OCULTAR.slice(1), d) : 0) : 10;
   }
 
   // Idiomas de la interfaz (los textos están en i18n.js).
@@ -1643,6 +1644,8 @@
     if (document.hidden) return;
     estado.panelVisible = true;
     despertar();
+    inactivo = false;
+    aplicarBrillo();
     reiniciarInactividad();
     reiniciarOcultar();
     if (escenaActiva.tipo === 'video') reproducir(video);

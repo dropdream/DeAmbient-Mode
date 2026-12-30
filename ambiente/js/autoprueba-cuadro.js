@@ -14,6 +14,18 @@ window.AutopruebaCuadro = function (paso, ayuda) {
     grueso: { '4:3': 'lados', '1.85': 'banda', '2.3': 'banda', '2:3': 'lados' }
   };
   var id = null, obras = {}, ocultarOriginal = null, propiosAntes = null;
+  var NOMBRE = 'Autoprueba Cuadro', CLAVE_ANTES = 'autoprueba.escenaAntes';
+
+  // Una corrida interrumpida (la app se cerró a mitad) deja el ambiente de prueba guardado y elegido: se borra y
+  // vuelve el que estaba. Va aquí, antes de que la autoprueba anote cómo estaba todo.
+  (function () {
+    var antes = null;
+    try { antes = JSON.parse(localStorage.getItem(CLAVE_ANTES)); localStorage.removeItem(CLAVE_ANTES); } catch (e) { /* nada */ }
+    var restos = App.misAmbientes().filter(function (a) { return a.nombre === NOMBRE && a.uri === 'autoprueba'; });
+    restos.forEach(function (a) { App.borrarAmbiente(a.id); });
+    if (restos.length && antes) App.setEscena(antes);
+  })();
+  var escenaDeLaPersona = App.escena();
 
   function $(x) { return document.getElementById(x); }
   function tecla(k) {
@@ -73,7 +85,8 @@ window.AutopruebaCuadro = function (paso, ayuda) {
   paso('cuadro: obras de prueba', function (fin) {
     Object.keys(FORMAS).forEach(function (f) { obras[f] = dibujar(FORMAS[f]); });
     try { propiosAntes = localStorage.getItem('ambiente.misAmbientes'); } catch (e) { /* nada */ }
-    id = App.crearAmbiente({ nombre: 'Autoprueba Cuadro', uri: 'autoprueba', modo: 'cuadro', paspartu: 'crema', items: [item('4:3')] });
+    try { localStorage.setItem(CLAVE_ANTES, JSON.stringify(escenaDeLaPersona)); } catch (e) { /* nada */ }
+    id = App.crearAmbiente({ nombre: NOMBRE, uri: 'autoprueba', modo: 'cuadro', paspartu: 'crema', items: [item('4:3')] });
     App.setEscena(id);
     espera(1500, function () { fin(!!obra() && !!window.Capa && window.Capa.diagnostico().activo, 'obra en ' + obra()); });
   });
@@ -255,6 +268,7 @@ window.AutopruebaCuadro = function (paso, ayuda) {
       try {
         if (propiosAntes === null) localStorage.removeItem('ambiente.misAmbientes');
         else localStorage.setItem('ambiente.misAmbientes', propiosAntes);
+        localStorage.removeItem(CLAVE_ANTES);
       } catch (e) { /* nada */ }
       fin(true, 'borrado');
     });

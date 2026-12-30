@@ -712,4 +712,4 @@ body.con-fondo.clima-columna.lado-izq #credito { left: 472px; }
 
 /* Oculto (OK o inactividad) queda solo el contenido: tampoco la sombra que ayuda a leer los widgets. */
 body.oculto #sombra, body.oculto.tipo-fotos #sombra, body.oculto.tipo-video #sombra, body.oculto.tipo-lottie #sombra { opacity: 0; }
-body.oculto.menu-abierto #sombra, body.oculto.menu-abierto.tipo-fotos #sombra, body.oculto.menu-abierto.tipo-video #sombra, body.oculto.menu-abierto.tipo-lottie #sombra { opacity: 1; }
+body.oculto.menu-abierto.tipo-fotos #sombra, body.oculto.menu-abierto.tipo-video #sombra, body.oculto.menu-abierto.tipo-lottie #sombra { opacity: 1; }

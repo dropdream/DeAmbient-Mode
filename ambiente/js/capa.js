@@ -29,7 +29,7 @@
   var cont = document.getElementById('capa');
   var activo = false, estilo = { paspartu: 'blanco', pared: 'ninguna' };
   var obra = null, pieza = null;    // rectángulo y datos de la obra que se ve (null: aún no hay)
-  var temporizador = null, espera = null, deriva = { x: 0, y: 0 };
+  var temporizador = null, espera = null, porEntrar = null, deriva = { x: 0, y: 0 };
   var htmlDe = {};                  // lo último escrito en cada bloque: solo se reescribe lo que cambia
 
   function crear(clase, padre) {
@@ -194,7 +194,7 @@
     // En la banda, la radio comparte bloque con el crédito.
     cambio = escribir('credito', htmlC || (!lados && d.radio ? '<div></div>' : '')) || cambio;
 
-    var clave = [lados, menu, conPared, credAlPie, obra ? [obra.x, obra.y, obra.w, obra.h] : ''].join('|');
+    var clave = [lados, menu, estilo.pared, credAlPie, obra ? [obra.x, obra.y, obra.w, obra.h] : ''].join('|');
     if (!cambio && clave === cont.getAttribute('data-clave')) return;
     cont.setAttribute('data-clave', clave);
 
@@ -289,13 +289,17 @@
     // La obra que se ve cambió. relevo: la anterior aún se está yendo.
     obra: function (rect, p, relevo) {
       if (!activo) return;
+      // Un reacomodo de la obra que está entrando, con la anterior aún a la vista, no adelanta la capa: entra a su
+      // hora y ya con el sitio nuevo.
+      if (espera && p === porEntrar.pieza) { porEntrar.rect = rect; return; }
+      porEntrar = { rect: rect, pieza: p };
       clearTimeout(temporizador);
       clearTimeout(espera);
       espera = null;
       var aplicar = function () {
         espera = null;
-        obra = rect;
-        pieza = p;
+        obra = porEntrar.rect;
+        pieza = porEntrar.pieza;
         pintar();
         etiqueta.classList.remove('saliendo');
         mostrar(true);
