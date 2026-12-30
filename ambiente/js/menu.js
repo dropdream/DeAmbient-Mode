@@ -684,7 +684,8 @@
       var D = window.Descargas, e = D.estadoRotativa(claveActual());
       if (!e) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
       D.ROTATIVA.OBRAS.forEach(function (n) {
-        items.push({ texto: t.nObrasGuardadas(n), detalle: '≈ ' + tam(n * D.ROTATIVA.EST_OBRA), marcado: e.n === n,
+        var ef = D.obrasEfectivas(n, claveActual());   // lo que cabe en su parte del cupo (con varias colecciones rotando es menos)
+        items.push({ texto: t.nObrasGuardadas(n), detalle: '≈ ' + tam(ef * D.ROTATIVA.EST_OBRA) + (ef < n ? ' · ' + t.obrasLimitadas(ef) : ''), marcado: e.n === n,
           accion: function () { D.ajustarRotativa(claveActual(), n); } });
       });
       items.push({ texto: t.obrasGuardadasAyuda, lectura: true, dato: true });
@@ -726,15 +727,16 @@
       D.fuentes().forEach(function (f) { if (f.url === c.url) previa = f; });
       var llena = !(previa && previa.rot) && D.rotativas().length >= R.MAX;
       if (!c.n || c.n > N) {
-        var tamRot = N * R.EST_OBRA, sobra = libreTv === null ? null : libreTv - tamRot - D.RESERVA - R.MARGEN;
+        var NR = D.obrasEfectivas(N, previa && previa.rot ? previa.id : null);   // con otras colecciones rotando caben menos
+        var tamRot = NR * R.EST_OBRA, sobra = libreTv === null ? null : libreTv - tamRot - D.RESERVA - R.MARGEN;
         if (llena) {
           items.push({ texto: t.rotativaMaxima(R.MAX), lectura: true, dato: true, aviso: true });
         } else {
-          items.push({ texto: t.guardarRotativa(N), icono: 'descarga', detalle: t.rotativaCoste(tam(tamRot)) + (sobra !== null && sobra < 0 ? ' · ' + t.faltaEspacio : ''),
+          items.push({ texto: t.guardarRotativa(NR), icono: 'descarga', detalle: t.rotativaCoste(tam(tamRot)) + (sobra !== null && sobra < 0 ? ' · ' + t.faltaEspacio : ''),
             accion: function () {
               if (D.trabajo()) { App.aviso(t.errDescarga.ocupado); return; }
               if (sobra !== null && sobra < 0) { App.aviso(t.faltaEspacio); return; }
-              empezarDeIndice(c.url, { rotativa: N, desdeIndice: true });
+              empezarDeIndice(c.url, { rotativa: R.OBRAS_DEF, desdeIndice: true });
             } });
         }
       }
@@ -1211,7 +1213,7 @@
       construir();
       foco = indiceDe('cancelar');
     } });
-    items.push({ texto: t.obrasGuardadas, icono: 'foto', valor: String(e.n), sub: 'descargar:obras', clave: f.id });
+    items.push({ texto: t.obrasGuardadas, icono: 'foto', valor: String(e.efectivas), sub: 'descargar:obras', clave: f.id });
     items.push({ texto: t.dejarDeRotar, detalle: t.dejarDeRotarDetalle, icono: 'atras', accion: function () {
       D.dejarDeRotar(f.id);
       App.aviso(t.rotativaDetenida);

@@ -391,9 +391,17 @@
       guardar('escena', estado.escena);
       aplicarEscena();
     } else if (id === 'mis-fotos') {
-      if (!actualizarFotosEnVivo()) aplicarEscena();
+      if (!actualizarFotosEnVivo()) {
+        // Enmarcada o galería: la pared se rehace, pero una sola vez cuando terminan de llegar las obras (una renovación trae varias)
+        clearTimeout(reinicioMisFotos);
+        reinicioMisFotos = setTimeout(function () {
+          reinicioMisFotos = null;
+          if (escenaActiva && escenaActiva.id === 'mis-fotos') aplicarEscena();
+        }, 4000);
+      }
     }
   }
+  var reinicioMisFotos = null;
   // «Mis fotos» en pantalla completa: la lista cambia (llegó o salió una obra) sin reiniciar la presentación.
   // La obra que se ve se queda donde está; las nuevas van al final. false si hay que rehacer la escena (enmarcada, etc.).
   function actualizarFotosEnVivo() {
@@ -1549,9 +1557,14 @@
         return r;
       },
       enPantalla: function () {
-        var e = escenaActiva, c = window.Cuadros && window.Cuadros.actual && window.Cuadros.actual();
-        if (e && e.tipo === 'cuadros') return c && c.uri || '';
-        return e && e.ultimaFoto && e.ultimaFoto.src || (e && e.dl && e.dl.uri) || '';
+        var e = escenaActiva, r = [];
+        if (e && e.tipo === 'cuadros') {
+          (window.Cuadros && window.Cuadros.visibles ? window.Cuadros.visibles() : []).forEach(function (p) { if (p && p.uri) r.push(p.uri); });
+        } else if (e) {
+          if (e.ultimaFoto && e.ultimaFoto.src) r.push(e.ultimaFoto.src);
+          if (e.dl && e.dl.uri) r.push(e.dl.uri);
+        }
+        return r;
       },
       ocupada: function () {
         var e = escenaActiva;

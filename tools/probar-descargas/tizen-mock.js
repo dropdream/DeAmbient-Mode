@@ -12,6 +12,8 @@
     registro: function () { return registro; },
     descargasActivas: function () { return Object.keys(activos).length; },
     // un archivo guardado como Blob, para decodificarlo en la prueba (tamaño real, tipo)
+    // un archivo suelto (un resto de un apagón): se siembra en la carpeta sin que nadie lo registre
+    sembrar: function (nombre, bytes) { FS[nombre] = new Uint8Array(bytes); libre -= bytes; },
     blob: function (nombre) { var d = FS[nombre]; return d ? new Blob([d], { type: d[0] === 0xFF ? 'image/jpeg' : d[0] === 0x89 ? 'image/png' : '' }) : null; }
   };
   // La página no puede abrir file:// del simulador: un <img> que apunta a un archivo guardado (dl-…) se lee de FS.
@@ -81,6 +83,7 @@
                 }
               };
             },
+            listFiles: function (bien) { bien(Object.keys(FS).map(function (n) { return { name: n, isDirectory: false }; })); },
             moveTo: function (origen, destino, sobre, bien, mal) {
               var a = origen.split('/').pop(), b = destino.split('/').pop();
               if (!FS[a]) { if (mal) mal({ name: 'NotFoundError' }); return; }

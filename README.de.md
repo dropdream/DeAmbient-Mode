@@ -37,7 +37,7 @@ DeAmbient Mode ist eine ganz normale TV-App (sie nutzt nicht den Art Mode) und v
 
 - **Sammlungs-Indizes**: Eine Website mit vielen Sammlungen kann einen *Index* veröffentlichen (Format in [docs/coleccion.md](docs/coleccion.md)). Gib seine Adresse unter **Ambiente → Inhalte herunterladen** ein, und der TV zeigt die Liste (Name, Anzahl der Werke, Quer- oder Hochformat); wähle eine aus, und sie wird importiert. Das funktioniert heute mit dem Index von Wallside (28 Sammlungen gemeinfreier Museumskunst).
 - **Rotierender Cache für Online-Sammlungen**: Statt eine ganze Sammlung zu speichern (etwa 24 MB), bleiben nur 12 Werke (6, 12 oder 24, nach Wahl), die täglich erneuert werden: Neue Werke ersetzen die ältesten. Favoriten, Werke aus Alben und das gerade angezeigte werden nie gelöscht. 12 Werke belegen etwa 8 MB, die 50 MB, die der TV frei hält, bleiben unangetastet, und ohne Netz passiert nichts Sichtbares (Gespeichertes bleibt). In den Optionen der Adresse: *Jetzt erneuern*, *Gespeicherte Werke*, *Rotation beenden*. Im ◀-Panel sagt das Werk, dass es erneuert wird, und lässt sich behalten (★).
-- **Lange Titel**: Titel bis 120 Zeichen (vorher bei 80 abgeschnitten), auf dem Bildschirm mit „…“ gekürzt. *Meine Fotos* übernimmt Erneuerungen, ohne die Diashow neu zu starten.
+- **Lange Titel**: Titel bis 120 Zeichen (vorher bei 80 abgeschnitten), auf dem Bildschirm mit „…“ gekürzt. *Meine Fotos* übernimmt Erneuerungen, ohne eine Vollbild-Diashow neu zu starten (gerahmt und Galerie werden nach der Erneuerung einmal neu aufgebaut).
 
 ## Neu in 1.10.0
 

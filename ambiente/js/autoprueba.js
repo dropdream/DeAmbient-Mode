@@ -17,6 +17,12 @@
   var PAUSA_PREVIA = 320;    // al recorrer una lista con vista previa
   var MAX_NIVELES = 4;
   var NIVEL_LENTO_MS = 500;
+  // Por nivel se entran como mucho 12 filas con submenú: lo guardado en la TV (cada obra descargada abre su propio nivel «objeto»)
+  // no debe alargar el recorrido. Con ~40 obras eran ~40 niveles de ≈2,5 s (recorre sus filas con vista previa): 100 s de más.
+  var MAX_HERMANOS = 12;
+  var TOPE_PASO_MS = 90000;
+  var TOPE_MENU_MS = 150000;   // el recorrido completo: ≈0,7 s por nivel × ~110 niveles de la 1.11 (1.10.0: 102 niveles en 69 s) y margen
+  var tokenPaso = 0;           // sube cuando un paso se agota: el recorrido que seguía en marcha se detiene en vez de mover el menú del paso siguiente
 
   var informe = { pasos: [], fallos: [], avisos: [], niveles: { total: 0, maxMs: 0, peor: '' } };
   var lentos = 0, peor = 0, ultimoCuadro = 0, vivo = true;
@@ -95,6 +101,7 @@
   // Recorre un nivel: mide, entra en cada fila con submenú (y vuelve con `volver`) y, si es una lista de
   // opciones con vista previa, pasa el foco por todas.
   function nivel(ruta, prof, volver, maxProf, listo) {
+    var mi = tokenPaso, entradas = 0;
     medir(ruta);
     var li = filas(), i = 0, hayOpciones = li.length > 0, conSub = 0, k;
     for (k = 0; k < li.length; k++) { if (esSub(li[k])) conSub++; }
@@ -105,6 +112,7 @@
       if (!vista) { fin(); return; }
       var j = 0;
       (function paso() {
+        if (mi !== tokenPaso) return;
         if (j >= l.length - 1) { fin(); return; }
         tecla(TECLA.ABAJO);
         j++;
@@ -112,19 +120,24 @@
       })();
     }
     function siguiente() {
+      if (mi !== tokenPaso) return;
       var n = filas().length;
       while (i < n && !esSub(filas()[i])) i++;
-      if (i >= n || prof >= maxProf) { opciones(listo); return; }
+      if (i >= n || prof >= maxProf || entradas >= MAX_HERMANOS) { opciones(listo); return; }
+      entradas++;
       var fila = i++;
       irAFila(fila, function () {
+        if (mi !== tokenPaso) return;
         var tit = titulo();
         abrirFila(function (abrio, ms) {
+          if (mi !== tokenPaso) return;
           if (!abrio) { siguiente(); return; }
           var nuevo = titulo();
           informe.niveles.total++;
           if (ms > informe.niveles.maxMs) { informe.niveles.maxMs = ms; informe.niveles.peor = ruta + ' › ' + nuevo; }
           if (ms > NIVEL_LENTO_MS) informe.avisos.push('nivel lento (' + ms + ' ms): ' + ruta + ' › ' + nuevo);
           espera(PAUSA, function () {
+            if (mi !== tokenPaso) return;
             nivel(ruta + ' › ' + nuevo, prof + 1, volver, maxProf, function () {
               tecla(volver);
               espera(PAUSA, siguiente);
@@ -193,6 +206,10 @@
     var URL_INDICE = 'https://thewallside.com/api/deambient/index.json';                                                 // índice de Wallside (28 colecciones)
     var URL_ROTATIVA = 'https://thewallside.com/api/deambient/winter.json';                                              // 36 obras de dominio público
     var misAmbientesOriginal = null, memoriaAntes = null, espacioAntes = null, albumId = null, fuentesNuevas = [];
+    var idsAntes = D.lista().map(function (x) { return x.id; });   // lo que la persona ya tenía: la autoprueba no lo toca jamás
+    var urlsAntes = D.lista().map(function (x) { return x.url; });
+    var indiceId = null, urlRotativa = null;
+    function esNueva(x) { return idsAntes.indexOf(x.id) < 0; }
 
     function noRed(r) { return r && !r.ok && r.error && r.error.error === 'red'; }
 
@@ -213,8 +230,9 @@
       })();
     }
 
+    // La última obra que bajó la autoprueba (nunca una de la persona)
     function ultimo(clase) {
-      var l = D.lista(clase);
+      var l = D.lista(clase).filter(esNueva);
       return l.length ? l[l.length - 1] : null;
     }
 
@@ -369,9 +387,9 @@
         if (j && Date.now() - t0 < 90000) { espera(40, sondear); return; }
         var r = D.resultado();
         if (r && r.n === 0 && r.error && r.error.error === 'red') { informe.avisos.push('descargas: sin red, colección omitida'); fin(true, 'omitido (sin red)'); return; }
-        // (si la foto o el WebP ya estaban descargados, la colección los reemplaza: la cantidad no sube)
-        var propios = D.lista().filter(function (x) { return x.autor === 'Autoprueba' && x.licencia === 'CC0'; }).length;
-        fin(!!(r && r.ok && r.n === 2 && r.fallos === 1) && propios === 2 && D.lista().length >= antes, 'n=' + (r && r.n) + ' fallos=' + (r && r.fallos) + ' · total llegó a ' + maxTotal + ' % · ' + Object.keys(archivos).length + ' archivos vistos');
+        // (si la foto o el WebP ya estaban descargados —los bajó un paso anterior—, la colección los adopta sin volver a bajarlos: la cantidad no sube)
+        var presentes = [URL_FOTO, URL_WEBP].filter(function (u) { return D.lista().some(function (x) { return x.url === u; }); }).length;
+        fin(!!(r && r.ok && r.n === 2 && r.fallos === 1) && presentes === 2 && D.lista().length >= antes, 'n=' + (r && r.n) + ' fallos=' + (r && r.fallos) + ' · total llegó a ' + maxTotal + ' % · ' + Object.keys(archivos).length + ' archivos vistos');
       })();
     });
 
@@ -431,11 +449,11 @@
 
     // Un índice de colecciones (docs/coleccion.md): se lee y se muestra su lista; no descarga ni registra nada.
     paso('índice: el de Wallside se lee y no descarga nada', function (fin) {
-      var antes = D.lista().length;
+      var antes = D.lista().length, existia = D.fuentes().some(function (f) { return f.url === URL_INDICE; });
       bajar(URL_INDICE, function (r) {
         if (noRed(r)) { informe.avisos.push('índice: sin red, índice omitido'); fin(true, 'omitido (sin red)'); return; }
         var ind = r && r.ok && r.indice ? D.indice(r.fuenteId) : null;
-        if (r && r.fuenteId) fuentesNuevas.push(r.fuenteId);
+        if (r && r.fuenteId) { indiceId = r.fuenteId; if (!existia) fuentesNuevas.push(r.fuenteId); }   // si ya lo tenía, se queda (solo se releyó)
         var orient = {};
         (ind ? ind.colecciones : []).forEach(function (c) { orient[c.orientacion || '?'] = (orient[c.orientacion || '?'] || 0) + 1; });
         informe.descargas.indice = { colecciones: ind ? ind.colecciones.length : 0, orientaciones: orient, fuente: ind && ind.fuente, sitio: ind && ind.sitio };
@@ -455,24 +473,61 @@
       })();
     });
 
-    // Caché rotativa con una colección real: se guardan 6 de 36, se renuevan 2 (la favorita no sale) y se mide memoria y espacio
-    // antes y después. En la TV de 43" el cupo rotativo es de 20 MB y nunca toca la reserva de 50 MB.
-    paso('caché rotativa: 6 de 36 obras, renovar 2 y conservar la favorita', function (fin) {
+    // Una colección del índice de Wallside de la que no haya NINGUNA obra ya en la TV: así la prueba no adopta, no borra ni
+    // sustituye nada de la persona. listo(url | null)
+    function coleccionLibre(listo) {
+      var ind = indiceId ? D.indice(indiceId) : null;
+      var cand = ind ? ind.colecciones.filter(function (c) { return !c.n || c.n >= 12; }).slice(0, 8) : [];
+      var enTv = {};
+      D.lista().forEach(function (x) { enTv[x.url] = 1; });
+      (function probar(i) {
+        if (i >= cand.length) { listo(null); return; }
+        var x = new XMLHttpRequest(), hecho = false;
+        function seguir(url) { if (hecho) return; hecho = true; if (url) listo(url); else probar(i + 1); }
+        x.open('GET', cand[i].url);
+        x.timeout = 15000;
+        x.onload = function () {
+          var url = null;
+          try {
+            var c = D.leerColeccion(JSON.parse(x.responseText), cand[i].url);
+            if (!c.error && c.elementos.length >= 12 && !c.elementos.some(function (e) { return enTv[e.url]; })) url = cand[i].url;
+          } catch (e) { url = null; }
+          seguir(url);
+        };
+        x.onerror = x.ontimeout = function () { seguir(null); };
+        x.send();
+      })(0);
+    }
+
+    // Caché rotativa con una colección real: se guardan 6 de las suyas, se renuevan 2 (la favorita no sale) y se mide memoria y
+    // espacio antes y después. En la TV de 43" el cupo rotativo es de 20 MB y nunca toca la reserva de 50 MB.
+    paso('caché rotativa: 6 obras, renovar 2 y conservar la favorita', function (fin) {
+      if (!indiceId) { informe.avisos.push('caché rotativa: sin el índice de Wallside, omitida'); fin(true, 'omitido (sin índice)'); return; }
+      if (D.rotativas().length >= D.ROTATIVA.MAX) { informe.avisos.push('caché rotativa: ya hay ' + D.ROTATIVA.MAX + ' colecciones rotativas, omitida'); fin(true, 'omitido (máximo de rotativas)'); return; }
+      coleccionLibre(function (url) {
+        if (!url) { informe.avisos.push('caché rotativa: todas las colecciones probadas comparten obras con las de la TV, omitida'); fin(true, 'omitido (sin colección libre)'); return; }
+        urlRotativa = url;
+        empezarRotativaDePrueba(url, fin);
+      });
+    }, 120000);
+
+    function empezarRotativaDePrueba(url, fin) {
       var mem0 = memoria(), seg0 = Date.now(), id = null, fav = null;
       D.espacioLibre(function (libre0) {
-        var e = D.iniciar(URL_ROTATIVA, { rotativa: 6 });
+        var e = D.iniciar(url, { rotativa: 6 });
         if (e && e.error) { fin(false, 'no empezó: ' + JSON.stringify(e)); return; }
         (function sondear() {
-          if (D.trabajo() && Date.now() - seg0 < 180000) { espera(100, sondear); return; }
+          if (D.trabajo() && Date.now() - seg0 < 100000) { espera(100, sondear); return; }
           var r = D.resultado();
           if (r && r.n === 0 && r.error && r.error.error === 'red') { informe.avisos.push('caché rotativa: sin red, omitida'); fin(true, 'omitido (sin red)'); return; }
-          id = D.rotativas()[0];
+          var f = D.fuentes().filter(function (x) { return x.url === url; })[0];   // la rotativa de la prueba, por su dirección
+          id = f && f.rot ? f.id : null;
           if (id) fuentesNuevas.push(id);
-          var propias = D.lista('foto').filter(function (x) { return x.fuente === id; });
+          var propias = id ? D.lista('foto').filter(function (x) { return x.fuente === id && esNueva(x); }) : [];
           var bytes0 = 0;
           propias.forEach(function (x) { bytes0 += x.bytes || 0; });
           if (!(r && r.ok && r.n === 6 && id && propias.length === 6)) { fin(false, 'primera carga: ' + JSON.stringify(r && { ok: r.ok, n: r.n, error: r.error }) + ' · en la TV ' + propias.length); return; }
-          fav = propias.sort(function (a, b) { return a.fecha - b.fecha; })[0];
+          fav = propias.slice().sort(function (a, b) { return a.fecha - b.fecha; })[0];
           D.alternarFavorita(fav.uri);
           var ids0 = propias.map(function (x) { return x.id; });
           var t1 = Date.now();
@@ -484,7 +539,7 @@
               var est = D.estadoRotativa(id);
               var favSigue = ahora.some(function (x) { return x.id === fav.id; });
               var salio = ids0.filter(function (i) { return !ahora.some(function (x) { return x.id === i; }); }).length;
-              informe.descargas.rotativa = { primeraCargaSeg: Math.round((t1 - seg0) / 1000), renovacionSeg: Math.round((Date.now() - t1) / 1000), obras: ahora.length, sustituibles: est && est.sustituibles,
+              informe.descargas.rotativa = { url: url, primeraCargaSeg: Math.round((t1 - seg0) / 1000), renovacionSeg: Math.round((Date.now() - t1) / 1000), obras: ahora.length, sustituibles: est && est.sustituibles,
                 bytesInicio: bytes0, bytesRenovada: bytes1, memoriaAntesMB: mem0, memoriaDespuesMB: memoria(),
                 espacioAntesMB: libre0 === null ? null : Math.round(libre0 / 1048576), espacioDespuesMB: libre1 === null ? null : Math.round(libre1 / 1048576) };
               D.alternarFavorita(fav.uri);
@@ -498,7 +553,7 @@
           if (err) fin(false, 'no pudo renovar: ' + JSON.stringify(err));
         })();
       });
-    });
+    }
 
     paso('descargas: favorita, borrar lo descargado y memoria', function (fin) {
       cerrarTodo(function () {
@@ -508,12 +563,14 @@
         if (f) D.alternarFavorita(f.uri);
         if (albumId) { App.borrarAmbiente(albumId); albumId = null; }
         App.setEscena(original.escena);
-        var n = D.lista().length;
-        D.borrarTodo();
-        fuentesNuevas.forEach(function (id) { D.olvidarFuente(id); });   // el índice y la colección rotativa de las pruebas
+        // Solo se borra lo que bajó la propia autoprueba (jamás lo que la persona ya tenía) y se olvidan sus direcciones.
+        var nuevas = D.lista().filter(esNueva), n = nuevas.length;
+        nuevas.forEach(function (x) { D.borrar(x.id); });
+        fuentesNuevas.forEach(function (id) { D.olvidarFuente(id); });
         espera(3000, function () {
           D.espacioLibre(function (libre) {
-            var vacio = D.lista().length === 0 && !App.escenas().some(function (e) { return e.id === 'mis-fotos' || String(e.id).indexOf('dl-') === 0; });
+            var vacio = D.lista().length === idsAntes.length && !D.lista().some(esNueva) &&
+              !App.escenas().some(function (e) { return String(e.id).indexOf('dl-') === 0 && !D.lista().some(function (x) { return 'dl-' + x.id === e.id; }); });
             var dMem = memoria() === null || memoriaAntes === null ? null : memoria() - memoriaAntes;
             informe.descargas.borradas = n;
             informe.descargas.memoriaDespuesMB = memoria();
@@ -534,7 +591,7 @@
 
   // ---------- Pasos ----------
   var pasos = [];
-  function paso(nombre, fn) { pasos.push([nombre, fn]); }
+  function paso(nombre, fn, tope) { pasos.push([nombre, fn, tope]); }
 
   var original = null;    // estado a restaurar
   var antes = null;       // copia de lo guardado
@@ -570,7 +627,7 @@
         cerrarTodo(function () { fin(true, informe.niveles.total + ' niveles'); });
       });
     });
-  });
+  }, TOPE_MENU_MS);
 
   // Opciones de una radio (▶ sobre una emisora) y vuelta.
   paso('menú › música › opciones de una radio', function (fin) {
@@ -826,7 +883,8 @@
       if (i >= pasos.length) { fin(); return; }
       var p = pasos[i++], t0 = Date.now(), hecho = false, m0 = memoria();
       lentos = 0; peor = 0;
-      var tope = setTimeout(function () { terminar(false, 'tiempo agotado (90 s)'); }, 90000);
+      var limite = p[2] || TOPE_PASO_MS;
+      var tope = setTimeout(function () { tokenPaso++; terminar(false, 'tiempo agotado (' + Math.round(limite / 1000) + ' s)'); }, limite);
       function terminar(ok, detalle) {
         if (hecho) return;
         hecho = true;
