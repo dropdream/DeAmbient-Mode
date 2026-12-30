@@ -31,11 +31,14 @@ const RUTAS = {
   '/falso.mp4': { file: 'pagina.html', tipo: 'video/mp4' },              // una página con nombre de video
   '/lento.png': { file: 'foto.png', tipo: 'image/png', lento: true }
 };
+let SIN_RED = false;   // /__sinred/1 corta la red de los fixtures (la conexión se destruye); /__sinred/0 la devuelve
 function servidorFixtures() {
   return http.createServer((req, res) => {
     const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Range', 'Access-Control-Expose-Headers': 'Content-Length, Content-Range' };
     if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
     const u = decodeURIComponent(req.url.split('?')[0]);
+    if (u === '/__sinred/1' || u === '/__sinred/0') { SIN_RED = u.endsWith('1'); res.writeHead(200, cors); return res.end('ok'); }
+    if (SIN_RED) { req.socket.destroy(); return; }
     const r = RUTAS[u] || { file: u.replace(/^\//, '') };
     let f = path.join(FIX, path.basename(r.file));
     if (!fs.existsSync(f)) f = path.join(GEN, path.basename(r.file));
@@ -117,6 +120,11 @@ async function main() {
       fs.writeFileSync(path.join(GEN, nombre), Buffer.from(b64, 'base64'));
       return fs.statSync(path.join(GEN, nombre)).size;
     };
+    // Colecciones de 8 fotos (cada una con direcciones distintas) para la caché rotativa, y un índice de 150 entradas.
+    ['a', 'b', 'c', 'd'].forEach((k) => fs.writeFileSync(path.join(GEN, `rot-${k}.json`), JSON.stringify({ format: 'deambient-collection', version: 1, title: 'Rotativa ' + k.toUpperCase(),
+      items: Array.from({ length: 8 }, (_, i) => ({ url: `foto.jpg?s=${k}&n=${i + 1}`, type: 'photo', title: `${k.toUpperCase()} ${i + 1}` })) })));
+    fs.writeFileSync(path.join(GEN, 'indice-150.json'), JSON.stringify({ format: 'deambient-index', version: 1, title: 'Muchas',
+      collections: Array.from({ length: 150 }, (_, i) => ({ url: `c${i}.json`, title: 'Colección ' + i })) }));
     const tamGrande = await generar('grande.jpg', 4800, 3200, 'image/jpeg', 0.95, false);
     const tamVertical = await generar('vertical.jpg', 2000, 3000, 'image/jpeg', 0.95, false);
     const tamAlfa = await generar('grande-alfa.png', 3000, 2000, 'image/png', 1, true);
@@ -223,6 +231,141 @@ async function main() {
       ok(dos && dos.autor === 'Autor de la colección' && dos.licencia === 'CC0' && !dos.museo, 'autor y licencia heredados de la colección', dos);
       ok((await run('Descargas.fuentes()')).some((x) => /coleccion\.json$/.test(x.url) && x.titulo === 'Colección de prueba' && x.n === 4), 'recuerda la dirección de la colección', await run('Descargas.fuentes()'));
       r = await descargar(BASE + 'coleccion-mala.json'); ok(!r.ok, 'colección inválida', r);
+
+      // ---- Títulos: 120 caracteres, con «…» si se cortan ----
+      const largo = 'T'.repeat(300);
+      const lc = await run(`JSON.stringify(Descargas.leerColeccion({ format: 'deambient-collection', title: ${JSON.stringify(largo)}, items: [{ url: 'https://x.example/a.jpg', title: ${JSON.stringify(largo)} }, { url: 'https://x.example/b.jpg', title: ${JSON.stringify('Corto')} }] }))`).then(JSON.parse);
+      ok(lc.elementos[0].titulo.length === 120 && /…$/.test(lc.elementos[0].titulo) && lc.titulo.length === 120, 'título de 300 caracteres → 120 con «…» (el de la colección también)', lc.elementos[0].titulo.length);
+      ok(lc.elementos[1].titulo === 'Corto', 'un título corto no se toca');
+      ok((await run(`Descargas.txt(${JSON.stringify('a'.repeat(120))}).length`)) === 120, 'un texto de exactamente 120 no se corta');
+
+      // ---- Índice de colecciones ----
+      await run('Descargas.borrarTodo()');
+      r = await descargar(BASE + 'indice.json');
+      ok(r.ok && r.n === 0 && r.indice === 3, 'un índice no descarga nada: 3 colecciones válidas de 6 entradas', r);
+      ok((await run('Descargas.lista().length')) === 0, 'un índice no registra ninguna obra');
+      if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).length === 0, 'el archivo temporal del índice se borra', await run('__mock.fs()'));
+      const fi = (await run('JSON.parse(JSON.stringify(Descargas.fuentes()))')).filter((x) => x.tipo === 'indice')[0];
+      ok(fi && fi.titulo === 'Índice de prueba' && fi.indice.fuente === 'Pruebas' && fi.indice.sitio === 'https://ejemplo.org', 'el índice se recuerda con título, fuente y sitio', fi && fi.indice);
+      const cs = fi ? fi.indice.colecciones : [];
+      ok(cs.length === 3 && cs[0].url === BASE + 'coleccion.json' && cs[0].orientacion === 'landscape' && cs[0].n === 4 && cs[0].descripcion === 'Cuatro elementos',
+        'dirección relativa resuelta, orientación, número y descripción', cs[0]);
+      ok(cs[2] && cs[2].titulo.length === 120 && /…$/.test(cs[2].titulo) && cs[2].orientacion === '' && cs[2].n === 0, 'título de 300 → 120 con «…»; orientación y cantidad inválidas se ignoran', cs[2]);
+      ok(!cs.some((c) => /inseguro/.test(c.url)) && cs.every((c) => c.titulo), 'se saltan las entradas sin título y las http');
+      ok(!!(await run(`Descargas.indice(${JSON.stringify(fi && fi.id)})`)), 'Descargas.indice(id) devuelve la lista');
+      r = await descargar(BASE + 'indice-wallside.json');
+      ok(r.ok && r.indice === 28, 'el índice actual de Wallside (deambient-collection con collections y sin items) se lee: 28 colecciones', r);
+      const wl = (await run('JSON.parse(JSON.stringify(Descargas.fuentes()))')).filter((x) => /wallside/.test(x.url))[0].indice;
+      ok(wl.colecciones.some((c) => c.orientacion === 'portrait') && wl.colecciones.every((c) => c.n === 36 || c.n > 0) && wl.fuente === 'Wallside' && wl.sitio === 'https://thewallside.com',
+        'Wallside: orientaciones, cantidades, fuente (provider) y sitio', wl.colecciones[0]);
+      r = await descargar(BASE + 'indice-vacio.json'); ok(!r.ok && r.error.error === 'indice', 'un índice sin ninguna colección válida se rechaza', r);
+      r = await descargar(BASE + 'indice-150.json'); ok(r.ok && r.indice === 100, 'un índice de 150 entradas: se leen 100', r);
+      await run(`Descargas.iniciar(${JSON.stringify(BASE + 'indice-en-indice.json')}, { desdeIndice: true })`); await esperarFin();
+      r = await run('JSON.parse(JSON.stringify(Descargas.resultado()))');
+      ok(!r.ok && r.error.error === 'indiceEnIndice', 'al elegir una entrada que es un índice: se rechaza (un índice no contiene índices)', r);
+      r = await descargar(BASE + 'indice-en-indice.json'); ok(r.ok && r.indice === 1, 'escribir la dirección de un índice sí lo lee (la regla es para lo elegido dentro de otro)', r);
+      ok((await run(`Descargas.leerColeccion({ format: 'deambient-index', collections: [{ url: 'https://x.example/c.json', title: 'C' }] }).error`)) === 'coleccion', 'leerColeccion no acepta un índice');
+      if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).length === 0, 'los índices no dejan archivos', await run('__mock.fs()'));
+
+      // ---- Caché rotativa ----
+      await run('Descargas.borrarTodo()');
+      await run(`window.__albumes = {}; window.__pantalla = ''; window.__ocupada = false;
+        Descargas.conectar({ albumes: function () { return window.__albumes; }, enPantalla: function () { return window.__pantalla; }, ocupada: function () { return window.__ocupada; } })`);
+      const rotar = (id, op) => run(`new Promise(function (ok) { var e = Descargas.renovar(${JSON.stringify(id)}, ${JSON.stringify(op)}, function (r) { ok(JSON.parse(JSON.stringify(r))); }); if (e) ok(e); })`);
+      const fotos = () => run('JSON.parse(JSON.stringify(Descargas.lista("foto")))');
+      await run('Descargas.limpiarResultado()');
+      await run(`Descargas.iniciar(${JSON.stringify(BASE + 'coleccion-rotativa.json')}, { rotativa: 6 })`); await esperarFin();
+      r = await run('JSON.parse(JSON.stringify(Descargas.resultado()))');
+      ok(r.ok && r.n === 6, 'rotativa: de las 20 obras se guardan 6', r);
+      const fid = await run('Descargas.rotativas()[0]');
+      let er = await run(`JSON.parse(JSON.stringify(Descargas.estadoRotativa(${JSON.stringify(fid)})))`);
+      ok(er && er.n === 6 && er.enTv === 6 && er.total === 20 && er.sustituibles === 6, 'estado: 6 de 20, todas sustituibles', er);
+      ok((await fotos()).every((x) => x.rotativa && x.fuente === fid), 'las obras quedan marcadas como rotativas de esa colección');
+      ok((await run('Descargas.fuentes()')).some((x) => x.rot && x.rot.lista.length === 20 && x.rot.orden.length === 20), 'la dirección recuerda la lista de 20 obras y su orden');
+      // A) renovar 2 sin protegidas: entran 2 y salen las 2 más antiguas
+      const antesA = (await fotos()).sort((a, b) => a.fecha - b.fecha || a.id.localeCompare(b.id, 'en', { numeric: true }));
+      let rr = await rotar(fid, { visible: true, k: 2 });
+      ok(rr.ok && rr.n === 2, 'renovar: se bajan 2 obras nuevas', rr);
+      let desp = await fotos();
+      const ids = desp.map((x) => x.id);
+      ok(desp.length === 6 && !desp.some((x) => x.id === antesA[0].id || x.id === antesA[1].id) && antesA.slice(2).every((x) => ids.indexOf(x.id) >= 0),
+        'quedan 6: salieron las 2 más antiguas y se conservaron las otras 4', desp.map((x) => x.titulo));
+      if (modo === 'tv') {
+        const arch = Object.keys(await run('__mock.fs()'));
+        ok(arch.length === 6 && !arch.some((n) => n === antesA[0].nombre || n === antesA[1].nombre), 'en la TV se borraron los archivos de las salientes y no queda ninguno de más', arch);
+      }
+      // B) favorita, álbum y obra en pantalla no se borran
+      const lis = (await fotos()).sort((a, b) => a.fecha - b.fecha || a.id.localeCompare(b.id, 'en', { numeric: true }));
+      const [f0, f1, f2, f3] = lis;
+      await run(`Descargas.alternarFavorita(${JSON.stringify(f0.uri)})`);
+      await run(`window.__albumes[${JSON.stringify(f1.uri)}] = 1; window.__pantalla = ${JSON.stringify(f2.uri)}`);
+      const esR = (x) => run(`Descargas.esRotativa(Descargas.buscar(${JSON.stringify(x.id)}))`);
+      ok(!(await esR(f0)) && !(await esR(f1)) && (await esR(f2)) && (await esR(f3)), 'favorita y de álbum ya no son rotativas; la de pantalla sí (solo se salva de borrarse)');
+      rr = await rotar(fid, { k: 4 });   // 6 + 4 = 10; sustituibles: 3 viejas (f3…) + 4 nuevas
+      ok(rr.ok && rr.n === 4, 'renovar 4 más', rr);
+      ok((await run('Descargas.resultado().n')) === 2, 'la renovación en segundo plano no deja mensaje (queda el de la visible, 2 obras)', await run('Descargas.resultado()'));
+      desp = await fotos();
+      const idsB = desp.map((x) => x.id);
+      ok([f0, f1, f2].every((x) => idsB.indexOf(x.id) >= 0), 'la favorita, la del álbum y la que se ve se conservan', desp.map((x) => x.titulo));
+      er = await run(`JSON.parse(JSON.stringify(Descargas.estadoRotativa(${JSON.stringify(fid)})))`);
+      ok(er.sustituibles === 6 && desp.length === 9, 'las protegidas no cuentan en N: 6 sustituibles + 3 protegidas', er);
+      ok(!desp.some((x) => x.id === f3.id) && desp.filter((x) => x.fecha <= f3.fecha).length === 3, 'salió la más antigua de las sustituibles (no una protegida)', desp.map((x) => x.titulo));
+      await run(`window.__pantalla = ''; window.__albumes = {}`);
+      // C) ajustar N
+      await run(`Descargas.ajustarRotativa(${JSON.stringify(fid)}, 7)`);
+      ok((await run(`Descargas.estadoRotativa(${JSON.stringify(fid)}).n`)) === 6, 'un número que no es 6, 12 ni 24 se ignora');
+      await run(`Descargas.ajustarRotativa(${JSON.stringify(fid)}, 12)`);
+      ok((await run(`Descargas.estadoRotativa(${JSON.stringify(fid)}).n`)) === 12, 'se ajusta a 12 obras');
+      await run(`Descargas.ajustarRotativa(${JSON.stringify(fid)}, 6)`);
+      // D) sin red: no se borra nada y se reintenta más tarde
+      const antesRed = (await fotos()).map((x) => x.id).sort();
+      await run(`fetch(${JSON.stringify(BASE + '__sinred/1')})`);
+      rr = await rotar(fid, {});
+      await run(`fetch(${JSON.stringify(BASE + '__sinred/0')})`);
+      er = await run(`JSON.parse(JSON.stringify(Descargas.estadoRotativa(${JSON.stringify(fid)})))`);
+      ok(!rr.ok && rr.error.error === 'red', 'sin red: la renovación falla en silencio', rr);
+      ok(JSON.stringify((await fotos()).map((x) => x.id).sort()) === JSON.stringify(antesRed), 'sin red no se borra nada', await fotos());
+      ok(er.estado === 'red' && er.fallos === 1 && er.proxima > Date.now() + 3000000, 'se anota «sin red» y se reintenta en ~1 h', er);
+      if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).length === antesRed.length, 'sin red no quedan temporales', await run('__mock.fs()'));
+      // E) poco espacio (solo la TV informa su espacio)
+      if (modo === 'tv') {
+        await run('__mock.libre(30 * 1048576)');
+        rr = await rotar(fid, {});
+        er = await run(`JSON.parse(JSON.stringify(Descargas.estadoRotativa(${JSON.stringify(fid)})))`);
+        ok(!rr.ok && rr.error.error === 'espacio' && er.estado === 'espacio', 'con menos de RESERVA + 10 MB libres no renueva', { rr, er });
+        await run('__mock.libre(285 * 1048576)');
+      }
+      // F) una descarga manual tiene prioridad sobre una renovación en segundo plano
+      await run('Descargas.limpiarResultado()');
+      ok((await run(`Descargas.renovar(${JSON.stringify(fid)}, { k: 1 })`)) === null && (await run('Descargas.trabajo()')) === null, 'una renovación en segundo plano no cuenta como trabajo visible');
+      ok((await run(`Descargas.iniciar(${JSON.stringify(BASE + 'foto.png')})`)) === null, 'una descarga manual no recibe «ocupado»: espera a la renovación');
+      await esperarFin(30000);
+      r = await run('JSON.parse(JSON.stringify(Descargas.resultado()))');
+      ok(r && r.ok && r.n === 1 && r.clases[0] === 'foto', 'la descarga manual se hace después de la renovación', r);
+      // G) topes de espacio
+      const cupo = (l, b) => run(`Descargas.cupoRotativo(${l}, ${b})`);
+      const MB = 1048576;
+      ok((await cupo(77 * MB, 8 * MB)) === 20 * MB, 'cupo con la 43″ de hoy (77 MB libres, 8 MB rotativos): 20 MB', await cupo(77 * MB, 8 * MB));
+      ok((await cupo(40 * MB, 8 * MB)) === 3 * MB, 'cupo con 40 MB libres: nunca invade la reserva, queda el mínimo de 3 MB', await cupo(40 * MB, 8 * MB));
+      ok((await cupo('null', 0)) === 12 * MB, 'sin datos del espacio: 12 MB');
+      // H) dejar de rotar conserva lo que hay
+      const nAntes = (await fotos()).length;
+      await run(`Descargas.dejarDeRotar(${JSON.stringify(fid)})`);
+      ok((await run('Descargas.rotativas().length')) === 0 && (await fotos()).length === nAntes && (await fotos()).every((x) => !x.rotativa), 'dejar de rotar: se conserva todo y deja de ser rotativo');
+      // I) borrar lo descargado de una rotativa también la detiene; y el máximo de 3
+      await run('Descargas.borrarTodo()');
+      for (const k of ['a', 'b', 'c']) { await run(`Descargas.iniciar(${JSON.stringify(BASE + `rot-${k}.json`)}, { rotativa: 6 })`); await esperarFin(); }
+      ok((await run('Descargas.rotativas().length')) === 3 && (await fotos()).length === 18, 'tres colecciones rotativas a la vez (18 obras)', await run('Descargas.rotativas().length'));
+      const e4 = await run(`Descargas.iniciar(${JSON.stringify(BASE + 'rot-d.json')}, { rotativa: 6 })`);
+      ok(e4 && e4.error === 'maxRotativas', 'la cuarta se rechaza (máximo 3)', e4);
+      await run('Descargas.borrarDeFuente(Descargas.rotativas()[0])');
+      ok((await run('Descargas.rotativas().length')) === 2 && (await fotos()).length === 12, 'borrar lo descargado de una rotativa la detiene', await run('Descargas.rotativas().length'));
+      await run('Descargas.olvidarFuente(Descargas.rotativas()[0])');
+      ok((await run('Descargas.rotativas().length')) === 1 && (await fotos()).length === 12 && (await fotos()).filter((x) => x.rotativa).length === 6, 'olvidar la dirección conserva lo descargado pero ya no se renueva', await fotos());
+      await run('Descargas.borrarTodo()');
+      ok((await run('Descargas.rotativas().length')) === 0, 'borrar todo detiene las rotativas');
+      if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).length === 0, 'al borrar no queda ningún archivo', await run('__mock.fs()'));
+      await run('Descargas.conectar(null)');
 
       // ---- Las fotos se reducen al tamaño de la pantalla al guardarse ----
       await run('Descargas.borrarTodo()');

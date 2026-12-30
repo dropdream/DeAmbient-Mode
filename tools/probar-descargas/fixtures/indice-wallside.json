@@ -1,0 +1,204 @@
+{
+ "provider": "Wallside",
+ "site": "https://thewallside.com",
+ "format": "deambient-collection",
+ "version": 1,
+ "collections": [
+  {
+   "slug": "featured",
+   "title": "Wallside · All 16:9 TV art",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/featured.json"
+  },
+  {
+   "slug": "moody",
+   "title": "Wallside · Moody & dramatic",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/moody.json"
+  },
+  {
+   "slug": "japanese-prints",
+   "title": "Wallside · Japanese prints",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/japanese-prints.json"
+  },
+  {
+   "slug": "renaissance",
+   "title": "Wallside · Italian Renaissance",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/renaissance.json"
+  },
+  {
+   "slug": "impressionist",
+   "title": "Wallside · Impressionism",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/impressionist.json"
+  },
+  {
+   "slug": "landscapes",
+   "title": "Wallside · Landscapes & coast",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/landscapes.json"
+  },
+  {
+   "slug": "coastal",
+   "title": "Wallside · Coastal & sea",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/coastal.json"
+  },
+  {
+   "slug": "nocturnes",
+   "title": "Wallside · Evening & moonlight",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/nocturnes.json"
+  },
+  {
+   "slug": "winter",
+   "title": "Wallside · Winter & snow",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/winter.json"
+  },
+  {
+   "slug": "autumn",
+   "title": "Wallside · Autumn & harvest",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/autumn.json"
+  },
+  {
+   "slug": "spring",
+   "title": "Wallside · Spring & blossoms",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/spring.json"
+  },
+  {
+   "slug": "flowers",
+   "title": "Wallside · Flowers & gardens",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/flowers.json"
+  },
+  {
+   "slug": "still-life",
+   "title": "Wallside · Still life & kitchen",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/still-life.json"
+  },
+  {
+   "slug": "interiors",
+   "title": "Wallside · Quiet interiors",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/interiors.json"
+  },
+  {
+   "slug": "modern-abstract",
+   "title": "Wallside · Modern & abstract",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/modern-abstract.json"
+  },
+  {
+   "slug": "nordic-minimalist",
+   "title": "Wallside · Nordic minimalist",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/nordic-minimalist.json"
+  },
+  {
+   "slug": "vertical",
+   "title": "Wallside · Vertical 9:16",
+   "orientation": "portrait",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/vertical.json"
+  },
+  {
+   "slug": "monet",
+   "title": "Wallside · Claude Monet",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/monet.json"
+  },
+  {
+   "slug": "van-gogh",
+   "title": "Wallside · Vincent van Gogh",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/van-gogh.json"
+  },
+  {
+   "slug": "turner",
+   "title": "Wallside · J. M. W. Turner",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/turner.json"
+  },
+  {
+   "slug": "friedrich",
+   "title": "Wallside · Caspar David Friedrich",
+   "orientation": "landscape",
+   "count": 28,
+   "url": "https://thewallside.com/api/deambient/friedrich.json"
+  },
+  {
+   "slug": "renoir",
+   "title": "Wallside · Pierre-Auguste Renoir",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/renoir.json"
+  },
+  {
+   "slug": "hokusai",
+   "title": "Wallside · Katsushika Hokusai",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/hokusai.json"
+  },
+  {
+   "slug": "hiroshige",
+   "title": "Wallside · Utagawa Hiroshige",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/hiroshige.json"
+  },
+  {
+   "slug": "pissarro",
+   "title": "Wallside · Camille Pissarro",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/pissarro.json"
+  },
+  {
+   "slug": "homer",
+   "title": "Wallside · Winslow Homer",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/homer.json"
+  },
+  {
+   "slug": "sisley",
+   "title": "Wallside · Alfred Sisley",
+   "orientation": "landscape",
+   "count": 36,
+   "url": "https://thewallside.com/api/deambient/sisley.json"
+  },
+  {
+   "slug": "matisse",
+   "title": "Wallside · Henri Matisse",
+   "orientation": "landscape",
+   "count": 11,
+   "url": "https://thewallside.com/api/deambient/matisse.json"
+  }
+ ]
+}

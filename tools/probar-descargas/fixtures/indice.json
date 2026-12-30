@@ -1,0 +1,40 @@
+{
+ "format": "deambient-index",
+ "version": 1,
+ "title": "Índice de prueba",
+ "source": "Pruebas",
+ "site": "https://ejemplo.org",
+ "collections": [
+  {
+   "url": "coleccion.json",
+   "title": "Colección de prueba",
+   "description": "Cuatro elementos",
+   "orientation": "landscape",
+   "count": 4,
+   "slug": "x"
+  },
+  {
+   "url": "coleccion-rotativa.json",
+   "title": "Veinte fotos",
+   "description": "Para la caché rotativa",
+   "orientation": "portrait",
+   "count": 20
+  },
+  {
+   "title": "Sin url"
+  },
+  {
+   "url": "http://inseguro.example/c.json",
+   "title": "Solo http"
+  },
+  {
+   "url": "coleccion.json"
+  },
+  {
+   "url": "coleccion.json",
+   "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+   "orientation": "diagonal",
+   "count": -3
+  }
+ ]
+}

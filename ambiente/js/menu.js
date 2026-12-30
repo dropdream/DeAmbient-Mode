@@ -32,6 +32,9 @@
   var listaFotos = null;     // lista de "Mis fotos" que se ve: { tipo: 'dl' | 'fav' } o { carpeta }
   var objeto = null;         // foto o archivo descargado cuyas opciones se ven: { uri, titulo, dl, foto }
   var fuenteElegida = null;  // id de la fuente cuyas opciones se ven
+  var indiceElegido = null;  // id del índice de colecciones cuya lista se ve
+  var coleccionElegida = null; // colección elegida de un índice: { url, titulo, descripcion, orientacion, n }
+  var libreTv = null;        // espacio libre de la TV (se mide al elegir una colección); null si no se sabe
   var huboTrabajo = false;   // para avisar cuando termina una descarga con el menú cerrado
   var radioElegida = null;  // radio cuyas opciones (favorita, mover) se están viendo
   var temporizadorCierre = null;
@@ -45,6 +48,7 @@
   ];
 
   function nivel() { return pila[pila.length - 1]; }
+  function claveActual() { return claves[claves.length - 1]; }
 
   // ---------- Iconos (SVG de línea, toman el color del texto) ----------
   var ICONOS = {
@@ -368,6 +372,16 @@
       [[i.autor, t.infoAutor], [i.fecha, t.infoFecha], [i.museo, t.infoMuseo], [i.procedencia, t.infoProcedencia], [i.licencia, t.infoLicencia]].forEach(function (f) {
         if (f[0]) items.push({ texto: f[0], detalle: f[1], lectura: true, dato: true });
       });
+      // De una colección con caché rotativa: se renovará, salvo que se conserve como favorita
+      if (i.rotativa) {
+        items.push({ texto: t.rotativaObra, detalle: t.rotativaObraDetalle, lectura: true, dato: true });
+        items.push({ texto: t.conservarObra, icono: 'estrella', accion: function () {
+          window.Descargas.alternarFavorita(i.uri);
+          App.aviso(t.favoritaAnadida(corto(i.titulo, 60)));
+        } });
+      } else if (i.favorita) {
+        items.push({ texto: t.obraConservada, detalle: t.obraConservadaDetalle, lectura: true, dato: true });
+      }
       return t.infoObra;
     },
 
@@ -610,8 +624,15 @@
       if (fs.length) {
         items.push({ seccion: t.misFuentes });
         fs.forEach(function (f) {
-          items.push({ texto: corto(f.titulo), detalle: f.url.replace(/^https?:\/\//, ''), icono: 'fuenteWeb',
-            sub: 'descargar:fuente', clave: f.id, alEntrar: function () { fuenteElegida = f.id; confirmarBorrado = false; } });
+          var alElegir = function () { fuenteElegida = f.id; confirmarBorrado = false; };
+          var e = f.rot ? D.estadoRotativa(f.id) : null;
+          var detalle = f.indice ? t.indiceDetalle(f.indice.colecciones.length) : e ? t.rotativaDetalle(e.enTv, e.total) : f.url.replace(/^https?:\/\//, '');
+          if (f.indice) {   // abre la lista de colecciones (ahí están «Actualizar» y «Olvidar»)
+            items.push({ texto: corto(f.titulo), detalle: detalle, icono: 'fuenteWeb', sub: 'descargar:indice', clave: f.id,
+              alEntrar: function () { indiceElegido = f.id; } });
+          } else {
+            items.push({ texto: corto(f.titulo), detalle: detalle, icono: 'fuenteWeb', sub: 'descargar:fuente', clave: f.id, alEntrar: alElegir });
+          }
         });
       }
       return t.descargarContenido;
@@ -633,6 +654,7 @@
       D.fuentes().forEach(function (x) { if (x.id === fuenteElegida) f = x; });
       if (!f) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
       var n = D.lista().filter(function (x) { return x.fuente === f.id; }).length;
+      if (f.rot) return filasRotativa(t, f, n);
       items.push({ texto: t.descargarDeNuevo, icono: 'descarga', accion: function () {
         if (D.trabajo()) { App.aviso(t.errDescarga.ocupado); return; }
         busquedas.url.texto = f.url;
@@ -647,7 +669,7 @@
             if (!confirmarBorrado) { confirmarBorrado = true; return; }
             confirmarBorrado = false;
             D.borrarDeFuente(f.id);
-            App.aviso(t.eliminado(f.titulo));
+            App.aviso(t.eliminado(corto(f.titulo, 60)));
           } });
       }
       items.push({ texto: t.olvidarDireccion, icono: 'borrar', accion: function () {
@@ -656,12 +678,82 @@
       } });
       return corto(f.titulo, 28);
     },
+    // Cuántas obras de una colección rotativa se guardan
+    'descargar:obras': function (t) {
+      var D = window.Descargas, e = D.estadoRotativa(claveActual());
+      if (!e) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      D.ROTATIVA.OBRAS.forEach(function (n) {
+        items.push({ texto: t.nObrasGuardadas(n), detalle: '≈ ' + tam(n * D.ROTATIVA.EST_OBRA), marcado: e.n === n,
+          accion: function () { D.ajustarRotativa(claveActual(), n); } });
+      });
+      items.push({ texto: t.obrasGuardadasAyuda, info: true });
+      return t.obrasGuardadas;
+    },
+    // Las colecciones de un índice
+    'descargar:indice': function (t) {
+      var D = window.Descargas, ind = D.indice(indiceElegido);
+      if (!ind) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      var meta = [ind.fuente, ind.sitio.replace(/^https?:\/\//, '')].filter(Boolean).join(' · ');
+      items.push({ texto: t.nColecciones(ind.colecciones.length), detalle: meta || null, lectura: true, dato: true });
+      ind.colecciones.forEach(function (c) {
+        var datos = [c.n ? t.nObras(c.n) : '', c.orientacion ? t.orientaciones[c.orientacion] : '', c.descripcion].filter(Boolean).join(' · ');
+        items.push({ texto: corto(c.titulo), detalle: datos || null, icono: 'foto', sub: 'descargar:coleccion', clave: c.url,
+          alEntrar: function () { coleccionElegida = c; confirmarBorrado = false; } });
+      });
+      items.push({ separador: true });
+      var f = null;
+      D.fuentes().forEach(function (x) { if (x.id === indiceElegido) f = x; });
+      items.push({ texto: t.actualizarLista, icono: 'descarga', accion: function () {
+        if (D.trabajo()) { App.aviso(t.errDescarga.ocupado); return; }
+        empezarDeIndice(f.url, {});
+      } });
+      items.push({ texto: t.olvidarDireccion, icono: 'borrar', accion: function () {
+        D.olvidarFuente(indiceElegido);
+        atras();
+      } });
+      return corto(ind.titulo || ind.fuente || t.indiceTitulo, 28);
+    },
+    // Una colección elegida de un índice: guardar solo unas pocas y renovarlas, o guardarlas todas
+    'descargar:coleccion': function (t) {
+      var D = window.Descargas, c = coleccionElegida, R = D.ROTATIVA;
+      if (!c) { pila.pop(); claves.pop(); return NIVELES[nivel()](t); }
+      if (c.descripcion) items.push({ texto: c.descripcion, lectura: true, dato: true });
+      var datos = [c.n ? t.nObras(c.n) : '', c.orientacion ? t.orientaciones[c.orientacion] : ''].filter(Boolean).join(' · ');
+      if (datos) items.push({ texto: datos, lectura: true, dato: true });
+      var N = R.OBRAS_DEF, previa = null;
+      D.fuentes().forEach(function (f) { if (f.url === c.url) previa = f; });
+      var llena = !(previa && previa.rot) && D.rotativas().length >= R.MAX;
+      if (!c.n || c.n > N) {
+        var tamRot = N * R.EST_OBRA, sobra = libreTv === null ? null : libreTv - tamRot - D.RESERVA - R.MARGEN;
+        if (llena) {
+          items.push({ texto: t.rotativaMaxima(R.MAX), lectura: true, dato: true, aviso: true });
+        } else {
+          items.push({ texto: t.guardarRotativa(N), icono: 'descarga', detalle: t.rotativaCoste(tam(tamRot)) + (sobra !== null && sobra < 0 ? ' · ' + t.faltaEspacio : ''),
+            accion: function () {
+              if (D.trabajo()) { App.aviso(t.errDescarga.ocupado); return; }
+              if (sobra !== null && sobra < 0) { App.aviso(t.faltaEspacio); return; }
+              empezarDeIndice(c.url, { rotativa: N, desdeIndice: true });
+            } });
+        }
+      }
+      var tamTodas = c.n ? c.n * R.EST_OBRA : 0, libreDespues = libreTv === null || !tamTodas ? null : libreTv - tamTodas - D.RESERVA;
+      var aviso = libreDespues !== null && libreDespues < 0 ? t.faltaEspacio : libreDespues !== null && libreDespues < R.MARGEN ? t.pocoEspacio : '';
+      items.push({ texto: c.n ? t.guardarTodas(c.n) : t.guardarTodo, icono: 'descarga',
+        detalle: [tamTodas ? '≈ ' + tam(tamTodas) : '', aviso].filter(Boolean).join(' · ') || null,
+        accion: function () {
+          if (D.trabajo()) { App.aviso(t.errDescarga.ocupado); return; }
+          if (libreDespues !== null && libreDespues < 0) { App.aviso(t.faltaEspacio); return; }
+          empezarDeIndice(c.url, { desdeIndice: true });
+        } });
+      if (!c.n || c.n > N) items.push({ texto: t.rotativaExplica, info: true });
+      return corto(c.titulo, 28);
+    },
     // Todo lo descargado, con su destino
     descargado: function (t) {
       var D = window.Descargas, l = D.lista();
       if (!l.length) { items.push({ texto: t.nadaDescargado, info: true }); return t.loDescargado; }
       l.sort(function (a, b) { return b.fecha - a.fecha; }).forEach(function (d) {
-        items.push({ texto: corto(d.titulo), icono: ICONO_CLASE[d.clase], detalle: t.destinoCorto[d.clase] + ' · ' + tam(d.bytes),
+        items.push({ texto: corto(d.titulo), icono: ICONO_CLASE[d.clase], detalle: t.destinoCorto[d.clase] + (D.esRotativa(d) ? ' · ' + t.rotativaCorta : '') + ' · ' + tam(d.bytes),
           favorito: d.clase === 'foto' && D.esFavorita(d.uri), sub: 'objeto', clave: d.id,
           alEntrar: function () { objeto = { uri: d.uri, titulo: d.titulo, dl: d, foto: d.clase === 'foto' }; confirmarBorrado = false; } });
       });
@@ -696,7 +788,7 @@
           if (!confirmarBorrado) { confirmarBorrado = true; return; }
           confirmarBorrado = false;
           D.borrar(d.id);
-          App.aviso(t.eliminado(d.titulo));
+          App.aviso(t.eliminado(corto(d.titulo, 60)));
           objeto = null;
           atras();
         } });
@@ -742,7 +834,7 @@
       filas.forEach(function (f) {
         items.push({ texto: corto(f.titulo), detalle: f.detalle || null, icono: 'foto', favorito: D.esFavorita(f.uri),
           opciones: { sub: 'objeto', clave: f.uri, alEntrar: function () { objeto = { uri: f.uri, titulo: f.titulo, dl: f.dl, foto: true }; confirmarBorrado = false; } },
-          accion: function () { App.aviso(D.alternarFavorita(f.uri) ? t.favoritaAnadida(f.titulo) : t.favoritaQuitada(f.titulo)); } });
+          accion: function () { App.aviso(D.alternarFavorita(f.uri) ? t.favoritaAnadida(corto(f.titulo, 60)) : t.favoritaQuitada(corto(f.titulo, 60))); } });
       });
       return l.carpeta ? l.carpeta.nombre : (l.tipo === 'fav' ? t.favoritas : t.fotosDescargadas);
     },
@@ -1063,7 +1155,7 @@
   }
   function filasResultado(t) {
     var D = window.Descargas, r = D.resultado();
-    if (!r) return;
+    if (!r || r.indice) return;
     if (r.ok) {
       items.push({ texto: t.descargadoOk(r.n), lectura: true, dato: true, aviso: true,
         detalle: r.clases.map(function (c) { return t.destino[c]; }).join(' · ') });
@@ -1076,13 +1168,66 @@
     items.push({ texto: drive ? t.errDescarga.drive : textoError(t, r.error), lectura: true, dato: true, aviso: true });
   }
 
-  function iniciarDescarga(texto) {
+  function iniciarDescarga(texto, op) {
     var D = window.Descargas;
     if (D.trabajo()) return;
-    D.iniciar(texto);
+    D.iniciar(texto, op);
     construir();
     foco = D.trabajo() ? indiceDe('cancelar') : primerEnfocable();
     pintar();
+  }
+
+  // Vuelve al nivel «Descargar contenido» (donde se ve el avance) y empieza desde ahí.
+  function empezarDeIndice(url, op) {
+    while (pila.length > 1 && nivel() !== 'descargar') { pila.pop(); claves.pop(); }
+    iniciarDescarga(url, op);
+  }
+
+  // Cuándo fue la última renovación: «Hoy 09:10», «Ayer 09:10» o el día y el mes.
+  function cuandoFue(ts, t) {
+    if (!ts) return t.nunca;
+    var d = new Date(ts), h = new Date(), dos = function (n) { return n < 10 ? '0' + n : '' + n; };
+    var hora = dos(d.getHours()) + ':' + dos(d.getMinutes());
+    var dias = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    if (dias <= 0) return t.hoy + ' ' + hora;
+    if (dias === 1) return t.ayer + ' ' + hora;
+    return d.getDate() + ' ' + t.mesesCortos[d.getMonth()] + ' ' + hora;
+  }
+
+  // Opciones de una dirección con caché rotativa
+  function filasRotativa(t, f, n) {
+    var D = window.Descargas, e = D.estadoRotativa(f.id);
+    items.push({ texto: t.rotativa, detalle: t.rotativaDetalle(e.enTv, e.total) + ' · ≈ ' + tam(e.bytes), lectura: true, dato: true });
+    items.push({ texto: t.ultimaRenovacion, detalle: cuandoFue(e.ultima, t), lectura: true, dato: true });
+    if (e.estado === 'red') items.push({ texto: t.rotativaSinRed, lectura: true, dato: true, aviso: true });
+    if (e.estado === 'espacio') items.push({ texto: t.rotativaPausada, lectura: true, dato: true, aviso: true });
+    items.push({ id: 'renovar', texto: t.renovarAhora, icono: 'descarga', accion: function () {
+      if (D.trabajo()) { App.aviso(t.errDescarga.ocupado); return; }
+      var r = D.renovar(f.id, { visible: true });
+      if (r) { App.aviso(t.errDescarga[r.error] || t.errDescarga.ocupado); return; }
+      while (pila.length > 1 && nivel() !== 'descargar') { pila.pop(); claves.pop(); }
+      construir();
+      foco = indiceDe('cancelar');
+    } });
+    items.push({ texto: t.obrasGuardadas, icono: 'foto', valor: String(e.n), sub: 'descargar:obras', clave: f.id });
+    items.push({ texto: t.dejarDeRotar, detalle: t.dejarDeRotarDetalle, icono: 'atras', accion: function () {
+      D.dejarDeRotar(f.id);
+      App.aviso(t.rotativaDetenida);
+    } });
+    if (n) {
+      items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.borrarYDejarDeRotar, detalle: t.nElementos(n), icono: 'borrar', peligro: true,
+        accion: function () {
+          if (!confirmarBorrado) { confirmarBorrado = true; return; }
+          confirmarBorrado = false;
+          D.borrarDeFuente(f.id);
+          App.aviso(t.eliminado(corto(f.titulo, 60)));
+        } });
+    }
+    items.push({ texto: t.olvidarDireccion, icono: 'borrar', accion: function () {
+      D.olvidarFuente(f.id);
+      atras();
+    } });
+    return corto(f.titulo, 28);
   }
 
   function nombreMusica(t) {
@@ -1486,6 +1631,15 @@
     clearTimeout(temporizadorCierre);
   }
 
+  // El espacio libre de la TV se mide al elegir una colección para avisar a tiempo si no cabe.
+  function medirEspacio() {
+    libreTv = null;
+    window.Descargas.espacioLibre(function (libre) {
+      libreTv = libre;
+      if (abierto && nivel() === 'descargar:coleccion') pintar();
+    });
+  }
+
   function entrarEn(it) {
     if (it.alEntrar) it.alEntrar();
     entrar(it.sub, it.clave);
@@ -1499,6 +1653,7 @@
     lista.scrollTop = 0;
     if (sub === 'crear' || sub === 'fotos') buscarFotos();
     if (sub === 'descargar') window.Descargas.limpiarResultado();
+    if (sub === 'descargar:coleccion') medirEspacio();
     if (sub === 'musica:usb') buscarMusicaUsb();
     if (sub === 'acerca' && window.Novedades) {
       window.Novedades.comprobar(function () { if (abierto && nivel() === 'acerca') pintar(); });
@@ -1582,7 +1737,14 @@
     var D = window.Descargas, j = D.trabajo();
     if (huboTrabajo && !j) {
       var r = D.resultado(), t = App.t();
-      if (!abierto && r) App.aviso(r.ok ? t.descargadoOk(r.n) : (r.error && r.error.error === 'cancelada' ? t.errDescarga.cancelada : textoError(t, r.error)), 6000);
+      if (r && r.indice) {
+        // Un índice no descarga nada: se abre su lista de colecciones.
+        indiceElegido = r.fuenteId;
+        if (abierto && nivel() === 'descargar') { huboTrabajo = false; entrar('descargar:indice', r.fuenteId); return; }
+        if (!abierto) App.aviso(t.indiceLeido(r.indice), 6000);
+      } else if (!abierto && r) {
+        App.aviso(r.ok ? t.descargadoOk(r.n) : (r.error && r.error.error === 'cancelada' ? t.errDescarga.cancelada : textoError(t, r.error)), 6000);
+      }
       if (abierto && nivel() === 'descargar') { construir(); foco = primerEnfocable(); pintar(); }
     }
     huboTrabajo = !!j;

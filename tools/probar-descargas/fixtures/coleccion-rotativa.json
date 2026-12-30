@@ -1,0 +1,149 @@
+{
+ "format": "deambient-collection",
+ "version": 1,
+ "title": "Veinte fotos",
+ "license": "CC0",
+ "source": "Pruebas",
+ "items": [
+  {
+   "url": "foto.jpg?n=1",
+   "type": "photo",
+   "title": "Foto 01",
+   "author": "Autora 1",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=2",
+   "type": "photo",
+   "title": "Foto 02",
+   "author": "Autora 2",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=3",
+   "type": "photo",
+   "title": "Foto 03",
+   "author": "Autora 3",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=4",
+   "type": "photo",
+   "title": "Foto 04",
+   "author": "Autora 4",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=5",
+   "type": "photo",
+   "title": "Foto 05",
+   "author": "Autora 5",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=6",
+   "type": "photo",
+   "title": "Foto 06",
+   "author": "Autora 6",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=7",
+   "type": "photo",
+   "title": "Foto 07",
+   "author": "Autora 7",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=8",
+   "type": "photo",
+   "title": "Foto 08",
+   "author": "Autora 8",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=9",
+   "type": "photo",
+   "title": "Foto 09",
+   "author": "Autora 9",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=10",
+   "type": "photo",
+   "title": "Foto 10",
+   "author": "Autora 10",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=11",
+   "type": "photo",
+   "title": "Foto 11",
+   "author": "Autora 11",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=12",
+   "type": "photo",
+   "title": "Foto 12",
+   "author": "Autora 12",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=13",
+   "type": "photo",
+   "title": "Foto 13",
+   "author": "Autora 13",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=14",
+   "type": "photo",
+   "title": "Foto 14",
+   "author": "Autora 14",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=15",
+   "type": "photo",
+   "title": "Foto 15",
+   "author": "Autora 15",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=16",
+   "type": "photo",
+   "title": "Foto 16",
+   "author": "Autora 16",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=17",
+   "type": "photo",
+   "title": "Foto 17",
+   "author": "Autora 17",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=18",
+   "type": "photo",
+   "title": "Foto 18",
+   "author": "Autora 18",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=19",
+   "type": "photo",
+   "title": "Foto 19",
+   "author": "Autora 19",
+   "museum": "Museo de prueba"
+  },
+  {
+   "url": "foto.jpg?n=20",
+   "type": "photo",
+   "title": "Foto 20",
+   "author": "Autora 20",
+   "museum": "Museo de prueba"
+  }
+ ]
+}

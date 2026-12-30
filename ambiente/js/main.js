@@ -271,7 +271,7 @@
     if (a.modo === 'pantalla') {
       e.tipo = 'fotos';
       e.fotos = a.items.map(function (i) {
-        return { src: i.uri, tipo: i.tipo, titulo: i.titulo, autor: i.autor, licencia: i.licencia, museo: i.museo, procedencia: i.procedencia, fuente: fuenteDe(i) };
+        return { src: i.uri, tipo: i.tipo, titulo: i.titulo, autor: i.autor, licencia: i.licencia, museo: i.museo, procedencia: i.procedencia, fuente: fuenteDe(i), dl: i.dl };
       });
     } else {
       e.tipo = 'cuadros';
@@ -391,8 +391,29 @@
       guardar('escena', estado.escena);
       aplicarEscena();
     } else if (id === 'mis-fotos') {
-      aplicarEscena();
+      if (!actualizarFotosEnVivo()) aplicarEscena();
     }
+  }
+  // «Mis fotos» en pantalla completa: la lista cambia (llegó o salió una obra) sin reiniciar la presentación.
+  // La obra que se ve se queda donde está; las nuevas van al final. false si hay que rehacer la escena (enmarcada, etc.).
+  function actualizarFotosEnVivo() {
+    var e = escenaActiva, a = null;
+    estado.misAmbientes.forEach(function (x) { if (x.auto === 'descargadas') a = x; });
+    if (!a || !e || e.id !== 'mis-fotos' || e.tipo !== 'fotos' || !e.fotos || previaAj) return false;
+    var nueva = escenaPropia(a).fotos, porSrc = {}, viejas = {}, conservadas = [], fotoActual = e.ultimaFoto || null;
+    nueva.forEach(function (f) { porSrc[f.src] = f; });
+    e.fotos.forEach(function (f) { viejas[f.src] = 1; if (porSrc[f.src]) conservadas.push(porSrc[f.src]); });
+    var antes = fotoActual ? e.fotos.indexOf(fotoActual) : -1;
+    nueva.forEach(function (f) { if (!viejas[f.src]) conservadas.push(f); });
+    e.fotos = conservadas;
+    e.detalle = escenaPropia(a).detalle;
+    if (fotoActual && porSrc[fotoActual.src]) {
+      e.ultimaFoto = porSrc[fotoActual.src];
+      fotoIdx = conservadas.indexOf(e.ultimaFoto);
+    } else if (antes >= 0) {
+      fotoIdx = Math.min(antes, conservadas.length) - 1;   // la que se veía ya no está: sigue la siguiente
+    }
+    return true;
   }
 
   // ---------- Reloj ----------
@@ -1410,7 +1431,9 @@
       if (e.propio) {
         it = e.tipo === 'cuadros' ? (window.Cuadros && window.Cuadros.actual()) : (e.fotos || [])[fotoIdx];
         if (!it || !it.titulo) return null;
-        return { titulo: it.titulo, autor: it.autor || '', fecha: '', museo: it.museo || '', procedencia: it.procedencia || '', licencia: it.licencia || '' };
+        var D = window.Descargas, d = it.dl && D ? D.buscar(it.dl) : null;
+        return { titulo: it.titulo, autor: it.autor || '', fecha: '', museo: it.museo || '', procedencia: it.procedencia || '', licencia: it.licencia || '',
+          uri: d ? d.uri : '', rotativa: !!(d && D.esRotativa(d)), favorita: !!(d && D.esFavorita(d.uri)) };
       }
       if (e.tipo === 'video') {
         return { titulo: e.nombre, autor: e.autor || '', fecha: '', procedencia: e.autor ? 'Pixabay' : '', licencia: e.autor ? t.licencias.pixabay : '' };
@@ -1518,6 +1541,23 @@
     if (c.actual && Array.isArray(c.diario)) { ultimoClima = c.actual; diario = c.diario; }
   })();
   if (window.Descargas) {
+    // La caché rotativa nunca borra las obras de un álbum ni la que se ve, y no renueva con un video o una animación sonando.
+    window.Descargas.conectar({
+      albumes: function () {
+        var r = {};
+        estado.misAmbientes.forEach(function (a) { if (!a.auto) a.items.forEach(function (i) { r[i.uri] = 1; }); });
+        return r;
+      },
+      enPantalla: function () {
+        var e = escenaActiva, c = window.Cuadros && window.Cuadros.actual && window.Cuadros.actual();
+        if (e && e.tipo === 'cuadros') return c && c.uri || '';
+        return e && e.ultimaFoto && e.ultimaFoto.src || (e && e.dl && e.dl.uri) || '';
+      },
+      ocupada: function () {
+        var e = escenaActiva;
+        return !!e && (e.tipo === 'video' || e.tipo === 'lottie' || !!(e.ultimaFoto && e.ultimaFoto.tipo === 'video'));
+      }
+    });
     sincronizarDescargas();
     ambienteDescargadoCambio();
     window.Descargas.alCambiar(function () { if (sincronizarDescargas()) ambienteDescargadoCambio(); });

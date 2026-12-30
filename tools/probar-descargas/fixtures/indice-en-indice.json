@@ -1,0 +1,11 @@
+{
+ "format": "deambient-index",
+ "version": 1,
+ "title": "Índice en índice",
+ "collections": [
+  {
+   "url": "indice.json",
+   "title": "Otro índice"
+  }
+ ]
+}
