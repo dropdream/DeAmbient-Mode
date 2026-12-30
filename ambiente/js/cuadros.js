@@ -338,6 +338,11 @@
       (pared === 'ninguna' ? ' sin-pared' : ' p-' + pared);
     moldura = MOLDURAS[e.marco] !== undefined ? MOLDURAS[e.marco] : 12;
     escalaMat = ESCALA_MAT[grosor] || 1;
+    var clara = galeria && pared !== 'oscura', antes = document.body.classList.contains('con-fondo');
+    if (clara !== antes) {
+      document.body.classList.toggle('con-fondo', clara);
+      if (window.App.encuadrar) window.App.encuadrar('ya'); // el fondo cambia el tamaño del bloque del reloj
+    }
     if (!window.Capa) return;
     if (galeria) window.Capa.quitar();
     else window.Capa.escena({ paspartu: e.paspartu || 'blanco', pared: pared });

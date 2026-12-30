@@ -772,3 +772,34 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 #quieto.activo #video-quieto { animation: zoom-quieto 180s ease-in-out infinite alternate; }
 @keyframes zoom-quieto { from { transform: scale(1); } to { transform: scale(1.08); } }
 body.reloj-analogico.con-digital.ampm-antes #ampm { margin-left: 0; margin-right: 8px; }
+
+/* ---------- Fondo oscuro translúcido (body.con-fondo) ---------- */
+/* Sobre fotos, video, animación y la galería con pared clara: la única variante que pasa 4,5:1 sobre blanco puro.
+   Sin backdrop-filter. La tarjeta de Mis equipos ya es así. */
+body.con-fondo #contenido, body.con-fondo.clima-barra #barra-fila, body.con-fondo.clima-columna #barra-fila, body.con-fondo #credito {
+  background: rgba(10,12,18,.72);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 28px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.25);
+}
+body.con-fondo #contenido { padding: 24px 44px; }
+/* La tarjeta del clima va dentro de la del reloj: solo una línea las separa. */
+body.con-fondo.clima-tarjeta #tarjeta-clima {
+  background: none;
+  border: 0;
+  border-top: 1px solid rgba(255,255,255,.14);
+  border-radius: 0;
+  box-shadow: none;
+  padding: calc(24px * var(--escala)) 0 0;
+}
+body.con-fondo.clima-barra #barra-clima, body.con-fondo.clima-columna #barra-clima { background: none; }
+body.con-fondo.clima-barra #barra-fila { left: 99px; width: 1640px; padding: 0 40px; top: 16px; bottom: 24px; }
+body.con-fondo.clima-barra.lado-arriba #barra-fila { top: 24px; bottom: 16px; }
+body.con-fondo.clima-columna #barra-clima { display: flex; flex-direction: column; justify-content: center; }
+body.con-fondo.clima-columna #barra-fila { position: relative; padding: 34px 30px; margin: 0 40px 0 20px; }
+body.con-fondo.clima-columna.lado-izq #barra-fila { margin: 0 20px 0 40px; }
+body.con-fondo #credito { padding: 14px 28px; right: 72px; bottom: 16px; }
+body.con-fondo.pos-abajo-der #credito, body.con-fondo.pos-arriba-der #credito { right: auto; left: 72px; }
+body.con-fondo.clima-barra.lado-abajo #credito { bottom: 216px; }
+body.con-fondo.clima-columna.lado-der #credito { right: 472px; }
+body.con-fondo.clima-columna.lado-izq #credito { left: 472px; }

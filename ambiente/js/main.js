@@ -1187,6 +1187,8 @@
     escenaActiva = buscarEscena(idPrevia || estado.escena);
     if (!idPrevia) estado.escena = escenaActiva.id;
     cambiarClase('tipo-', escenaActiva.tipo);
+    // Sobre fotos, video y animación los widgets llevan fondo translúcido (en los cuadros lo decide cuadros.js).
+    document.body.classList.toggle('con-fondo', ['fotos', 'video', 'lottie', 'aurora'].indexOf(escenaActiva.tipo) >= 0);
 
     clearTimeout(temporizadorFotos);
     clearTimeout(avisoCarga);
