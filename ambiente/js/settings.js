@@ -26,6 +26,10 @@ window.AMBIENTE = {
   minutosInactividad: 10,
   brilloInactivo: 0.15,
 
+  // Ocultar por inactividad: tras estos minutos sin tocar el control se ocultan los widgets y el crédito y
+  // queda solo la obra, la foto o el video (0 = nunca). Cualquier tecla los devuelve.
+  minutosOcultar: 10,
+
   // Los videos de los ambientes están en data/catalogo.js (la app busca la versión más nueva en
   // GitHub) y se descargan en la TV la primera vez que hay internet (js/videos.js).
   // Guardarlos en la TV (true) o verlos siempre en línea sin guardar nada (false), para TVs con

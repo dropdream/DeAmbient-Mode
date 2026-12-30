@@ -101,6 +101,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + (n === 1 ? ' canción' : ' canciones'); },
     errorRadio: function (n) { return 'No se pudo reproducir ' + n; },
     mostrarMusica: 'Música en pantalla',
+    ocultarSinUsar: 'Ocultar sin usar el mando',
     grupos: { paisajes: 'Paisajes', animados: 'Fondos animados', arte: 'Arte', espacio: 'Espacio', mios: 'Mis ambientes' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: 'En pantalla',
@@ -414,6 +415,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + (n === 1 ? ' song' : ' songs'); },
     errorRadio: function (n) { return 'Could not play ' + n; },
     mostrarMusica: 'Music on screen',
+    ocultarSinUsar: 'Hide when idle',
     grupos: { paisajes: 'Landscapes', animados: 'Animated backgrounds', arte: 'Art', espacio: 'Space', mios: 'My ambiences' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: 'On screen',
@@ -728,6 +730,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + (n === 1 ? ' brano' : ' brani'); },
     errorRadio: function (n) { return 'Impossibile riprodurre ' + n; },
     mostrarMusica: 'Musica sullo schermo',
+    ocultarSinUsar: 'Nascondi se inattivo', // TODO revisión
     grupos: { paisajes: 'Paesaggi', animados: 'Sfondi animati', arte: 'Arte', espacio: 'Spazio', mios: 'I miei ambienti' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: 'Sullo schermo',
@@ -1049,6 +1052,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + (n < 2 ? ' morceau' : ' morceaux'); },
     errorRadio: function (n) { return 'Impossible de lire ' + n; },
     mostrarMusica: 'Musique à l’écran',
+    ocultarSinUsar: 'Masquer si inactif', // TODO revisión
     grupos: { paisajes: 'Paysages', animados: 'Fonds animés', arte: 'Art', espacio: 'Espace', mios: 'Mes ambiances' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: 'À l’écran',
@@ -1373,6 +1377,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + ' Titel'; },
     errorRadio: function (n) { return n + ' konnte nicht abgespielt werden'; },
     mostrarMusica: 'Musik auf dem Bildschirm',
+    ocultarSinUsar: 'Bei Inaktivität ausblenden', // TODO revisión
     grupos: { paisajes: 'Landschaften', animados: 'Animierte Hintergründe', arte: 'Kunst', espacio: 'Weltraum', mios: 'Meine Szenen' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: 'Auf dem Bildschirm',
@@ -1691,6 +1696,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + '曲'; },
     errorRadio: function (n) { return '「' + n + '」を再生できません'; },
     mostrarMusica: '再生中の曲',
+    ocultarSinUsar: '操作がないときに隠す', // TODO revisión
     grupos: { paisajes: '風景', animados: '動く背景', arte: 'アート', espacio: '宇宙', mios: 'マイシーン' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: '画面表示',
@@ -2008,6 +2014,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + '곡'; },
     errorRadio: function (n) { return '재생할 수 없어요: ' + n; },
     mostrarMusica: '음악 정보',
+    ocultarSinUsar: '미사용 시 숨기기', // TODO revisión
     grupos: { paisajes: '풍경', animados: '움직이는 배경', arte: '아트', espacio: '우주', mios: '내 앰비언트' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: '화면 표시',
@@ -2327,6 +2334,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + ' 首歌'; },
     errorRadio: function (n) { return '无法播放：' + n; },
     mostrarMusica: '音乐',
+    ocultarSinUsar: '无操作时隐藏', // TODO revisión
     grupos: { paisajes: '风景', animados: '动态背景', arte: '艺术', espacio: '太空', mios: '我的氛围' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: '屏幕显示',

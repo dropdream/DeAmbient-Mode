@@ -879,7 +879,15 @@
       interruptor(t, 'clima', t.mostrarClima, 'clima');
       if (r.clima) items.push({ texto: t.disenoClima, icono: 'tarjetas', valor: t.opciones.diseno[r.diseno], sub: 'reloj:diseno' });
       interruptor(t, 'musica', t.mostrarMusica, 'musica');
+      items.push({ texto: t.ocultarSinUsar, icono: 'inactivo', valor: textoAtenuacion(t, 'minutos', App.ocultarInactivo()), sub: 'reloj:ocultar' });
       return t.relojClima;
+    },
+    'reloj:ocultar': function (t) {
+      App.OPCIONES_OCULTAR.forEach(function (min) {
+        items.push({ texto: textoAtenuacion(t, 'minutos', min), marcado: App.ocultarInactivo() === min,
+          accion: function () { App.setOcultarInactivo(min); } });
+      });
+      return t.ocultarSinUsar;
     },
     'reloj:tipo': function (t) { opcionesReloj('tipo'); return t.tipoReloj; },
     'reloj:fuente': function (t) { opcionesReloj('fuente'); return t.fuente; },

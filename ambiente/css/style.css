@@ -158,7 +158,7 @@ body.tipo-cuadros #cuadros { opacity: 1; }
 #credito-titulo { font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #credito-autor { font-size: 22px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #credito.visible { opacity: 1; }
-body.oculto #credito.visible { opacity: 1; }
+body.oculto #credito.visible { opacity: 0; }
 body.menu-abierto #credito.visible, body.panel-abierto #credito.visible { opacity: 0; }
 body.pos-abajo-der #credito, body.pos-arriba-der #credito { right: auto; left: 100px; text-align: left; }
 body.clima-barra.lado-abajo #credito { bottom: 230px; }
@@ -803,3 +803,7 @@ body.con-fondo.pos-abajo-der #credito, body.con-fondo.pos-arriba-der #credito { 
 body.con-fondo.clima-barra.lado-abajo #credito { bottom: 216px; }
 body.con-fondo.clima-columna.lado-der #credito { right: 472px; }
 body.con-fondo.clima-columna.lado-izq #credito { left: 472px; }
+
+/* Oculto (OK o inactividad) queda solo el contenido: tampoco la sombra que ayuda a leer los widgets. */
+body.oculto #sombra, body.oculto.tipo-fotos #sombra, body.oculto.tipo-video #sombra, body.oculto.tipo-lottie #sombra { opacity: 0; }
+body.oculto.menu-abierto #sombra, body.oculto.menu-abierto.tipo-fotos #sombra, body.oculto.menu-abierto.tipo-video #sombra, body.oculto.menu-abierto.tipo-lottie #sombra { opacity: 1; }

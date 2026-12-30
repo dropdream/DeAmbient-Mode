@@ -170,6 +170,15 @@
     return out;
   }
 
+  // Ocultar widgets y crédito por inactividad: minutos sin tocar el control (0 = nunca).
+  var OPCIONES_OCULTAR = [0, 5, 10, 15, 30, 60];
+  function leerOcultar() {
+    var g = leer('ocultarInactivo');
+    if (OPCIONES_OCULTAR.indexOf(g) >= 0) return g;
+    var d = S.minutosOcultar;
+    return typeof d === 'number' && d >= 0 ? masCercano(OPCIONES_OCULTAR, d) : 10;
+  }
+
   // Idiomas de la interfaz (los textos están en i18n.js).
   var IDIOMAS = ['es', 'en', 'it', 'fr', 'de', 'ja', 'ko', 'zh'];
   // Idioma de la TV (navigator.language: "es-CL", "ja-JP", "zh-CN"…) si es uno de los ocho; si no, inglés.
@@ -198,7 +207,8 @@
     misAmbientes: (function (a) { return Array.isArray(a) ? a : []; })(leer('misAmbientes', [])),
     // Ajustes de cada galería de arte: { id: { presentacion, paspartu, grosor, marco, cadaSeg } }
     ajustesGaleria: (function (o) { return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; })(leer('ajustesGaleria', {})),
-    panelVisible: true
+    panelVisible: true,   // OK: no se guarda, al encender todo vuelve a verse
+    ocultarInactivo: leerOcultar()
   };
 
   function T() { return window.TEXTOS[estado.idioma] || window.TEXTOS.es; }
@@ -1261,8 +1271,9 @@
     return !nocheQuitada;
   }
 
+  // yaPasaron: minutos sin tocar el control que se dan por transcurridos (solo lo usa la autoprueba).
   var inactivo = false, temporizadorInactividad = null;
-  function reiniciarInactividad() {
+  function reiniciarInactividad(yaPasaron) {
     clearTimeout(temporizadorInactividad);
     var min = estado.atenuacion.minutos;
     if (!min) { inactivo = false; return; }
@@ -1270,7 +1281,28 @@
       inactivo = true;
       if (window.Menu) window.Menu.cerrar();
       aplicarBrillo();
-    }, min * 60 * 1000);
+    }, Math.max(0, min - (yaPasaron || 0)) * 60 * 1000);
+  }
+
+  // Widgets y crédito ocultos (body.oculto): con OK, o solos tras un rato sin tocar el control.
+  var reposo = false, temporizadorOcultar = null;
+  function pintarOculto() { document.body.classList.toggle('oculto', !estado.panelVisible || reposo); }
+  function reiniciarOcultar(yaPasaron) {
+    clearTimeout(temporizadorOcultar);
+    var min = estado.ocultarInactivo;
+    if (!min) return;
+    temporizadorOcultar = setTimeout(function () {
+      if (window.Menu) window.Menu.cerrar();
+      reposo = true;
+      pintarOculto();
+    }, Math.max(0, min - (yaPasaron || 0)) * 60 * 1000);
+  }
+  // Sale del reposo. Devuelve true si con eso vuelve a verse algo (lo ocultado con OK sigue oculto).
+  function despertar() {
+    var volvio = reposo && estado.panelVisible;
+    reposo = false;
+    pintarOculto();
+    return volvio;
   }
 
   // previaBrillo: { nivelNoche } o { nivelInactivo } en %, un nivel que se ve sin guardarlo
@@ -1393,6 +1425,16 @@
     restaurarReloj: function () {
       if (relojVisible !== estado.reloj) aplicarReloj();
     },
+    OPCIONES_OCULTAR: OPCIONES_OCULTAR,
+    ocultarInactivo: function () { return estado.ocultarInactivo; },
+    setOcultarInactivo: function (min) {
+      if (OPCIONES_OCULTAR.indexOf(min) < 0) return;
+      estado.ocultarInactivo = min;
+      guardar('ocultarInactivo', min);
+      reiniciarOcultar();
+    },
+    // Autoprueba: como si la última tecla hubiera sido hace esos minutos.
+    sinUsar: function (min) { reiniciarInactividad(min); reiniciarOcultar(min); },
     OPCIONES_ATENUACION: OPCIONES_ATENUACION,
     atenuacion: function () { return estado.atenuacion; },
     setAtenuacion: function (clave, valor) {
@@ -1554,13 +1596,15 @@
   window.TECLA = TECLA;
 
   document.addEventListener('keydown', function (ev) {
+    var volvio = despertar(), dormida = inactivo;
     reiniciarInactividad();
+    reiniciarOcultar();
     if (inactivo) {
       inactivo = false;
       aplicarBrillo();
-      // La primera tecla tras la inactividad solo despierta la pantalla (Return sí sale).
-      if (ev.keyCode !== TECLA.RETURN && ev.keyCode !== TECLA.ESC) { ev.preventDefault(); return; }
     }
+    // La primera tecla tras la inactividad solo despierta la pantalla (Return sí sale).
+    if ((dormida || volvio) && ev.keyCode !== TECLA.RETURN && ev.keyCode !== TECLA.ESC) { ev.preventDefault(); return; }
 
     // Play/Pausa, CH+/CH- y demás teclas multimedia funcionan siempre, con o sin menú.
     if (window.Musica && window.Musica.tecla(ev.keyCode)) {
@@ -1581,7 +1625,7 @@
       case TECLA.ABAJO: cambiarBrillo(-0.1); break;
       case TECLA.OK:
         estado.panelVisible = !estado.panelVisible;
-        document.body.classList.toggle('oculto', !estado.panelVisible);
+        pintarOculto();
         break;
       case TECLA.RETURN: case TECLA.ESC: salir(); break;
       default: return;
@@ -1590,8 +1634,14 @@
   });
 
   // Vuelve a reproducir el video si la app regresa al primer plano.
+  // Al volver de apagada o de otra app, todo vuelve a verse (lo ocultado con OK no se recuerda).
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && escenaActiva.tipo === 'video') reproducir(video);
+    if (document.hidden) return;
+    estado.panelVisible = true;
+    despertar();
+    reiniciarInactividad();
+    reiniciarOcultar();
+    if (escenaActiva.tipo === 'video') reproducir(video);
   });
 
   // ---------- Arranque ----------
