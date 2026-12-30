@@ -1,0 +1,237 @@
+// Pasos de la autoprueba (js/autoprueba.js) para la 1.12: modo Cuadro, paredes, OK, ocultar por inactividad y
+// paneles laterales. Crea un ambiente propio con obras dibujadas aquí y al final borra solo ese: lo de la
+// persona no se toca (y el último paso de la autoprueba deja lo guardado como estaba).
+window.AutopruebaCuadro = function (paso, ayuda) {
+  'use strict';
+
+  var App = window.App, Menu = window.Menu, TECLA = window.TECLA;
+  var espera = ayuda.espera, informe = ayuda.informe, memoria = ayuda.memoria;
+  var FORMAS = { '4:3': 4 / 3, '1.85': 1.85, '2.3': 2.3, '2:3': 2 / 3 };
+  // Tabla de la especificación: dónde van los widgets según el grosor del paspartú y la proporción de la obra.
+  var TABLA = {
+    fino: { '4:3': 'banda', '1.85': 'banda', '2.3': 'banda', '2:3': 'lados' },
+    medio: { '4:3': 'lados', '1.85': 'banda', '2.3': 'banda', '2:3': 'lados' },
+    grueso: { '4:3': 'lados', '1.85': 'banda', '2.3': 'banda', '2:3': 'lados' }
+  };
+  var id = null, obras = {}, ocultarOriginal = null, propiosAntes = null;
+
+  function $(x) { return document.getElementById(x); }
+  function tecla(k) {
+    var ev = document.createEvent('Event');
+    ev.initEvent('keydown', true, true);
+    ev.keyCode = k;
+    document.dispatchEvent(ev);
+  }
+  function opacidad(x) {
+    var e = $(x);
+    if (!e) return 0;
+    var s = getComputedStyle(e);
+    return s.display === 'none' || s.visibility === 'hidden' ? 0 : parseFloat(s.opacity);
+  }
+  function obra() {
+    var m = document.querySelector('#cuadros .pieza');
+    if (!m) return '';
+    var r = m.getBoundingClientRect();
+    return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(',');
+  }
+  function dibujar(asp) {
+    var c = document.createElement('canvas');
+    c.height = 600; c.width = Math.round(600 * asp);
+    var x = c.getContext('2d'), g = x.createLinearGradient(0, 0, c.width, c.height);
+    g.addColorStop(0, '#2b5c8a'); g.addColorStop(0.5, '#c98a4b'); g.addColorStop(1, '#3f6e4a');
+    x.fillStyle = g;
+    x.fillRect(0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.7);
+  }
+  function item(forma) { return { uri: obras[forma], tipo: 'imagen', titulo: 'Obra de prueba ' + forma, autor: 'Autoprueba', licencia: 'CC0' }; }
+
+  // Aplica al ambiente de prueba y espera a que la obra esté en pantalla.
+  function poner(forma, paspartu, grosor, pared, listo) {
+    App.actualizarAmbiente(id, { items: [item(forma)], modo: 'cuadro', paspartu: paspartu, grosor: grosor, pared: pared });
+    espera(1100, listo);
+  }
+
+  // Lo que no cabe en la capa de widgets.
+  function cortes() {
+    var mal = [];
+    var fila = document.querySelector('.capa-fila');
+    if (fila && fila.offsetWidth && fila.scrollWidth > fila.clientWidth + 1) mal.push('la banda no cabe');
+    [].slice.call(document.querySelectorAll('.capa-col .c-sec')).forEach(function (s) {
+      if (s.offsetWidth && s.scrollWidth > s.clientWidth + 1) mal.push('no cabe ' + s.className);
+    });
+    return mal;
+  }
+
+  function enOrden(lista, hacer, listo) {
+    var i = 0;
+    (function sig() {
+      if (i >= lista.length) { listo(); return; }
+      hacer(lista[i++], sig);
+    })();
+  }
+
+  paso('cuadro: obras de prueba', function (fin) {
+    Object.keys(FORMAS).forEach(function (f) { obras[f] = dibujar(FORMAS[f]); });
+    try { propiosAntes = localStorage.getItem('ambiente.misAmbientes'); } catch (e) { /* nada */ }
+    id = App.crearAmbiente({ nombre: 'Autoprueba Cuadro', uri: 'autoprueba', modo: 'cuadro', paspartu: 'crema', items: [item('4:3')] });
+    App.setEscena(id);
+    espera(1500, function () { fin(!!obra() && !!window.Capa && window.Capa.diagnostico().activo, 'obra en ' + obra()); });
+  });
+
+  paso('cuadro: lados o banda según la proporción', function (fin) {
+    var casos = [], mal = [];
+    Object.keys(TABLA).forEach(function (g) { Object.keys(FORMAS).forEach(function (f) { casos.push([g, f]); }); });
+    enOrden(casos, function (c, sig) {
+      poner(c[1], 'crema', c[0], 'ninguna', function () {
+        var d = window.Capa.diagnostico(), donde = d.lados ? 'lados' : 'banda';
+        if (donde !== TABLA[c[0]][c[1]]) mal.push(c[0] + ' ' + c[1] + ': ' + donde);
+        sig();
+      });
+    }, function () { fin(!mal.length, mal.join('; ') || casos.length + ' casos como en la tabla'); });
+  }, 60000);
+
+  paso('cuadro: los 6 paspartús, a los lados y en banda', function (fin) {
+    var casos = [], mal = [];
+    App.PASPARTUS.forEach(function (p) { casos.push([p, '4:3'], [p, '2.3']); });
+    enOrden(casos, function (c, sig) {
+      poner(c[1], c[0], 'medio', 'ninguna', function () {
+        if (opacidad('capa') < 0.99) mal.push(c[0] + ': la capa no se ve');
+        cortes().forEach(function (m) { mal.push(c[0] + ' ' + c[1] + ': ' + m); });
+        sig();
+      });
+    }, function () { fin(!mal.length, mal.join('; ') || casos.length + ' casos sin cortes'); });
+  }, 60000);
+
+  // Cuadros por segundo mientras la capa se funde (OK dos veces), con cada pared. Madera es la más pesada.
+  paso('cuadro: fps y memoria con cada pared', function (fin) {
+    var datos = [], mal = [];
+    enOrden(App.PAREDES, function (p, sig) {
+      poner('4:3', 'crema', 'medio', p, function () {
+        var n = 0, peor = 0, ult = 0, t0 = Date.now(), vivo = true;
+        (function cuenta(t) {
+          if (!vivo) return;
+          if (ult) { n++; if (t - ult > peor) peor = t - ult; }
+          ult = t || 0;
+          requestAnimationFrame(cuenta);
+        })(0);
+        tecla(TECLA.OK);
+        espera(1300, function () {
+          tecla(TECLA.OK);
+          espera(1300, function () {
+            vivo = false;
+            var fps = Math.round(n * 1000 / (Date.now() - t0));
+            datos.push(p + ' ' + fps + ' fps, peor ' + Math.round(peor) + ' ms, ' + memoria() + ' MB');
+            cortes().forEach(function (m) { mal.push(p + ': ' + m); });
+            sig();
+          });
+        });
+      });
+    }, function () {
+      informe.paredes = datos;
+      fin(!mal.length, (mal.length ? mal.join('; ') + ' · ' : '') + datos.join(' | '));
+    });
+  }, 60000);
+
+  paso('cuadro: OK oculta widgets y crédito sin mover la obra', function (fin) {
+    var mal = [];
+    poner('2.3', 'crema', 'medio', 'ninguna', function () {
+      var antes = obra();
+      tecla(TECLA.OK);
+      espera(1400, function () {
+        if (opacidad('capa') > 0.01) mal.push('los widgets siguen a la vista');
+        if (opacidad('credito') > 0.01) mal.push('el crédito sigue a la vista');
+        if (obra() !== antes) mal.push('la obra se movió con OK');
+        tecla(TECLA.OK);
+        espera(1400, function () {
+          if (opacidad('capa') < 0.99) mal.push('OK no los devolvió');
+          tecla(TECLA.DER);
+          espera(900, function () {
+            if (opacidad('capa') > 0.01) mal.push('con el menú abierto siguen los widgets');
+            if (obra() !== antes) mal.push('la obra se movió con el menú');
+            Menu.cerrar();
+            tecla(TECLA.IZQ);
+            espera(900, function () {
+              if (obra() !== antes) mal.push('la obra se movió con el panel ◀');
+              Menu.cerrar();
+              espera(1400, function () { fin(!mal.length, mal.join('; ') || 'obra en ' + antes); });
+            });
+          });
+        });
+      });
+    });
+  });
+
+  paso('ocultar por inactividad (reloj simulado)', function (fin) {
+    var mal = [], guardadoAntes = null;
+    ocultarOriginal = App.ocultarInactivo();
+    try { guardadoAntes = localStorage.getItem('ambiente.ocultarInactivo'); } catch (e) { /* nada */ }
+    App.setOcultarInactivo(10);
+    function oculto() { return document.body.classList.contains('oculto'); }
+    App.sinUsar(9.9);
+    espera(1200, function () {
+      if (oculto()) mal.push('se ocultó antes de tiempo');
+      App.sinUsar(10);
+      espera(1400, function () {
+        if (!oculto() || opacidad('capa') > 0.01) mal.push('no se ocultó a los 10 min');
+        tecla(TECLA.DER);
+        espera(1400, function () {
+          if (oculto() || opacidad('capa') < 0.99) mal.push('la primera tecla no los devolvió');
+          if (Menu.abierto()) { mal.push('la primera tecla además abrió el menú'); Menu.cerrar(); }
+          App.setOcultarInactivo(0);
+          App.sinUsar(60);
+          espera(1200, function () {
+            if (oculto()) mal.push('desactivado y se ocultó igual');
+            App.setOcultarInactivo(ocultarOriginal);
+            // Quien nunca eligió el tiempo se queda sin la clave guardada.
+            try { if (guardadoAntes === null) localStorage.removeItem('ambiente.ocultarInactivo'); } catch (e) { /* nada */ }
+            App.sinUsar(0); // los dos temporizadores (ocultar y atenuar) vuelven a contar desde cero
+            fin(!mal.length, mal.join('; ') || '10 min, primera tecla y desactivado');
+          });
+        });
+      });
+    });
+  });
+
+  paso('paneles laterales: medidas de la tarjeta', function (fin) {
+    var mal = [];
+    function medir(donde, derecha) {
+      var r = $('menu').getBoundingClientRect();
+      var borde = derecha ? window.innerWidth - r.right : r.left;
+      if (Math.round(r.width) !== 520) mal.push(donde + ': ancho ' + Math.round(r.width));
+      if (Math.round(borde) !== 48 || Math.round(r.top) !== 48) mal.push(donde + ': a ' + Math.round(borde) + ' y ' + Math.round(r.top) + ' px');
+      if (r.height > 985) mal.push(donde + ': alto ' + Math.round(r.height));
+      return Math.round(r.height);
+    }
+    tecla(TECLA.DER);
+    espera(700, function () {
+      var alto = medir('menú', false);
+      var iconos = document.querySelectorAll('#menu-lista .icono').length;
+      if (!iconos) mal.push('la raíz no tiene iconos');
+      tecla(TECLA.OK);
+      espera(500, function () {
+        if (document.querySelectorAll('#menu-lista .icono').length) mal.push('un submenú tiene iconos');
+        Menu.cerrar();
+        tecla(TECLA.IZQ);
+        espera(700, function () {
+          medir('panel ◀', true);
+          if (!document.querySelector('#menu-titulo .obra')) mal.push('el panel ◀ no muestra la obra');
+          Menu.cerrar();
+          espera(400, function () { fin(!mal.length, mal.join('; ') || 'menú de ' + alto + ' px de alto'); });
+        });
+      });
+    });
+  });
+
+  paso('cuadro: borrar el ambiente de prueba', function (fin) {
+    if (id) App.borrarAmbiente(id);
+    id = null;
+    espera(800, function () {
+      // Al guardar, la app completa los ambientes antiguos (p. ej. «pared»): lo de la persona vuelve a su texto exacto.
+      try {
+        if (propiosAntes === null) localStorage.removeItem('ambiente.misAmbientes');
+        else localStorage.setItem('ambiente.misAmbientes', propiosAntes);
+      } catch (e) { /* nada */ }
+      fin(true, 'borrado');
+    });
+  });
+};

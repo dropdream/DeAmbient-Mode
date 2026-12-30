@@ -819,6 +819,9 @@
 
   pasosDescargas();
 
+  // Modo Cuadro, OK, inactividad y paneles de la 1.12 (js/autoprueba-cuadro.js)
+  if (window.AutopruebaCuadro) window.AutopruebaCuadro(paso, { espera: espera, informe: informe, memoria: memoria });
+
   // Mis equipos (js/autoprueba-equipos.js)
   if (window.AutopruebaEquipos) window.AutopruebaEquipos(paso, { espera: espera, informe: informe, memoria: memoria });
 
