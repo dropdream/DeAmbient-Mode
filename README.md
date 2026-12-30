@@ -34,7 +34,9 @@
 
 DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the screen into a calm ambient display: a looping nature video, a clock, the date, the weather and, if you want, background music. Everything is controlled with the TV remote.
 
-**Current version: 1.11.0** · Tested on Samsung The Frame 32" (QN32LS03BB, Tizen 6.5) and 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Current version: 1.11.0** · Tested on Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+**Coming soon: 1.12** (in testing): a Cuadro mode in the style of The Frame (the artwork centred on its mat, with optional wall textures, and the widgets in front) and new, more compact side panels.
 
 ### What's new in 1.11.0
 
@@ -199,7 +201,9 @@ Forks and pull requests are welcome: new clock styles, ambiences, translations (
 
 DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la pantalla en un ambiente tranquilo: un video de naturaleza en bucle, reloj, fecha, clima y, si quieres, música de fondo. Todo se maneja con el control remoto.
 
-**Versión actual: 1.11.0** · Probada en Samsung The Frame de 32" (QN32LS03BB, Tizen 6.5) y 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Versión actual: 1.11.0** · Probada en Samsung The Frame de 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+**Próximamente: 1.12** (en pruebas): un modo Cuadro al estilo de The Frame (la obra centrada sobre su paspartú, con paredes opcionales y los widgets por delante) y paneles laterales nuevos, más compactos.
 
 ### Novedades de la 1.11.0
 
@@ -365,6 +369,7 @@ Los forks y pull requests son bienvenidos: nuevos relojes, ambientes, traduccion
 - Created by / Creado por **ECEDO** · 2026
 - Background videos / Videos de fondo: [Pixabay](https://pixabay.com/videos/) (Pixabay Content License, downloaded separately / se descargan aparte) by / de [favorisxp](https://pixabay.com/users/favorisxp-7789641/), [tommyvideo](https://pixabay.com/users/tommyvideo-3092371/), [mario_krimer](https://pixabay.com/users/mario_krimer-34815979/), [amit_artios](https://pixabay.com/users/amit_artios-34265881/), [olenchic](https://pixabay.com/users/olenchic-16658974/) and / y [motionvision](https://pixabay.com/users/motionvision-8194567/). Each video's page is listed in / La página de cada video está en `ambiente/data/catalogo.js`.
 - Art / Arte: [National Gallery of Art](https://www.nga.gov/open-access-images.html) and [Cleveland Museum of Art](https://www.clevelandart.org/open-access) open access (CC0) · Space / Espacio: [NASA Image and Video Library](https://images.nasa.gov) (NASA does not endorse this project / la NASA no respalda este proyecto)
+- Art collections / Colecciones de arte: [Wallside](https://github.com/wallsideapp) (collection index and public-domain museum art feeds / índice de colecciones y colecciones de arte de museos en dominio público)
 - Weather / Clima: [Open-Meteo](https://open-meteo.com) · Radio directory / Directorio de radios: [Radio Browser](https://www.radio-browser.info) · Sports / Deportes: [ESPN](https://www.espn.com) (unofficial API / API no oficial)
 - Fonts / Fuentes: Josefin Sans, Cormorant Garamond, Playfair Display, Quicksand, Bebas Neue, Space Mono — SIL Open Font License ([OFL.txt](ambiente/fonts/OFL.txt))
 

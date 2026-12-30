@@ -31,7 +31,9 @@
 
 DeAmbient Mode 是一款普通的电视应用（不使用 Art Mode），能把屏幕变成宁静的氛围显示屏：循环播放的自然风光视频、时钟、日期、天气，还可以按需播放背景音乐。一切都用电视遥控器操作。
 
-**当前版本：1.11.0** · 已在三星 The Frame 32 英寸（QN32LS03BB，Tizen 6.5）和 43 英寸（QN43LS03TA，2020 款，Tizen 5.5）上测试。
+**当前版本：1.11.0** · 已在三星 The Frame 43 英寸（QN43LS03TA，2020 款，Tizen 5.5）上测试。
+
+**即将推出：1.12**（测试中）：The Frame 风格的画框模式（作品居中置于卡纸上，可选墙面纹理，小组件显示在前方）以及更紧凑的新侧边面板。
 
 ### 1.11.0 新功能
 
@@ -196,6 +198,7 @@ DeAmbient Mode 是一款普通的电视应用（不使用 Art Mode），能把�
 - 作者：**ECEDO** · 2026
 - 背景视频：[Pixabay](https://pixabay.com/videos/)（Pixabay 内容许可，需另行下载），作者：[favorisxp](https://pixabay.com/users/favorisxp-7789641/)、[tommyvideo](https://pixabay.com/users/tommyvideo-3092371/)、[mario_krimer](https://pixabay.com/users/mario_krimer-34815979/)、[amit_artios](https://pixabay.com/users/amit_artios-34265881/)、[olenchic](https://pixabay.com/users/olenchic-16658974/) 和 [motionvision](https://pixabay.com/users/motionvision-8194567/)。每段视频的页面链接见 `ambiente/data/catalogo.js`。
 - 艺术：[National Gallery of Art](https://www.nga.gov/open-access-images.html) 和 [Cleveland Museum of Art](https://www.clevelandart.org/open-access) 的开放访问内容（CC0） · 太空：[NASA Image and Video Library](https://images.nasa.gov)（NASA 并不为本项目背书）
+- 艺术收藏：[Wallside](https://github.com/wallsideapp)（收藏索引与公有领域博物馆艺术作品）
 - 天气：[Open-Meteo](https://open-meteo.com) · 电台目录：[Radio Browser](https://www.radio-browser.info) · 体育：[ESPN](https://www.espn.com)（非官方 API）
 - 字体：Josefin Sans、Cormorant Garamond、Playfair Display、Quicksand、Bebas Neue、Space Mono —— SIL Open Font License（[OFL.txt](ambiente/fonts/OFL.txt)）
 

@@ -31,7 +31,9 @@
 
 DeAmbient Mode は、テレビの通常のアプリ（アートモードは使いません）で、画面を落ち着いたアンビエントディスプレイに変えます。ループ再生される自然の動画に、時計、日付、天気、そしてお好みでBGMを表示できます。操作はすべてテレビのリモコンで行います。
 
-**現在のバージョン：1.11.0** · Samsung The Frame 32インチ（QN32LS03BB、Tizen 6.5）と43インチ（QN43LS03TA、2020年モデル、Tizen 5.5）で動作を確認しています。
+**現在のバージョン：1.11.0** · Samsung The Frame 43インチ（QN43LS03TA、2020年モデル、Tizen 5.5）で動作を確認しています。
+
+**近日公開：1.12**（テスト中）：The Frame 風の額縁モード（作品をマットの中央に配置、壁のテクスチャを選択可能、ウィジェットは手前に表示）と、よりコンパクトな新しいサイドパネル。
 
 ### 1.11.0の新機能
 
@@ -197,6 +199,7 @@ DeAmbient Mode は、テレビの通常のアプリ（アートモードは使�
 - 制作：**ECEDO** · 2026
 - 背景動画：[Pixabay](https://pixabay.com/videos/)（Pixabay コンテンツライセンス。別途ダウンロードします）。制作者：[favorisxp](https://pixabay.com/users/favorisxp-7789641/)、[tommyvideo](https://pixabay.com/users/tommyvideo-3092371/)、[mario_krimer](https://pixabay.com/users/mario_krimer-34815979/)、[amit_artios](https://pixabay.com/users/amit_artios-34265881/)、[olenchic](https://pixabay.com/users/olenchic-16658974/)、[motionvision](https://pixabay.com/users/motionvision-8194567/)。各動画のページは `ambiente/data/catalogo.js` に記載しています。
 - アート：[National Gallery of Art](https://www.nga.gov/open-access-images.html) と [Cleveland Museum of Art](https://www.clevelandart.org/open-access) のオープンアクセス（CC0） · 宇宙：[NASA Image and Video Library](https://images.nasa.gov)（NASAは本プロジェクトを承認・支持していません）
+- アートコレクション：[Wallside](https://github.com/wallsideapp)（コレクションのインデックスとパブリックドメインの美術館作品）
 - 天気：[Open-Meteo](https://open-meteo.com) · ラジオディレクトリ：[Radio Browser](https://www.radio-browser.info) · スポーツ：[ESPN](https://www.espn.com)（非公式API）
 - フォント：Josefin Sans、Cormorant Garamond、Playfair Display、Quicksand、Bebas Neue、Space Mono — SIL Open Font License（[OFL.txt](ambiente/fonts/OFL.txt)）
 
