@@ -101,6 +101,8 @@ body.modo-cuadro #capa.saliendo { opacity: 0; }
 .capa-tono { display: none; position: absolute; top: 0; width: 352px; height: 1080px; }
 .capa-tono.der { right: 0; }
 .capa-detras, .capa-corte { display: none; position: absolute; }
+/* Vista previa junto al menú: el paspartú de detrás es una tarjeta, no un recorte de la obra. */
+.capa-detras.previa { border-radius: 28px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
 .capa-col { position: absolute; top: 92px; width: 300px; height: 896px; transition: transform 4s ease; }
 .capa-col.izq { left: 36px; }
 .capa-col.der { left: 1584px; }
@@ -175,11 +177,12 @@ body.modo-cuadro #capa.saliendo { opacity: 0; }
 #capa .capa-fila .c-temp { font-size: 56px; }
 #capa .capa-fila .c-datos { max-width: 130px; font-size: 21px; line-height: 1.2; }
 #capa .capa-fila .c-rango { font-size: 21px; }
-#capa .capa-fila .c-dia { width: 77px; flex: none; line-height: 1.2; }
+#capa .capa-fila .c-dia { min-width: 77px; flex: none; line-height: 1.2; }
+#capa .capa-fila .c-dia + .c-dia { padding-left: 4px; }
 #capa .capa-fila .c-dicono { width: 32px; height: 32px; margin: 3px auto; }
 #capa .capa-fila .c-dtemp span { font-size: 20px; margin: 0 2px; }
 #capa .capa-fila .c-equipos { display: flex; }
-#capa .capa-fila .c-partido { width: 192px; }
+#capa .capa-fila .c-partido { min-width: 192px; }
 #capa .capa-fila .c-partido + .c-partido { margin-left: 34px; }
 #capa .capa-fila .eq-escudo { width: 40px; height: 40px; }
 #capa .capa-fila .eq-marcador { font-size: 31px; }

@@ -227,8 +227,6 @@
       }
       bloque.credito.classList.remove('con-linea');
       bloque.credito.style.display = htmlDe.credito ? '' : 'none';
-      // Vista previa con el menú: la columna corrida tapa la obra, así que lleva paspartú detrás.
-      if (menu && obra && !conPared && obra.x < CON_MENU_X + 316) caja(detras, CON_MENU_X - 16, 76, 332, 928);
     } else {
       etiqueta.style.display = 'none';
       acomodar(fila, ['reloj', 'clima', 'dias', 'equipos', 'credito']);
@@ -247,6 +245,14 @@
       }
     }
     ajustar(lados);
+    // Vista previa con el menú: la columna corrida tapa la obra, así que lleva paspartú detrás.
+    var previa = lados && menu && obra && !conPared && obra.x < CON_MENU_X + 316;
+    detras.classList.toggle('previa', !!previa);
+    if (previa) {
+      var ultimo = colIzq.children.length ? colIzq.children[colIzq.children.length - 1] : null;
+      var alto = credAlPie || !ultimo ? 896 : ultimo.offsetTop + ultimo.offsetHeight;
+      caja(detras, CON_MENU_X - 24, 68, 348, alto + 48);
+    }
     mover();
   }
 
