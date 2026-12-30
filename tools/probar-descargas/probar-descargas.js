@@ -1123,6 +1123,8 @@ async function main() {
     await run(`Menu.cerrar(); Descargas.borrarTodo()`);
     await run(`Descargas.iniciar(${JSON.stringify(BASE + 'rot-a.json')}, { rotativa: 6 })`);
     for (let t = 0; t < 200 && (await run('Descargas.enCurso()')); t++) await wait(50);
+    // Sin la fecha: con una larga («Wednesday, December 30») el reloj ocupa más y caben 2 obras en vez de 3.
+    await run(`App.setReloj('fecha', false)`);
     await run(`App.setEscena('mis-fotos'); App.setAjustes({ modo: 'galeria' })`);
     await wait(3500);
     const vis = await run(`typeof Cuadros.visibles === 'function' ? Cuadros.visibles().map(function (p) { return p.uri; }) : null`);

@@ -314,7 +314,7 @@ body.sin-clima #tarjeta-clima { display: none; }
   font-weight: 300;
   white-space: nowrap;
   text-shadow: 0 2px 16px rgba(0,0,0,.45);
-  transition: opacity 1s ease, transform .35s ease;
+  transition: opacity 1s ease;
 }
 body.oculto #barra-clima { opacity: 0; }
 body.menu-abierto #barra-clima { opacity: 1; }
@@ -346,7 +346,9 @@ body.clima-barra .d-lluvia { position: absolute; top: 34px; left: 50%; margin-le
 body.clima-columna #barra-clima { display: block; top: 0; bottom: 0; width: 420px; }
 body.lado-der #barra-clima { right: 0; background: linear-gradient(to left, rgba(0,0,0,.55), rgba(0,0,0,.35) 70%, rgba(0,0,0,0)); }
 body.lado-izq #barra-clima { left: 0; background: linear-gradient(to right, rgba(0,0,0,.55), rgba(0,0,0,.35) 70%, rgba(0,0,0,0)); }
-body.menu-abierto.lado-izq #barra-clima { transform: translateX(600px); }
+/* Sin transform ni transición: al pasar la columna de un lado al otro con el menú abierto, el deslizamiento la sacaba
+   por la derecha, la página se ensanchaba y la TV achicaba toda la imagen. */
+body.menu-abierto.lado-izq #barra-clima { left: 600px; }
 body.clima-columna #barra-fila {
   top: 0; bottom: 0; left: 0; right: 0;
   flex-direction: column; justify-content: center;
