@@ -18,6 +18,7 @@
   var S = window.AMBIENTE || {};
   var hayTizen = typeof tizen !== 'undefined' && !!tizen.download && !!tizen.filesystem;
   var MB = 1048576;
+  var ultimoLibre;   // el último espacio libre medido (null = la TV no lo informó; undefined = aún no se midió)
   var DIR = 'wgt-private';
   var CLAVE_ITEMS = 'ambiente.descargas', CLAVE_FUENTES = 'ambiente.fuentesDescarga', CLAVE_FAV = 'ambiente.fotosFavoritas';
 
@@ -307,6 +308,7 @@
   }
 
   var TIPOS_PISTA = ['photo', 'animated', 'lottie', 'video'];
+  var RECHAZOS_DEFINITIVOS = ['tipo', 'html', 'noH264', 'videoGrande', 'videoNoSoporta', 'grande', 'pixeles', 'lottie'];
 
   // Archivo de índice (docs/coleccion.md): { format: 'deambient-index', version: 1, title, source, site,
   // collections: [{ url, title, description, orientation, count }] }. Por compatibilidad también se lee la forma
@@ -512,12 +514,13 @@
       if (!r) { cb(null); return; }
       var res = { nombre: '', bytes: r.blob.size, w: r.w, h: r.h, formato: 'jpg', antes: { bytes: v.bytes, w: r.w0, h: r.h0 } };
       if (!hayTizen) { res.blob = r.blob; cb(res); return; }
-      var base = 'dl-' + yo.id + '-' + yo.i, tmp = base + '-r.jpg', final = base + '.jpg';
-      escribirBlob(tmp, r.blob, function (err) {
-        if (err) { borrarArchivo(tmp); cb(null); return; }   // sin poder escribir queda el original
-        borrarArchivo(nombre, function () {
-          moverArchivo(tmp, final, function (ok) { res.nombre = ok ? final : tmp; cb(res); });
-        });
+      // El reducido se queda con su PROPIO nombre (…-r.jpg), no con el del original: si tuviera la misma dirección file://, el
+      // navegador podría seguir sirviendo la imagen grande de su caché (se vio en la 43″: el registro decía 1920×1448 y al abrir
+      // el archivo salía 4096×3090). Con otra dirección no hay confusión posible.
+      var reducido = 'dl-' + yo.id + '-' + yo.i + '-r.jpg';
+      escribirBlob(reducido, r.blob, function (err) {
+        if (err) { borrarArchivo(reducido); cb(null); return; }   // sin poder escribir queda el original
+        borrarArchivo(nombre, function () { res.nombre = reducido; cb(res); });
       });
     });
   }
@@ -527,7 +530,7 @@
   function espacioLibre(cb) {
     if (!hayTizen || !tizen.systeminfo) { cb(null); return; }
     var hecho = false;
-    var fin = function (v) { if (!hecho) { hecho = true; clearTimeout(t); cb(v); } };
+    var fin = function (v) { if (!hecho) { hecho = true; clearTimeout(t); ultimoLibre = v; cb(v); } };
     var t = setTimeout(function () { fin(null); }, 4000);
     try {
       tizen.systeminfo.getPropertyValue('STORAGE', function (s) {
@@ -541,13 +544,17 @@
   // ---------- Lo descargado ----------
   // Un registro dañado (JSON roto, entradas que no son objetos) no debe impedir que cargue el módulo ni bloquear una descarga:
   // se descarta lo que no sirve. Si algo no servía, no se barren archivos «huérfanos» (podrían ser de esas entradas).
-  var items = leer(CLAVE_ITEMS, []);
-  var registroBien = items instanceof Array;
-  if (!registroBien) items = [];
+  function leerRegistro(k) {   // { bien, valor }: bien = la clave existe y se interpretó (leer() devuelve el valor por defecto en ambos fallos)
+    try { var t = localStorage.getItem(k); return t === null ? { bien: false } : { bien: true, valor: JSON.parse(t) }; } catch (e) { return { bien: false }; }
+  }
+  var regItems = leerRegistro(CLAVE_ITEMS), regFuentes = leerRegistro(CLAVE_FUENTES);
+  var items = regItems.bien ? regItems.valor : [];
+  var registroBien = regItems.bien && regFuentes.bien && items instanceof Array;
+  if (!(items instanceof Array)) items = [];
   var itemsValidos = items.filter(function (x) { return x && typeof x === 'object' && typeof x.id === 'string' && typeof x.uri === 'string'; });
   if (itemsValidos.length !== items.length) registroBien = false;
   items = itemsValidos;
-  var fuentes = leer(CLAVE_FUENTES, []);
+  var fuentes = regFuentes.bien ? regFuentes.valor : [];
   if (!(fuentes instanceof Array)) { fuentes = []; registroBien = false; }
   var fuentesValidas = fuentes.filter(function (f) { return f && typeof f === 'object' && typeof f.id === 'string' && typeof f.url === 'string'; });
   if (fuentesValidas.length !== fuentes.length) registroBien = false;
@@ -579,8 +586,16 @@
     return null;
   }
 
+  // Cuándo se creó un archivo dl-<id>-…: el id empieza por la hora en base 36 (8 caracteres). 0 si no se sabe.
+  function marcaDeNombre(nombre) {
+    var m = /^dl-([0-9a-z]{8})/.exec(nombre), t = m ? parseInt(m[1], 36) : 0;
+    return t > 1.5e12 ? t : 0;
+  }
+  var UN_DIA = 24 * 3600000;
   // Un apagón entre «descargado» y «registrado» deja archivos dl-* que nadie ve ni puede borrar: al arrancar se borran los que
-  // no están en el registro. Solo si el registro se leyó entero (con datos dañados no se borra nada) y sin descarga en curso.
+  // no están en el registro Y tienen más de un día (un corte puede perder la última escritura del registro; así ese margen no
+  // los alcanza). Solo si el registro se leyó entero (con la clave ausente, rota o dañada no se borra nada), si no está vacío
+  // teniendo archivos (señal de que se perdió) y sin descarga en curso.
   function barrerHuerfanos() {
     if (!hayTizen || !registroBien || !tizen.filesystem) return;
     if (trabajo) { setTimeout(barrerHuerfanos, 60000); return; }
@@ -589,11 +604,14 @@
         if (!dir.listFiles) return;
         dir.listFiles(function (lista) {
           if (trabajo) return;
-          var usados = {};
+          var usados = {}, ahora = Date.now();
+          var propios = lista.filter(function (f) { return f && !f.isDirectory && /^dl-/.test(f.name); });
+          if (!items.length && propios.length) return;   // registro vacío con archivos de la app: algo se perdió, no se barre
           items.forEach(function (x) { if (x.nombre) usados[x.nombre] = 1; });
           porBorrar.forEach(function (n) { usados[n] = 1; });
-          lista.forEach(function (f) {
-            if (!f || f.isDirectory || !/^dl-/.test(f.name) || usados[f.name]) return;
+          propios.forEach(function (f) {
+            var t = marcaDeNombre(f.name);
+            if (usados[f.name] || !t || ahora - t < UN_DIA) return;
             borrarArchivo(f.name);
           });
         }, function () { /* sin permiso: no pasa nada */ });
@@ -666,6 +684,7 @@
   var resultado = null;   // lo último que pasó: { ok, n, fallos, error, fecha }
   var ultimoAviso = 0;
   var pendiente = null;   // descarga pedida mientras una renovación en segundo plano cedía el paso
+  var pendienteRenovar = null;   // «Renovar ahora» de una colección mientras corría la renovación (silenciosa) de otra
   var conector = null;    // { albumes(): { uri: 1 }, enPantalla(): uri, ocupada(): bool } lo pone main.js (álbumes, obra que se ve, videos)
 
   function notificar(forzar) {
@@ -907,10 +926,28 @@
       if (t.dejarRotar && !t.cancelando) quitarRotacion(t.dejarRotar);   // «guardar todo» de una colección que rotaba: pasa a ser fija
       recordarFuente(t, res);
     }
+    // Si «guardar todo» de una colección que rotaba se cancela o falla, sigue rotando: lo que llegó entra en la rotación (y sale
+    // lo más antiguo hasta quedar en N), en vez de quedar fijo y sumar de más.
+    if (t && t.dejarRotar && !t.anulado && (t.cancelando || !(res.ok && res.n))) {
+      var fr = fuentePorId(t.dejarRotar);
+      if (fr && fr.rot) {
+        t.nuevos.forEach(function (x) { if (x.clase === 'foto') x.rotativa = true; });
+        podarRotativa(fr.id, fr.rot, null);
+      }
+    }
     guardarTodo();
     notificar(true);
     if (t && t.cb) { try { t.cb(res); } catch (e) { /* el que llama no rompe la descarga */ } }
     if (t && t.rotativa) { podarPorCupo(); if (t.silencioso) setTimeout(vigilar, 5000); }
+    if (pendienteRenovar) {
+      var q = pendienteRenovar;
+      setTimeout(function () {
+        if (pendienteRenovar !== q) return;
+        pendienteRenovar = null;
+        var e = renovar(q.id, q.op, q.cb);
+        if (e && q.cb) { try { q.cb({ ok: false, n: 0, fallos: 1, error: e }); } catch (x) { /* nada */ } }
+      }, 0);
+    }
     if (pendiente) {
       var p = pendiente;
       setTimeout(function () { if (pendiente !== p) return; pendiente = null; iniciar(p.texto, p.op); }, 0);   // (si entre tanto se canceló, ya no está)
@@ -953,7 +990,8 @@
       // lugar en los álbumes. Se adopta: pasa a ser de esta colección (y, si la colección es rotativa, rota; si no, queda fija).
       var previo = itemPorUrl(elementos[i].url);
       if (previo && (!t.rotativa || previo.clase === 'foto')) {
-        previo.fuente = t.fuenteId;
+        // Si la obra ya es de otra dirección que sigue viva, sigue siéndolo (si no, «Borrar lo descargado» de esta se llevaría las de aquella).
+        if (!fuentePorId(previo.fuente)) previo.fuente = t.fuenteId;
         if (t.rotativa) previo.rotativa = true; else delete previo.rotativa;
         t.adoptados.push(previo);
         ok++;
@@ -965,7 +1003,11 @@
         if (trabajo !== t) return;
         if (err) {
           if (err.error === 'cancelada') { t.cancelando = true; }
-          else { fallos++; redSeguidos = err.error === 'red' ? redSeguidos + 1 : 0; if (!primerError) primerError = err; }
+          else {
+            fallos++; redSeguidos = err.error === 'red' ? redSeguidos + 1 : 0; if (!primerError) primerError = err;
+            // Lo que se rechaza por lo que ES (no por la red ni el espacio) no se vuelve a pedir en cada renovación.
+            if (t.rotativa && t.rot && RECHAZOS_DEFINITIVOS.indexOf(err.error) >= 0) { t.rot.mal = t.rot.mal || {}; t.rot.mal[elementos[i].url] = 1; }
+          }
           // Sin espacio no tiene sentido seguir con el resto.
           if (err.error === 'espacio') { terminar({ ok: ok > 0, n: ok, fallos: fallos, error: err }); return; }
           siguiente(i + 1);
@@ -1008,6 +1050,15 @@
     var previa = fuentePorUrl(u.url);
     if (op.rotativa && !(previa && previa.rot) && rotativas().length >= MAX_ROTATIVAS) {
       resultado = { ok: false, error: { error: 'maxRotativas' }, fecha: Date.now(), url: u.url }; notificar(true); return { error: 'maxRotativas' };
+    }
+    // Una dirección directa cuya obra ya está en la TV se da por guardada: volver a bajarla le cambiaría el archivo y perdería su ★
+    // y su lugar en los álbumes.
+    var yaEsta = op.rotativa ? null : itemPorUrl(u.url);
+    if (yaEsta) {
+      resultado = { ok: true, n: 1, fallos: 0, error: null, fecha: Date.now(), url: u.url, fuenteId: yaEsta.fuente, clases: [yaEsta.clase], yaEstaba: true,
+        reducidas: { n: 0, antes: 0, despues: 0 } };
+      notificar(true);
+      return null;
     }
     var t = trabajo = nuevoTrabajo(u.url);
     t.via = u.via;
@@ -1070,7 +1121,7 @@
     if (trabajo.cancelarActual) trabajo.cancelarActual();
   }
   // Cancelar también anula la descarga que esperaba a que cediera una renovación.
-  function cancelar() { pendiente = null; cancelarTrabajo(); }
+  function cancelar() { pendiente = null; pendienteRenovar = null; cancelarTrabajo(); }
   // Lo que la persona borra, olvida o deja de rotar no puede reaparecer porque una renovación (silenciosa) estaba en marcha.
   function anular(cual) {
     if (trabajo && cual(trabajo)) { trabajo.anulado = true; cancelarTrabajo(); }
@@ -1129,7 +1180,22 @@
   // N que de verdad cabe: el cupo compartido repartido entre las colecciones rotativas (`nueva`: una más que está por añadirse).
   function obrasEfectivas(n, nueva) {
     var k = Math.max(1, rotativas().length + (nueva ? 1 : 0));
-    return Math.max(1, Math.min(n, Math.floor(CUPO_ROTATIVA / k / tamMedio())));
+    return Math.max(1, Math.min(n, Math.floor(cupoVigente() / k / tamMedio())));
+  }
+  // El cupo de lo rotativo con el último espacio libre medido (con la TV casi llena es menor que el de 20 MB: si N se calculara con
+  // 20 MB se bajarían cada día obras que enseguida se podan). Sin medida, el de 20 MB.
+  function cupoVigente() {
+    if (typeof ultimoLibre !== 'number') return CUPO_ROTATIVA;
+    var b = 0;
+    items.forEach(function (x) { if (x.rotativa && !favoritas[x.uri]) b += x.bytes || 0; });
+    return cupoRotativo(ultimoLibre, b);
+  }
+  // Obras que se borrarían al pasar a rotativa de n una colección ya guardada entera (las favoritas y las de álbumes se quedan).
+  function sobrantes(url, n) {
+    var f = fuentePorUrl(url), prot = protegidasAhora();
+    if (!f || f.rot || !prot) return 0;
+    var l = items.filter(function (x) { return x.fuente === f.id && x.clase === 'foto' && !protegida(x, prot); });
+    return Math.max(0, l.length - obrasEfectivas(n, true));
   }
 
   function barajarIdx(n) {
@@ -1245,6 +1311,8 @@
     if (t.inicial) {
       if (t.cancelando || enTv === 0) {
         // La primera carga no terminó: no se queda una colección «rotando» a medias (al día siguiente bajaría lo que faltaba).
+        // Si ya rotaba antes de pedirlo otra vez, sigue rotando como estaba.
+        if (t.rotPrevia) { f.rot = t.rotPrevia; f.n = items.filter(function (x) { return x.fuente === f.id; }).length; return; }
         quitarRotacion(f.id);
         if (!items.some(function (x) { return x.fuente === f.id; })) fuentes = fuentes.filter(function (x) { return x !== f; });
         else f.n = items.filter(function (x) { return x.fuente === f.id; }).length;
@@ -1283,12 +1351,14 @@
     f.rot = rot;
     if (t.titulo) f.titulo = t.titulo;
     t.rotativa = true; t.rot = rot; t.inicial = true; t.adoptados = [];
+    t.rotPrevia = previa ? previa.rot : null;   // si ya rotaba y esta carga se cancela, vuelve a rotar como estaba
     recortarFuentes();
-    // Lo que ya tiene de esta colección pasa a ser rotativo (y si pasa de N, salen las más antiguas que no estén protegidas).
+    // Lo que esta misma dirección ya tiene guardado pasa a ser rotativo (y si pasa de N, salen las más antiguas que no estén
+    // protegidas). Las obras de OTRAS direcciones y las descargas sueltas no se adoptan ni se podan: `tomar` ya evita bajarlas.
     var urls = {};
     fotos.forEach(function (e) { urls[e.url] = 1; });
     items.forEach(function (x) {
-      if (x.clase === 'foto' && urls[x.url]) { x.fuente = f.id; x.rotativa = true; t.adoptados.push(x); }
+      if (x.clase === 'foto' && urls[x.url] && x.fuente === f.id) { x.rotativa = true; t.adoptados.push(x); }
     });
     podarRotativa(f.id, rot, null);
     var faltan = Math.max(0, obrasEfectivas(n, false) - sustituibles(f.id).length);
@@ -1305,7 +1375,11 @@
     if (!f || !f.rot) return { error: 'sinRotativa' };
     if (trabajo) {
       // «Renovar ahora» con una renovación silenciosa en marcha: esa pasa a verse, en vez de contestar «ocupado» sin motivo.
-      if (trabajo.silencioso && op.visible) { trabajo.silencioso = false; resultado = null; notificar(true); return null; }
+      if (trabajo.silencioso && op.visible) {
+        trabajo.silencioso = false; resultado = null; notificar(true);
+        if (trabajo.fuenteId !== id) pendienteRenovar = { id: id, op: op, cb: cb };   // la de otra colección se ve y, al acabar, sigue esta
+        return null;
+      }
       return { error: 'ocupado' };
     }
     if (!protegidasAhora()) return { error: 'guardar' };
@@ -1475,6 +1549,7 @@
     ajustarRotativa: ajustarRotativa,
     dejarDeRotar: dejarDeRotar,
     cupoRotativo: cupoRotativo,
+    sobrantes: sobrantes,
     // Para las pruebas: ¿hay algún trabajo (también uno en segundo plano)? · el barrido de archivos huérfanos · la comprobación diaria
     enCurso: function () { return !!trabajo; },
     barrerHuerfanos: barrerHuerfanos,

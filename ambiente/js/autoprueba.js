@@ -295,7 +295,7 @@
           var img = new Image();
           img.onload = function () { var w = img.naturalWidth, h = img.naturalHeight; img.onload = img.onerror = null; img.src = ''; cerrar(w === f.w && h === f.h, w + '×' + h); };
           img.onerror = function () { img.onload = img.onerror = null; cerrar(false, 'no abre'); };
-          img.src = f.uri;
+          img.src = f.uri + '?disco=' + Date.now();   // (con otra consulta el navegador no usa su caché: se mide lo que hay de verdad en el disco)
         });
       });
     });

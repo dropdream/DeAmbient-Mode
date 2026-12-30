@@ -394,10 +394,13 @@
       if (!actualizarFotosEnVivo()) {
         // Enmarcada o galería: la pared se rehace, pero una sola vez cuando terminan de llegar las obras (una renovación trae varias)
         clearTimeout(reinicioMisFotos);
-        reinicioMisFotos = setTimeout(function () {
+        var rehacer = function () {
+          // Cada obra tarda unos 3 s en llegar: mientras haya una descarga en marcha se sigue esperando (una sola vez al terminar)
+          if (window.Descargas && window.Descargas.enCurso()) { reinicioMisFotos = setTimeout(rehacer, 2000); return; }
           reinicioMisFotos = null;
           if (escenaActiva && escenaActiva.id === 'mis-fotos') aplicarEscena();
-        }, 4000);
+        };
+        reinicioMisFotos = setTimeout(rehacer, 4000);
       }
     }
   }

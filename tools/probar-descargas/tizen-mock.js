@@ -5,7 +5,7 @@
 (function () {
   var FS = {};               // nombre -> Uint8Array
   var libre = 285 * 1048576; // espacio libre simulado (la TV de 43" tiene unos 285 MB)
-  var id = 0, activos = {}, registro = [];
+  var id = 0, activos = {}, registro = [], cacheImg = {};
   window.__mock = {
     fs: function () { var o = {}; for (var k in FS) o[k] = FS[k].length; return o; },
     libre: function (v) { if (v !== undefined) libre = v; return libre; },
@@ -23,7 +23,12 @@
       configurable: true, enumerable: d.enumerable, get: d.get,
       set: function (v) {
         var m = typeof v === 'string' && /^file:\/\/.*\/(dl-[^\/]+)$/.exec(v);
-        if (m && FS[m[1]]) v = URL.createObjectURL(new Blob([FS[m[1]]]));
+        // Como el navegador de la TV: lo que se abrió una vez por una dirección se sirve de la caché aunque el archivo haya cambiado
+        // (si dos archivos distintos compartieran dirección, el segundo se vería como el primero).
+        if (m && (FS[m[1]] || cacheImg[v])) {
+          if (!cacheImg[v]) cacheImg[v] = URL.createObjectURL(new Blob([FS[m[1]]]));
+          v = cacheImg[v];
+        }
         d.set.call(this, v);
       }
     });

@@ -728,14 +728,18 @@
       var llena = !(previa && previa.rot) && D.rotativas().length >= R.MAX;
       if (!c.n || c.n > N) {
         var NR = D.obrasEfectivas(N, previa && previa.rot ? previa.id : null);   // con otras colecciones rotando caben menos
+        var sobran = D.sobrantes(c.url, N), confirmando = confirmarBorrado && sobran > 0;   // ya guardada entera: pasar a rotativa borra lo que sobra
         var tamRot = NR * R.EST_OBRA, sobra = libreTv === null ? null : libreTv - tamRot - D.RESERVA - R.MARGEN;
         if (llena) {
           items.push({ texto: t.rotativaMaxima(R.MAX), lectura: true, dato: true, aviso: true });
         } else {
-          items.push({ texto: t.guardarRotativa(NR), icono: 'descarga', detalle: t.rotativaCoste(tam(tamRot)) + (sobra !== null && sobra < 0 ? ' · ' + t.faltaEspacio : ''),
+          items.push({ texto: confirmando ? t.rotarBorrara(sobran) : t.guardarRotativa(NR), icono: confirmando ? 'borrar' : 'descarga', peligro: confirmando,
+            detalle: confirmando ? t.rotarBorraraDetalle(sobran) : t.rotativaCoste(tam(tamRot)) + (sobra !== null && sobra < 0 ? ' · ' + t.faltaEspacio : ''),
             accion: function () {
               if (D.trabajo()) { App.aviso(t.errDescarga.ocupado); return; }
               if (sobra !== null && sobra < 0) { App.aviso(t.faltaEspacio); return; }
+              if (sobran > 0 && !confirmarBorrado) { confirmarBorrado = true; return; }   // primer OK: avisa cuántas se borrarán
+              confirmarBorrado = false;
               empezarDeIndice(c.url, { rotativa: R.OBRAS_DEF, desdeIndice: true });
             } });
         }
@@ -747,6 +751,7 @@
         accion: function () {
           if (D.trabajo()) { App.aviso(t.errDescarga.ocupado); return; }
           if (libreDespues !== null && libreDespues < 0) { App.aviso(t.faltaEspacio); return; }
+          confirmarBorrado = false;
           empezarDeIndice(c.url, { desdeIndice: true });
         } });
       if (!c.n || c.n > N) items.push({ texto: t.rotativaExplica, lectura: true, dato: true });
