@@ -92,6 +92,7 @@ window.TEXTOS = {
     musicaApagada: 'Apagada',
     sinMusica: 'Sin música',
     pausada: 'En pausa',
+    sonando: 'Sonando',
     miMusica: 'Mi música (USB)',
     buscandoMusica: 'Buscando música…',
     noHayMusica: 'No se encontró música',
@@ -406,6 +407,7 @@ window.TEXTOS = {
     musicaApagada: 'Off',
     sinMusica: 'No music',
     pausada: 'Paused',
+    sonando: 'Playing',
     miMusica: 'My music (USB)',
     buscandoMusica: 'Looking for music…',
     noHayMusica: 'No music found',
@@ -721,6 +723,7 @@ window.TEXTOS = {
     musicaApagada: 'Spenta',
     sinMusica: 'Nessuna musica',
     pausada: 'In pausa',
+    sonando: 'In riproduzione', // TODO revisión
     miMusica: 'La mia musica (USB)',
     buscandoMusica: 'Ricerca della musica…',
     noHayMusica: 'Nessuna musica trovata',
@@ -1042,6 +1045,7 @@ window.TEXTOS = {
     musicaApagada: 'Désactivée',
     sinMusica: 'Pas de musique',
     pausada: 'En pause',
+    sonando: 'En lecture', // TODO revisión
     miMusica: 'Ma musique (USB)',
     buscandoMusica: 'Recherche de musique…',
     noHayMusica: 'Aucune musique trouvée',
@@ -1367,6 +1371,7 @@ window.TEXTOS = {
     musicaApagada: 'Aus',
     sinMusica: 'Keine Musik',
     pausada: 'Pausiert',
+    sonando: 'Läuft', // TODO revisión
     miMusica: 'Meine Musik (USB)',
     buscandoMusica: 'Suche nach Musik…',
     noHayMusica: 'Keine Musik gefunden',
@@ -1687,6 +1692,7 @@ window.TEXTOS = {
     musicaApagada: 'オフ',
     sinMusica: '音楽なし',
     pausada: '一時停止中',
+    sonando: '再生中', // TODO revisión
     miMusica: 'USBの音楽',
     buscandoMusica: '音楽を検索中…',
     noHayMusica: '音楽が見つかりません',
@@ -2005,6 +2011,7 @@ window.TEXTOS = {
     musicaApagada: '꺼짐',
     sinMusica: '음악 끄기',
     pausada: '일시정지',
+    sonando: '재생 중', // TODO revisión
     miMusica: '내 음악 (USB)',
     buscandoMusica: '음악 찾는 중…',
     noHayMusica: '음악을 찾지 못했어요',
@@ -2325,6 +2332,7 @@ window.TEXTOS = {
     musicaApagada: '已关闭',
     sinMusica: '关闭音乐',
     pausada: '已暂停',
+    sonando: '播放中', // TODO revisión
     miMusica: '我的音乐（USB）',
     buscandoMusica: '正在查找音乐…',
     noHayMusica: '未找到音乐',

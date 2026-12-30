@@ -564,7 +564,7 @@
   // se corre a la zona libre. Todo con transform, que mueve la GPU sin rehacer el diseño cuadro a
   // cuadro (antes se animaba el padding, lo que tironeaba en las TV más lentas).
   var MARGEN = { arriba: 110, abajo: 120, lados: 140 };
-  var ANCHO_MENU = 700;  // menú (640 px) + aire
+  var ANCHO_MENU = 616;  // tarjeta del menú (48 + 520 px) + aire
   var SANGRIA = 60;      // lo que el dibujo de la esfera puede invadir del margen
   var deriva = { x: 0, y: 0 }, posicionEncuadrada = null, ultimoEncuadre = '', cajaReloj = null;
 
@@ -584,8 +584,8 @@
     var panel = document.body.classList.contains('panel-abierto'); // panel de la obra a la derecha: el reloj cede ese lado
     var mIzq = rz.izq ? rz.izq + AIRE_CLIMA : MARGEN.lados, mDer = panel ? ANCHO_MENU : (rz.der ? rz.der + AIRE_CLIMA : MARGEN.lados);
     var mArr = rz.arriba ? rz.arriba + AIRE_CLIMA : MARGEN.arriba, mAba = rz.abajo ? rz.abajo + AIRE_CLIMA : MARGEN.abajo;
-    // Con el menú abierto, una columna izquierda se corre a la derecha del menú (660 px).
-    var ax = menu ? (rz.izq ? 660 + rz.izq + AIRE_CLIMA : ANCHO_MENU) : mIzq, ay = mArr;
+    // Con el menú abierto, una columna izquierda se corre a la derecha del menú (600 px).
+    var ax = menu ? (rz.izq ? 600 + rz.izq + AIRE_CLIMA : ANCHO_MENU) : mIzq, ay = mArr;
     var aw = 1920 - mDer - ax, ah = 1080 - mAba - ay;
     moverBarraClima(rz, menu, modo);
     var e = window.Relojes && document.body.classList.contains('reloj-analogico') ?
@@ -790,7 +790,7 @@
   var ultimaBarra = '';
   function moverBarraClima(rz, menu, modo) {
     var fila = $('barra-fila'), t = '';
-    if (rz.arriba || rz.abajo) t = 'translate(' + deriva.x + 'px,0)' + (menu ? ' scale(.66)' : '');
+    if (rz.arriba || rz.abajo) t = 'translate(' + deriva.x + 'px,0)' + (menu ? ' scale(.7)' : '');
     else if (rz.izq || rz.der) t = 'translate(0,' + deriva.y + 'px)';
     if (t === ultimaBarra) return;
     ultimaBarra = t;
