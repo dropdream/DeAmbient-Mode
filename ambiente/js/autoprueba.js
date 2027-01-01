@@ -891,6 +891,9 @@
       cuadrosLentos: totalLentos,
       peorCuadroMs: peorMs,
       vistaPrevia: informe.vistaPrevia || null,
+      // Medidas de las descargas (caché rotativa: peor cuadro al renovar y tiempo de cada paso) y de las miniaturas
+      descargas: informe.descargas || null,
+      albumes: informe.albumes || null,
       memoriaInicialMB: sinDato(informe.memoriaInicial),
       memoriaFinalMB: sinDato(memoria()),
       nodosDom: document.getElementsByTagName('*').length,
