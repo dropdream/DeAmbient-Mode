@@ -577,6 +577,8 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 #menu-lista .chev { width: 24px; height: 24px; flex: none; margin-left: 10px; color: rgba(242,239,232,.5); }
 #menu-lista .check { width: 28px; height: 28px; flex: none; margin-left: 14px; color: var(--m-acento); }
 #menu-lista .estrella { width: 24px; height: 24px; flex: none; margin-left: 14px; color: var(--m-acento); }
+/* Álbum cuyas fotos están en un USB que no está puesto */
+#menu-lista .mini.sin-usb img { opacity: .4; }
 #menu-lista li.peligro .texto, #menu-lista li.peligro .icono { color: #ffab9c; }
 
 /* Interruptor tipo píldora */

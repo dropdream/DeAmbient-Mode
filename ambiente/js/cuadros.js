@@ -258,7 +258,7 @@
       var p = piezas[idx];
       if (p.tipo === 'video' && escena.modo === 'galeria' && hayOtroVideo(i)) continue;
       // Tras barajar, una obra del final de la vuelta anterior puede seguir en otro hueco: se salta.
-      if (escena.aleatorio && escena.modo === 'galeria' && piezas.length > cajas.length && enOtroHueco(i, p)) continue;
+      if (escena.modo === 'galeria' && piezas.length > cajas.length && enOtroHueco(i, p)) continue;
       ultima = p;
       return p;
     }
@@ -367,6 +367,15 @@
     proximo = 0;
     aplicarEstilo(e);
     if (!piezas.length) return;
+    if (e.desde) {
+      // Se empieza por esa obra (en orden aleatorio va segunda: al llegar a la primera se volvería a barajar)
+      var pos = piezas.map(function (p) { return p.uri; }).indexOf(e.desde);
+      if (pos >= 0 && e.aleatorio && piezas.length > 1) {
+        piezas.splice(1, 0, piezas.splice(pos, 1)[0]);
+        idx = 0;
+      } else if (pos >= 0) idx = pos - 1;
+      delete e.desde;
+    }
     if (e.modo === 'galeria') {
       cajas = calcularCajas(Math.min(MAX_GALERIA, piezas.length));
       var g = gen;
@@ -378,6 +387,59 @@
       siguienteCuadro();
       if (piezas.length === 1) clearTimeout(temporizador); // una sola obra: queda fija
     }
+  }
+
+  // La lista de obras cambió (se editó el álbum): se sigue sin reiniciar. Lo que se ve se queda donde está, lo
+  // quitado se reemplaza y lo nuevo entra al final. false si no se puede (hay que iniciar de nuevo).
+  function cambiar(nuevas) {
+    if (!escena || !nuevas.length || !piezas.length) return false;
+    var porUri = {}, viejas = {}, antes = piezas.length, k;
+    nuevas.forEach(function (p) { porUri[p.uri] = p; });
+    piezas.forEach(function (p) { viejas[p.uri] = true; });
+    var l = escena.aleatorio ?
+      piezas.filter(function (p) { return porUri[p.uri]; }).map(function (p) { return porUri[p.uri]; })
+        .concat(nuevas.filter(function (p) { return !viejas[p.uri]; })) :
+      nuevas.slice();
+    var lugar = function (uri) { for (var j = 0; j < l.length; j++) if (l[j].uri === uri) return j; return -1; };
+    if (ultima && porUri[ultima.uri]) {
+      idx = lugar(ultima.uri);
+      ultima = porUri[ultima.uri];
+    } else {
+      // La que tocaba seguir: la primera posterior que sigue en la lista
+      var sig = -1;
+      for (k = 1; k <= antes && sig < 0; k++) sig = lugar(piezas[(idx + k + antes) % antes].uri);
+      idx = sig - 1;
+      ultima = null;
+    }
+    piezas = l;
+    escena.piezas = nuevas.slice();
+    if (escena.modo === 'galeria') {
+      if (Math.min(MAX_GALERIA, l.length) !== Math.min(MAX_GALERIA, antes)) { iniciar(escena, seg); return true; }
+      slots.forEach(function (s, i) {
+        if (!s) return;
+        var p = s.pendiente || s.pieza;
+        if (!p) return;
+        if (!porUri[p.uri]) { llenar(i); return; }
+        if (s.pieza && porUri[s.pieza.uri]) s.pieza = porUri[s.pieza.uri];
+      });
+      if (l.length <= cajas.length) clearTimeout(temporizador);
+      else if (antes <= cajas.length) { clearTimeout(temporizador); temporizador = setTimeout(rotarGaleria, seg * 1000); }
+      return true;
+    }
+    var s = slots[0], p = s && (s.pendiente || s.pieza);
+    var seVa = !p || !porUri[p.uri];
+    // Con un video, pasar de una a varias obras (o al revés) cambia el bucle: se vuelve a poner
+    var esVideo = !seVa && p.tipo === 'video' && (antes === 1) !== (l.length === 1);
+    if (seVa || esVideo) {
+      if (esVideo) idx--;
+      siguienteCuadro();
+      if (l.length === 1) clearTimeout(temporizador);
+      return true;
+    }
+    if (s.pieza && porUri[s.pieza.uri]) s.pieza = porUri[s.pieza.uri];
+    if (l.length === 1) clearTimeout(temporizador);
+    else if (antes === 1) { clearTimeout(temporizador); temporizador = setTimeout(siguienteCuadro, seg * 1000); }
+    return true;
   }
 
   // El reloj cambió de lugar o tamaño: se reacomodan los cuadros visibles sin recargarlos.
@@ -397,7 +459,7 @@
   }
 
   window.Cuadros = {
-    iniciar: iniciar, detener: detener, reubicar: reubicar, estilo: estilo, biselar: biselar, PASPARTU: PASPARTU,
+    iniciar: iniciar, detener: detener, cambiar: cambiar, reubicar: reubicar, estilo: estilo, biselar: biselar, PASPARTU: PASPARTU,
     // La obra del primer hueco (la única en modo cuadro).
     actual: function () { return slots[0] && slots[0].pieza ? slots[0].pieza : null; },
     // Todas las obras que se ven ahora (la galería muestra hasta tres)
