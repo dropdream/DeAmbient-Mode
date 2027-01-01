@@ -789,12 +789,13 @@
         foco = indiceDe('cancelar');
       } });
       if (n) {
-        items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.borrarLoDescargado, detalle: t.nElementos(n), icono: 'borrar', peligro: true,
+        var k = D.enAmbientes(f.id);
+        items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.borrarLoDescargado, detalle: detalleBorrado(t, n, k), icono: 'borrar', peligro: true,
           accion: function () {
             if (!confirmarBorrado) { confirmarBorrado = true; return; }
             confirmarBorrado = false;
             D.borrarDeFuente(f.id);
-            App.aviso(t.eliminado(corto(f.titulo, 60)));
+            App.aviso(k ? t.seConservan(k) : t.eliminado(corto(f.titulo, 60)));
           } });
       }
       items.push({ texto: t.olvidarDireccion, icono: 'borrar', accion: function () {
@@ -893,11 +894,13 @@
           alEntrar: function () { objeto = { uri: d.uri, titulo: d.titulo, dl: d, foto: d.clase === 'foto' }; confirmarBorrado = false; } });
       });
       items.push({ separador: true });
-      items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.borrarTodoDescargado, icono: 'borrar', peligro: true, accion: function () {
+      var k = D.enAmbientes();
+      items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.borrarTodoDescargado, detalle: k ? t.seConservan(k) : null,
+        icono: 'borrar', peligro: true, accion: function () {
         if (!confirmarBorrado) { confirmarBorrado = true; return; }
         confirmarBorrado = false;
         D.borrarTodo();
-        App.aviso(t.todoBorrado);
+        App.aviso(k ? t.seConservan(k) : t.todoBorrado);
       } });
       return t.loDescargado;
     },
@@ -1188,7 +1191,7 @@
     var t = App.t(), r = [];
     window.Descargas.lista('foto').forEach(function (d) {
       r.push({ uri: d.uri, titulo: d.titulo, tipo: 'imagen', grupo: t.fotosDescargadas,
-        meta: { titulo: d.titulo, autor: d.autor, licencia: d.licencia, museo: d.museo, procedencia: d.procedencia, dl: d.id } });
+        meta: { titulo: d.titulo, autor: d.autor, licencia: d.licencia, museo: d.museo, procedencia: d.procedencia, dl: d.id, url: d.url } });
     });
     medios.carpetas.forEach(function (c) {
       c.archivos.forEach(function (a) { r.push({ uri: a.uri, titulo: a.titulo, tipo: a.tipo, grupo: t.origen[c.origen] + ' · ' + c.nombre, meta: null }); });
@@ -1298,6 +1301,9 @@
     if (f.meta) for (var k in f.meta) it[k] = f.meta[k];   // fotos descargadas: título, autor y licencia
     return it;
   }
+
+  // Detalle de «borrar lo descargado»: cuántos se borran y cuántas obras se quedan por estar en un ambiente.
+  function detalleBorrado(t, n, k) { return [n - k ? t.nElementos(n - k) : '', k ? t.seConservan(k) : ''].filter(Boolean).join(' · '); }
 
   // Cuántas obras de colecciones que se renuevan quedan sustituibles si salen de este álbum (las ★ y las que están en
   // otro se quedan). soloUri: solo esa foto.
@@ -1462,12 +1468,13 @@
       App.aviso(t.rotativaDetenida);
     } });
     if (n) {
-      items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.borrarYDejarDeRotar, detalle: t.nElementos(n), icono: 'borrar', peligro: true,
+      var k = D.enAmbientes(f.id);
+      items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.borrarYDejarDeRotar, detalle: detalleBorrado(t, n, k), icono: 'borrar', peligro: true,
         accion: function () {
           if (!confirmarBorrado) { confirmarBorrado = true; return; }
           confirmarBorrado = false;
           D.borrarDeFuente(f.id);
-          App.aviso(t.eliminado(corto(f.titulo, 60)));
+          App.aviso(k ? t.seConservan(k) : t.eliminado(corto(f.titulo, 60)));
         } });
     }
     items.push({ texto: t.olvidarDireccion, icono: 'borrar', accion: function () {

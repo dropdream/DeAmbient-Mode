@@ -348,7 +348,8 @@
   // ---------- bucle de lectura ----------
   function bucle(s) {
     if (s.id !== sesion || s.terminado || s.finFuente) return;
-    if (adelante(s) > CFG.maxAdelanteSeg) { setTimeout(function () { bucle(s); }, 200); return; }   // contrapresión: no se lee más
+    // contrapresión: no se lee más (y ese tiempo sin leer no cuenta como silencio)
+    if (adelante(s) > CFG.maxAdelanteSeg) { s.ultimoByte = ahora(); setTimeout(function () { bucle(s); }, 200); return; }
     s.fuente.leer(function (err, datos) {
       if (s.id !== sesion) return;
       if (err) { fallo(s, err.tipo || 'lectura', err.msg || String(err)); return; }
@@ -478,6 +479,8 @@
     if (!s || !ctx) return;
     var c = ctx.currentTime, t = ahora();
     if (s.prevCtx !== null && !s.pausado) { s.ctxAvance += c - s.prevCtx; s.paredAvance += (t - s.prevPared) / 1000; }
+    // El reloj va cada 250 ms: si tardó mucho más, la app estuvo bloqueada y los datos esperaban. No es silencio.
+    if (s.prevPared && t - s.prevPared > 1000) s.ultimoByte = Math.min(t, s.ultimoByte + (t - s.prevPared));
     s.prevCtx = s.pausado ? null : c; s.prevPared = t;
     if (s.arrancado && !s.tSuena && c >= s.tInicioCtx && c > 0) {
       s.tSuena = t;

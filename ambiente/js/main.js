@@ -420,6 +420,43 @@
   // Las fotos descargadas forman solas el ambiente "Mis fotos" (Arte → Mis fotos): un ambiente propio más,
   // con presentación, orden e intervalo del panel ◀. Se actualiza cuando se descarga o se borra una foto.
   var firmaDescargas = '';
+  // Una obra de un ambiente que el registro de descargas ya no conoce (la colección se bajó otra vez, o se borró y se
+  // volvió a bajar) se busca entre lo descargado: por su archivo, por su dirección de origen o, si no la tiene (1.12.0
+  // y antes), por título y autor. De paso, a las que están bien se les anota la dirección.
+  function repararObras() {
+    var D = window.Descargas;
+    if (!D) return;
+    var lista = D.lista('foto'), cambio = false;
+    estado.misAmbientes.forEach(function (a) {
+      if (a.auto) return;
+      var usadas = {};
+      a.items.forEach(function (i) { var d = i.dl ? D.buscar(i.dl) : null; if (d) usadas[d.id] = true; });
+      a.items.forEach(function (i) {
+        if (!i.dl) return;
+        var d = D.buscar(i.dl);
+        if (d) {
+          if (!i.url && d.url) { i.url = d.url; cambio = true; }
+          return;
+        }
+        d = mismaObra(lista, i, usadas);
+        if (!d) return;
+        usadas[d.id] = true;
+        if (D.esFavorita(i.uri) && !D.esFavorita(d.uri)) D.alternarFavorita(d.uri);
+        i.uri = d.uri; i.dl = d.id; i.url = d.url;
+        cambio = true;
+      });
+    });
+    if (cambio) guardarAmbientes();
+  }
+  function mismaObra(lista, i, usadas) {
+    var libres = lista.filter(function (d) { return !usadas[d.id]; });
+    function primera(f) { return libres.filter(f)[0] || null; }
+    function mismoNombre(d) { return d.titulo === i.titulo && (d.autor || '') === (i.autor || ''); }
+    return primera(function (d) { return d.uri === i.uri; }) ||
+      (i.url ? primera(function (d) { return d.url === i.url; }) : null) ||
+      (i.titulo ? primera(function (d) { return mismoNombre(d) && d.procedencia === i.procedencia; }) || primera(mismoNombre) : null);
+  }
+
   function sincronizarDescargas() {
     if (!window.Descargas) return false;
     var lista = window.Descargas.lista();
@@ -430,7 +467,7 @@
     var pos = -1;
     estado.misAmbientes.forEach(function (a, i) { if (a.auto === 'descargadas') pos = i; });
     var items = fotos.map(function (f) {
-      return { uri: f.uri, tipo: 'imagen', titulo: f.titulo, autor: f.autor, licencia: f.licencia, museo: f.museo, procedencia: f.procedencia, dl: f.id };
+      return { uri: f.uri, tipo: 'imagen', titulo: f.titulo, autor: f.autor, licencia: f.licencia, museo: f.museo, procedencia: f.procedencia, dl: f.id, url: f.url };
     });
     if (!items.length) {
       if (pos >= 0) estado.misAmbientes.splice(pos, 1);
@@ -1297,10 +1334,23 @@
     }
   }
 
+  // En los cuadros, el video, el fotograma, las fotos y la sombra quedan tapados, pero siguen ocupando capas en la TV
+  // (73 MB → 34 MB sin ellas). Se quitan cuando el cuadro ya apareció entero y vuelven antes de cambiar de modo.
+  var temporizadorFondos = null;
+  function fondosTapados(tipo) {
+    clearTimeout(temporizadorFondos);
+    if (tipo === 'cuadros') temporizadorFondos = setTimeout(function () { document.body.classList.add('sin-fondos'); }, 2000);
+    else if (document.body.classList.contains('sin-fondos')) {
+      document.body.classList.remove('sin-fondos');
+      void document.body.offsetWidth;   // vuelven antes de cambiar la clase del modo: así sus fundidos se siguen viendo
+    }
+  }
+
   function aplicarEscena() {
     escenaActiva = idPrevia === '__foto' ? escenaDeFoto(fotoPrevia) : buscarEscena(idPrevia || estado.escena);
     retomar();
     if (!idPrevia) estado.escena = escenaActiva.id;
+    fondosTapados(escenaActiva.tipo);
     cambiarClase('tipo-', escenaActiva.tipo);
     // Sobre fotos, video y animación los widgets llevan fondo translúcido (en los cuadros lo decide cuadros.js).
     document.body.classList.toggle('con-fondo', ['fotos', 'video', 'lottie', 'aurora'].indexOf(escenaActiva.tipo) >= 0);
@@ -1838,11 +1888,15 @@
     // La caché rotativa nunca borra las obras de un álbum ni la que se ve, y no renueva con un video o una animación sonando.
     window.Descargas.conectar({
       // Una obra se bajó de nuevo (su archivo se había perdido) con otra dirección de archivo: los álbumes que la tenían pasan a la nueva
-      reemplazar: function (vieja, nueva) {
+      reemplazar: function (vieja, obra) {
         var cambio = false;
         estado.misAmbientes.forEach(function (a) {
           if (a.auto) return;
-          a.items.forEach(function (i) { if (i.uri === vieja) { i.uri = nueva; cambio = true; } });
+          a.items.forEach(function (i) {
+            if (i.uri !== vieja) return;
+            i.uri = obra.uri; i.dl = obra.id; i.url = obra.url;
+            cambio = true;
+          });
         });
         if (cambio) {
           guardarAmbientes();
@@ -1871,6 +1925,7 @@
       menuAbierto: function () { return !!(window.Menu && window.Menu.abierto()); },
       fallo: anotarFallo
     });
+    repararObras();
     sincronizarDescargas();
     ambienteDescargadoCambio();
     window.Descargas.alCambiar(function () { if (sincronizarDescargas()) ambienteDescargadoCambio(); });
@@ -1902,6 +1957,37 @@
   setInterval(actualizarClima, 15 * 60 * 1000);
   setInterval(desplazarPanel, 5 * 60 * 1000);
   setTimeout(function () { aviso(T().pistaMenu, 5000); }, 1500);
+
+  // Un pulso por minuto (solo con diagnóstico): cuánto se atrasó el temporizador (atascos), memoria, ambiente,
+  // renovaciones y las teclas del control. De las teclas, solo el nombre de las del mando: lo que se escribe no.
+  if (S.diagnostico) iniciarPulso(S.pulsoMs || 60000);
+  function iniciarPulso(cada) {
+    var NOMBRES = { 37: 'izq', 38: 'arriba', 39: 'der', 40: 'abajo', 13: 'ok', 10009: 'atrás', 27: 'atrás', 427: 'canal+', 428: 'canal-',
+      415: 'play', 19: 'pausa', 10252: 'play/pausa', 413: 'stop', 417: 'avanzar', 412: 'retroceder', 447: 'vol+', 448: 'vol-', 449: 'silencio' };
+    var teclas = [], antes = Date.now(), desde = antes, retraso = 0, atascos = 0;
+    document.addEventListener('keydown', function (ev) {
+      if (teclas.length < 120) teclas.push(NOMBRES[ev.keyCode] || 'otra');
+    }, true);
+    function mb(b) { return Math.round(b / 1048576); }
+    function memoria() {
+      var m = {};
+      try { m.libreMB = mb(tizen.systeminfo.getAvailableMemory()); m.totalMB = mb(tizen.systeminfo.getTotalMemory()); } catch (e) { /* la TV no lo da */ }
+      try { m.jsMB = mb(performance.memory.usedJSHeapSize); } catch (e) { /* tampoco */ }
+      return m;
+    }
+    setInterval(function () {
+      var ahora = Date.now(), tarde = ahora - antes - 1000, D = window.Descargas;
+      antes = ahora;
+      if (tarde > retraso) retraso = tarde;
+      if (tarde > 500) atascos++;
+      if (ahora - desde < cada) return;
+      informar({ tipo: 'pulso', version: VERSION, t: new Date().toISOString(), segundos: Math.round((ahora - desde) / 1000),
+        retrasoMaxMs: Math.max(0, retraso), atascos: atascos, memoria: memoria(), escena: estado.escena, clase: escenaActiva && escenaActiva.tipo,
+        menu: !!(window.Menu && window.Menu.abierto()), renovando: !!(D && D.enCurso()), renovaciones: D ? D.tomarRenovaciones() : [],
+        teclas: teclas });
+      teclas = []; retraso = 0; atascos = 0; desde = ahora;
+    }, 1000);
+  }
 
   // Diagnóstico opcional: envía a la PC lo que la app puede leer en la TV, los errores de JavaScript, los sensores
   // que expone la TV y si tiene fuentes para japonés, coreano y chino (detalle.*.dibujoDistinto o ancho distinto = hay glifos).

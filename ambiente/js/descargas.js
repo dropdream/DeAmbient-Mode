@@ -591,6 +591,7 @@
   if (!favoritas || typeof favoritas !== 'object' || favoritas instanceof Array) favoritas = {};
   var oyentes = [];
   var porBorrar = [];   // archivos de lo quitado: se borran solo cuando el registro ya quedó guardado
+  var renovaciones = [];
 
   // Guarda el registro y, solo si se pudo (puede faltar cuota), borra los archivos de lo que se quitó.
   function guardarTodo() {
@@ -640,6 +641,10 @@
             usados[String(x.uri).replace(/^.*\//, '')] = 1;   // (si una obra perdió solo el campo `nombre`, su archivo no es huérfano)
           });
           porBorrar.forEach(function (n) { usados[n] = 1; });
+          // Lo que use un ambiente o álbum no se borra aunque el registro ya no lo conozca
+          var enUso = albumesAhora();
+          if (enUso === null) return;
+          for (var u in enUso) usados[String(u).replace(/^.*\//, '')] = 1;
           propios.forEach(function (f) {
             var t = marcaDeNombre(f.name);
             if (usados[f.name] || !t || ahora - t < UN_DIA) return;
@@ -941,8 +946,7 @@
         // La obra que se baja de nuevo (su archivo se había perdido) hereda la ★ y su lugar en los álbumes.
         if (eranFavoritas.length) favoritas[it.uri] = 1;
         reemplazadas.forEach(function (x) {
-          if (x.uri === it.uri) return;
-          try { if (conector && conector.reemplazar) conector.reemplazar(x.uri, it.uri); } catch (e) { /* un álbum que no se pueda actualizar no impide guardar */ }
+          try { if (conector && conector.reemplazar) conector.reemplazar(x.uri, it); } catch (e) { /* un álbum que no se pueda actualizar no impide guardar */ }
         });
         guardarTodo();
         cb(null, it);
@@ -954,7 +958,11 @@
   function terminar(res) {
     var t = trabajo;
     trabajo = null;
-    if (t && t.rotativa) anotarFallo('caché rotativa', t.url, res.error, t);
+    if (t && t.rotativa) {
+      anotarFallo('caché rotativa', t.url, res.error, t);
+      renovaciones.push({ t: new Date().toISOString(), ok: !!res.ok, obras: res.n || 0, fallos: res.fallos || 0 });
+      if (renovaciones.length > 20) renovaciones.shift();
+    }
     if (!(t && t.silencioso)) resultado = res;   // una renovación en segundo plano no deja mensaje
     res.fecha = Date.now();
     res.url = t ? t.url : '';
@@ -1563,9 +1571,21 @@
     anular(function (t) { return t.fuenteId === id; });
     var f = fuentePorId(id);
     if (f) delete f.rot;   // borrar lo descargado de una rotativa también la detiene
-    items.filter(function (x) { return x.fuente === id; }).forEach(function (x) { quitar(x.id); });
+    quitarSinUso(items.filter(function (x) { return x.fuente === id; }));
     guardarTodo();
     avisar();
+  }
+  // Las obras que están en un ambiente o álbum de la persona: «borrar lo descargado» las conserva.
+  function enAmbientes(fid) {
+    var a = albumesAhora();
+    return items.filter(function (x) { return (!fid || x.fuente === fid) && (a === null || !!a[x.uri]); }).length;
+  }
+  function quitarSinUso(lista) {
+    var a = albumesAhora();
+    lista.forEach(function (x) {
+      if (a === null || a[x.uri]) delete x.rotativa;   // se queda, y ya no se renueva
+      else quitar(x.id);
+    });
   }
   function olvidarFuente(id) {
     anular(function (t) { return t.fuenteId === id; });
@@ -1577,7 +1597,7 @@
   function borrarTodo() {
     anular(function (t) { return !!t.rotativa; });
     fuentes.forEach(function (f) { delete f.rot; });
-    items.slice().forEach(function (x) { quitar(x.id); });
+    quitarSinUso(items.slice());
     guardarTodo();
     avisar();
   }
@@ -1654,6 +1674,9 @@
     buscar: buscar,
     borrar: borrar,
     borrarTodo: borrarTodo,
+    enAmbientes: enAmbientes,   // cuántas obras (de esa colección, o de todas) están en ambientes o álbumes
+    // Renovaciones rotativas terminadas desde la última vez que se preguntó (diagnóstico)
+    tomarRenovaciones: function () { var l = renovaciones; renovaciones = []; return l; },
     invalidar: invalidar,
     reducida: function (id) { return reducidas[id] || null; },   // solo en la PC: el Blob reducido (para probar)
     bytes: bytesTotales,

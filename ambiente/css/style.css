@@ -65,6 +65,8 @@ body.presentacion-video #video.listo { opacity: 1; }
 body.tipo-fotos #fotos { opacity: 1; }
 body.tipo-video #sombra,
 body.tipo-fotos #sombra { opacity: 1; }
+/* Cuadros a la vista: lo que queda debajo no se compone (ver fondosTapados en main.js) */
+body.sin-fondos #video, body.sin-fondos #quieto, body.sin-fondos #fotos, body.sin-fondos #sombra { display: none; }
 
 /* Nada puede asomar fuera de la pantalla: si algo sobresale, la página se vuelve desplazable y un
    foco o un scroll la mueve, descuadrando fondo y reloj. */
