@@ -277,6 +277,7 @@
       if (g !== gen || !slots[i] || n !== slots[i].carga) { soltar(m); return; }
       slots[i].pendiente = null;
       if (!m) {
+        window.App.obraFallida(p.uri, p.dl);
         // Obra ilegible (formato no soportado o USB retirado): prueba con la siguiente.
         if (++fallos < piezas.length) llenar(i);
         else if (escena.alFallar) escena.alFallar(); // ninguna obra se pudo abrir (p. ej. el USB no está puesto)
@@ -294,7 +295,7 @@
         temporizador = setTimeout(siguienteCuadro, 600000);
         m.addEventListener('ended', function () { if (g === gen && slots[0] && slots[0].medio === m) siguienteCuadro(); });
       }
-      m.addEventListener('error', function () { if (g === gen && slots[i] && slots[i].medio === m) llenar(i); });
+      m.addEventListener('error', function () { if (g === gen && slots[i] && slots[i].medio === m) { window.App.obraFallida(p.uri, p.dl); llenar(i); } });
       reproducir(m);
     });
   }

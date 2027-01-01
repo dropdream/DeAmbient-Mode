@@ -26,6 +26,26 @@
     return typeof onerrorPrevio === 'function' ? onerrorPrevio.apply(this, arguments) : false;
   };
 
+  // ---------- Fallos que no se ven en pantalla ----------
+  // Una obra que falta se salta sin avisar y una renovación en segundo plano no interrumpe: lo que falló queda aquí
+  // (los últimos 50) y, con el diagnóstico activo, se envía a la PC. unaVez: no repetir lo ya anotado (una obra rota
+  // vuelve a fallar en cada vuelta).
+  var fallos = [];
+  function anotarFallo(f, unaVez) {
+    if (unaVez && fallos.some(function (x) { return x.que === f.que && x.uri === f.uri && x.motivo === f.motivo; })) return;
+    f.t = new Date().toISOString();
+    fallos.push(f);
+    if (fallos.length > 50) fallos.shift();
+    informar({ tipo: 'fallo', version: VERSION, fallo: f });
+  }
+  // Foto o video de la presentación o de los cuadros que no cargó. idDl: su id si es algo descargado.
+  function obraFallida(uri, idDl) {
+    var D = window.Descargas, d = idDl && D ? D.buscar(idDl) : null;
+    function anotar(motivo) { anotarFallo({ que: 'obra', uri: uri, motivo: motivo }, true); }
+    if (d && d.nombre) D.comprobarArchivo(d.nombre, function (existe) { anotar(existe ? 'el archivo está pero no se pudo abrir' : 'el archivo ya no está'); });
+    else anotar('no se pudo abrir');
+  }
+
   // Qué sensores y APIs de presencia, movimiento o luz ambiente expone la TV a las apps (solo diagnóstico: se
   // listan nombres, no se usa ninguno). Cada parte va en su try/catch: una API ausente o con error no rompe nada.
   function sensoresDeLaTv() {
@@ -282,7 +302,15 @@
       aleatorio: a.orden === 'aleatorio', cadaSeg: a.cadaSeg };
     // Lo descargado trae autor y licencia: se muestran como el crédito de las galerías.
     e.alMostrar = function (p) { mostrarCredito(creditoDe(p)); };
-    e.alFallar = function () { aviso(T().albumSinArchivos, 6000); };
+    // Ninguna obra se pudo abrir. Se avisa solo si hay fotos de la TV o del USB (la persona puede conectarlo) y una vez
+    // cada vez que se pone el ambiente; con todo descargado no hay nada que hacer y no se interrumpe la pantalla.
+    var avisado = false;
+    e.alFallar = function () {
+      anotarFallo({ que: 'ambiente', uri: a.id, motivo: 'ninguna obra se pudo abrir' }, true);
+      if (avisado || a.items.every(function (i) { return i.dl; })) return;
+      avisado = true;
+      aviso(T().albumSinArchivos, 6000);
+    };
     if (a.modo === 'pantalla') {
       e.tipo = 'fotos';
       e.fotos = a.items.map(function (i) {
@@ -1010,6 +1038,7 @@
     img.onerror = function () {
       // Foto ilegible (o USB retirado): salta a la siguiente sin quedar en bucle infinito.
       if (n !== cargaFoto || escena !== escenaActiva) return;
+      obraFallida(src, item.dl || (escena.dl && escena.dl.id));
       if (++intentosFallidos < lista.length) siguienteFoto();
       else if (escena.alFallar) escena.alFallar(); // todo el álbum falló (p. ej. era del USB y no está puesto)
     };
@@ -1038,6 +1067,7 @@
     var n = lottieCarga;
     var fallo = function (invalida) {
       if (n !== lottieCarga || escena !== escenaActiva) return;
+      anotarFallo({ que: 'animación', uri: escena.dl.uri, motivo: invalida ? 'el archivo falta o está dañado' : 'no se pudo reproducir' });
       if (invalida && window.Descargas) window.Descargas.invalidar(escena.dl.id);
       if (idPrevia) { idPrevia = null; aplicarEscena(); return; }
       aviso(T().errorAnimacion, 5000);
@@ -1109,6 +1139,7 @@
   // negra, avisa y muestra la aurora (sin guardarla: al reabrir se vuelve a intentar).
   video.addEventListener('error', function () {
     if (!video.getAttribute('src')) return;
+    anotarFallo({ que: 'video', uri: video.getAttribute('src'), motivo: 'no se pudo leer' + (video.error ? ' (código ' + video.error.code + ')' : '') }, true);
     if (videoEnPresentacion && escenaActiva.tipo === 'fotos') {
       // Video ilegible (formato no soportado o USB retirado): pasa al siguiente.
       if (++intentosFallidos < (escenaActiva.fotos || []).length) siguienteFoto();
@@ -1181,6 +1212,7 @@
       clearTimeout(avisoCarga);
       if (escena !== escenaActiva) return;
       if (!obras || !obras.length) {
+        anotarFallo({ que: 'galería', uri: escena.id, motivo: 'sin la lista de obras (sin conexión)' }, true);
         if (!intento) aviso(T().sinGaleria, 5000);
         reintentoGaleria = setTimeout(function () {
           if (escena === escenaActiva) cargarGaleria(escena, empezar, intento + 1);
@@ -1356,6 +1388,7 @@
 
   var temporizadorAviso = null;
   function aviso(texto, ms) {
+    informar({ tipo: 'aviso', version: VERSION, texto: texto, t: new Date().toISOString() }); // para saber después qué se leyó
     var el = $('aviso');
     el.textContent = texto;
     el.classList.add('visible');
@@ -1397,6 +1430,8 @@
     cjkDisponible: cjkDisponible,
     informar: informar,                          // para la autoprueba (js/autoprueba.js)
     errores: function () { return erroresJs; },
+    fallos: function () { return fallos; },
+    obraFallida: obraFallida,
     idioma: function () { return estado.idioma; },
     setIdioma: function (l) {
       estado.idioma = l;
@@ -1696,7 +1731,8 @@
       ocupada: function () {
         var e = escenaActiva;
         return !!e && (e.tipo === 'video' || e.tipo === 'lottie' || !!(e.ultimaFoto && e.ultimaFoto.tipo === 'video'));
-      }
+      },
+      fallo: anotarFallo
     });
     sincronizarDescargas();
     ambienteDescargadoCambio();

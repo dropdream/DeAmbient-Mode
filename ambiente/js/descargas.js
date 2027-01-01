@@ -689,7 +689,13 @@
   var ultimoAviso = 0;
   var pendiente = null;   // descarga pedida mientras una renovación en segundo plano cedía el paso
   var pendienteRenovar = null;   // «Renovar ahora» de una colección mientras corría la renovación (silenciosa) de otra
-  var conector = null;    // { albumes(): { uri: 1 }, enPantalla(): uri, ocupada(): bool } lo pone main.js (álbumes, obra que se ve, videos)
+  var conector = null;    // { albumes(): { uri: 1 }, enPantalla(): uri, ocupada(): bool, fallo(f) } lo pone main.js (álbumes, obra que se ve, videos, diagnóstico)
+
+  // Dirección y motivo de cada fallo, también los de una renovación en segundo plano (que no avisa en pantalla).
+  function anotarFallo(que, url, error, t) {
+    if (!error || error.error === 'cancelada' || !conector || !conector.fallo) return;
+    try { conector.fallo({ que: que, uri: url, motivo: error.error + (error.detalle ? ' (' + error.detalle + ')' : ''), segundoPlano: !!(t && t.silencioso) }); } catch (e) { /* solo diagnóstico */ }
+  }
 
   function notificar(forzar) {
     var ahora = Date.now();
@@ -715,6 +721,7 @@
       if (hecho) return;
       hecho = true;
       yo.cancelarActual = null;
+      anotarFallo('descarga', url, err, yo);
       cb(err, res);
     }
     if (!hayTizen) { descargarEnPc(url, yo, fin); return; }
@@ -813,9 +820,9 @@
             });
           });
         },
-        onfailed: function () {
+        onfailed: function (id, e) {
           limpiarTemp(yo);
-          cerrar(cancelacion || { error: 'red' });
+          cerrar(cancelacion || { error: 'red', detalle: e && (e.name || e.message) });
         },
         oncanceled: function () {
           limpiarTemp(yo);
@@ -823,9 +830,9 @@
         }
       });
       vigilante = setInterval(function () {
-        if (!cancelacion && Date.now() - ultimoProgreso > SIN_PROGRESO_MS) parar({ error: 'red' });
+        if (!cancelacion && Date.now() - ultimoProgreso > SIN_PROGRESO_MS) parar({ error: 'red', detalle: 'sin avance' });
       }, 5000);
-    } catch (e) { limpiarTemp(yo); cerrar({ error: 'red' }); }
+    } catch (e) { limpiarTemp(yo); cerrar({ error: 'red', detalle: e && (e.name || e.message) }); }
   }
 
   // En la PC (sin Tizen): XHR a Blob. Se valida igual; el archivo no se guarda (se usa la dirección).
@@ -845,7 +852,7 @@
       if (p !== yo.pct) { yo.pct = p; notificar(false); }
     };
     xhr.onload = function () {
-      if (xhr.status !== 200 || !xhr.response) { fin({ error: 'red' }); return; }
+      if (xhr.status !== 200 || !xhr.response) { fin({ error: 'red', detalle: 'HTTP ' + xhr.status }); return; }
       yo.fase = 'validando';
       yo.pct = 100;
       notificar(true);
@@ -920,6 +927,7 @@
   function terminar(res) {
     var t = trabajo;
     trabajo = null;
+    if (t && t.rotativa) anotarFallo('caché rotativa', t.url, res.error, t);
     if (!(t && t.silencioso)) resultado = res;   // una renovación en segundo plano no deja mensaje
     res.fecha = Date.now();
     res.url = t ? t.url : '';
@@ -1590,6 +1598,7 @@
     // Para las pruebas: ¿hay algún trabajo (también uno en segundo plano)? · el barrido de archivos huérfanos · la comprobación diaria
     enCurso: function () { return !!trabajo; },
     barrerHuerfanos: barrerHuerfanos,
+    comprobarArchivo: comprobarArchivo,
     vigilar: vigilar,
     // Obras que de verdad se guardarían de n pedidas (el cupo compartido repartido); id = la colección que ya rota, o nada si es nueva
     obrasEfectivas: function (n, id) { var f = id ? fuentePorId(id) : null; return obrasEfectivas(n, !(f && f.rot)); },

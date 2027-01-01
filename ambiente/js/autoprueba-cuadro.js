@@ -294,6 +294,27 @@ window.AutopruebaCuadro = function (paso, ayuda) {
     });
   });
 
+  // Una obra descargada cuyo archivo falta se salta sin avisar y queda en el diagnóstico (también si faltan todas).
+  paso('cuadro: una obra que falta se salta sin avisos', function (fin) {
+    var mal = [], falta = function (n) { return { uri: 'falta-autoprueba-' + n + '.jpg', tipo: 'imagen', dl: 'falta-' + n }; };
+    var aviso = $('aviso');
+    aviso.textContent = '';
+    function anotada(uri) { return App.fallos().some(function (f) { return f.uri === uri; }); }
+    function mirar(caso) { if (aviso.textContent === App.t().albumSinArchivos) { mal.push(caso + ': salió el aviso'); aviso.textContent = ''; } }
+    enOrden(['cuadro', 'pantalla'], function (modo, sig) {
+      var n = modo === 'cuadro' ? 1 : 3;
+      App.actualizarAmbiente(id, { items: [falta(n), item('4:3')], modo: modo, orden: 'ordenado' });
+      espera(2500, function () {
+        var seVe = modo === 'cuadro' ? !!obra() : ['fotoA', 'fotoB'].some(function (f) { return $(f).classList.contains('visible') && $(f).style.backgroundImage.indexOf('data:') >= 0; });
+        if (!seVe) mal.push(modo + ': no pasó a la siguiente');
+        if (!anotada(falta(n).uri)) mal.push(modo + ': el fallo no quedó anotado');
+        mirar(modo);
+        App.actualizarAmbiente(id, { items: [falta(n), falta(n + 1)] });
+        espera(2500, function () { mirar(modo + ' sin ninguna'); sig(); });
+      });
+    }, function () { fin(!mal.length, mal.join('; ') || 'se salta en silencio y queda anotada'); });
+  }, 30000);
+
   paso('cuadro: borrar el ambiente de prueba', function (fin) {
     if (id) App.borrarAmbiente(id);
     id = null;
