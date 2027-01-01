@@ -31,7 +31,7 @@
 
 DeAmbient Mode est une application TV classique (elle n’utilise pas le mode Art) qui transforme l’écran en un décor apaisant : une vidéo de nature en boucle, l’heure, la date, la météo et, si vous le souhaitez, de la musique en fond sonore. Tout se commande avec la télécommande de la TV.
 
-**Version actuelle : 1.12.0** · La version 1.11.0 a été testée sur Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Version actuelle : 1.12.0** · Testée sur Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5).
 
 ### Nouveautés de la version 1.12.0
 
