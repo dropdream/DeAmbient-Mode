@@ -39,6 +39,8 @@ DeAmbient Mode est une application TV classique (elle n’utilise pas le mode Ar
 - **Chaque album a sa vignette** : sa première photo. Les albums existants la reçoivent petit à petit, sans rien faire ; sans la clé USB, la vignette est estompée et la ligne explique pourquoi.
 - **Retirer une photo pendant que vous la regardez** : avec un album à l’écran, le panneau ◀ propose *Retirer cette photo* (avec un second OK) et *Modifier l’album*. Aucun fichier n’est jamais supprimé.
 - **Collections tournantes plus douces** : les photos sont réduites par étapes, avec une pause entre deux quand le renouvellement se fait en arrière-plan, et le diagnostic facultatif ne répète plus les avertissements.
+- **Œuvres qui ne s’ouvraient plus** : si une ambiance a perdu ses œuvres parce que la collection a été retéléchargée, l’application les retrouve au démarrage. La suppression des téléchargements garde désormais les œuvres de vos ambiances et en indique le nombre.
+- **Le mode Tableau garde moins de couches en mémoire**, et la radio ne se reconnecte plus sans raison quand la TV se bloque.
 
 ### Nouveautés de la version 1.12.0
 

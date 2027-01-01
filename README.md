@@ -42,6 +42,8 @@ DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the scr
 - **A thumbnail on every album**: its first photo. Albums you already had get theirs little by little, without you doing anything; without the USB drive the thumbnail is dimmed and the row says why.
 - **Remove a photo while you look at it**: with an album on screen, the ◀ panel has *Remove this photo* (a second OK) and *Edit album*. No file is ever deleted.
 - **Gentler rotating collections**: photos are reduced in steps, with a pause between them when the renewal runs in the background, and the optional diagnostics no longer repeat warnings.
+- **Works that would not open**: if an ambience lost its works because the collection was downloaded again, the app finds them again at startup. Deleting what you downloaded now keeps the works your ambiences use, and says how many.
+- **Frame mode holds fewer layers in memory**, and the radio no longer reconnects for no reason after the TV stalls.
 
 ### What's new in 1.12.0
 
@@ -223,6 +225,8 @@ DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la
 - **Cada álbum con su miniatura**: su primera foto. Los álbumes que ya tenías la reciben de a poco, sin que hagas nada; sin la memoria USB la miniatura se ve apagada y la fila dice por qué.
 - **Quitar una foto mientras la ves**: con un álbum en pantalla, el panel ◀ tiene *Quitar esta foto* (con un segundo OK) y *Editar álbum*. Nunca se borra ningún archivo.
 - **Renovación más suave de las colecciones rotativas**: las fotos se reducen por pasos, con una pausa entre una y otra cuando se renueva en segundo plano, y el diagnóstico opcional ya no repite avisos.
+- **Obras que no se abrían**: si un ambiente perdió sus obras porque la colección se volvió a descargar, la app las reencuentra al arrancar. Borrar lo descargado ahora conserva las que usan tus ambientes y dice cuántas son.
+- **El modo Cuadro mantiene menos capas en memoria**, y la radio ya no se reconecta sin motivo cuando la TV se atasca.
 
 ### Novedades de la 1.12.0
 

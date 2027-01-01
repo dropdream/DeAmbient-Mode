@@ -39,6 +39,8 @@ DeAmbient Mode ist eine ganz normale TV-App (sie nutzt nicht den Art Mode) und v
 - **Jedes Album mit Vorschaubild**: sein erstes Foto. Vorhandene Alben bekommen es nach und nach von selbst; ohne USB-Stick ist das Bild blass, und die Zeile sagt, warum.
 - **Ein Foto entfernen, während du es siehst**: Läuft ein Album, bietet das ◀-Panel *Dieses Foto entfernen* (mit einem zweiten OK) und *Album bearbeiten*. Es wird nie eine Datei gelöscht.
 - **Sanftere rotierende Sammlungen**: Fotos werden schrittweise verkleinert, bei der Erneuerung im Hintergrund mit einer Pause dazwischen, und die optionale Diagnose wiederholt keine Warnungen mehr.
+- **Werke, die sich nicht öffnen ließen**: Hat eine Szene ihre Werke verloren, weil die Sammlung neu heruntergeladen wurde, findet die App sie beim Start wieder. Beim Löschen der Downloads bleiben die Werke deiner Szenen erhalten, und die App sagt, wie viele.
+- **Der Modus „Gerahmt“ hält weniger Ebenen im Speicher**, und das Radio verbindet sich nach einem Hänger des TV nicht mehr grundlos neu.
 
 ## Neu in 1.12.0
 
