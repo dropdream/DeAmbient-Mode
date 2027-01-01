@@ -297,7 +297,7 @@ async function main() {
       // ---- Caché rotativa ----
       await run('Descargas.borrarTodo()');
       await run(`window.__albumes = {}; window.__pantalla = ''; window.__ocupada = false;
-        Descargas.conectar({ albumes: function () { return window.__albumes; }, enPantalla: function () { return window.__pantalla; }, ocupada: function () { return window.__ocupada; },
+        Descargas.conectar({ albumes: function () { return window.__albumes; }, enPantalla: function () { return window.__pantalla; }, ocupada: function () { return window.__ocupada; }, fallo: function (f) { (window.__fallos = window.__fallos || []).push(f); },
           reemplazar: function (a, b) { (window.__reemplazos = window.__reemplazos || []).push([a, b]); } })`);
       const rotar = (id, op) => run(`new Promise(function (ok) { var e = Descargas.renovar(${JSON.stringify(id)}, ${JSON.stringify(op)}, function (r) { ok(JSON.parse(JSON.stringify(r))); }); if (e) ok(e); })`);
       const fotos = () => run('JSON.parse(JSON.stringify(Descargas.lista("foto")))');
@@ -348,6 +348,7 @@ async function main() {
       // D) sin red: no se borra nada y se reintenta más tarde
       const antesRed = (await fotos()).map((x) => x.id).sort();
       await run(`fetch(${JSON.stringify(BASE + '__sinred/1')})`);
+      await run(`window.__fallos = []`);
       rr = await rotar(fid, {});
       await run(`fetch(${JSON.stringify(BASE + '__sinred/0')})`);
       er = await run(`JSON.parse(JSON.stringify(Descargas.estadoRotativa(${JSON.stringify(fid)})))`);
@@ -355,6 +356,10 @@ async function main() {
       ok(JSON.stringify((await fotos()).map((x) => x.id).sort()) === JSON.stringify(antesRed), 'sin red no se borra nada', await fotos());
       ok(er.estado === 'red' && er.fallos === 1 && er.proxima > Date.now() + 3000000, 'se anota «sin red» y se reintenta en ~1 h', er);
       if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).length === antesRed.length, 'sin red no quedan temporales', await run('__mock.fs()'));
+      const sinRed = await run(`(function(){ var av = document.getElementById('aviso'); return { texto: av.classList.contains('visible') ? av.textContent : '', error: Descargas.resultado(),
+        fallos: (window.__fallos || []).filter(function (f) { return f.segundoPlano; }).map(function (f) { return f.que + ' · ' + f.uri + ' · ' + f.motivo; }) }; })()`);
+      ok(!/descarg|sin conexión/i.test(sinRed.texto) && sinRed.fallos.some((x) => /^descarga · .*rotativa\.json · red/.test(x)) && sinRed.fallos.some((x) => /^caché rotativa · .* · red/.test(x)),
+        'sin red: ningún aviso en pantalla y la dirección y el motivo salen para el diagnóstico', sinRed);
       // E) poco espacio (solo la TV informa su espacio)
       if (modo === 'tv') {
         await run('__mock.libre(30 * 1048576)');

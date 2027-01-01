@@ -865,7 +865,7 @@
         fin(null, v);
       });
     };
-    xhr.onerror = xhr.ontimeout = function () { fin({ error: 'red' }); };
+    xhr.onerror = xhr.ontimeout = function () { fin({ error: 'red', detalle: 'sin respuesta' }); };
     xhr.onabort = function () { fin({ error: causa || 'cancelada', bytes: 0 }); };
     xhr.send();
   }
