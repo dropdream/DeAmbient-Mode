@@ -13,6 +13,7 @@
 | | |
 |---|---|
 | ![Mur de galerie : vos propres photos encadrées avec un passe-partout blanc](docs/screenshots/frames-gallery.jpg) | ![Une seule œuvre encadrée avec un passe-partout crème](docs/screenshots/frames-single.jpg) |
+| ![Mode Tableau sur un mur en plâtre : horloge et météo d’un côté, Mes équipes de l’autre](docs/screenshots/frames-wall.jpg) | ![Panneau ◀ : choix du mur avec aperçu en direct](docs/screenshots/panel-wall.jpg) |
 | ![Votre propre vidéo encadrée avec un passe-partout noir](docs/screenshots/frames-video.jpg) | ![Galerie d’art : National Gallery of Art](docs/screenshots/gallery-art.jpg) |
 | ![Galerie de l’espace : NASA](docs/screenshots/gallery-space.jpg) | ![Horloge Porcelaine](docs/screenshots/clock-porcelain.jpg) |
 | ![Horloge Prévisions](docs/screenshots/clock-forecast.jpg) | ![Horloge Anneau](docs/screenshots/clock-ring.jpg) |
@@ -24,8 +25,9 @@
 | ![Créer une ambiance : plein écran, tableau ou galerie](docs/screenshots/menu-frame-style.jpg) | ![Menu du type d’horloge avec aperçu en direct](docs/screenshots/menu-clock-styles.jpg) |
 | ![Menu Musique : recherche de radios et stations](docs/screenshots/menu-music.jpg) | ![Menu Atténuation : horaire et niveau de nuit, atténuation au repos](docs/screenshots/menu-dimming.jpg) |
 | ![Menu Langue : huit langues, chacune dans sa propre langue](docs/screenshots/menu-language.jpg) | ![Ambiances avec une miniature chacune ; le fond s’affiche en aperçu au fil de la sélection](docs/screenshots/menu-ambience-thumbs.jpg) |
-| ![Panneau ◀ d’une galerie d’art : encadrement, passe-partout, cadre, intervalle et informations sur l’œuvre](docs/screenshots/panel-art.jpg) | ![Panneau ◀ : choix du cadre avec aperçu en direct](docs/screenshots/panel-frame.jpg) |
-| ![Panneau ◀ pour vos propres photos : passe-partout, cadre, ordre et intervalle](docs/screenshots/panel-photos.jpg) | ![À propos : version, crédits et avis de nouvelle version](docs/screenshots/menu-about.jpg) |
+| ![Panneau ◀ d’une galerie d’art : encadrement, passe-partout, mur, cadre, intervalle et informations sur l’œuvre](docs/screenshots/panel-art.jpg) | ![Panneau ◀ : choix du cadre avec aperçu en direct](docs/screenshots/panel-frame.jpg) |
+| ![Panneau ◀ pour vos propres photos : passe-partout, mur, cadre, ordre et intervalle](docs/screenshots/panel-photos.jpg) | ![À propos : version, crédits et avis de nouvelle version](docs/screenshots/menu-about.jpg) |
+| ![Menu Mes équipes : jusqu’à trois équipes](docs/screenshots/menu-teams.jpg) | ![Télécharger du contenu : les collections d’un index](docs/screenshots/menu-download.jpg) |
 
 ---
 

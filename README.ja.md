@@ -13,6 +13,7 @@
 | | |
 |---|---|
 | ![壁面ギャラリー：自分の写真を白いマットで額装](docs/screenshots/frames-gallery.jpg) | ![クリーム色のマットで額装した作品1点](docs/screenshots/frames-single.jpg) |
+| ![漆喰の壁の額装モード：片側に時計と天気、反対側にマイチーム](docs/screenshots/frames-wall.jpg) | ![◀パネル：ライブプレビューで壁を選択](docs/screenshots/panel-wall.jpg) |
 | ![自分の動画を黒いマットで額装](docs/screenshots/frames-video.jpg) | ![アートギャラリー：National Gallery of Art](docs/screenshots/gallery-art.jpg) |
 | ![宇宙ギャラリー：NASA](docs/screenshots/gallery-space.jpg) | ![白磁の時計](docs/screenshots/clock-porcelain.jpg) |
 | ![予報の時計](docs/screenshots/clock-forecast.jpg) | ![リングの時計](docs/screenshots/clock-ring.jpg) |
@@ -24,8 +25,9 @@
 | ![シーンの作成：全画面、額装、壁面ギャラリー](docs/screenshots/menu-frame-style.jpg) | ![ライブプレビューつきの時計スタイルメニュー](docs/screenshots/menu-clock-styles.jpg) |
 | ![音楽メニュー：ラジオ局の検索](docs/screenshots/menu-music.jpg) | ![減光メニュー：夜間の時間帯と明るさ、リモコン無操作時の減光](docs/screenshots/menu-dimming.jpg) |
 | ![言語メニュー：8つの言語をそれぞれの言語で表示](docs/screenshots/menu-language.jpg) | ![サムネイルつきのシーン一覧。カーソルを動かすと背景をプレビュー](docs/screenshots/menu-ambience-thumbs.jpg) |
-| ![アートギャラリー用の◀パネル：額装、マット、フレーム、間隔、作品情報](docs/screenshots/panel-art.jpg) | ![◀パネル：ライブプレビューでフレームを選択](docs/screenshots/panel-frame.jpg) |
-| ![自分の写真用の◀パネル：マット、フレーム、順序、間隔](docs/screenshots/panel-photos.jpg) | ![このアプリについて：バージョン、クレジット、新バージョンのお知らせ](docs/screenshots/menu-about.jpg) |
+| ![アートギャラリー用の◀パネル：額装、マット、壁、フレーム、間隔、作品情報](docs/screenshots/panel-art.jpg) | ![◀パネル：ライブプレビューでフレームを選択](docs/screenshots/panel-frame.jpg) |
+| ![自分の写真用の◀パネル：マット、壁、フレーム、順序、間隔](docs/screenshots/panel-photos.jpg) | ![このアプリについて：バージョン、クレジット、新バージョンのお知らせ](docs/screenshots/menu-about.jpg) |
+| ![マイチームのメニュー：最大3チーム](docs/screenshots/menu-teams.jpg) | ![コンテンツをダウンロード：インデックスのコレクション一覧](docs/screenshots/menu-download.jpg) |
 
 ---
 

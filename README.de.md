@@ -13,6 +13,7 @@
 | | |
 |---|---|
 | ![Galeriewand: eigene Fotos mit weißem Passepartout gerahmt](docs/screenshots/frames-gallery.jpg) | ![Einzelnes gerahmtes Werk mit cremefarbenem Passepartout](docs/screenshots/frames-single.jpg) |
+| ![Gerahmt an einer verputzten Wand: Uhr und Wetter auf der einen Seite, Meine Teams auf der anderen](docs/screenshots/frames-wall.jpg) | ![◀ Panel: Wand auswählen mit Live-Vorschau](docs/screenshots/panel-wall.jpg) |
 | ![Eigenes Video mit schwarzem Passepartout gerahmt](docs/screenshots/frames-video.jpg) | ![Kunstgalerie: National Gallery of Art](docs/screenshots/gallery-art.jpg) |
 | ![Weltraumgalerie: NASA](docs/screenshots/gallery-space.jpg) | ![Porzellan-Uhr](docs/screenshots/clock-porcelain.jpg) |
 | ![Vorhersage-Uhr](docs/screenshots/clock-forecast.jpg) | ![Ring-Uhr](docs/screenshots/clock-ring.jpg) |
@@ -24,8 +25,9 @@
 | ![Szene erstellen: Vollbild, gerahmt oder Galeriewand](docs/screenshots/menu-frame-style.jpg) | ![Menü für den Uhrenstil mit Live-Vorschau](docs/screenshots/menu-clock-styles.jpg) |
 | ![Musikmenü: Radiosuche und Sender](docs/screenshots/menu-music.jpg) | ![Menü „Dimmen“: Nachtzeitraum und Stufe sowie Dimmen bei Inaktivität](docs/screenshots/menu-dimming.jpg) |
 | ![Sprachmenü: acht Sprachen, jede in ihrer eigenen Sprache](docs/screenshots/menu-language.jpg) | ![Szenen mit je einem Vorschaubild; der Hintergrund wird beim Navigieren in der Vorschau gezeigt](docs/screenshots/menu-ambience-thumbs.jpg) |
-| ![◀ Panel für eine Kunstgalerie: gerahmt, Passepartout, Rahmen, Intervall und Infos zum Werk](docs/screenshots/panel-art.jpg) | ![◀ Panel: Rahmen auswählen mit Live-Vorschau](docs/screenshots/panel-frame.jpg) |
-| ![◀ Panel für eigene Fotos: Passepartout, Rahmen, Reihenfolge und Intervall](docs/screenshots/panel-photos.jpg) | ![Info: Version, Danksagung und Hinweis auf neue Versionen](docs/screenshots/menu-about.jpg) |
+| ![◀ Panel für eine Kunstgalerie: gerahmt, Passepartout, Wand, Rahmen, Intervall und Infos zum Werk](docs/screenshots/panel-art.jpg) | ![◀ Panel: Rahmen auswählen mit Live-Vorschau](docs/screenshots/panel-frame.jpg) |
+| ![◀ Panel für eigene Fotos: Passepartout, Wand, Rahmen, Reihenfolge und Intervall](docs/screenshots/panel-photos.jpg) | ![Info: Version, Danksagung und Hinweis auf neue Versionen](docs/screenshots/menu-about.jpg) |
+| ![Menü „Meine Teams“: bis zu drei Teams](docs/screenshots/menu-teams.jpg) | ![Inhalte herunterladen: die Sammlungen eines Index](docs/screenshots/menu-download.jpg) |
 
 ---
 

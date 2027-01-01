@@ -13,6 +13,7 @@
 | | |
 |---|---|
 | ![갤러리 월: 흰색 매트를 두른 내 사진 액자](docs/screenshots/frames-gallery.jpg) | ![크림색 매트를 두른 액자 작품 한 점](docs/screenshots/frames-single.jpg) |
+| ![석고 벽의 액자 모드: 한쪽에는 시계와 날씨, 다른 쪽에는 내 팀](docs/screenshots/frames-wall.jpg) | ![◀ 패널: 실시간 미리보기로 벽 선택](docs/screenshots/panel-wall.jpg) |
 | ![검은색 매트를 두른 내 동영상 액자](docs/screenshots/frames-video.jpg) | ![아트 갤러리: National Gallery of Art](docs/screenshots/gallery-art.jpg) |
 | ![우주 갤러리: NASA](docs/screenshots/gallery-space.jpg) | ![도자기 시계](docs/screenshots/clock-porcelain.jpg) |
 | ![예보 시계](docs/screenshots/clock-forecast.jpg) | ![링 시계](docs/screenshots/clock-ring.jpg) |
@@ -24,8 +25,9 @@
 | ![앰비언트 만들기: 전체 화면, 액자 또는 갤러리 월](docs/screenshots/menu-frame-style.jpg) | ![실시간 미리보기가 있는 시계 스타일 메뉴](docs/screenshots/menu-clock-styles.jpg) |
 | ![음악 메뉴: 라디오 검색과 방송국](docs/screenshots/menu-music.jpg) | ![어둡게 하기 메뉴: 야간 시간대와 밝기 단계, 대기 시 어둡게 하기](docs/screenshots/menu-dimming.jpg) |
 | ![언어 메뉴: 8개 언어를 각 언어로 표시](docs/screenshots/menu-language.jpg) | ![앰비언트마다 썸네일이 있고, 이동하면 배경이 미리 표시됨](docs/screenshots/menu-ambience-thumbs.jpg) |
-| ![아트 갤러리용 ◀ 패널: 액자, 매트, 프레임, 전환 간격, 작품 정보](docs/screenshots/panel-art.jpg) | ![◀ 패널: 실시간 미리보기로 프레임 선택](docs/screenshots/panel-frame.jpg) |
-| ![내 사진용 ◀ 패널: 매트, 프레임, 순서, 전환 간격](docs/screenshots/panel-photos.jpg) | ![정보: 버전, 크레딧, 새 버전 알림](docs/screenshots/menu-about.jpg) |
+| ![아트 갤러리용 ◀ 패널: 액자, 매트, 벽, 프레임, 전환 간격, 작품 정보](docs/screenshots/panel-art.jpg) | ![◀ 패널: 실시간 미리보기로 프레임 선택](docs/screenshots/panel-frame.jpg) |
+| ![내 사진용 ◀ 패널: 매트, 벽, 프레임, 순서, 전환 간격](docs/screenshots/panel-photos.jpg) | ![정보: 버전, 크레딧, 새 버전 알림](docs/screenshots/menu-about.jpg) |
+| ![내 팀 메뉴: 최대 세 팀](docs/screenshots/menu-teams.jpg) | ![콘텐츠 다운로드: 인덱스의 컬렉션 목록](docs/screenshots/menu-download.jpg) |
 
 ---
 
