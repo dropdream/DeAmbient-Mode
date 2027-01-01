@@ -1868,6 +1868,7 @@
         var e = escenaActiva;
         return !!e && (e.tipo === 'video' || e.tipo === 'lottie' || !!(e.ultimaFoto && e.ultimaFoto.tipo === 'video'));
       },
+      menuAbierto: function () { return !!(window.Menu && window.Menu.abierto()); },
       fallo: anotarFallo
     });
     sincronizarDescargas();

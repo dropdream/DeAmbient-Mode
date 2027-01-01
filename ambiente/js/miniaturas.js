@@ -102,13 +102,19 @@
     temporizador = setTimeout(siguiente, ms);
   }
 
+  // Quita las de álbumes borrados.
+  function limpiar(l) {
+    var vivos = {}, cambio = false, id, i;
+    for (i = 0; i < l.length; i++) vivos[l[i].id] = true;
+    for (id in mapa) if (!vivos[id]) { delete mapa[id]; cambio = true; }
+    if (cambio) guardar();
+  }
+
   function siguiente() {
     if (trabajando || !conector) return;
-    var l = conector.albumes(), vivos = {}, cambio = false, id, i, a, u;
+    var l = conector.albumes(), i, a, u;
     var elegido = null, urgente = false;
-    for (i = 0; i < l.length; i++) vivos[l[i].id] = true;
-    for (id in mapa) if (!vivos[id]) { delete mapa[id]; cambio = true; } // álbumes borrados
-    if (cambio) guardar();
+    limpiar(l);
     for (i = 0; i < l.length; i++) {
       a = l[i];
       u = primera(a);
@@ -148,6 +154,7 @@
     // Algo cambió en los álbumes. id: el que acaba de crear o cambiar la persona (se hace enseguida).
     revisar: function (id) {
       if (!conector) return;
+      limpiar(conector.albumes());
       if (id) urgentes[id] = true;
       programar(id ? 200 : ENTRE_MS);
     },

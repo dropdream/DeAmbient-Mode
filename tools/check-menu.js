@@ -26,7 +26,7 @@ const BROWSERS = [
   '/usr/bin/google-chrome', '/usr/bin/chromium'
 ].filter(Boolean);
 const LANGS = (process.env.LANGS || 'es,en,it,fr,de,ja,ko,zh,pseudo').split(',');
-const MAX_NIVELES = 4;
+const MAX_NIVELES = 5;   // raíz › Ambientes › Mis ambientes › ▶ álbum › Agregar fotos › carpeta
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -110,8 +110,13 @@ async function main() {
     const tecla = async (k) => { await run(`document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: ${k}, bubbles: true }))`); await wait(60); };
 
     // Own ambience, favourite radio and long city so every kind of row exists.
+    // 1.12.1: además, un álbum con fotos descargadas (una rotativa) y del USB, para sus niveles de edición.
     const MIOS = [{ id: 'mio-a', nombre: 'Vacaciones 2026', uri: 'u', modo: 'galeria', paspartu: 'blanco',
-      items: [1, 2, 3].map((i) => ({ uri: 'icon.png?' + i, tipo: 'imagen' })) }];
+      items: [1, 2, 3].map((i) => ({ uri: 'icon.png?' + i, tipo: 'imagen' })) },
+    { id: 'mio-b', nombre: 'Un nombre de álbum de cuarenta letras aquí', uri: '', modo: 'pantalla', paspartu: 'blanco',
+      items: [{ uri: 'icon.png?d5', tipo: 'imagen', titulo: 'Obra que rota', autor: 'Autora de prueba', dl: 'd5' },
+        { uri: 'icon.png?ya', tipo: 'imagen', titulo: 'Borrada de la TV', dl: 'no-esta' },
+        { uri: 'file:///opt/media/USBDriveA1/playa.jpg', tipo: 'imagen' }, { uri: 'icon.png?u1', tipo: 'imagen' }] }];
     const FAV = [{ nombre: 'Radio Paradise Mellow Mix', url: 'https://x.example/s', detalle: 'CL · MP3 128k' }];
     // Downloaded content (1.10.0): one of each kind, a remembered address and a favourite, so every row of the new levels exists.
     const mk = (id, clase, formato, titulo) => ({ id, clase, formato, url: 'https://ejemplo.org/' + id, nombre: '', ruta: '', uri: 'icon.png?' + id, titulo, autor: 'Autora de prueba',
@@ -119,7 +124,8 @@ async function main() {
       antes: clase === 'foto' ? { bytes: 8400000, w: 5000, h: 3333 } : undefined });
     const T120 = 'Un título de ciento veinte caracteres como máximo, que es lo que admite una colección, para comprobar que nada se rompe en pantalla ni en el menú';
     const DESCARGAS = [Object.assign(mk('d1', 'foto', 'jpg', T120.slice(0, 119) + '…'), { fuente: 'f3', rotativa: true }), mk('d2', 'animado', 'webp-anim', 'Animación'),
-      mk('d3', 'lottie', 'json', 'Lottie'), mk('d4', 'video', 'mp4', 'Video descargado')];
+      mk('d3', 'lottie', 'json', 'Lottie'), mk('d4', 'video', 'mp4', 'Video descargado'),
+      Object.assign(mk('d5', 'foto', 'jpg', 'Obra que rota'), { fuente: 'f3', rotativa: true })];
     // 1.11.0: un índice de colecciones y una colección con caché rotativa, para recorrer sus niveles.
     const COLS = [{ url: 'https://ejemplo.org/a.json', titulo: T120.slice(0, 119) + '…', descripcion: T120.slice(0, 119) + '…', orientacion: 'landscape', n: 36 },
       { url: 'https://ejemplo.org/b.json', titulo: 'Arte vertical', descripcion: '', orientacion: 'portrait', n: 20 },
@@ -145,7 +151,17 @@ async function main() {
       await tecla(39);
       const problemas = [];
       let niveles = 0;
-      // Depth-first walk: enter every row that opens a submenu, measure, go back.
+      const filaConFoco = () => run(`[].slice.call(document.querySelectorAll('#menu-lista li')).findIndex(function (li) { return li.className.indexOf('foco') >= 0; })`);
+      const enfocar = async (i) => {
+        for (let k = 0; k < 60; k++) {
+          const f = await filaConFoco();
+          if (f === i) break;
+          await tecla(f < i ? 40 : 38);
+        }
+      };
+      // El nombre de un álbum abre el teclado solo: se suelta antes de volver (con el foco en el campo, ◀ mueve el cursor).
+      const soltar = () => run(`(function () { var i = document.getElementById('buscar'); if (i) i.blur(); })()`);
+      // Depth-first walk: enter every row that opens a submenu (with OK, or with ▶ if it has options), measure, go back.
       async function nivel(ruta, prof, volver) {
         niveles++;
         await wait(120);
@@ -155,32 +171,43 @@ async function main() {
         if (prof >= MAX_NIVELES) return;
         const n = await run(`document.querySelectorAll('#menu-lista li').length`);
         for (let i = 0; i < n; i++) {
-          const es = await run(`(function () { var li = document.querySelectorAll('#menu-lista li')[${i}]; return li && li.className.indexOf('con-sub') >= 0 && li.className.indexOf('lectura') < 0; })()`);
-          if (!es) continue;
-          // move the focus to row i
-          for (let k = 0; k < 60; k++) {
-            const f = await run(`[].slice.call(document.querySelectorAll('#menu-lista li')).findIndex(function (li) { return li.className.indexOf('foco') >= 0; })`);
-            if (f === i) break;
-            await tecla(f < i ? 40 : 38);
+          for (const [clase, entrar] of [['con-sub', 13], ['con-opciones', volver === 37 ? 39 : 37]]) {
+            const es = await run(`(function () { var li = document.querySelectorAll('#menu-lista li')[${i}]; return !!li && li.className.indexOf('${clase}') >= 0 && li.className.indexOf('lectura') < 0; })()`);
+            if (!es) continue;
+            await enfocar(i);
+            const sig = await run(`document.getElementById('menu-titulo').textContent`);
+            await tecla(entrar);
+            const nuevo = await run(`document.getElementById('menu-titulo').textContent`);
+            if (nuevo === sig && prof > 0) continue; // did not open a level
+            await nivel(ruta.concat(sig || 'menu'), prof + 1, volver);
+            await soltar();
+            await tecla(volver);
           }
-          const sig = await run(`document.getElementById('menu-titulo').textContent`);
-          await tecla(13);
-          const nuevo = await run(`document.getElementById('menu-titulo').textContent`);
-          if (nuevo === sig && prof > 0) continue; // did not open a level
-          await nivel(ruta.concat(sig || 'menu'), prof + 1, volver);
-          await tecla(volver);
         }
       }
       await nivel([], 0, 37);
       // Panel de la derecha (◀): ambiente propio con cuadros, galería de arte enmarcada y galería entera. Entra con OK y vuelve con ▶.
       await run(`Menu.cerrar()`);
-      for (const [escena, ajustes] of [['mio-a', { modo: 'cuadro' }], ['nga-impresionismo', { presentacion: 'enmarcada' }], ['nasa-nebulosas', {}], ['mis-fotos', {}]]) {
+      for (const [escena, ajustes] of [['mio-a', { modo: 'cuadro' }], ['mio-b', { modo: 'pantalla' }], ['nga-impresionismo', { presentacion: 'enmarcada' }], ['nasa-nebulosas', {}], ['mis-fotos', {}]]) {
         await run(`App.setEscena('${escena}'); ${Object.keys(ajustes).length ? `App.setAjustes(${JSON.stringify(ajustes)});` : ''}`);
         await wait(300);
         await tecla(37);
         await nivel(['panel ' + escena], 0, 39);
         await run(`Menu.cerrar()`);
       }
+      // 1.12.1: lo que solo se ve a veces: los dos segundos OK (con su aviso de obras que podrán renovarse) y la lista sin USB.
+      const medirAhora = async (ruta) => { (await run(MEDIR)).forEach((x) => problemas.push({ ruta, ...x })); niveles++; };
+      const filaDe = (texto) => run(`[].slice.call(document.querySelectorAll('#menu-lista li')).findIndex(function (li) { var t = li.querySelector('.texto'); return !!t && t.firstChild.textContent === ${texto}; })`);
+      const ir = async (texto) => { const i = await filaDe(texto); if (i < 0) throw new Error(l + ': no está la fila ' + texto); await enfocar(i); };
+      await run(`App.setEscena('mio-b')`); await wait(900);
+      await tecla(37); await wait(300);
+      await ir('App.t().quitarEstaFoto'); await tecla(13); await medirAhora('panel · confirmar quitar');
+      await ir('App.t().editarAlbum'); await tecla(37); await ir('App.t().eliminarAlbum'); await tecla(13); await medirAhora('panel · confirmar eliminar');
+      await run(`Menu.cerrar(); Fotos.simular({ carpetas: [], usb: false })`);
+      await tecla(39); await ir('App.t().ambientes'); await tecla(13); await ir('App.t().grupos.mios'); await tecla(13); await wait(400);
+      if (!(await run(`document.getElementById('menu-lista').textContent.indexOf(App.t().sinUsb) >= 0`))) throw new Error(l + ': la lista sin USB no lo dice');
+      await medirAhora('lista sin USB');
+      await run(`Menu.cerrar(); Fotos.simular(null)`);
       const duros = problemas.filter((p) => p.que !== 'valor/detalle se desplaza');
       malos += duros.length;
       console.log(`${l}: ${niveles} niveles, ${duros.length} problemas, ${problemas.length - duros.length} valores largos (se desplazan con el foco)`);

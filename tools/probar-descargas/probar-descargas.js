@@ -1007,8 +1007,8 @@ async function main() {
     await tecla(37); await wait(100);
     await irA('Crear álbum'); await tecla(13); await wait(300);
     f = (await filas()).join(' | ');
-    ok(/Continuar/.test(f) && /Playa/.test(f) && /Monte/.test(f) && new RegExp(nombreDl).test(f) && /Solo favoritas|Elegir solo favoritas/.test(f), 'el álbum mezcla fotos del USB y descargadas', f);
-    ok(/2 elegidos/.test(f), 'empieza con las favoritas elegidas', f);
+    // 1.12.1: crear álbum es nombre + grupos (favoritas, descargadas y carpetas), con las favoritas marcadas
+    ok(/Continuar2 elegidos/.test(f) && /NombreÁlbum 1/.test(f) && /Favoritas2 \/ 2/.test(f) && /Descargadas1 \/ /.test(f) && /VacacionesUSB1 \/ 2/.test(f), 'Crear álbum: nombre y grupos, con las favoritas elegidas', f);
     await irA('Continuar'); await tecla(13); await wait(150);
     await irA('Pantalla completa'); await tecla(13); await wait(400);
     const albumes = await run(`JSON.parse(JSON.stringify(App.misAmbientes().filter(function (a) { return !a.auto; })))`);
@@ -1193,6 +1193,195 @@ async function main() {
     f = await filas();
     ok(f.some((x) => /^24 obras.*solo caben 19/.test(x)) && f.some((x) => /^12 obras/.test(x) && !/solo caben/.test(x)) && /^Obras guardadas/.test(await titulo()), '«Obras guardadas»: con 3 rotativas, 24 avisa «solo caben 19» y 12 no', f);
     await run(`Menu.cerrar(); Descargas.borrarTodo()`);
+
+    // ---------- 1.12.1 · álbumes editables ----------
+    {
+      await run(`Menu.cerrar(); Descargas.borrarTodo()`);
+      await run(`localStorage.clear(); localStorage.setItem('ambiente.idioma', '"es"'); localStorage.setItem('ambiente.escena', '"aurora"')`);
+      // Un álbum de la 1.5 (lista `fotos`) y uno de la 1.12: se ven y se editan sin migrar nada
+      const V112 = '{"id":"mio-112","nombre":"De la 1.12","uri":"","items":[{"uri":"icon.png?v1","tipo":"imagen"},{"uri":"icon.png?v2","tipo":"imagen"}],"modo":"pantalla","paspartu":"blanco","orden":"ordenado","cadaSeg":60,"grosor":"medio","marco":"negro","pared":"ninguna"}';
+      const V15 = '{"id":"mio-15","nombre":"De la 1.5","uri":"file:///usb/viejo","fotos":["file:///opt/media/USBDriveA1/a.jpg","file:///opt/media/USBDriveA1/b.jpg"]}';
+      await run(`localStorage.setItem('ambiente.misAmbientes', ${JSON.stringify('[' + V112 + ',' + V15 + ']')})`);
+      await c.send('Page.reload', { ignoreCache: true }); await wait(1500);
+      ok((await run(`localStorage.getItem('ambiente.misAmbientes')`)) === '[' + V112 + ',' + V15 + ']', 'arrancar no reescribe los álbumes (sin migración)');
+      const mios = () => run(`JSON.parse(JSON.stringify(App.misAmbientes()))`);
+      const amb = async (id) => (await mios()).filter((a) => a.id === id)[0];
+      const abrirMios = async () => {
+        await run(`Menu.cerrar(); Menu.abrir()`); await wait(120);
+        await irA('Ambientes'); await tecla(13); await wait(120);
+        await irA('Mis ambientes'); await tecla(13); await wait(300);
+      };
+      const aviso = () => run(`document.getElementById('aviso').textContent`);
+      const txt = (k) => run(`App.t().${k}`);
+
+      // Sin USB: el detalle lo dice (la miniatura no se puede hacer: queda el icono)
+      await run(`window.MEDIOS_DEMO = []; Fotos.simular({ carpetas: [], usb: false })`);
+      await abrirMios();
+      let f = await filas();
+      ok(f.some((x) => /^De la 1\.52 fotos · USB no conectado/.test(x)) && !f.some((x) => /^De la 1\.12.*USB no/.test(x)), 'sin USB: el álbum del USB lo dice y el otro no', f);
+      ok(f.indexOf('OK lo muestra · ▶ lo edita') >= 0, 'la lista explica OK y ▶', f);
+      await irA('De la 1.5'); await tecla(39); await wait(150);
+      ok((await titulo()) === 'De la 1.5' && (await filas()).some((x) => /^Eliminar ambiente/.test(x)), '▶ abre las opciones; un ambiente de carpeta dice «Eliminar ambiente»', await filas());
+      await irA('Fotos del álbum'); await tecla(13); await wait(500);
+      await tecla(13); await wait(150);
+      ok((await amb('mio-15')).items.length === 1 && (await filas()).some((x) => /USB no conectado/.test(x)), 'un álbum de la 1.5 se edita', await amb('mio-15'));
+      await tecla(13); await wait(150);
+      ok((await amb('mio-15')).items.map((i) => i.uri).join() === 'file:///opt/media/USBDriveA1/a.jpg,file:///opt/media/USBDriveA1/b.jpg', 'otro OK la devuelve a su sitio', await amb('mio-15'));
+      await run(`Menu.cerrar(); Fotos.simular(null)`);
+
+      // Miniaturas: la primera foto, 176×100, aparte de los álbumes
+      await run(`Descargas.iniciar(${JSON.stringify(BASE + 'coleccion-rotativa.json')}, { rotativa: 6 })`);
+      for (let t = 0; t < 300 && (await run('Descargas.enCurso()')); t++) await wait(50);
+      const d = (await run('JSON.parse(JSON.stringify(Descargas.lista("foto")))')).sort((a, b) => a.fecha - b.fecha || a.id.localeCompare(b.id, 'en', { numeric: true }));
+      ok(d.length === 6, '6 obras rotativas para las pruebas de álbumes', d.length);
+      const item = (x) => ({ uri: x.uri, tipo: 'imagen', titulo: x.titulo, dl: x.id });
+      const nuevo = (nombre, items) => run(`App.crearAmbiente({ nombre: ${JSON.stringify(nombre)}, uri: '', items: ${JSON.stringify(items)}, modo: 'pantalla', paspartu: 'blanco' })`);
+      await run('Miniaturas.sinEspera()');
+      const a1 = await nuevo('Álbum 2', [item(d[0]), item(d[1]), item(d[2])]);
+      const mini = async (id) => (await run(`JSON.parse(localStorage.getItem('ambiente.miniaturas') || '{}')`))[id];
+      const esperaMini = async (id, uri) => { for (let t = 0; t < 100; t++) { const m = await mini(id); if (m && m.u === uri) return m; await wait(100); } return mini(id); };
+      let m = await esperaMini(a1, d[0].uri);
+      const medidas = m && await run(`new Promise(function (ok) { var i = new Image(); i.onload = function () { ok([i.naturalWidth, i.naturalHeight]); }; i.src = ${JSON.stringify(m.d)}; })`);
+      ok(m && /^data:image\/jpeg;base64,/.test(m.d) && medidas.join('x') === '176x100' && m.d.length < 20000, 'miniatura de la primera foto: JPEG de 176×100', m && { medidas, caracteres: m.d.length });
+      ok((await run(`localStorage.getItem('ambiente.misAmbientes').indexOf('data:')`)) < 0, 'las miniaturas van aparte de los álbumes');
+      await abrirMios();
+      ok(await run(`[].some.call(document.querySelectorAll('#menu-lista li'), function (li) { var i = li.querySelector('.mini img'); return li.textContent.indexOf('Álbum 2') === 0 && !!i && i.src.indexOf('data:image/jpeg') === 0; })`), 'la lista pinta la miniatura ya hecha');
+      await run(`Menu.cerrar()`);
+      const solo = await nuevo('Solo videos', [{ uri: 'video.mp4', tipo: 'video' }]);
+      await wait(800);
+      ok(!(await mini(solo)), 'un álbum solo de videos conserva el icono');
+      await run(`App.borrarAmbiente(${JSON.stringify(solo)})`);
+
+      // «Álbum N» usa el primer número libre
+      await run(`Menu.cerrar(); Menu.abrir()`); await wait(120);
+      await irA('Ambientes'); await tecla(13); await wait(120);
+      await irA('Mis ambientes'); await tecla(13); await wait(150);
+      await irA('Crear álbum'); await tecla(13); await wait(500);
+      f = await filas();
+      ok(f.some((x) => x === 'NombreÁlbum 1') && f.some((x) => /^Continuar0 elegidos/.test(x)), 'con «Álbum 2» ya puesto, el nuevo es «Álbum 1»; sin favoritas, nada marcado', f);
+      await run(`Menu.cerrar()`);
+
+      // Protección rotativa: en un álbum se queda; al salir del último, la colección puede cambiarla; con ★ o en otro, no
+      const fid = await run('Descargas.rotativas()[0]');
+      const rotar = (op) => run(`new Promise(function (ok) { var e = Descargas.renovar(${JSON.stringify(fid)}, ${JSON.stringify(op)}, function (r) { ok(JSON.parse(JSON.stringify(r))); }); if (e) ok(e); })`);
+      const esta = (x) => run(`!!Descargas.buscar(${JSON.stringify(x.id)})`);
+      const sustituible = (x) => run(`Descargas.esRotativa(Descargas.buscar(${JSON.stringify(x.id)}))`);
+      await rotar({ visible: true, k: 2 });
+      ok((await esta(d[0])) && (await esta(d[1])) && (await esta(d[2])) && !(await sustituible(d[0])), 'las obras del álbum no salen al renovar');
+      await nuevo('Otro', [item(d[2])]);
+      await run(`Descargas.alternarFavorita(${JSON.stringify(d[1].uri)})`);
+      await abrirMios(); await irA('Álbum 2'); await tecla(39); await wait(150);
+      await irA('Eliminar álbum'); await tecla(13); await wait(100);
+      f = await filas();
+      ok(f.some((x) => x === 'Pulsa OK otra vez para eliminar1 obra podrá renovarse'), 'al confirmar dice cuántas obras quedan sustituibles (★ y otro álbum no cuentan)', f);
+      await tecla(38); await wait(100);
+      await irA('Fotos del álbum'); await tecla(13); await wait(400);
+      for (let i = 0; i < 3; i++) { await tecla(13); await wait(100); if (i < 2) await tecla(40); }
+      ok((await amb(a1)).items.length === 1 && (await aviso()) === (await txt('unaMinimo')), 'el álbum no puede quedar vacío', (await amb(a1)).items.length);
+      ok(await esta(d[0]), 'quitar no borra el archivo');
+      ok((await sustituible(d[0])) && !(await sustituible(d[1])), 'la quitada ya es sustituible; la favorita no');
+      await run(`Menu.cerrar()`);
+      await rotar({ visible: true, k: 1 });
+      ok(!(await esta(d[0])) && (await esta(d[1])) && (await esta(d[2])), 'al renovar sale la quitada y se quedan la favorita y la de otro álbum');
+      await run(`App.borrarAmbiente(${JSON.stringify(a1)})`);
+      await wait(600);
+      ok(!(await mini(a1)), 'borrar un álbum borra su miniatura');
+
+      // Panel ◀ y edición del álbum que se ve, sin reiniciar la presentación
+      // (sin la favorita ni la que está en «Otro»: así la confirmación cuenta la obra)
+      const resto = (await run('JSON.parse(JSON.stringify(Descargas.lista("foto").filter(function (x) { return !Descargas.esFavorita(x.uri); })))')).filter((x) => x.uri !== d[2].uri).slice(0, 4);
+      const a3 = await nuevo('En pantalla', resto.map(item));
+      await run(`App.setEscena(${JSON.stringify(a3)})`); await wait(2500);
+      const visible = () => run(`(App.fotoVisible() || {}).uri`);
+      const capa = () => run(`(function () { var v = document.querySelector('.foto.visible'); return v ? v.id + ' ' + v.style.backgroundImage : ''; })()`);
+      ok((await visible()) === resto[0].uri, 'se ve la primera', await visible());
+      const antes = await capa();
+      await run(`App.cambiarFotos(${JSON.stringify(a3)}, App.misAmbientes().filter(function (a) { return a.id === ${JSON.stringify(a3)}; })[0].items.slice(0, 3))`);
+      await wait(800);
+      ok((await capa()) === antes, 'quitar otra foto no toca la que se ve ni reinicia');
+      await tecla(37); await wait(400);
+      await irA('Quitar esta foto'); await tecla(13); await wait(150);
+      ok((await filas()).indexOf('OK otra vez para quitarla1 obra podrá renovarse') >= 0 && (await amb(a3)).items.length === 3, 'panel ◀: el primer OK pide confirmar', await filas());
+      // Si la presentación avanza antes del segundo OK, se cancela
+      await run(`App.cambiarFotos(${JSON.stringify(a3)}, App.misAmbientes().filter(function (a) { return a.id === ${JSON.stringify(a3)}; })[0].items.slice(1))`);
+      await wait(1200);
+      ok((await visible()) === resto[1].uri && (await filas()).indexOf('Quitar esta foto') >= 0, 'si la foto cambia, la confirmación se cancela', await filas());
+      await irA('Quitar esta foto'); await tecla(13); await wait(100); await tecla(13); await wait(1200);
+      ok((await amb(a3)).items.map((i) => i.uri).join() === resto[2].uri && (await visible()) === resto[2].uri, 'el segundo OK quita la que se ve y pasa a la siguiente', await amb(a3));
+      await irA('Editar álbum'); await tecla(37); await wait(150);
+      f = await filas();
+      ok(/^Fotos del álbum1/.test(f[0]) && !f.some((x) => /^Presentación/.test(x)), 'panel ◀: Editar álbum (sin repetir la presentación)', f);
+      await run(`Menu.cerrar()`);
+      // En Galería, solo «Editar álbum»
+      await run(`App.setAjustes({ modo: 'galeria' })`); await wait(900);
+      await tecla(37); await wait(300);
+      f = await filas();
+      ok(!f.some((x) => /^Quitar esta foto/.test(x)) && f.some((x) => /^Editar álbum/.test(x)), 'en Galería el panel solo ofrece «Editar álbum»', f);
+      await run(`Menu.cerrar()`);
+      // Cuadro: cambiar las fotos no reinicia los cuadros
+      await run(`App.setAjustes({ modo: 'cuadro' }); window.__reinicios3 = 0; (function () { var o = Cuadros.iniciar; Cuadros.iniciar = function () { window.__reinicios3++; return o.apply(this, arguments); }; })()`);
+      await wait(900);
+      await run(`window.__reinicios3 = 0; App.cambiarFotos(${JSON.stringify(a3)}, ${JSON.stringify(resto.map(item))})`);
+      await wait(600);
+      ok((await run('window.__reinicios3')) === 0 && (await visible()) === resto[2].uri, 'en Cuadro se agregan fotos sin reiniciar', await visible());
+      await run(`App.cambiarFotos(${JSON.stringify(a3)}, ${JSON.stringify(resto.filter((x, i) => i !== 2).map(item))}); 1`);
+      await wait(2500);
+      ok((await run('window.__reinicios3')) === 0 && (await visible()) === resto[3].uri, 'y al quitar la que se ve pasa a la siguiente', await visible());
+
+      // Cambiar nombre con el teclado
+      await abrirMios(); await irA('En pantalla'); await tecla(39); await wait(150);
+      await irA('Cambiar nombre'); await tecla(13); await wait(150);
+      const campo = () => run(`(function () { var i = document.getElementById('buscar'); return i && { v: i.value, foco: document.activeElement === i }; })()`);
+      const teclaCampo = (k) => run(`document.getElementById('buscar').dispatchEvent(new KeyboardEvent('keydown', { keyCode: ${k}, bubbles: true }))`);
+      const escribir = (v) => run(`document.getElementById('buscar').value = ${JSON.stringify(v)}`);
+      let cm = await campo();
+      ok(cm && cm.foco && cm.v === 'En pantalla', 'el teclado se abre solo, con el nombre actual', cm);
+      await escribir('Mi_casa_de-campo'); await teclaCampo(65376); await wait(200);
+      ok((await amb(a3)).nombre === 'Mi casa de-campo' && (await titulo()) === 'Mi casa de-campo', '«Listo» guarda; solo _ cuenta como espacio', (await amb(a3)).nombre);
+      for (const [v, k, esperado, que] of [['Otro nombre', 10009, 'Mi casa de-campo', 'Atrás cancela'], ['   ', 65376, 'Mi casa de-campo', 'vacío: se queda el anterior'],
+        ['abcdefghij'.repeat(6), 65376, 'abcdefghij'.repeat(4), 'hasta 40 caracteres']]) {
+        await irA('Cambiar nombre'); await tecla(13); await wait(150);
+        await escribir(v); await teclaCampo(k); await wait(200);
+        ok((await amb(a3)).nombre === esperado && (await titulo()) === esperado, que, (await amb(a3)).nombre);
+      }
+      // Agregar: origen → cuáles; las nuevas al final
+      await run(`window.MEDIOS_DEMO = [{ nombre: 'Vacaciones', origen: 'usb', uri: 'file:///usb/v', archivos: [{ uri: 'icon.png?a', titulo: 'Playa', tipo: 'imagen' }, { uri: 'icon.png?b', titulo: 'Monte', tipo: 'imagen' }] }]`);
+      await irA('Agregar fotos'); await tecla(13); await wait(600);
+      await irA('Vacaciones'); await tecla(13); await wait(150);
+      await irA('Monte'); await tecla(13); await wait(150);
+      let it = (await amb(a3)).items;
+      ok(it.length === 4 && it[3].uri === 'icon.png?b' && !it[3].dl && (await filas()).some((x) => /^Elegir todo1 \/ 2|^Marcar todo1 \/ 2/.test(x)), 'Agregar fotos: la nueva entra al final', it.map((i) => i.uri));
+      await tecla(37); await wait(150);
+      ok((await filas()).some((x) => /^VacacionesUSB1 \/ 2/.test(x)), 'el origen cuenta cuántas están y cuántas hay', await filas());
+      await run(`Menu.cerrar(); App.setEscena('aurora')`);
+
+      // Memoria llena: primero se sueltan las miniaturas, nunca un álbum; si ni así, se avisa
+      await esperaMini(a3, (await amb(a3)).items[0].uri);
+      await run(`window.__setItem = Storage.prototype.setItem; window.__lleno = 'miniaturas';
+        Storage.prototype.setItem = function (k, v) {
+          if (k === 'ambiente.misAmbientes' && (window.__lleno === 'todo' || localStorage.getItem('ambiente.miniaturas') !== null)) throw new Error('QuotaExceededError');
+          if (k === 'ambiente.miniaturas') throw new Error('QuotaExceededError');
+          return window.__setItem.call(this, k, v);
+        }`);
+      const a4 = await nuevo('Sin sitio', [item(resto[0])]);
+      ok(await run(`App.guardadoOk() && localStorage.getItem('ambiente.miniaturas') === null && localStorage.getItem('ambiente.misAmbientes').indexOf('Sin sitio') > 0`), 'memoria llena: se sueltan las miniaturas y el álbum se guarda');
+      await wait(900);
+      ok(await run(`localStorage.getItem('ambiente.miniaturas') === null && App.misAmbientes().length >= 4 && App.errores().length === 0`), 'si las miniaturas no caben, no pasa nada con los álbumes');
+      await run(`window.__lleno = 'todo'; App.renombrarAmbiente(${JSON.stringify(a4)}, 'No cabe')`);
+      ok(await run(`!App.guardadoOk() && document.getElementById('aviso').textContent === App.t().noSeGuardo`), 'si la TV no puede guardar, se avisa', await aviso());
+      await run(`Storage.prototype.setItem = window.__setItem`);
+      for (const id of [a3, a4]) await run(`App.borrarAmbiente(${JSON.stringify(id)})`);
+
+      // Renovación en segundo plano: fotos separadas y no empieza con el menú abierto
+      await run(`window.__pausa = Descargas.LIMITES.pausaSilenciosaMs; Descargas.LIMITES.pausaSilenciosaMs = 1500`);
+      const t0 = Date.now();
+      const rs = await rotar({ k: 3 });
+      const tardo = Date.now() - t0;
+      ok(rs.ok && rs.n === 3 && tardo >= 3000, 'en segundo plano deja una pausa entre foto y foto (' + tardo + ' ms con 3)', rs);
+      await run(`Descargas.LIMITES.pausaSilenciosaMs = window.__pausa; Descargas.fuentes().filter(function (f) { return f.rot; })[0].rot.ultima = 0; Menu.cerrar(); Menu.abrir(); Descargas.vigilar()`);
+      ok(!(await run('Descargas.enCurso()')), 'con el menú abierto no empieza una renovación');
+      await run(`Menu.cerrar(); Descargas.borrarTodo(); localStorage.clear()`);
+    }
 
     // ---- C2 · la autoprueba no toca lo que ya había en la TV ----
     await run(`Descargas.borrarTodo()`);
