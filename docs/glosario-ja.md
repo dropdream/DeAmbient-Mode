@@ -53,6 +53,9 @@ Para futuros traductores o revisores del japonés. Fuente: revisión nativa de 1
 | caché rotativa | **ローテーション（キャッシュ）** | `rotativa*`, `guardarRotativa`, `dejarDeRotar`, README | 画面ではキャッシュを省いて「ローテーション」とだけ書く所もある |
 | obras guardadas | **保存する作品数** | `obrasGuardadas`, `nObrasGuardadas` | 作品の数え方は「点」 |
 | renovar / conservar (obra) | **更新** / **残す** | `renovarAhora`, `conservarObra`, `obraConservada` | 作品が入れ替わるのは「入れ替え」, la lista se «更新» |
+| pared / wall (1.12.0) | **壁** | `pared`, `paredes.*`, README | El fondo detrás del cuadro; «Ninguna» = sin pared (el paspartú llena la pantalla). Por revisar |
+| ocultar por inactividad / hide when idle (1.12.0) | **操作がないときに隠す** | `ocultarSinUsar`, README | Oculta widgets y crédito; distinto de atenuar (`despuesDe`). Por revisar |
+| sonando / playing (1.12.0) | **再生中** | `sonando` | Delante del detalle de la emisora que suena. Por revisar |
 
 ## Colisiones señaladas y cómo se resolvieron
 

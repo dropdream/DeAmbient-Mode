@@ -6,7 +6,7 @@
 
 <sub>Übersetzung von Claude. Korrekturen durch die Community sind willkommen (Pull Request oder Issue).</sub>
 
-![Version](https://img.shields.io/badge/version-1.11.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.12.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![DeAmbient Mode auf einem Samsung The Frame](docs/screenshots/home.jpg)
 
@@ -31,9 +31,15 @@
 
 DeAmbient Mode ist eine ganz normale TV-App (sie nutzt nicht den Art Mode) und verwandelt den Bildschirm in eine ruhige Ambient-Anzeige: ein Naturvideo in Endlosschleife, Uhr, Datum, Wetter und auf Wunsch Hintergrundmusik. Alles lässt sich mit der Fernbedienung steuern.
 
-**Aktuelle Version: 1.11.0** · Getestet auf dem Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Aktuelle Version: 1.12.0** · Getestet auf dem Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5).
 
-**Demnächst: 1.12** (im Test): ein Bild-Modus im Stil von The Frame (das Kunstwerk zentriert auf seinem Passepartout, mit optionalen Wandtexturen und den Widgets davor) und neue, kompaktere Seitenleisten.
+## Neu in 1.12.0
+
+- **Modus „Gerahmt“ wie beim The Frame**: Das Werk ist jetzt der Hintergrund und bleibt an seinem Platz. Uhr, Wetter, Meine Teams und der Werknachweis liegen davor, je nach Format seitlich oder in einem Band unten, in einer zum Passepartout passenden Schriftfarbe. Ausblenden oder ein Menü öffnen verschiebt das Bild nie. Bereits angelegte gerahmte Szenen übernehmen diesen Stil.
+- **Wände**: Im ◀-Panel hängt *Wand* das Bild an Glattputz, Beton, gestrichenen Ziegel, Holz, Leinen, Tapete oder eine glatte dunkle Wand (bei *Keine* füllt das Passepartout den Bildschirm). Auch die Galerie kann sie nutzen.
+- **OK blendet alles aus**: Widgets und Werknachweis, in jedem Modus. Nach 10 Minuten ohne Fernbedienung verschwinden sie auch von selbst (*Uhr & Wetter → Bei Inaktivität ausblenden*: 5 bis 60 Minuten oder aus); jede Taste holt sie zurück.
+- **Besser lesbar über Fotos und Videos**: Die Widgets liegen auf einer halbtransparenten dunklen Karte.
+- **Neue Seitenmenüs**: eine schwebende Karte, die ausgewählte Zeile hell hinterlegt und oben im ◀-Panel Titel und Künstler des Werks.
 
 ## Neu in 1.11.0
 
@@ -72,9 +78,9 @@ DeAmbient Mode ist eine ganz normale TV-App (sie nutzt nicht den Art Mode) und v
   - Mit ◀ siehst du jedes Werk **vollständig** (vor einem unscharfen Hintergrund) oder **gerahmt** mit Passepartout (Farbe, Breite und Rahmen nach deinem Geschmack) sowie Titel, Künstler, Datum, Quelle und Lizenz in großer Schrift.
 - **Eigene Fotos und Videos**: Erstelle eine Szene aus einem beliebigen Ordner auf einem USB-Stick und wähle aus, welche Fotos und Videos gezeigt werden und wie:
   - *Vollbild*: eine Diashow (langsamer Zoom bei Fotos, eines pro Minute; jedes Video läuft bis zum Ende).
-  - *Gerahmt*: jeweils ein Werk mit weißem, cremefarbenem oder schwarzem Passepartout vor einer sanft beleuchteten Wand.
+  - *Gerahmt*: jeweils ein Werk, fest in der Mitte als Hintergrund, mit Passepartout in sechs Farben und auf Wunsch Wand und Rahmen; die Widgets liegen davor.
   - *Galerie*: bis zu drei gerahmte Werke, die jeweils einzeln wechseln (höchstens ein Video gleichzeitig, damit auch langsamere Fernseher flüssig bleiben).
-  Die Rahmen sitzen immer im freien Bereich des Bildschirms, abseits der Uhr. Darstellung, Passepartout, **Reihenfolge** (nacheinander oder zufällig: bei jedem Start der App und nach jedem Durchlauf neu gemischt) und **Wechselintervall** (15 s, 30 s, 1, 2, 5, 10 oder 30 min; Videos laufen bis zum Ende) lassen sich später ändern unter *Szenen → Meine Szenen → Szene erstellen → deine Szene*.
+  In der *Galerie* sitzen die Rahmen im freien Bereich des Bildschirms, abseits der Uhr. Darstellung, Passepartout, **Reihenfolge** (nacheinander oder zufällig: bei jedem Start der App und nach jedem Durchlauf neu gemischt) und **Wechselintervall** (15 s, 30 s, 1, 2, 5, 10 oder 30 min; Videos laufen bis zum Ende) lassen sich später ändern unter *Szenen → Meine Szenen → Szene erstellen → deine Szene*.
 - **Inhalte herunterladen** (**Szenen → Inhalte herunterladen**): Fotos (JPG, PNG, WebP), animiertes WebP, [Lottie](https://lottiefiles.com)-Animationen (Canvas-Renderer, keine externen Bilder), MP4-Videos (H.264, bis 1920×1080) und Sammlungen (`docs/coleccion.md`) von jedem direkten `https`-Link, mit Fortschrittsbalken und *Abbrechen*. Die App wandelt Freigabelinks von Google Drive und Dropbox um, merkt sich deine Adressen, prüft den tatsächlichen Typ, die Größe, den freien Speicher und ob der Fernseher das Video abspielen kann, und speichert niemals Code. Fotos landen unter *Kunst → Meine Fotos*, Animationen unter *Animierte Hintergründe* und Videos unter *Meine Videos*, mit Urheber und Lizenz auf dem Bildschirm; gelöscht wird unter *Inhalte herunterladen → Heruntergeladen*.
 - **Lieblingsfotos und Alben**: *Meine Szenen → Fotos verwalten* listet die heruntergeladenen Fotos und die auf deinem USB-Stick; mit OK markierst du einen Favoriten, ▶ öffnet seine Optionen. *Album erstellen* mischt beide Arten (nur Favoriten oder alle) und zeigt sie wie jede deiner Szenen.
 - **Meine Teams** (*Menü → Meine Teams*): eine Karte mit dem nächsten Spiel von bis zu 3 Teams (Fußball, NBA, NFL, MLB, NHL): Wappen, Gegner, Wettbewerb, Tag und Uhrzeit in der Zeitzone deines Fernsehers; das Live-Ergebnis während des Spiels und danach der Endstand. Sie sitzt in der Ecke gegenüber der Uhr, weicht dem Wetter, den gerahmten Bildern und dem Werknachweis aus, wird beim Dimmen mit abgedunkelt und wandert wie die Uhr. Daten von ESPN (inoffizielle öffentliche API, ohne Schlüssel; bei einem Fehler blendet sich die Karte aus).
@@ -91,7 +97,7 @@ DeAmbient Mode ist eine ganz normale TV-App (sie nutzt nicht den Art Mode) und v
   - Deine MP3-Dateien: Spiele einen beliebigen Ordner von einem USB-Stick ab (MP3, M4A, AAC, OGG, WAV, FLAC).
   - Die zuletzt gewählte Musik läuft beim Öffnen der App weiter.
   - Musik friert Videohintergründe nicht mehr ein: Radio und USB-Musik laufen über Web Audio, und Sender, die den normalen Player brauchen, zeigen währenddessen ein Standbild des Videos (mit langsamem Zoom). Außerdem verhindert die App, dass der Samsung-Bildschirmschoner erscheint.
-- **Helligkeit und Dimmen**: Einstellen mit ▲/▼, automatisches Dimmen bei Nacht (standardmäßig 23:00–07:00 Uhr) und Dimmen nach 10 Minuten ohne Nutzung der Fernbedienung. Beides lässt sich im Menü einstellen (**Dimmen**: Zeitraum, Stufe, Verzögerung und Helligkeit bei Inaktivität; 0 % = schwarzer Bildschirm). Wirkt der Bildschirm bei 100 % dunkel, liegt das am nächtlichen Dimmen: Der Hinweis sagt es („Helligkeit 100 % · Nacht 35 %“), und ein erneutes Drücken von ▲ bei 100 % schaltet es für den Rest der Nacht aus.
+- **Helligkeit und Dimmen**: Einstellen mit ▲/▼, automatisches Dimmen bei Nacht (standardmäßig 23:00–07:00 Uhr) und Dimmen nach 30 Minuten ohne Nutzung der Fernbedienung. Beides lässt sich im Menü einstellen (**Dimmen**: Zeitraum, Stufe, Verzögerung und Helligkeit bei Inaktivität; 0 % = schwarzer Bildschirm). Wirkt der Bildschirm bei 100 % dunkel, liegt das am nächtlichen Dimmen: Der Hinweis sagt es („Helligkeit 100 % · Nacht 35 %“), und ein erneutes Drücken von ▲ bei 100 % schaltet es für den Rest der Nacht aus.
 - **Ein ruhigeres Menü**: Szenen haben ein Vorschaubild, und der Hintergrund wird in der Vorschau gezeigt, sobald du auf einer Szene verweilst (Zurück macht es rückgängig); jede Beschriftung passt in jeder Sprache; bei langen Listen wird angezeigt, dass es oben oder unten weitergeht.
 - **Hinweis auf neue Versionen**: Einmal am Tag liest die App die in diesem Repository veröffentlichte Version und weist, falls es eine neuere gibt, unter *Info* und mit einer dezenten Meldung darauf hin (nur einmal pro Version). Sie lädt nie etwas herunter und führt nichts aus: Aktualisiert wird über Apps2Samsung oder vom PC aus.
 - **Einbrennschutz**: Die Uhr verschiebt sich jede Minute um ein paar Pixel.
@@ -103,7 +109,7 @@ DeAmbient Mode ist eine ganz normale TV-App (sie nutzt nicht den Art Mode) und v
 | ▶ (rechts) | Seitenmenü öffnen |
 | ◀ (links) | Panel rechts öffnen: Einstellungen und Infos zu dem, was auf dem Bildschirm zu sehen ist |
 | ▲ / ▼ | Helligkeit (nachts ▲ bei 100 % erneut drücken: nächtliches Dimmen für heute Nacht ausschalten) |
-| OK | Uhr ein- oder ausblenden |
+| OK | Widgets und Werknachweis ein- oder ausblenden |
 | Play/Pause | Musik pausieren oder fortsetzen |
 | CH+ / CH- (oder ⏭ / ⏮) | Nächster / vorheriger Sender oder Titel |
 | Stop | Musik ausschalten |
@@ -154,6 +160,7 @@ Die App erscheint anschließend in der App-Liste des Fernsehers als **Ambiente**
 | `ambiente/js/fondo-quieto.js` | Ausweichlösung, wenn ein Sender das normale `<audio>` braucht: Das Video wird währenddessen durch ein Standbild (mit langsamem Zoom) ersetzt |
 | `ambiente/js/pantalla.js` | Schaltet den Samsung-Bildschirmschoner aus, solange die App im Vordergrund ist (`webapis.appcommon.setScreenSaver`) |
 | `ambiente/js/cuadros.js` | Gerahmte Werke mit Passepartout (Modi Gerahmt und Galerie) |
+| `ambiente/js/capa.js` | Widget-Ebene vor dem gerahmten Werk (seitlich oder als Band) |
 | `ambiente/js/clima.js` | Wetterkarte, -leiste und -spalte |
 | `ambiente/js/videos.js` · `ambiente/data/catalogo.js` | Video-Downloads auf dem Fernseher · Liste der Video-Szenen |
 | `ambiente/js/descargas.js` · `ambiente/lib/` | Inhalte herunterladen: Adressumwandlung, Prüfung des tatsächlichen Typs, Download und Liste des Heruntergeladenen · [lottie-web](https://github.com/airbnb/lottie-web) *light canvas*-Build (MIT) |

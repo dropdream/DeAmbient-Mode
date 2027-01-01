@@ -297,7 +297,7 @@ async function main() {
       // ---- Caché rotativa ----
       await run('Descargas.borrarTodo()');
       await run(`window.__albumes = {}; window.__pantalla = ''; window.__ocupada = false;
-        Descargas.conectar({ albumes: function () { return window.__albumes; }, enPantalla: function () { return window.__pantalla; }, ocupada: function () { return window.__ocupada; },
+        Descargas.conectar({ albumes: function () { return window.__albumes; }, enPantalla: function () { return window.__pantalla; }, ocupada: function () { return window.__ocupada; }, fallo: function (f) { (window.__fallos = window.__fallos || []).push(f); },
           reemplazar: function (a, b) { (window.__reemplazos = window.__reemplazos || []).push([a, b]); } })`);
       const rotar = (id, op) => run(`new Promise(function (ok) { var e = Descargas.renovar(${JSON.stringify(id)}, ${JSON.stringify(op)}, function (r) { ok(JSON.parse(JSON.stringify(r))); }); if (e) ok(e); })`);
       const fotos = () => run('JSON.parse(JSON.stringify(Descargas.lista("foto")))');
@@ -348,6 +348,7 @@ async function main() {
       // D) sin red: no se borra nada y se reintenta más tarde
       const antesRed = (await fotos()).map((x) => x.id).sort();
       await run(`fetch(${JSON.stringify(BASE + '__sinred/1')})`);
+      await run(`window.__fallos = []`);
       rr = await rotar(fid, {});
       await run(`fetch(${JSON.stringify(BASE + '__sinred/0')})`);
       er = await run(`JSON.parse(JSON.stringify(Descargas.estadoRotativa(${JSON.stringify(fid)})))`);
@@ -355,6 +356,10 @@ async function main() {
       ok(JSON.stringify((await fotos()).map((x) => x.id).sort()) === JSON.stringify(antesRed), 'sin red no se borra nada', await fotos());
       ok(er.estado === 'red' && er.fallos === 1 && er.proxima > Date.now() + 3000000, 'se anota «sin red» y se reintenta en ~1 h', er);
       if (modo === 'tv') ok(Object.keys(await run('__mock.fs()')).length === antesRed.length, 'sin red no quedan temporales', await run('__mock.fs()'));
+      const sinRed = await run(`(function(){ var av = document.getElementById('aviso'); return { texto: av.classList.contains('visible') ? av.textContent : '', error: Descargas.resultado(),
+        fallos: (window.__fallos || []).filter(function (f) { return f.segundoPlano; }).map(function (f) { return f.que + ' · ' + f.uri + ' · ' + f.motivo; }) }; })()`);
+      ok(!/descarg|sin conexión/i.test(sinRed.texto) && sinRed.fallos.some((x) => /^descarga · .*rotativa\.json · red/.test(x)) && sinRed.fallos.some((x) => /^caché rotativa · .* · red/.test(x)),
+        'sin red: ningún aviso en pantalla y la dirección y el motivo salen para el diagnóstico', sinRed);
       // E) poco espacio (solo la TV informa su espacio)
       if (modo === 'tv') {
         await run('__mock.libre(30 * 1048576)');
@@ -883,7 +888,7 @@ async function main() {
     await wait(1500);
     await run(`(function(){ HTMLVideoElement.prototype.canPlayType = function () { return 'probably'; }; })()`);
     const filas = () => run(`[].slice.call(document.querySelectorAll('#menu-lista li')).map(function (li) { return li.textContent; })`);
-    const titulo = () => run(`document.getElementById('menu-titulo').textContent`);
+    const titulo = () => run(`(document.querySelector('#menu-titulo .tit') || document.getElementById('menu-titulo')).textContent`);
     const irA = async (texto) => {
       for (let k = 0; k < 40; k++) {
         const f = await run(`(function(){ var l=[].slice.call(document.querySelectorAll('#menu-lista li')); var cur=l.findIndex(function(li){return li.className.indexOf('foco')>=0;}); var obj=l.findIndex(function(li){return li.textContent.indexOf(${JSON.stringify(texto)})===0;}); return [cur,obj]; })()`);
@@ -1123,6 +1128,8 @@ async function main() {
     await run(`Menu.cerrar(); Descargas.borrarTodo()`);
     await run(`Descargas.iniciar(${JSON.stringify(BASE + 'rot-a.json')}, { rotativa: 6 })`);
     for (let t = 0; t < 200 && (await run('Descargas.enCurso()')); t++) await wait(50);
+    // Sin la fecha: con una larga («Wednesday, December 30») el reloj ocupa más y caben 2 obras en vez de 3.
+    await run(`App.setReloj('fecha', false)`);
     await run(`App.setEscena('mis-fotos'); App.setAjustes({ modo: 'galeria' })`);
     await wait(3500);
     const vis = await run(`typeof Cuadros.visibles === 'function' ? Cuadros.visibles().map(function (p) { return p.uri; }) : null`);

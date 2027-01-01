@@ -92,6 +92,7 @@ window.TEXTOS = {
     musicaApagada: 'Apagada',
     sinMusica: 'Sin música',
     pausada: 'En pausa',
+    sonando: 'Sonando',
     miMusica: 'Mi música (USB)',
     buscandoMusica: 'Buscando música…',
     noHayMusica: 'No se encontró música',
@@ -101,6 +102,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + (n === 1 ? ' canción' : ' canciones'); },
     errorRadio: function (n) { return 'No se pudo reproducir ' + n; },
     mostrarMusica: 'Música en pantalla',
+    ocultarSinUsar: 'Ocultar sin usar el mando',
     grupos: { paisajes: 'Paisajes', animados: 'Fondos animados', arte: 'Arte', espacio: 'Espacio', mios: 'Mis ambientes' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: 'En pantalla',
@@ -161,6 +163,8 @@ window.TEXTOS = {
     grosores: { fino: 'Fino', medio: 'Medio', grueso: 'Grueso' },
     marco: 'Marco',
     marcos: { ninguno: 'Sin marco', negro: 'Negro', blanco: 'Blanco', madera: 'Madera', dorado: 'Dorado' },
+    pared: 'Pared',
+    paredes: { ninguna: 'Ninguna', yeso: 'Yeso liso', hormigon: 'Hormigón', ladrillo: 'Ladrillo pintado', madera: 'Madera', lino: 'Lino', papel: 'Papel tapiz', oscura: 'Oscura lisa' },
     infoObra: 'Información de la obra',
     infoAutor: 'Autor',
     infoFecha: 'Fecha',
@@ -297,6 +301,7 @@ window.TEXTOS = {
     ninguno: 'Ninguno',
     pistaEquipos: 'Próximo partido y marcador en vivo',
     datosEspn: 'Datos de ESPN (no oficial)',
+    creditoWallside: 'Índice de colecciones y arte de museos en dominio público · github.com/wallsideapp',
     equipoAnadido: function (n) { return 'Equipo añadido: ' + n; },
     equipoQuitado: function (n) { return 'Equipo quitado: ' + n; },
     reintentar: 'Reintentar',
@@ -403,6 +408,7 @@ window.TEXTOS = {
     musicaApagada: 'Off',
     sinMusica: 'No music',
     pausada: 'Paused',
+    sonando: 'Playing',
     miMusica: 'My music (USB)',
     buscandoMusica: 'Looking for music…',
     noHayMusica: 'No music found',
@@ -412,6 +418,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + (n === 1 ? ' song' : ' songs'); },
     errorRadio: function (n) { return 'Could not play ' + n; },
     mostrarMusica: 'Music on screen',
+    ocultarSinUsar: 'Hide when idle',
     grupos: { paisajes: 'Landscapes', animados: 'Animated backgrounds', arte: 'Art', espacio: 'Space', mios: 'My ambiences' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: 'On screen',
@@ -472,6 +479,8 @@ window.TEXTOS = {
     grosores: { fino: 'Thin', medio: 'Medium', grueso: 'Thick' },
     marco: 'Frame',
     marcos: { ninguno: 'No frame', negro: 'Black', blanco: 'White', madera: 'Wood', dorado: 'Gold' },
+    pared: 'Wall',
+    paredes: { ninguna: 'None', yeso: 'Smooth plaster', hormigon: 'Concrete', ladrillo: 'Painted brick', madera: 'Wood', lino: 'Linen', papel: 'Wallpaper', oscura: 'Plain dark' },
     infoObra: 'About this work',
     infoAutor: 'Artist',
     infoFecha: 'Date',
@@ -608,6 +617,7 @@ window.TEXTOS = {
     ninguno: 'None',
     pistaEquipos: 'Next match and live score',
     datosEspn: 'Data from ESPN (unofficial)',
+    creditoWallside: 'Collection index and public-domain museum art · github.com/wallsideapp',
     equipoAnadido: function (n) { return 'Team added: ' + n; },
     equipoQuitado: function (n) { return 'Team removed: ' + n; },
     reintentar: 'Retry',
@@ -715,6 +725,7 @@ window.TEXTOS = {
     musicaApagada: 'Spenta',
     sinMusica: 'Nessuna musica',
     pausada: 'In pausa',
+    sonando: 'In riproduzione', // TODO revisión
     miMusica: 'La mia musica (USB)',
     buscandoMusica: 'Ricerca della musica…',
     noHayMusica: 'Nessuna musica trovata',
@@ -724,6 +735,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + (n === 1 ? ' brano' : ' brani'); },
     errorRadio: function (n) { return 'Impossibile riprodurre ' + n; },
     mostrarMusica: 'Musica sullo schermo',
+    ocultarSinUsar: 'Nascondi se inattivo', // TODO revisión
     grupos: { paisajes: 'Paesaggi', animados: 'Sfondi animati', arte: 'Arte', espacio: 'Spazio', mios: 'I miei ambienti' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: 'Sullo schermo',
@@ -785,6 +797,8 @@ window.TEXTOS = {
     grosores: { fino: 'Sottile', medio: 'Medio', grueso: 'Spesso' },
     marco: 'Cornice',
     marcos: { ninguno: 'Senza cornice', negro: 'Nera', blanco: 'Bianca', madera: 'Legno', dorado: 'Dorata' },
+    pared: 'Parete', // TODO revisión
+    paredes: { ninguna: 'Nessuna', yeso: 'Intonaco liscio', hormigon: 'Cemento', ladrillo: 'Mattoni dipinti', madera: 'Legno', lino: 'Lino', papel: 'Carta da parati', oscura: 'Scura liscia' }, // TODO revisión
     infoObra: 'Informazioni sull\'opera',
     infoAutor: 'Autore',
     infoFecha: 'Data',
@@ -921,6 +935,7 @@ window.TEXTOS = {
     ninguno: 'Nessuna',
     pistaEquipos: 'Prossima partita e risultato in diretta',
     datosEspn: 'Dati ESPN (non ufficiali)',
+    creditoWallside: 'Indice di collezioni e arte di musei di pubblico dominio · github.com/wallsideapp',
     equipoAnadido: function (n) { return 'Squadra aggiunta: ' + n; },
     equipoQuitado: function (n) { return 'Squadra rimossa: ' + n; },
     reintentar: 'Riprova',
@@ -1033,6 +1048,7 @@ window.TEXTOS = {
     musicaApagada: 'Désactivée',
     sinMusica: 'Pas de musique',
     pausada: 'En pause',
+    sonando: 'En lecture', // TODO revisión
     miMusica: 'Ma musique (USB)',
     buscandoMusica: 'Recherche de musique…',
     noHayMusica: 'Aucune musique trouvée',
@@ -1043,6 +1059,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + (n < 2 ? ' morceau' : ' morceaux'); },
     errorRadio: function (n) { return 'Impossible de lire ' + n; },
     mostrarMusica: 'Musique à l’écran',
+    ocultarSinUsar: 'Masquer si inactif', // TODO revisión
     grupos: { paisajes: 'Paysages', animados: 'Fonds animés', arte: 'Art', espacio: 'Espace', mios: 'Mes ambiances' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: 'À l’écran',
@@ -1107,6 +1124,8 @@ window.TEXTOS = {
     grosores: { fino: 'Fin', medio: 'Moyen', grueso: 'Épais' },
     marco: 'Cadre',
     marcos: { ninguno: 'Sans cadre', negro: 'Noir', blanco: 'Blanc', madera: 'Bois', dorado: 'Doré' },
+    pared: 'Mur', // TODO revisión
+    paredes: { ninguna: 'Aucun', yeso: 'Plâtre lisse', hormigon: 'Béton', ladrillo: 'Brique peinte', madera: 'Bois', lino: 'Lin', papel: 'Papier peint', oscura: 'Sombre uni' }, // TODO revisión
     infoObra: 'Informations sur l’œuvre',
     infoAutor: 'Artiste',
     infoFecha: 'Date',
@@ -1243,6 +1262,7 @@ window.TEXTOS = {
     ninguno: 'Aucune',
     pistaEquipos: 'Prochain match et score en direct',
     datosEspn: 'Données ESPN (non officielles)',
+    creditoWallside: 'Index de collections et art de musées du domaine public · github.com/wallsideapp',
     equipoAnadido: function (n) { return 'Équipe ajoutée : ' + n; },
     equipoQuitado: function (n) { return 'Équipe retirée : ' + n; },
     reintentar: 'Réessayer',
@@ -1355,6 +1375,7 @@ window.TEXTOS = {
     musicaApagada: 'Aus',
     sinMusica: 'Keine Musik',
     pausada: 'Pausiert',
+    sonando: 'Läuft', // TODO revisión
     miMusica: 'Meine Musik (USB)',
     buscandoMusica: 'Suche nach Musik…',
     noHayMusica: 'Keine Musik gefunden',
@@ -1365,6 +1386,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + ' Titel'; },
     errorRadio: function (n) { return n + ' konnte nicht abgespielt werden'; },
     mostrarMusica: 'Musik auf dem Bildschirm',
+    ocultarSinUsar: 'Bei Inaktivität ausblenden', // TODO revisión
     grupos: { paisajes: 'Landschaften', animados: 'Animierte Hintergründe', arte: 'Kunst', espacio: 'Weltraum', mios: 'Meine Szenen' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: 'Auf dem Bildschirm',
@@ -1426,6 +1448,8 @@ window.TEXTOS = {
     grosores: { fino: 'Schmal', medio: 'Mittel', grueso: 'Breit' },
     marco: 'Rahmen',
     marcos: { ninguno: 'Kein Rahmen', negro: 'Schwarz', blanco: 'Weiß', madera: 'Holz', dorado: 'Gold' },
+    pared: 'Wand', // TODO revisión
+    paredes: { ninguna: 'Keine', yeso: 'Glattputz', hormigon: 'Beton', ladrillo: 'Gestrichener Ziegel', madera: 'Holz', lino: 'Leinen', papel: 'Tapete', oscura: 'Dunkel, glatt' }, // TODO revisión
     infoObra: 'Infos zum Werk',
     infoAutor: 'Künstler',
     infoFecha: 'Datum',
@@ -1562,6 +1586,7 @@ window.TEXTOS = {
     ninguno: 'Keine',
     pistaEquipos: 'Nächstes Spiel und Live-Ergebnis',
     datosEspn: 'Daten von ESPN (inoffiziell)',
+    creditoWallside: 'Sammlungsindex und gemeinfreie Museumskunst · github.com/wallsideapp',
     equipoAnadido: function (n) { return 'Team hinzugefügt: ' + n; },
     equipoQuitado: function (n) { return 'Team entfernt: ' + n; },
     reintentar: 'Erneut versuchen',
@@ -1672,6 +1697,7 @@ window.TEXTOS = {
     musicaApagada: 'オフ',
     sinMusica: '音楽なし',
     pausada: '一時停止中',
+    sonando: '再生中', // TODO revisión
     miMusica: 'USBの音楽',
     buscandoMusica: '音楽を検索中…',
     noHayMusica: '音楽が見つかりません',
@@ -1681,6 +1707,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + '曲'; },
     errorRadio: function (n) { return '「' + n + '」を再生できません'; },
     mostrarMusica: '再生中の曲',
+    ocultarSinUsar: '操作がないときに隠す', // TODO revisión
     grupos: { paisajes: '風景', animados: '動く背景', arte: 'アート', espacio: '宇宙', mios: 'マイシーン' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: '画面表示',
@@ -1741,6 +1768,8 @@ window.TEXTOS = {
     grosores: { fino: '狭い', medio: '標準', grueso: '広い' },
     marco: 'フレーム',
     marcos: { ninguno: 'なし', negro: 'ブラック', blanco: 'ホワイト', madera: '木目', dorado: 'ゴールド' },
+    pared: '壁', // TODO revisión
+    paredes: { ninguna: 'なし', yeso: '漆喰', hormigon: 'コンクリート', ladrillo: '塗装レンガ', madera: '木目', lino: 'リネン', papel: '壁紙', oscura: '無地ダーク' }, // TODO revisión
     infoObra: '作品情報',
     infoAutor: '作者',
     infoFecha: '制作年',
@@ -1877,6 +1906,7 @@ window.TEXTOS = {
     ninguno: 'なし',
     pistaEquipos: '次の試合とライブスコア',
     datosEspn: 'ESPNのデータ（非公式）',
+    creditoWallside: 'コレクションのインデックスとパブリックドメインの美術館作品 · github.com/wallsideapp',
     equipoAnadido: function (n) { return 'チーム「' + n + '」を追加しました'; },
     equipoQuitado: function (n) { return 'チーム「' + n + '」を削除しました'; },
     reintentar: '再試行',
@@ -1987,6 +2017,7 @@ window.TEXTOS = {
     musicaApagada: '꺼짐',
     sinMusica: '음악 끄기',
     pausada: '일시정지',
+    sonando: '재생 중', // TODO revisión
     miMusica: '내 음악 (USB)',
     buscandoMusica: '음악 찾는 중…',
     noHayMusica: '음악을 찾지 못했어요',
@@ -1996,6 +2027,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + '곡'; },
     errorRadio: function (n) { return '재생할 수 없어요: ' + n; },
     mostrarMusica: '음악 정보',
+    ocultarSinUsar: '미사용 시 숨기기', // TODO revisión
     grupos: { paisajes: '풍경', animados: '움직이는 배경', arte: '아트', espacio: '우주', mios: '내 앰비언트' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: '화면 표시',
@@ -2056,6 +2088,8 @@ window.TEXTOS = {
     grosores: { fino: '얇게', medio: '보통', grueso: '두껍게' },
     marco: '프레임',
     marcos: { ninguno: '없음', negro: '검은색', blanco: '흰색', madera: '나무', dorado: '금색' },
+    pared: '벽', // TODO revisión
+    paredes: { ninguna: '없음', yeso: '석고', hormigon: '콘크리트', ladrillo: '칠한 벽돌', madera: '나무', lino: '리넨', papel: '벽지', oscura: '어두운 단색' }, // TODO revisión
     infoObra: '작품 정보',
     infoAutor: '작가',
     infoFecha: '제작 연도',
@@ -2192,6 +2226,7 @@ window.TEXTOS = {
     ninguno: '없음',
     pistaEquipos: '다음 경기와 실시간 점수',
     datosEspn: 'ESPN 데이터(비공식)',
+    creditoWallside: '컬렉션 인덱스와 퍼블릭 도메인 미술관 작품 · github.com/wallsideapp',
     equipoAnadido: function (n) { return '팀을 추가했어요: ' + n; },
     equipoQuitado: function (n) { return '팀을 제거했어요: ' + n; },
     reintentar: '다시 시도',
@@ -2304,6 +2339,7 @@ window.TEXTOS = {
     musicaApagada: '已关闭',
     sinMusica: '关闭音乐',
     pausada: '已暂停',
+    sonando: '播放中', // TODO revisión
     miMusica: '我的音乐（USB）',
     buscandoMusica: '正在查找音乐…',
     noHayMusica: '未找到音乐',
@@ -2313,6 +2349,7 @@ window.TEXTOS = {
     nCanciones: function (n) { return n + ' 首歌'; },
     errorRadio: function (n) { return '无法播放：' + n; },
     mostrarMusica: '音乐',
+    ocultarSinUsar: '无操作时隐藏', // TODO revisión
     grupos: { paisajes: '风景', animados: '动态背景', arte: '艺术', espacio: '太空', mios: '我的氛围' },
     nombreApp: 'DeAmbient Mode',
     enPantalla: '屏幕显示',
@@ -2373,6 +2410,8 @@ window.TEXTOS = {
     grosores: { fino: '窄', medio: '中', grueso: '宽' },
     marco: '画框',
     marcos: { ninguno: '无', negro: '黑色', blanco: '白色', madera: '木纹', dorado: '金色' },
+    pared: '墙面', // TODO revisión
+    paredes: { ninguna: '无', yeso: '平整石膏', hormigon: '混凝土', ladrillo: '刷漆砖墙', madera: '木纹', lino: '亚麻', papel: '壁纸', oscura: '深色纯色' }, // TODO revisión
     infoObra: '作品信息',
     infoAutor: '作者',
     infoFecha: '年代',
@@ -2509,6 +2548,7 @@ window.TEXTOS = {
     ninguno: '无',
     pistaEquipos: '下一场比赛和实时比分',
     datosEspn: 'ESPN 数据（非官方）',
+    creditoWallside: '收藏索引与公有领域博物馆艺术作品 · github.com/wallsideapp',
     equipoAnadido: function (n) { return '已添加球队：' + n; },
     equipoQuitado: function (n) { return '已移除球队：' + n; },
     reintentar: '重试',

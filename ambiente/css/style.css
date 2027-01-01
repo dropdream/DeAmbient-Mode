@@ -113,6 +113,9 @@ body.modo-arte .foto.saliendo { transform: none; }
     linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.35) 100%);
 }
 body.tipo-cuadros #cuadros { opacity: 1; }
+/* La pared en su propia capa: sin esto la TV la vuelve a pintar entera cada vez que algo se funde encima
+   (OK, el menú), y con hormigón, madera o lino eso son tirones. */
+body.tipo-cuadros #cuadros { will-change: transform; }
 .cuadro {
   position: absolute;
   box-sizing: content-box;
@@ -158,7 +161,7 @@ body.tipo-cuadros #cuadros { opacity: 1; }
 #credito-titulo { font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #credito-autor { font-size: 22px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #credito.visible { opacity: 1; }
-body.oculto #credito.visible { opacity: 1; }
+body.oculto #credito.visible { opacity: 0; }
 body.menu-abierto #credito.visible, body.panel-abierto #credito.visible { opacity: 0; }
 body.pos-abajo-der #credito, body.pos-arriba-der #credito { right: auto; left: 100px; text-align: left; }
 body.clima-barra.lado-abajo #credito { bottom: 230px; }
@@ -311,7 +314,7 @@ body.sin-clima #tarjeta-clima { display: none; }
   font-weight: 300;
   white-space: nowrap;
   text-shadow: 0 2px 16px rgba(0,0,0,.45);
-  transition: opacity 1s ease, transform .35s ease;
+  transition: opacity 1s ease;
 }
 body.oculto #barra-clima { opacity: 0; }
 body.menu-abierto #barra-clima { opacity: 1; }
@@ -343,7 +346,9 @@ body.clima-barra .d-lluvia { position: absolute; top: 34px; left: 50%; margin-le
 body.clima-columna #barra-clima { display: block; top: 0; bottom: 0; width: 420px; }
 body.lado-der #barra-clima { right: 0; background: linear-gradient(to left, rgba(0,0,0,.55), rgba(0,0,0,.35) 70%, rgba(0,0,0,0)); }
 body.lado-izq #barra-clima { left: 0; background: linear-gradient(to right, rgba(0,0,0,.55), rgba(0,0,0,.35) 70%, rgba(0,0,0,0)); }
-body.menu-abierto.lado-izq #barra-clima { transform: translateX(660px); }
+/* Sin transform ni transición: al pasar la columna de un lado al otro con el menú abierto, el deslizamiento la sacaba
+   por la derecha, la página se ensanchaba y la TV achicaba toda la imagen. */
+body.menu-abierto.lado-izq #barra-clima { left: 600px; }
 body.clima-columna #barra-fila {
   top: 0; bottom: 0; left: 0; right: 0;
   flex-direction: column; justify-content: center;
@@ -404,108 +409,88 @@ body.reloj-analogico.con-digital #ampm {
 }
 body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala)); }
 
-/* ---------- Menú lateral ---------- */
-/* Panel oscuro semitransparente sobre el video. Solo se animan transform y opacity
-   (TV lenta): nada de filter, blur ni sombras animadas. */
+/* ---------- Paneles laterales (menú ▶ y panel ◀) ---------- */
+/* Tarjeta flotante, translúcida al 86 %, con el foco en píldora clara. Entra y sale solo con opacity (TV
+   lenta): sin desplazarse, y sin backdrop-filter, mask-image ni gap (Chrome 56 y 69). */
 #menu {
   --m-texto: #f2efe8;
   --m-tenue: rgba(242,239,232,.74);
+  --m-detalle: rgba(242,239,232,.72);
   --m-apagado: rgba(242,239,232,.6);
   --m-acento: #a8bfff;
-  --m-foco: rgba(120,150,255,.26);
-  --m-foco-borde: rgba(168,191,255,.7);
-  --m-linea: rgba(255,255,255,.1);
-  /* fixed y no absolute: así el panel ◀, cerrado fuera de la pantalla a la derecha, no ensancha la página,
-     que la TV achicaría para mostrarla entera. La página no se desplaza: queda en el mismo lugar. */
+  --m-oscuro: #121418;
+  --m-oscuro-tenue: rgba(18,20,24,.7);
+  --m-linea: rgba(255,255,255,.14);
+  /* fixed y no absolute: la tarjeta no cuenta para el ancho de la página, que la TV achicaría para
+     mostrarla entera. */
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 640px;
-  bottom: 0;           /* sigue el área visible (con sobrescaneo no se corta) */
+  top: 48px;
+  left: 48px;
+  width: 520px;
+  max-height: 984px;
   box-sizing: border-box;
-  padding: 52px 0 54px; /* zona segura: nada de texto a menos de 54 px del borde inferior */
+  padding: 24px 0 14px;
+  overflow: hidden;
   color: var(--m-texto);
-  background: rgba(8, 10, 16, .9);
-  border-right: 1px solid var(--m-linea);
-  box-shadow: 30px 0 80px rgba(0,0,0,.45);
-  transform: translateX(-760px); /* lo bastante afuera para que no asome su sombra */
+  font-weight: 400;
+  background: rgba(14,17,24,.86);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 28px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.25);
   z-index: 2;
-  transition: transform .35s ease;
   display: flex;
   flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, visibility 0s linear .2s;
 }
-#menu.abierto { transform: translateX(0); }
-/* Panel de ajustes de la obra: el mismo menú, pegado a la derecha (se abre con ◀) */
-#menu.derecha {
-  left: auto;
-  right: 0;
-  border-right: 0;
-  border-left: 1px solid var(--m-linea);
-  box-shadow: -30px 0 80px rgba(0,0,0,.45);
-  transform: translateX(760px);
-}
-#menu.derecha.abierto { transform: translateX(0); }
+/* Panel de ajustes de la obra: la misma tarjeta, a la derecha (se abre con ◀) */
+#menu.derecha { left: auto; right: 48px; }
+#menu.abierto { opacity: 1; visibility: visible; transition: opacity .2s ease; }
 #menu svg { display: block; width: 100%; height: 100%; }
 
-/* Cabecera: marca + nombre de la app (solo en la raíz) */
-#menu-cabecera {
-  display: none;
-  align-items: center;
-  flex: none;
-  margin: 0 48px 28px;
-  padding-bottom: 28px;
-  border-bottom: 1px solid var(--m-linea);
-}
+/* Cabecera de la raíz: marca + nombre de la app */
+#menu-cabecera { display: none; align-items: center; flex: none; margin: 0 27px 18px; }
 #menu-logo {
-  width: 60px;
-  height: 60px;
+  width: 36px;
+  height: 36px;
   flex: none;
   box-sizing: border-box;
-  padding: 12px;
-  margin-right: 22px;
-  border-radius: 16px;
+  padding: 7px;
+  margin-right: 12px;
+  border-radius: 10px;
   color: #fff;
   background: linear-gradient(135deg, #5f7dff 0%, #9b7bff 100%);
 }
 #menu.en-raiz #menu-cabecera { display: flex; }
-#menu-app { font-size: 32px; font-weight: 500; letter-spacing: .5px; white-space: nowrap; }
+#menu-app { font-size: 26px; line-height: 36px; white-space: nowrap; color: rgba(242,239,232,.86); }
 
-/* Título del nivel (solo en submenús): el texto más grande del panel, en tipo oración */
-#menu-titulo {
-  display: flex;
-  align-items: center;
-  flex: none;
-  font-size: 40px;
-  line-height: 1.2;
-  font-weight: 500;
-  color: #fff;
-  padding: 0 48px 22px;
-  max-height: 2.4em;   /* un título larguísimo pasa a una segunda línea */
-  overflow: hidden;
-}
-#menu-titulo svg { width: 34px; height: 34px; flex: none; margin: 0 12px 0 -6px; color: var(--m-acento); align-self: flex-start; margin-top: 3px; }
+/* Cabecera de un submenú: ‹ título y, en listas largas, «3 / 12» */
+#menu-titulo { display: flex; align-items: center; flex: none; font-size: 32px; line-height: 1.2; padding: 0 27px 16px; }
 #menu.en-raiz #menu-titulo { display: none; }
+#menu-titulo svg { width: 28px; height: 28px; flex: none; margin: 0 10px 0 -5px; color: var(--m-tenue); }
+#menu-titulo .tit { flex: 1; min-width: 0; max-height: 2.4em; overflow: hidden; word-wrap: break-word; }
+#menu-titulo .cuenta { flex: none; margin-left: 16px; font-size: 24px; color: var(--m-apagado); white-space: nowrap; }
+/* Panel ◀: ficha de la obra */
+#menu-titulo.ficha { display: block; padding-bottom: 8px; }
+#menu-titulo.ficha span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#menu-titulo.ficha .tit { white-space: normal; }
+#menu-titulo.ficha .obra { font-size: 26px; line-height: 1.3; margin-top: 2px; color: var(--m-tenue); }
+#menu-titulo.ficha .autor { font-size: 24px; line-height: 1.3; color: var(--m-apagado); }
+#menu-titulo.ficha::after { content: ""; display: block; height: 1px; margin-top: 14px; background: var(--m-linea); }
 
-/* Cuerpo: la lista y los degradados que avisan de que hay más filas arriba o abajo (sin mask-image) */
-#menu-cuerpo { position: relative; flex: 1; min-height: 0; }
-#menu-fade-arriba, #menu-fade-abajo {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 56px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .2s ease;
-}
-#menu-fade-arriba { top: 0; background: linear-gradient(rgba(8,10,16,.96), rgba(8,10,16,0)); }
-#menu-fade-abajo { bottom: 0; background: linear-gradient(rgba(8,10,16,0), rgba(8,10,16,.96)); }
+/* Cuerpo: la lista y los degradados que avisan de que hay más filas arriba o abajo */
+#menu-cuerpo { position: relative; display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+#menu-fade-arriba, #menu-fade-abajo { position: absolute; left: 0; right: 0; opacity: 0; pointer-events: none; }
+#menu-fade-arriba { top: 0; height: 40px; background: linear-gradient(rgba(14,17,24,.96), rgba(14,17,24,0)); }
+#menu-fade-abajo { bottom: 0; height: 56px; background: linear-gradient(rgba(14,17,24,0), rgba(14,17,24,.96)); }
 #menu.hay-arriba #menu-fade-arriba, #menu.hay-abajo #menu-fade-abajo { opacity: 1; }
 #menu-lista {
   list-style: none;
   margin: 0;
-  padding: 0 24px;
-  height: 100%;
-  box-sizing: border-box;
+  padding: 0 11px;
+  flex: 0 1 auto;
+  min-height: 0;
   position: relative;
   overflow: hidden;
 }
@@ -513,100 +498,63 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  min-height: 84px;
-  margin-bottom: 6px;
-  padding: 8px 22px;
-  border: 2px solid transparent;
-  border-radius: 18px;
-  font-size: 34px;
-  font-weight: 400;
-  position: relative;
+  min-height: 60px;
+  margin-bottom: 2px;
+  padding: 7px 14px 7px 16px;
+  border-radius: 16px;
+  font-size: 30px;
 }
-#menu-lista li.foco { font-weight: 500; }
-/* Foco: fondo teñido + borde + barra de acento a la izquierda (único indicador de foco) */
-#menu-lista li.foco {
-  background: var(--m-foco);
-  border-color: var(--m-foco-borde);
-  color: #fff;
-}
-#menu-lista li.foco::before {
-  content: "";
-  position: absolute;
-  left: 7px;           /* dentro de la fila: nunca toca el borde de la pantalla */
-  top: 18px;
-  bottom: 18px;
-  width: 5px;
-  border-radius: 3px;
-  background: var(--m-acento);
-}
+#menu-lista li.foco { background: #f2efe8; color: var(--m-oscuro); }
 
-#menu-lista .icono { width: 38px; height: 38px; flex: none; margin-right: 24px; color: var(--m-tenue); }
-#menu-lista .icono.hueco { visibility: hidden; }  /* mantiene la columna de texto alineada en listas con iconos */
-/* Miniatura 16:9 de un ambiente (fotograma estático de thumbs/) */
-#menu-lista li.con-mini { min-height: 92px; }
+/* Iconos (solo en la raíz y en el primer nivel del panel ◀) y muestras de color, en el mismo sitio */
+#menu-lista .icono { width: 28px; height: 28px; flex: none; margin-right: 18px; color: var(--m-tenue); }
+#menu-lista .icono svg { stroke-width: 1.8; }
+#menu-lista .icono.hueco { visibility: hidden; }
+#menu-lista .muestra-color { flex: none; width: 28px; height: 28px; margin-right: 18px; border-radius: 6px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.3), 0 0 0 1px rgba(0,0,0,.4); }
+
+/* Miniatura 16:9 de un ambiente, con ✓ en la esquina si es el que se ve */
+#menu-lista li.con-mini { min-height: 64px; padding-left: 12px; }
 #menu-lista .mini {
   position: relative;
-  width: 128px;
-  height: 72px;
+  width: 88px;
+  height: 50px;
   flex: none;
-  margin-right: 24px;
-  border-radius: 8px;
+  margin-right: 18px;
+  border-radius: 6px;
   overflow: hidden;
   background: #1a1d28;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
   color: var(--m-tenue);
 }
-#menu-lista .mini img { position: absolute; top: 0; left: 0; width: 128px; height: 72px; display: block; }
-#menu-lista .mini svg { position: absolute; top: 17px; left: 45px; width: 38px; height: 38px; }
+#menu-lista .mini img { position: absolute; top: 0; left: 0; width: 88px; height: 50px; display: block; }
+#menu-lista .mini svg { position: absolute; top: 11px; left: 30px; width: 28px; height: 28px; }
 #menu-lista .mini.mini-aurora { background: linear-gradient(135deg, #225aa0 0%, #783caa 45%, #14968c 75%, #c85a78 100%); }
 #menu-lista .mini.mini-minimal { background: #05060a; }
-#menu-lista li.foco .mini { box-shadow: inset 0 0 0 2px var(--m-acento); }
-#menu-lista li.foco .icono { color: var(--m-acento); }
-/* Muestra del color del paspartú */
-#menu-lista .muestra-color {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  margin-right: 24px;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 2px rgba(255,255,255,.3), 0 0 0 1px rgba(0,0,0,.4);
-}
+#menu-lista .mini .insignia { position: absolute; right: 3px; bottom: 3px; width: 26px; height: 26px; box-sizing: border-box; padding: 3px; border-radius: 13px; background: #a8bfff; color: #121418; }
+#menu-lista .mini .insignia svg { position: static; width: 100%; height: 100%; }
+#menu-lista li.foco .mini { color: var(--m-tenue); }
 
 #menu-lista li.seccion {
+  align-items: flex-end;
+  height: 42px;
   min-height: 0;
   margin: 0;
-  padding: 26px 24px 12px;
-  border: 0;
+  padding: 0 16px 6px;
   font-size: 24px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--m-apagado);
+  font-weight: 700;
+  color: rgba(242,239,232,.66);
 }
-/* En japonés, coreano y chino no hay mayúsculas ni espaciado: la jerarquía la da el tamaño y el peso */
-:root:lang(ja) #menu-lista li.seccion, :root:lang(ko) #menu-lista li.seccion, :root:lang(zh) #menu-lista li.seccion { letter-spacing: 0; }
-#menu-lista li.seccion:first-child { padding-top: 0; }
-#menu-lista li.info { color: var(--m-tenue); font-size: 30px; min-height: 64px; }
-#menu-lista li.separador {
-  min-height: 0;
-  height: 1px;
-  margin: 10px 24px 16px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--m-linea);
-}
+#menu-lista li.separador { min-height: 0; height: 1px; margin: 5px 16px 7px; padding: 0; border-radius: 0; background: var(--m-linea); }
+#menu-lista li.info { color: var(--m-tenue); font-size: 26px; min-height: 48px; }
 
-/* La etiqueta nunca se corta (si es larguísima, pasa a otra línea); el valor cede y, con el foco, se desplaza */
-#menu-lista .texto { flex: 0 1 auto; min-width: 0; line-height: 1.25; word-wrap: break-word; }
-#menu-lista li.sin-valor .texto { flex: 1 1 auto; }
+/* La etiqueta nunca se corta (si es larguísima, pasa a otra línea); el valor cede o baja a una segunda línea */
+#menu-lista .texto { flex: 0 1 auto; min-width: 0; line-height: 1.2; word-wrap: break-word; }
+#menu-lista li.sin-valor .texto, #menu-lista li.valor-abajo .texto { flex: 1 1 auto; }
 #menu-lista .texto small {
   display: block;
-  font-size: 28px;
-  line-height: 1.25;
-  font-weight: 400;
-  color: var(--m-tenue);
-  margin-top: 2px;
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--m-detalle);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -615,116 +563,78 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 #menu-lista .valor {
   flex: 1 1 0;
   min-width: 0;
-  font-size: 28px;
-  font-weight: 400;
+  font-size: 26px;
   color: var(--m-tenue);
-  margin-left: 20px;
+  margin-left: 14px;
   text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#menu-lista li.foco .valor, #menu-lista li.foco .texto small { color: rgba(255,255,255,.88); }
+#menu-lista .texto .valor { display: block; margin: 0; line-height: 32px; text-align: left; }
+#menu-lista .contador { flex: none; margin-left: 16px; font-size: 26px; color: var(--m-tenue); }
+#menu-lista li.activo .contador { color: var(--m-acento); }
+#menu-lista .chev { width: 24px; height: 24px; flex: none; margin-left: 10px; color: rgba(242,239,232,.5); }
+#menu-lista .check { width: 28px; height: 28px; flex: none; margin-left: 14px; color: var(--m-acento); }
+#menu-lista .estrella { width: 24px; height: 24px; flex: none; margin-left: 14px; color: var(--m-acento); }
+#menu-lista li.peligro .texto, #menu-lista li.peligro .icono { color: #ffab9c; }
+
+/* Interruptor tipo píldora */
+#menu-lista .interruptor { flex: none; position: relative; width: 52px; height: 30px; margin-left: 16px; border-radius: 15px; background: rgba(255,255,255,.28); }
+#menu-lista .interruptor::before { content: ""; position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+#menu-lista li.encendido .interruptor { background: #7f9cff; }
+#menu-lista li.encendido .interruptor::before { transform: translateX(22px); }
+
+/* Con el foco todo lo de la fila pasa a oscuro */
+#menu-lista li.foco .icono, #menu-lista li.foco .chev, #menu-lista li.foco .check, #menu-lista li.foco .estrella, #menu-lista li.foco .texto { color: var(--m-oscuro); }
+#menu-lista li.foco .valor, #menu-lista li.foco .texto small, #menu-lista li.foco .texto small.activo, #menu-lista li.foco .contador { color: var(--m-oscuro-tenue); }
+#menu-lista li.foco .interruptor { background: rgba(18,20,24,.25); }
+#menu-lista li.foco.encendido .interruptor { background: #3c5ad6; }
+#menu-lista li.foco.peligro .texto, #menu-lista li.foco.peligro .icono { color: #9c1f0a; }
+
 #menu-lista li.foco .marquesina { text-overflow: clip; }
 #menu-lista li.foco .marquesina .m { display: inline-block; animation: marquesina 6s ease-in-out infinite alternate; }
 @keyframes marquesina { 0%, 20% { transform: translateX(0); } 80%, 100% { transform: translateX(var(--desp, 0px)); } }
-/* Información de la obra: el dato grande y su rótulo debajo */
-#menu-lista li.lectura.dato { min-height: 0; padding-top: 14px; padding-bottom: 14px; }
-#menu-lista li.lectura.dato .texto { font-size: 38px; line-height: 1.2; }
-#menu-lista li.lectura.dato .texto small { font-size: 28px; margin-top: 4px; }
-/* Filas de lectura (Acerca de): no se enfocan y el detalle puede ocupar varias líneas */
-#menu-lista li.lectura .texto small { white-space: normal; }
-#menu-lista li.lectura.aviso .texto { color: var(--m-acento); }
-#menu-lista .contador {
-  flex: none;
-  min-width: 48px;
-  box-sizing: border-box;
-  margin-left: 16px;
-  padding: 2px 14px;
-  border-radius: 22px;
-  font-size: 26px;
-  font-weight: 400;
-  text-align: center;
-  background: rgba(255,255,255,.1);
-}
-#menu-lista li.foco .contador { background: rgba(168,191,255,.3); }
-#menu-lista li.activo .contador { color: var(--m-acento); }
-#menu-lista .chev { width: 30px; height: 30px; flex: none; margin: 0 -6px 0 12px; color: var(--m-apagado); }
-#menu-lista li.foco .chev { color: #fff; }
-#menu-lista .check { width: 34px; height: 34px; flex: none; margin-left: 16px; color: var(--m-acento); }
-#menu-lista .estrella { width: 28px; height: 28px; flex: none; margin-left: 14px; color: var(--m-acento); }
-#menu-lista li.peligro .texto,
-#menu-lista li.peligro .icono { color: #ffab9c; }
-
-/* Interruptor tipo píldora */
-#menu-lista .interruptor {
-  flex: none;
-  position: relative;
-  width: 76px;
-  height: 42px;
-  margin-left: 16px;
-  border-radius: 21px;
-  background: rgba(255,255,255,.2);
-}
-#menu-lista .interruptor::before {
-  content: "";
-  position: absolute;
-  left: 5px;
-  top: 5px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--m-texto);
-}
-#menu-lista li.encendido .interruptor { background: #6f8dff; }
-#menu-lista li.encendido .interruptor::before { transform: translateX(34px); background: #fff; }
 
 /* Cada fuente se muestra con su propio estilo en el menú */
 .muestra-josefin { font-family: "Josefin Sans", var(--cjk), sans-serif; }
-.muestra-cormorant { font-family: "Cormorant Garamond", var(--cjk), serif; font-size: 40px; }
+.muestra-cormorant { font-family: "Cormorant Garamond", var(--cjk), serif; font-size: 36px; }
 .muestra-playfair { font-family: "Playfair Display", var(--cjk), serif; }
 .muestra-quicksand { font-family: "Quicksand", var(--cjk), sans-serif; }
-.muestra-bebas { font-family: "Bebas Neue", var(--cjk), sans-serif; font-size: 40px; letter-spacing: 1px; }
-.muestra-spacemono { font-family: "Space Mono", var(--cjk), monospace; font-size: 30px; }
+.muestra-bebas { font-family: "Bebas Neue", var(--cjk), sans-serif; font-size: 36px; letter-spacing: 1px; }
+.muestra-spacemono { font-family: "Space Mono", var(--cjk), monospace; font-size: 28px; }
 
 /* Barra de avance de una descarga */
-#menu-lista .barra {
-  display: block;
-  height: 8px;
-  margin-top: 10px;
-  border-radius: 4px;
-  background: rgba(255,255,255,.16);
-  overflow: hidden;
-}
-#menu-lista .barra i { display: block; height: 100%; border-radius: 4px; background: var(--m-acento); transition: width .3s ease; }
+#menu-lista .barra { display: block; height: 6px; margin-top: 8px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; }
+#menu-lista .barra i { display: block; height: 100%; border-radius: 3px; background: var(--m-acento); transition: width .3s ease; }
+#menu-lista li.foco .barra { background: rgba(18,20,24,.18); }
+#menu-lista li.foco .barra i { background: #3c5ad6; }
+
+/* Información de la obra y filas de lectura (Acerca de): no se enfocan y pueden ocupar varias líneas */
+#menu-lista li.lectura .texto small { white-space: normal; }
+#menu-lista li.lectura.aviso .texto { color: var(--m-acento); }
 
 /* Buscador (ciudades y radios) */
-#menu-lista li.buscar { padding-top: 12px; padding-bottom: 12px; }
-#menu-lista li.buscar .icono { align-self: flex-start; margin-top: 12px; }
+#menu-lista li.buscar { padding: 8px 12px; }
 #menu-lista li.buscar .campo { flex: 1; min-width: 0; }
 #menu-lista li.buscar input {
   display: block;
   width: 100%;
   box-sizing: border-box;
   font: inherit;
-  font-size: 30px;
+  font-size: 28px;
   color: inherit;
   background: rgba(255,255,255,.07);
   border: 2px solid rgba(255,255,255,.16);
-  border-radius: 14px;
-  padding: 10px 18px;
+  border-radius: 12px;
+  padding: 8px 14px;
   outline: none;
 }
-#menu-lista li.buscar.foco input { border-color: var(--m-foco-borde); }
-#menu-lista li.buscar input:focus { border-color: var(--m-acento); background: rgba(255,255,255,.14); }
+#menu-lista li.buscar.foco input { background: #fff; border-color: #3c5ad6; }
 #menu-lista li.buscar input::placeholder { color: rgba(242,239,232,.5); }
-#menu-lista li.buscar .pista {
-  display: block;
-  margin-top: 8px;
-  font-size: 28px;
-  line-height: 1.25;
-  color: var(--m-tenue);
-}
+#menu-lista li.buscar.foco input::placeholder { color: rgba(18,20,24,.55); }
+#menu-lista li.buscar .pista { display: block; margin-top: 8px; font-size: 24px; line-height: 1.25; color: var(--m-detalle); }
+#menu-lista li.buscar.foco .pista { color: var(--m-oscuro-tenue); }
 
 
 /* ---------- Avisos y atenuador ---------- */
@@ -772,3 +682,38 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 #quieto.activo #video-quieto { animation: zoom-quieto 180s ease-in-out infinite alternate; }
 @keyframes zoom-quieto { from { transform: scale(1); } to { transform: scale(1.08); } }
 body.reloj-analogico.con-digital.ampm-antes #ampm { margin-left: 0; margin-right: 8px; }
+
+/* ---------- Fondo oscuro translúcido (body.con-fondo) ---------- */
+/* Sobre fotos, video, animación y la galería con pared clara: la única variante que pasa 4,5:1 sobre blanco puro.
+   Sin backdrop-filter. La tarjeta de Mis equipos ya es así. */
+body.con-fondo #contenido, body.con-fondo.clima-barra #barra-fila, body.con-fondo.clima-columna #barra-fila, body.con-fondo #credito {
+  background: rgba(10,12,18,.72);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 28px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.25);
+}
+body.con-fondo #contenido { padding: 24px 44px; }
+/* La tarjeta del clima va dentro de la del reloj: solo una línea las separa. */
+body.con-fondo.clima-tarjeta #tarjeta-clima {
+  background: none;
+  border: 0;
+  border-top: 1px solid rgba(255,255,255,.14);
+  border-radius: 0;
+  box-shadow: none;
+  padding: calc(24px * var(--escala)) 0 0;
+}
+body.con-fondo.clima-barra #barra-clima, body.con-fondo.clima-columna #barra-clima { background: none; }
+body.con-fondo.clima-barra #barra-fila { left: 99px; width: 1640px; padding: 0 40px; top: 16px; bottom: 24px; }
+body.con-fondo.clima-barra.lado-arriba #barra-fila { top: 24px; bottom: 16px; }
+body.con-fondo.clima-columna #barra-clima { display: flex; flex-direction: column; justify-content: center; }
+body.con-fondo.clima-columna #barra-fila { position: relative; padding: 34px 30px; margin: 0 40px 0 20px; }
+body.con-fondo.clima-columna.lado-izq #barra-fila { margin: 0 20px 0 40px; }
+body.con-fondo #credito { padding: 14px 28px; right: 72px; bottom: 16px; }
+body.con-fondo.pos-abajo-der #credito, body.con-fondo.pos-arriba-der #credito { right: auto; left: 72px; }
+body.con-fondo.clima-barra.lado-abajo #credito { bottom: 216px; }
+body.con-fondo.clima-columna.lado-der #credito { right: 472px; }
+body.con-fondo.clima-columna.lado-izq #credito { left: 472px; }
+
+/* Oculto (OK o inactividad) queda solo el contenido: tampoco la sombra que ayuda a leer los widgets. */
+body.oculto #sombra, body.oculto.tipo-fotos #sombra, body.oculto.tipo-video #sombra, body.oculto.tipo-lottie #sombra { opacity: 0; }
+body.oculto.menu-abierto.tipo-fotos #sombra, body.oculto.menu-abierto.tipo-video #sombra, body.oculto.menu-abierto.tipo-lottie #sombra { opacity: 1; }

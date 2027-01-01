@@ -28,6 +28,7 @@
   var claves = [null];  // junto a `pila`: qué elemento abrió cada nivel (para volver a él con Atrás)
   var COLOR_PASPARTU = { blanco: '#f2efe8', crema: '#e7dcc5', negro: '#161616', gris: '#8e9096', verde: '#6f8a76', azul: '#2f4468' };
   var COLOR_MARCO = { ninguno: 'transparent', negro: '#15120f', blanco: '#f5f3ee', madera: '#8b5a2b', dorado: '#c9a64d' };
+  var COLOR_PARED = { ninguna: 'transparent', yeso: '#ddd7ca', hormigon: '#8c8d8a', ladrillo: '#e4e0d8', madera: '#94693f', lino: '#a3a893', papel: '#34443f', oscura: '#2a2724' };
   var musicaUsb = { estado: '', carpetas: [] };
   var listaFotos = null;     // lista de "Mis fotos" que se ve: { tipo: 'dl' | 'fav' } o { carpeta }
   var objeto = null;         // foto o archivo descargado cuyas opciones se ven: { uri, titulo, dl, foto }
@@ -41,6 +42,7 @@
   var temporizadorPrevia = null;   // vista previa del fondo al detenerse el foco en un ambiente
   var PREVIA_MS = 700;
   var listaConIconos = false;
+  var conIconos = false;
   var GRACIAS = [
     { usuario: 'PatrickSt1991', clave: 'graciasApps2Samsung' },
     { usuario: 'konqueror81', clave: 'graciasItaliano' },
@@ -86,6 +88,7 @@
     galeria: '<rect x="2" y="6" width="6" height="9" rx=".5"/><rect x="9.5" y="4" width="5" height="13" rx=".5"/><rect x="16" y="7" width="6" height="8" rx=".5"/><path d="M2 20.5h20"/>',
     paspartu: '<rect x="3" y="3" width="18" height="18" rx="1"/><rect x="8" y="8" width="8" height="8"/>',
     grosor: '<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 8h18M3 16h18"/><rect x="8" y="8" width="8" height="8"/>',
+    pared: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9.5h18M3 14.5h18M9 4v5.5M15 9.5v5M9 14.5V20"/>',
     marco: '<rect x="2" y="2" width="20" height="20"/><path d="M2 2l4.5 4.5M22 2l-4.5 4.5M2 22l4.5-4.5M22 22l-4.5-4.5"/><rect x="6.5" y="6.5" width="11" height="11"/>',
     editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
     atenuacion: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
@@ -208,11 +211,14 @@
     return t.version + ' ' + App.VERSION + (nueva ? ' · ' + t.versionNueva(nueva) : '');
   }
 
-  // Paspartú (color y grosor) y marco del panel de la obra.
-  function filasEnmarcado(t, a) {
-    items.push({ texto: t.paspartu, icono: 'paspartu', valor: t.paspartus[a.paspartu], sub: 'p:paspartu' });
+  // Paspartú (color y grosor), pared y marco del panel de la obra. galeria: varias obras (siempre con pared).
+  function filasEnmarcado(t, a, galeria) {
+    var pared = galeria && a.pared === 'ninguna' ? 'oscura' : a.pared;
+    items.push({ texto: t.paspartu, color: COLOR_PASPARTU[a.paspartu], valor: t.paspartus[a.paspartu], sub: 'p:paspartu' });
     items.push({ texto: t.grosorPaspartu, icono: 'grosor', valor: t.grosores[a.grosor], sub: 'p:grosor' });
-    items.push({ texto: t.marco, icono: 'marco', valor: t.marcos[a.marco], sub: 'p:marco' });
+    items.push({ texto: t.pared, icono: 'pared', valor: t.paredes[pared], sub: 'p:pared' });
+    // Sin pared no hay marco: la TV es el marco.
+    if (pared !== 'ninguna') items.push({ texto: t.marco, icono: 'marco', valor: t.marcos[a.marco], sub: 'p:marco' });
   }
 
   // Resumen para la raíz: "Noche · 10 min", o "Desactivada" si no hay nada activo.
@@ -269,18 +275,18 @@
   }
 
   var NIVELES = {
-    // Raíz en dos líneas (etiqueta y, debajo, su valor): así cabe cualquier idioma.
+    // Raíz: etiqueta y valor a la derecha (si no cabe, baja a una segunda línea).
     raiz: function (t) {
       var r = App.reloj();
-      items.push({ texto: t.ambientes, icono: 'ambientes', detalle: nombreEscenaActual(), sub: 'ambientes' });
-      items.push({ texto: t.musica, icono: 'musica', detalle: nombreMusica(t), sub: 'musica' });
+      items.push({ texto: t.ambientes, icono: 'ambientes', valor: nombreEscenaActual(), sub: 'ambientes' });
+      items.push({ texto: t.musica, icono: 'musica', valor: nombreMusica(t), sub: 'musica' });
       items.push({ separador: true });
-      items.push({ texto: t.relojClima, icono: 'reloj', detalle: t.opciones.tipo[r.tipo], sub: 'reloj' });
-      items.push({ texto: t.atenuacion, icono: 'atenuacion', detalle: resumenAtenuacion(t), sub: 'atenuacion' });
-      items.push({ texto: t.ubicacion, icono: 'ubicacion', detalle: App.ubicacion().nombre, sub: 'ubicacion' });
-      if (window.Equipos) items.push({ texto: t.misEquipos, icono: 'equipos', detalle: window.Equipos.resumen(), sub: 'equipos' });
-      items.push({ texto: t.idioma, icono: 'idioma', detalle: t.nombreIdioma, sub: 'idioma' });
-      items.push({ texto: t.acercaDe, icono: 'info', detalle: textoVersion(t), sub: 'acerca' });
+      items.push({ texto: t.relojClima, icono: 'reloj', valor: t.opciones.tipo[r.tipo], sub: 'reloj' });
+      items.push({ texto: t.atenuacion, icono: 'atenuacion', valor: resumenAtenuacion(t), sub: 'atenuacion' });
+      items.push({ texto: t.ubicacion, icono: 'ubicacion', valor: App.ubicacion().nombre, sub: 'ubicacion' });
+      if (window.Equipos) items.push({ texto: t.misEquipos, icono: 'equipos', valor: window.Equipos.resumen(), sub: 'equipos' });
+      items.push({ texto: t.idioma, icono: 'idioma', valor: t.nombreIdioma, sub: 'idioma' });
+      items.push({ texto: t.acercaDe, icono: 'info', valor: textoVersion(t), sub: 'acerca' });
       return t.menu;
     },
 
@@ -289,7 +295,7 @@
       var a = App.ajustesEscena();
       if (a.clase === 'propio') {
         items.push({ texto: t.presentacion, icono: a.modo, valor: t.modos[a.modo], sub: 'p:modo' });
-        if (a.modo !== 'pantalla') filasEnmarcado(t, a);
+        if (a.modo !== 'pantalla') filasEnmarcado(t, a, a.modo === 'galeria');
         items.push({ texto: t.orden, icono: 'orden', valor: t.ordenes[a.orden], sub: 'p:orden' });
         items.push({ texto: t.cambiarCada, icono: 'intervalo', valor: t.intervalo(a.cadaSeg), sub: 'p:intervalo' });
         if (a.conInfo) items.push({ texto: t.infoObra, icono: 'info', sub: 'p:info' }); // fotos descargadas: autor y licencia
@@ -341,6 +347,17 @@
       });
       return t.grosorPaspartu;
     },
+    'p:pared': function (t) {
+      var a = App.ajustesEscena(), galeria = a.modo === 'galeria';
+      var actual = galeria && a.pared === 'ninguna' ? 'oscura' : a.pared;
+      App.PAREDES.forEach(function (p) {
+        if (galeria && p === 'ninguna') return;
+        items.push({ texto: t.paredes[p], color: COLOR_PARED[p], marcado: actual === p,
+          previa: function () { App.previewAjustes({ pared: p }); },
+          accion: function () { App.setAjustes({ pared: p }); } });
+      });
+      return t.pared;
+    },
     'p:marco': function (t) {
       var a = App.ajustesEscena();
       App.MARCOS.forEach(function (m) {
@@ -391,6 +408,7 @@
       items.push({ texto: t.version, lectura: true, valor: App.VERSION });
       if (nueva) items.push({ texto: t.versionNueva(nueva), detalle: t.comoActualizar, lectura: true, aviso: true });
       items.push({ texto: t.creador, lectura: true, valor: App.CREADOR });
+      items.push({ texto: 'Wallside', detalle: t.creditoWallside, lectura: true });
       items.push({ seccion: t.agradecimientos });
       GRACIAS.forEach(function (g) { items.push({ texto: g.usuario, detalle: t[g.clave], lectura: true }); });
       return t.acercaDe;
@@ -863,7 +881,15 @@
       interruptor(t, 'clima', t.mostrarClima, 'clima');
       if (r.clima) items.push({ texto: t.disenoClima, icono: 'tarjetas', valor: t.opciones.diseno[r.diseno], sub: 'reloj:diseno' });
       interruptor(t, 'musica', t.mostrarMusica, 'musica');
+      items.push({ texto: t.ocultarSinUsar, icono: 'inactivo', valor: textoAtenuacion(t, 'minutos', App.ocultarInactivo()), sub: 'reloj:ocultar' });
       return t.relojClima;
+    },
+    'reloj:ocultar': function (t) {
+      App.OPCIONES_OCULTAR.forEach(function (min) {
+        items.push({ texto: textoAtenuacion(t, 'minutos', min), marcado: App.ocultarInactivo() === min,
+          accion: function () { App.setOcultarInactivo(min); } });
+      });
+      return t.ocultarSinUsar;
     },
     'reloj:tipo': function (t) { opcionesReloj('tipo'); return t.tipoReloj; },
     'reloj:fuente': function (t) { opcionesReloj('fuente'); return t.fuente; },
@@ -1129,10 +1155,21 @@
     if (!f) { pila = ['raiz']; claves = [null]; f = NIVELES.raiz; }
     var texto = f(t);
     var raiz = pila.length === 1;
-    titulo.innerHTML = raiz ? '' : svg(modo === 'panel' ? 'chev' : 'atras');
-    titulo.appendChild(document.createTextNode(texto));
-    titulo.classList.toggle('con-atras', !raiz);
+    var ficha = raiz && modo === 'panel';
+    titulo.innerHTML = raiz ? '' : svg('atras');
+    titulo.className = ficha ? 'ficha' : '';
+    titulo.appendChild(span('tit', '')).textContent = texto;
+    if (ficha) pintarFicha(texto);
     menu.classList.toggle('en-raiz', raiz && modo === 'menu'); // la marca solo en la raíz del menú
+  }
+
+  // Cabecera del panel ◀: bajo el nombre del ambiente, la obra que se ve (título y «autor · año»).
+  function pintarFicha(nombre) {
+    var i = App.infoObra();
+    if (!i) return;
+    if (i.titulo && i.titulo !== nombre) titulo.appendChild(span('obra', '')).textContent = i.titulo;
+    var autor = [i.autor, i.fecha].filter(Boolean).join(' · ');
+    if (autor) titulo.appendChild(span('autor', '')).textContent = autor;
   }
 
   // Cabecera de la raíz (logo + nombre).
@@ -1249,11 +1286,11 @@
 
   // OK reproduce; ▶ abre sus opciones (favorita, mover). En Favoritas no hace falta la ★ en cada una.
   function itemRadio(r, enFavoritas) {
-    var actual = window.Musica.actual();
+    var actual = window.Musica.actual(), suena = !!actual && actual.tipo === 'radio' && actual.url === r.url;
     return {
       texto: r.nombre,
-      detalle: r.detalle,
-      marcado: !!actual && actual.tipo === 'radio' && actual.url === r.url,
+      detalle: suena ? [App.t().sonando, r.detalle].filter(Boolean).join(' · ') : r.detalle,
+      activo: suena,
       favorito: !enFavoritas && window.Musica.esFavorita(r.url),
       opciones: { sub: 'musica:radio', clave: r.url, alEntrar: function () { radioElegida = r; } },
       accion: function () { window.Musica.reproducirRadio(r); }
@@ -1327,7 +1364,6 @@
 
     if (it.buscar) {
       clases.push('buscar');
-      li.appendChild(span('icono', svg(it.buscar === 'url' ? 'fuenteWeb' : 'buscar')));
       var campo = span('campo');
       var input = document.createElement('input');
       input.type = 'text';
@@ -1357,11 +1393,16 @@
         img.src = it.mini.src;
         mini.appendChild(img);
       }
+      if (it.marcado || it.activo) mini.appendChild(span('insignia', svg('check')));
       li.appendChild(mini);
       clases.push('con-mini');
-    } else if (it.icono) {
+    } else if (it.color) {
+      var muestra = span('muestra-color'); // en el sitio del icono
+      muestra.style.backgroundColor = it.color;
+      li.appendChild(muestra);
+    } else if (conIconos && it.icono) {
       li.appendChild(span('icono', svg(it.icono)));
-    } else if (listaConIconos && !it.info && !it.lectura) {
+    } else if (conIconos && listaConIconos && !it.info && !it.lectura) {
       li.appendChild(span('icono hueco')); // reserva la columna del icono: el texto queda alineado
     }
     var texto = span('texto');
@@ -1397,13 +1438,8 @@
       clases.push(it.interruptor ? 'encendido' : 'apagado');
       li.appendChild(span('interruptor'));
     }
-    if (it.color) {
-      var muestra = span('muestra-color');
-      muestra.style.backgroundColor = it.color;
-      li.insertBefore(muestra, li.firstChild);
-    }
     if (it.favorito) li.appendChild(span('estrella', svg('estrellaLlena')));
-    if (it.marcado) { clases.push('marcado'); li.appendChild(span('check', svg('check'))); }
+    if (it.marcado) { clases.push('marcado'); if (!it.mini) li.appendChild(span('check', svg('check'))); }
     if (it.sub) { clases.push('con-sub'); li.appendChild(span('chev', svg('chev'))); }
     if (it.activo) clases.push('activo');
     if (it.peligro) clases.push('peligro');
@@ -1411,31 +1447,65 @@
     return li;
   }
 
+  // Dentro de «Reloj y clima» y «Mis equipos» los widgets siguen a la vista aunque haya cuadros (vista previa).
+  function vistaWidgets() {
+    var ver = abierto && modo === 'menu' && pila.some(function (l) { return l === 'reloj' || l === 'equipos'; });
+    if (document.body.classList.contains('vista-widgets') === ver) return;
+    document.body.classList.toggle('vista-widgets', ver);
+    if (window.Capa) window.Capa.pintar();
+  }
+
   function pintar() {
+    vistaWidgets();
     construir();
     pintarMarco();
     if (!enfocable(foco)) foco = primerEnfocable();
-    listaConIconos = items.some(function (it) { return it.icono || it.color || it.buscar; });
+    conIconos = pila.length === 1; // iconos solo en la raíz y en el primer nivel del panel ◀
+    listaConIconos = items.some(function (it) { return it.icono || it.color; });
     lista.innerHTML = '';
     var frag = document.createDocumentFragment();
     items.forEach(function (it, i) { frag.appendChild(pintarItem(it, i)); });
     lista.appendChild(frag);
+    bajarValores();
     // Desplaza solo la lista (scrollIntoView podía mover la página entera y descuadrar el fondo).
     var el = lista.children[foco];
     if (el) {
-      // Si justo encima hay un título de sección, también se deja a la vista. Además se asoma un trozo de la
-      // fila anterior y de la siguiente: así se sabe que la lista sigue (el foco no queda en el borde).
+      // Si justo encima hay un título de sección, también se deja a la vista. El foco deja siempre una fila
+      // de anticipo arriba y abajo: así se sabe que la lista sigue.
       var prev = el.previousSibling, next = el.nextSibling;
       var tope = prev && prev.className === 'seccion' ? prev : el;
       var ant = tope.previousSibling;
-      var arriba = tope.offsetTop - (ant ? Math.min(ant.offsetHeight, 44) : 0) - 8;
-      var abajo = el.offsetTop + el.offsetHeight + (next ? Math.min(next.offsetHeight, 44) : 0) + 8;
+      if (next && (next.className === 'seccion' || next.className === 'separador')) next = next.nextSibling || next;
+      var arriba = ant ? ant.offsetTop : 0;
+      var abajo = next ? next.offsetTop + next.offsetHeight : el.offsetTop + el.offsetHeight + 2;
       if (arriba < lista.scrollTop) lista.scrollTop = Math.max(0, arriba);
       else if (abajo > lista.scrollTop + lista.clientHeight) lista.scrollTop = abajo - lista.clientHeight;
       iniciarMarquesina(el);
     }
     menu.classList.toggle('hay-arriba', lista.scrollTop > 4);
     menu.classList.toggle('hay-abajo', lista.scrollTop + lista.clientHeight < lista.scrollHeight - 4);
+    pintarCuenta();
+  }
+
+  // Si al valor le quedan menos de 90 px junto a la etiqueta (o no cabe), baja a una segunda línea.
+  function bajarValores() {
+    var largos = [].filter.call(lista.querySelectorAll('li > .valor'), function (v) {
+      return v.clientWidth < 90 || v.scrollWidth > v.clientWidth + 1;
+    });
+    largos.forEach(function (v) {
+      var li = v.parentNode;
+      li.querySelector('.texto').appendChild(v);
+      li.classList.add('valor-abajo');
+    });
+  }
+
+  // «3 / 12» junto al título en las listas largas (ambientes, emisoras, opciones).
+  function pintarCuenta() {
+    if (pila.length === 1) return;
+    var total = 0, pos = 0;
+    items.forEach(function (it, i) { if (enfocable(i)) { total++; if (i === foco) pos = total; } });
+    var larga = lista.scrollHeight > lista.clientHeight + 4 || (total >= 8 && !items.some(function (it) { return it.sub; }));
+    if (larga && pos) titulo.appendChild(span('cuenta', '')).textContent = pos + ' / ' + total;
   }
 
   // En la fila enfocada, el valor o detalle que no cabe se desplaza de punta a punta.
@@ -1638,6 +1708,7 @@
     menu.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('menu-abierto');
     document.body.classList.remove('panel-abierto');
+    vistaWidgets();
     App.encuadrar('rapido');
     clearTimeout(temporizadorCierre);
   }

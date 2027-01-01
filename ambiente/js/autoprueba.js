@@ -38,10 +38,13 @@
     requestAnimationFrame(cuadro);
   }
 
+  // null = sin dato: no hay performance.memory, o la TV responde 0.
   function memoria() {
     var m = window.performance && window.performance.memory;
-    return m ? Math.round(m.usedJSHeapSize / 1048576) : null;
+    return m && m.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : null;
   }
+  function sinDato(v) { return v === null ? 'sin dato' : v; }
+  function textoMB(v) { return v === null ? 'sin dato' : v + ' MB'; }
 
   function informar(obj) {
     obj.tipo = 'autoprueba';
@@ -243,7 +246,7 @@
         espacioAntes = libre;
         informe.descargas = { memoriaAntesMB: memoriaAntes, espacioAntesMB: libre === null ? null : Math.round(libre / 1048576), enTv: D.enTv() };
         if (libre === null) informe.avisos.push('descargas: la TV no informó su espacio libre (systeminfo)');
-        fin(true, 'memoria ' + memoriaAntes + ' MB · libre ' + (libre === null ? '?' : Math.round(libre / 1048576) + ' MB'));
+        fin(true, 'memoria ' + textoMB(memoriaAntes) + ' · libre ' + (libre === null ? '?' : Math.round(libre / 1048576) + ' MB'));
       });
     });
 
@@ -287,7 +290,7 @@
           function cerrar(realOk, real) {
             var txt = a.w + '×' + a.h + ' ' + Math.round(a.bytes / 1024) + ' KB → ' + f.w + '×' + f.h + ' ' + Math.round(f.bytes / 1024) + ' KB'
               + ' (necesario ' + necesarioW + '×' + necesarioH + ')' + (real ? ' · archivo guardado ' + real : '')
-              + ' · memoria ' + (m0 === null ? '?' : m0) + ' → ' + (m1 === null ? '?' : m1) + ' MB';
+              + ' · memoria ' + textoMB(m0) + ' → ' + textoMB(m1);
             var ok = medidasOk && pesoOk && formatoOk && memOk && realOk;
             fin(ok, (ok ? '' : 'FALLA: ' + (medidasOk ? '' : 'medidas ') + (pesoOk ? '' : 'peso ') + (formatoOk ? '' : 'formato ') + (memOk ? '' : 'memoria ') + (realOk ? '' : 'archivo ')) + txt);
           }
@@ -555,8 +558,8 @@
               var dMem = memoria() === null || mem0 === null ? null : memoria() - mem0;
               if (dMem !== null && dMem > 40) informe.avisos.push('caché rotativa: la memoria subió ' + dMem + ' MB');
               fin(!!(res && res.ok && res.n === 2) && favSigue && est && est.sustituibles === 6 && ahora.length === 7 && salio === 1,
-                'renovadas ' + (res && res.n) + ' · la favorita ' + (favSigue ? 'sigue' : 'SE BORRÓ') + ' · sustituibles ' + (est && est.sustituibles) + ' · en la TV ' + ahora.length + ' · memoria ' + mem0 + '→' + memoria() +
-                ' MB · espacio libre ' + (libre0 === null ? '?' : Math.round(libre0 / 1048576)) + '→' + (libre1 === null ? '?' : Math.round(libre1 / 1048576)) + ' MB');
+                'renovadas ' + (res && res.n) + ' · la favorita ' + (favSigue ? 'sigue' : 'SE BORRÓ') + ' · sustituibles ' + (est && est.sustituibles) + ' · en la TV ' + ahora.length + ' · memoria ' + textoMB(mem0) + ' → ' + textoMB(memoria()) +
+                ' · espacio libre ' + (libre0 === null ? '?' : Math.round(libre0 / 1048576)) + '→' + (libre1 === null ? '?' : Math.round(libre1 / 1048576)) + ' MB');
             });
           });
           if (err) fin(false, 'no pudo renovar: ' + JSON.stringify(err));
@@ -589,7 +592,7 @@
               if (misAmbientesOriginal === null) localStorage.removeItem('ambiente.misAmbientes');
               else localStorage.setItem('ambiente.misAmbientes', misAmbientesOriginal);
             } catch (e) { /* nada */ }
-            var detalle = n + ' borradas · memoria ' + memoriaAntes + '→' + memoria() + ' MB' + (libre !== null && espacioAntes !== null ? ' · espacio libre ' + Math.round(espacioAntes / 1048576) + '→' + Math.round(libre / 1048576) + ' MB' : '');
+            var detalle = n + ' borradas · memoria ' + textoMB(memoriaAntes) + ' → ' + textoMB(memoria()) + (libre !== null && espacioAntes !== null ? ' · espacio libre ' + Math.round(espacioAntes / 1048576) + '→' + Math.round(libre / 1048576) + ' MB' : '');
             if (dMem !== null && dMem > 40) informe.avisos.push('descargas: la memoria subió ' + dMem + ' MB tras descargar y borrar');
             fin(vacio && favOk, detalle + (vacio ? '' : ' · quedó algo') + (favOk ? '' : ' · favorita falló'));
           });
@@ -819,8 +822,11 @@
 
   pasosDescargas();
 
+  // Modo Cuadro, OK, inactividad y paneles de la 1.12 (js/autoprueba-cuadro.js)
+  if (window.AutopruebaCuadro) window.AutopruebaCuadro(paso, { espera: espera, informe: informe, memoria: memoria, textoMB: textoMB });
+
   // Mis equipos (js/autoprueba-equipos.js)
-  if (window.AutopruebaEquipos) window.AutopruebaEquipos(paso, { espera: espera, informe: informe, memoria: memoria });
+  if (window.AutopruebaEquipos) window.AutopruebaEquipos(paso, { espera: espera, informe: informe, memoria: memoria, textoMB: textoMB });
 
   pasosAncho();
 
@@ -856,7 +862,7 @@
 
   // ---------- Ejecución ----------
   function registrar(nombre, ok, detalle, ms, m0) {
-    var p = { paso: nombre, ok: ok, ms: ms, cuadrosLentos: lentos, peorCuadroMs: Math.round(peor), memoriaMB: memoria(), memoriaAntesMB: m0, detalle: detalle || '' };
+    var p = { paso: nombre, ok: ok, ms: ms, cuadrosLentos: lentos, peorCuadroMs: Math.round(peor), memoriaMB: sinDato(memoria()), memoriaAntesMB: sinDato(m0), detalle: detalle || '' };
     informe.pasos.push(p);
     if (!ok) informe.fallos.push(nombre + ': ' + (detalle || 'falló'));
     informar(p);
@@ -876,8 +882,8 @@
       cuadrosLentos: totalLentos,
       peorCuadroMs: peorMs,
       vistaPrevia: informe.vistaPrevia || null,
-      memoriaInicialMB: informe.memoriaInicial,
-      memoriaFinalMB: memoria(),
+      memoriaInicialMB: sinDato(informe.memoriaInicial),
+      memoriaFinalMB: sinDato(memoria()),
       nodosDom: document.getElementsByTagName('*').length,
       tiempoTotalMs: Date.now() - informe.t0,
       // En qué pasos hubo cuadros lentos (para saber si es la reducción de una foto, el recorrido del menú…): «paso: n lentos, peor X ms»

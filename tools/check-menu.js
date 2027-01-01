@@ -72,7 +72,8 @@ const MEDIR = `(function () {
     if (t) {
       var lh = parseFloat(getComputedStyle(t).lineHeight) || 40;
       var det = t.querySelector('small');
-      var alto = t.offsetHeight - (det ? det.offsetHeight + 2 : 0);
+      var abajo = t.querySelector('.valor'); // (un valor que no cabe al lado baja a una segunda línea)
+      var alto = t.offsetHeight - (det ? det.offsetHeight + 2 : 0) - (abajo ? abajo.offsetHeight : 0);
       if (t.scrollWidth > t.clientWidth + 1) r.push({ que: 'etiqueta desborda', texto: t.firstChild.textContent });
       else if (alto > lh * 2.2 && li.className.indexOf('dato') < 0) r.push({ que: 'etiqueta en 3+ líneas', texto: t.firstChild.textContent }); // (los datos de una obra pueden ser largos: pasan a varias líneas)
     }

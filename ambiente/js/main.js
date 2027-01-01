@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.11.0';
+  var VERSION = '1.12.0';
   var S = window.AMBIENTE || {};
   var $ = function (id) { return document.getElementById(id); };
 
@@ -25,6 +25,26 @@
     if (diagEnviar) diagEnviar({ tipo: 'error', version: VERSION, error: e });
     return typeof onerrorPrevio === 'function' ? onerrorPrevio.apply(this, arguments) : false;
   };
+
+  // ---------- Fallos que no se ven en pantalla ----------
+  // Una obra que falta se salta sin avisar y una renovación en segundo plano no interrumpe: lo que falló queda aquí
+  // (los últimos 50) y, con el diagnóstico activo, se envía a la PC. unaVez: no repetir lo ya anotado (una obra rota
+  // vuelve a fallar en cada vuelta).
+  var fallos = [];
+  function anotarFallo(f, unaVez) {
+    if (unaVez && fallos.some(function (x) { return x.que === f.que && x.uri === f.uri && x.motivo === f.motivo; })) return;
+    f.t = new Date().toISOString();
+    fallos.push(f);
+    if (fallos.length > 50) fallos.shift();
+    informar({ tipo: 'fallo', version: VERSION, fallo: f });
+  }
+  // Foto o video de la presentación o de los cuadros que no cargó. idDl: su id si es algo descargado.
+  function obraFallida(uri, idDl) {
+    var D = window.Descargas, d = idDl && D ? D.buscar(idDl) : null;
+    function anotar(motivo) { anotarFallo({ que: 'obra', uri: uri, motivo: motivo }, true); }
+    if (d && d.nombre) D.comprobarArchivo(d.nombre, function (existe) { anotar(existe ? 'el archivo está pero no se pudo abrir' : 'el archivo ya no está'); });
+    else anotar('no se pudo abrir');
+  }
 
   // Qué sensores y APIs de presencia, movimiento o luz ambiente expone la TV a las apps (solo diagnóstico: se
   // listan nombres, no se usa ninguno). Cada parte va en su try/catch: una API ausente o con error no rompe nada.
@@ -170,6 +190,16 @@
     return out;
   }
 
+  // Ocultar widgets y crédito por inactividad: minutos sin tocar el control (0 = nunca).
+  var OPCIONES_OCULTAR = [0, 5, 10, 15, 30, 60];
+  function leerOcultar() {
+    var g = leer('ocultarInactivo');
+    if (OPCIONES_OCULTAR.indexOf(g) >= 0) return g;
+    var d = S.minutosOcultar;
+    // (1 o 2 minutos no son «nunca»: el 0 solo vale si se escribe 0)
+    return typeof d === 'number' && d >= 0 ? (d ? masCercano(OPCIONES_OCULTAR.slice(1), d) : 0) : 10;
+  }
+
   // Idiomas de la interfaz (los textos están en i18n.js).
   var IDIOMAS = ['es', 'en', 'it', 'fr', 'de', 'ja', 'ko', 'zh'];
   // Idioma de la TV (navigator.language: "es-CL", "ja-JP", "zh-CN"…) si es uno de los ocho; si no, inglés.
@@ -198,7 +228,8 @@
     misAmbientes: (function (a) { return Array.isArray(a) ? a : []; })(leer('misAmbientes', [])),
     // Ajustes de cada galería de arte: { id: { presentacion, paspartu, grosor, marco, cadaSeg } }
     ajustesGaleria: (function (o) { return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; })(leer('ajustesGaleria', {})),
-    panelVisible: true
+    panelVisible: true,   // OK: no se guarda, al encender todo vuelve a verse
+    ocultarInactivo: leerOcultar()
   };
 
   function T() { return window.TEXTOS[estado.idioma] || window.TEXTOS.es; }
@@ -215,6 +246,9 @@
   var PASPARTUS = ['blanco', 'crema', 'negro', 'gris', 'verde', 'azul'];
   var GROSORES = ['fino', 'medio', 'grueso'];
   var MARCOS = ['ninguno', 'negro', 'blanco', 'madera', 'dorado'];
+  // Pared del modo Cuadro y de la galería. 'ninguna' (sin moldura, el paspartú llena la pantalla) es la de siempre
+  // para un cuadro, también para los creados antes de la 1.12; la galería la toma como 'oscura'.
+  var PAREDES = ['ninguna', 'yeso', 'hormigon', 'ladrillo', 'madera', 'lino', 'papel', 'oscura'];
   var PRESENTACIONES_ARTE = ['completa', 'enmarcada']; // galerías de arte: entera sobre fondo difuminado, o enmarcada
   var ORDENES = ['ordenado', 'aleatorio'];
   var INTERVALOS = [15, 30, 60, 120, 300, 600, 1800];
@@ -232,6 +266,7 @@
       cadaSeg: INTERVALOS.indexOf(a.cadaSeg) >= 0 ? a.cadaSeg : intervaloPorDefecto(),
       grosor: GROSORES.indexOf(a.grosor) >= 0 ? a.grosor : 'medio',
       marco: MARCOS.indexOf(a.marco) >= 0 ? a.marco : 'negro',
+      pared: PAREDES.indexOf(a.pared) >= 0 ? a.pared : 'ninguna',
       auto: a.auto === 'descargadas' ? 'descargadas' : undefined   // "Mis fotos": se arma sola con las fotos descargadas
     };
   }
@@ -267,7 +302,15 @@
       aleatorio: a.orden === 'aleatorio', cadaSeg: a.cadaSeg };
     // Lo descargado trae autor y licencia: se muestran como el crédito de las galerías.
     e.alMostrar = function (p) { mostrarCredito(creditoDe(p)); };
-    e.alFallar = function () { aviso(T().albumSinArchivos, 6000); };
+    // Ninguna obra se pudo abrir. Se avisa solo si hay fotos de la TV o del USB (la persona puede conectarlo) y una vez
+    // cada vez que se pone el ambiente; con todo descargado no hay nada que hacer y no se interrumpe la pantalla.
+    var avisado = false;
+    e.alFallar = function () {
+      anotarFallo({ que: 'ambiente', uri: a.id, motivo: 'ninguna obra se pudo abrir' }, true);
+      if (avisado || a.items.every(function (i) { return i.dl; })) return;
+      avisado = true;
+      aviso(T().albumSinArchivos, 6000);
+    };
     if (a.modo === 'pantalla') {
       e.tipo = 'fotos';
       e.fotos = a.items.map(function (i) {
@@ -279,6 +322,7 @@
       e.paspartu = a.paspartu;
       e.grosor = a.grosor;
       e.marco = a.marco;
+      e.pared = a.pared;
     }
     return e;
   }
@@ -299,6 +343,7 @@
       paspartu: PASPARTUS.indexOf(g.paspartu) >= 0 ? g.paspartu : 'blanco',
       grosor: GROSORES.indexOf(g.grosor) >= 0 ? g.grosor : 'medio',
       marco: MARCOS.indexOf(g.marco) >= 0 ? g.marco : 'negro',
+      pared: PAREDES.indexOf(g.pared) >= 0 ? g.pared : 'ninguna',
       cadaSeg: INTERVALOS.indexOf(g.cadaSeg) >= 0 ? g.cadaSeg : (S.segundosPorObra || 90)
     };
   }
@@ -310,7 +355,7 @@
   function conPrevia(a) {
     return previaAj && previaAj.id === a.id ? normalizarAmbiente(fusionar(a, previaAj.cambios)) : a;
   }
-  var CAMBIOS_DE_ESTILO = ['paspartu', 'grosor', 'marco'];
+  var CAMBIOS_DE_ESTILO = ['paspartu', 'grosor', 'marco', 'pared'];
   function soloEstilo(cambios) {
     for (var k in cambios) if (CAMBIOS_DE_ESTILO.indexOf(k) < 0) return false;
     return true;
@@ -340,7 +385,7 @@
       var aj = ajustesGaleria(g.id), enmarcada = aj.presentacion === 'enmarcada';
       var e = { id: g.id, tipo: enmarcada ? 'cuadros' : 'fotos', galeria: g, nombre: g[estado.idioma] || g.en || g.es || g.id,
         detalle: (T().grupos[g.grupo] || '') + ' · ' + (window.Galerias ? window.Galerias.nombreFuente(g.fuente) : g.fuente),
-        paspartu: aj.paspartu, grosor: aj.grosor, marco: aj.marco, cadaSeg: aj.cadaSeg };
+        paspartu: aj.paspartu, grosor: aj.grosor, marco: aj.marco, pared: aj.pared, cadaSeg: aj.cadaSeg };
       if (enmarcada) e.modo = 'cuadro'; // una obra a la vez, con paspartú
       lista.push(e);
     });
@@ -479,7 +524,33 @@
     cambio = poner('ampm', sufijo) || cambio;
     if (window.Relojes) window.Relojes.actualizar(d, { formato24: formato24, pronostico: pronostico });
     cambio = poner('fecha', textoFecha(d, t, relojVisible.formatoFecha)) || cambio;
-    if (cambio) { aplicarBrillo(); encuadrar(); } // una vez por minuto
+    if (cambio) { aplicarBrillo(); encuadrar(); pintarCapa(); } // una vez por minuto
+  }
+
+  function pintarCapa(rehacer) { if (window.Capa) window.Capa.pintar(rehacer); }
+
+  // Lo que la capa del modo Cuadro escribe (js/capa.js): sigue la vista previa del menú, como el reloj.
+  function datosCapa() {
+    var r = relojVisible, t = T(), d = new Date(), h = d.getHours();
+    var formato24 = r.tipo !== 'digital12' && S.formato24h !== false;
+    var datos = {
+      hora: (formato24 ? dosDigitos(h) : h % 12 || 12) + ':' + dosDigitos(d.getMinutes()),
+      ampm: formato24 ? '' : (h < 12 ? t.am : t.pm), ampmAntes: !!AMPM_ANTES[estado.idioma],
+      fecha: r.fecha ? textoFecha(d, t, r.formatoFecha) : '',
+      clima: null,
+      radio: r.musica && document.body.classList.contains('con-musica') ? $('musica-nombre').textContent : ''
+    };
+    if (r.clima && ultimoClima) {
+      var info = describirClima(ultimoClima.weather_code, ultimoClima.is_day === 1);
+      var dias = diasVigentes(), hoy = dias[0] && dias[0].fecha === fechaIso(d) ? dias[0] : null;
+      datos.clima = {
+        icono: ICONOS[info[0]], temp: ultimoClima.temperature_2m, desc: info[1] ? t.clima[info[1]] : '', hoy: hoy,
+        dias: (hoy ? dias.slice(1) : dias).slice(0, 5).map(function (x) {
+          return { nombre: t.diasAbrev[x.dia], icono: ICONOS[x.icono], max: x.max, min: x.min };
+        })
+      };
+    }
+    return datos;
   }
 
   // ---------- Apariencia del reloj, fecha y clima ----------
@@ -513,6 +584,7 @@
     pintarVistaClima(r);
     encuadrar('ya');
     if (escenaActiva.tipo === 'cuadros' && window.Cuadros) window.Cuadros.reubicar();
+    pintarCapa(true);
   }
 
   // ---------- Encuadre del reloj ----------
@@ -521,7 +593,7 @@
   // se corre a la zona libre. Todo con transform, que mueve la GPU sin rehacer el diseño cuadro a
   // cuadro (antes se animaba el padding, lo que tironeaba en las TV más lentas).
   var MARGEN = { arriba: 110, abajo: 120, lados: 140 };
-  var ANCHO_MENU = 700;  // menú (640 px) + aire
+  var ANCHO_MENU = 616;  // tarjeta del menú (48 + 520 px) + aire
   var SANGRIA = 60;      // lo que el dibujo de la esfera puede invadir del margen
   var deriva = { x: 0, y: 0 }, posicionEncuadrada = null, ultimoEncuadre = '', cajaReloj = null;
 
@@ -541,8 +613,8 @@
     var panel = document.body.classList.contains('panel-abierto'); // panel de la obra a la derecha: el reloj cede ese lado
     var mIzq = rz.izq ? rz.izq + AIRE_CLIMA : MARGEN.lados, mDer = panel ? ANCHO_MENU : (rz.der ? rz.der + AIRE_CLIMA : MARGEN.lados);
     var mArr = rz.arriba ? rz.arriba + AIRE_CLIMA : MARGEN.arriba, mAba = rz.abajo ? rz.abajo + AIRE_CLIMA : MARGEN.abajo;
-    // Con el menú abierto, una columna izquierda se corre a la derecha del menú (660 px).
-    var ax = menu ? (rz.izq ? 660 + rz.izq + AIRE_CLIMA : ANCHO_MENU) : mIzq, ay = mArr;
+    // Con el menú abierto, una columna izquierda se corre a la derecha del menú (600 px).
+    var ax = menu ? (rz.izq ? 600 + rz.izq + AIRE_CLIMA : ANCHO_MENU) : mIzq, ay = mArr;
     var aw = 1920 - mDer - ax, ah = 1080 - mAba - ay;
     moverBarraClima(rz, menu, modo);
     var e = window.Relojes && document.body.classList.contains('reloj-analogico') ?
@@ -560,7 +632,8 @@
       cajaReloj = { x: nx - se, y: ny - se, w: sw + 2 * se, h: sh + 2 * se };
       // El bloque cambió de tamaño (llegó el clima, cargó la fuente…): los cuadros se apartan.
       // La deriva anti-quemado (unos píxeles) no los mueve: cabe en el aire que dejan.
-      if (antes && (Math.abs(antes.w - cajaReloj.w) > 4 || Math.abs(antes.h - cajaReloj.h) > 4 ||
+      // Sin caja anterior (se venía de un Cuadro, donde este bloque no existe y no se mide) también hay que apartarlos.
+      if ((!antes || Math.abs(antes.w - cajaReloj.w) > 4 || Math.abs(antes.h - cajaReloj.h) > 4 ||
           Math.abs(antes.x - cajaReloj.x) > 40 || Math.abs(antes.y - cajaReloj.y) > 40) &&
           escenaActiva && escenaActiva.tipo === 'cuadros' && window.Cuadros) {
         window.Cuadros.reubicar();
@@ -580,6 +653,7 @@
     // de los márgenes). The Frame es QLED: basta con poco.
     deriva = { x: Math.round((Math.random() - 0.5) * 24), y: Math.round((Math.random() - 0.5) * 20) };
     encuadrar();
+    if (window.Capa) window.Capa.derivar(deriva);
   }
 
   // Nada debe desplazar la página: un foco o el teclado de la TV podrían hacerlo y descuadrar el
@@ -673,6 +747,7 @@
     $('clima-desc').textContent = desc + (ciudad ? ' · ' + ciudad : '');
     pintarVistaClima(relojVisible);
     encuadrar();
+    pintarCapa();
   }
 
   // ---------- Clima con pronóstico: tarjeta, barra o columna ----------
@@ -745,7 +820,7 @@
   var ultimaBarra = '';
   function moverBarraClima(rz, menu, modo) {
     var fila = $('barra-fila'), t = '';
-    if (rz.arriba || rz.abajo) t = 'translate(' + deriva.x + 'px,0)' + (menu ? ' scale(.66)' : '');
+    if (rz.arriba || rz.abajo) t = 'translate(' + deriva.x + 'px,0)' + (menu ? ' scale(.7)' : '');
     else if (rz.izq || rz.der) t = 'translate(0,' + deriva.y + 'px)';
     if (t === ultimaBarra) return;
     ultimaBarra = t;
@@ -868,6 +943,13 @@
     }, 1200);
   }
 
+  // El crédito de la obra para la capa del modo Cuadro: título (con fecha) y las líneas de autor y origen.
+  function creditoObra(p) {
+    if (!p || !p.titulo) return null;
+    var c = p.museo || p.fuente === undefined ? creditoDe(p) : p;
+    return { titulo: c.titulo + (p.fecha ? ', ' + p.fecha : ''), autor: c.autor || '', fuente: c.fuente || '' };
+  }
+
   // Fondo difuminado de las galerías: la obra se dibuja en un canvas de 32×18 que el CSS estira a
   // pantalla completa; el estirado suaviza la imagen como un desenfoque, sin filtros (que son muy
   // costosos en las TV más lentas). Una imagen de otro dominio puede dibujarse y mostrarse aunque
@@ -956,6 +1038,7 @@
     img.onerror = function () {
       // Foto ilegible (o USB retirado): salta a la siguiente sin quedar en bucle infinito.
       if (n !== cargaFoto || escena !== escenaActiva) return;
+      obraFallida(src, item.dl || (escena.dl && escena.dl.id));
       if (++intentosFallidos < lista.length) siguienteFoto();
       else if (escena.alFallar) escena.alFallar(); // todo el álbum falló (p. ej. era del USB y no está puesto)
     };
@@ -984,6 +1067,7 @@
     var n = lottieCarga;
     var fallo = function (invalida) {
       if (n !== lottieCarga || escena !== escenaActiva) return;
+      anotarFallo({ que: 'animación', uri: escena.dl.uri, motivo: invalida ? 'el archivo falta o está dañado' : 'no se pudo reproducir' });
       if (invalida && window.Descargas) window.Descargas.invalidar(escena.dl.id);
       if (idPrevia) { idPrevia = null; aplicarEscena(); return; }
       aviso(T().errorAnimacion, 5000);
@@ -1055,6 +1139,7 @@
   // negra, avisa y muestra la aurora (sin guardarla: al reabrir se vuelve a intentar).
   video.addEventListener('error', function () {
     if (!video.getAttribute('src')) return;
+    anotarFallo({ que: 'video', uri: video.getAttribute('src'), motivo: 'no se pudo leer' + (video.error ? ' (código ' + video.error.code + ')' : '') }, true);
     if (videoEnPresentacion && escenaActiva.tipo === 'fotos') {
       // Video ilegible (formato no soportado o USB retirado): pasa al siguiente.
       if (++intentosFallidos < (escenaActiva.fotos || []).length) siguienteFoto();
@@ -1127,6 +1212,7 @@
       clearTimeout(avisoCarga);
       if (escena !== escenaActiva) return;
       if (!obras || !obras.length) {
+        anotarFallo({ que: 'galería', uri: escena.id, motivo: 'sin la lista de obras (sin conexión)' }, true);
         if (!intento) aviso(T().sinGaleria, 5000);
         reintentoGaleria = setTimeout(function () {
           if (escena === escenaActiva) cargarGaleria(escena, empezar, intento + 1);
@@ -1145,13 +1231,18 @@
     escenaActiva = buscarEscena(idPrevia || estado.escena);
     if (!idPrevia) estado.escena = escenaActiva.id;
     cambiarClase('tipo-', escenaActiva.tipo);
+    // Sobre fotos, video y animación los widgets llevan fondo translúcido (en los cuadros lo decide cuadros.js).
+    document.body.classList.toggle('con-fondo', ['fotos', 'video', 'lottie', 'aurora'].indexOf(escenaActiva.tipo) >= 0);
 
     clearTimeout(temporizadorFotos);
     clearTimeout(avisoCarga);
     if (videoEnPresentacion) { videoEnPresentacion = false; document.body.classList.remove('presentacion-video'); }
     if (window.Cuadros) {
-      if (escenaActiva.tipo === 'cuadros' && !escenaActiva.galeria) window.Cuadros.iniciar(escenaActiva, escenaActiva.cadaSeg || S.segundosPorFoto || 60);
-      else window.Cuadros.detener(); // (una galería enmarcada empieza cuando llegan sus obras, más abajo)
+      // (una galería enmarcada empieza sin obras: se ve ya el paspartú o la pared, y las obras llegan más abajo)
+      if (escenaActiva.tipo === 'cuadros') {
+        if (escenaActiva.galeria) escenaActiva.piezas = [];
+        window.Cuadros.iniciar(escenaActiva, escenaActiva.cadaSeg || S.segundosPorFoto || 60);
+      } else window.Cuadros.detener();
     }
     clearTimeout(reintentoGaleria);
     cargaFoto++; // descarta fotos que aún estén cargando del ambiente anterior
@@ -1214,8 +1305,9 @@
     return !nocheQuitada;
   }
 
+  // yaPasaron: minutos sin tocar el control que se dan por transcurridos (solo lo usa la autoprueba).
   var inactivo = false, temporizadorInactividad = null;
-  function reiniciarInactividad() {
+  function reiniciarInactividad(yaPasaron) {
     clearTimeout(temporizadorInactividad);
     var min = estado.atenuacion.minutos;
     if (!min) { inactivo = false; return; }
@@ -1223,7 +1315,28 @@
       inactivo = true;
       if (window.Menu) window.Menu.cerrar();
       aplicarBrillo();
-    }, min * 60 * 1000);
+    }, Math.max(0, min - (yaPasaron || 0)) * 60 * 1000);
+  }
+
+  // Widgets y crédito ocultos (body.oculto): con OK, o solos tras un rato sin tocar el control.
+  var reposo = false, temporizadorOcultar = null;
+  function pintarOculto() { document.body.classList.toggle('oculto', !estado.panelVisible || reposo); }
+  function reiniciarOcultar(yaPasaron) {
+    clearTimeout(temporizadorOcultar);
+    var min = estado.ocultarInactivo;
+    if (!min) return;
+    temporizadorOcultar = setTimeout(function () {
+      if (window.Menu) window.Menu.cerrar();
+      reposo = true;
+      pintarOculto();
+    }, Math.max(0, min - (yaPasaron || 0)) * 60 * 1000);
+  }
+  // Sale del reposo. Devuelve true si con eso vuelve a verse algo (lo ocultado con OK sigue oculto).
+  function despertar() {
+    var volvio = reposo && estado.panelVisible;
+    reposo = false;
+    pintarOculto();
+    return volvio;
   }
 
   // previaBrillo: { nivelNoche } o { nivelInactivo } en %, un nivel que se ve sin guardarlo
@@ -1275,6 +1388,7 @@
 
   var temporizadorAviso = null;
   function aviso(texto, ms) {
+    informar({ tipo: 'aviso', version: VERSION, texto: texto, t: new Date().toISOString() }); // para saber después qué se leyó
     var el = $('aviso');
     el.textContent = texto;
     el.classList.add('visible');
@@ -1316,6 +1430,8 @@
     cjkDisponible: cjkDisponible,
     informar: informar,                          // para la autoprueba (js/autoprueba.js)
     errores: function () { return erroresJs; },
+    fallos: function () { return fallos; },
+    obraFallida: obraFallida,
     idioma: function () { return estado.idioma; },
     setIdioma: function (l) {
       estado.idioma = l;
@@ -1346,6 +1462,20 @@
     restaurarReloj: function () {
       if (relojVisible !== estado.reloj) aplicarReloj();
     },
+    OPCIONES_OCULTAR: OPCIONES_OCULTAR,
+    ocultarInactivo: function () { return estado.ocultarInactivo; },
+    setOcultarInactivo: function (min) {
+      if (OPCIONES_OCULTAR.indexOf(min) < 0) return;
+      estado.ocultarInactivo = min;
+      guardar('ocultarInactivo', min);
+      reiniciarOcultar();
+    },
+    // Autoprueba: como si la última tecla hubiera sido hace esos minutos.
+    // (quita antes la atenuación por inactividad: si no, con sinUsar(0) la pantalla seguiría atenuada y la
+    // tecla siguiente solo la despertaría)
+    sinUsar: function (min) { inactivo = false; aplicarBrillo(); reiniciarInactividad(min); reiniciarOcultar(min); },
+    // Autoprueba: como recién arrancada en un Cuadro, donde el bloque del reloj nunca se ha medido.
+    olvidarCajaReloj: function () { cajaReloj = null; },
     OPCIONES_ATENUACION: OPCIONES_ATENUACION,
     atenuacion: function () { return estado.atenuacion; },
     setAtenuacion: function (clave, valor) {
@@ -1379,6 +1509,9 @@
     INTERVALOS: INTERVALOS,
     GROSORES: GROSORES,
     MARCOS: MARCOS,
+    PAREDES: PAREDES,
+    datosCapa: datosCapa,
+    creditoObra: creditoObra,
     PRESENTACIONES_ARTE: PRESENTACIONES_ARTE,
     // ---- Panel de la obra ----
     // Los ajustes guardados del ambiente que se ve: { clase: 'propio' | 'arte' | 'video' | 'otro', nombre, … }
@@ -1388,7 +1521,7 @@
         var a = null;
         estado.misAmbientes.forEach(function (x) { if (x.id === e.id) a = x; });
         var conInfo = !!a && a.items.some(function (i) { return i.titulo; });
-        if (a) return fusionar(base, { clase: 'propio', conInfo: conInfo, auto: a.auto, modo: a.modo, paspartu: a.paspartu, grosor: a.grosor, marco: a.marco, orden: a.orden, cadaSeg: a.cadaSeg });
+        if (a) return fusionar(base, { clase: 'propio', conInfo: conInfo, auto: a.auto, modo: a.modo, paspartu: a.paspartu, grosor: a.grosor, marco: a.marco, pared: a.pared, orden: a.orden, cadaSeg: a.cadaSeg });
       }
       if (e.galeria) return fusionar(base, fusionar({ clase: 'arte' }, ajustesGaleria(e.id, true)));
       return fusionar(base, { clase: e.tipo === 'video' || e.descargado ? 'video' : 'otro' });
@@ -1478,8 +1611,9 @@
       guardar('misAmbientes', estado.misAmbientes);
       if (estado.escena === id) aplicarEscena();
     },
-    cajaReloj: function () { return document.body.classList.contains('oculto') ? null : cajaReloj; },
-    reservaClima: function () { return document.body.classList.contains('oculto') ? { arriba: 0, abajo: 0, izq: 0, der: 0 } : reservaClima(); },
+    // (OK solo oculta: los cuadros de la galería no se mueven)
+    cajaReloj: function () { return cajaReloj; },
+    reservaClima: reservaClima,
     borrarAmbiente: function (id) {
       idPrevia = null;
       if (id === 'mis-fotos') return; // se arma sola con las fotos descargadas
@@ -1502,14 +1636,22 @@
   var TECLA = { IZQ: 37, ARRIBA: 38, DER: 39, ABAJO: 40, OK: 13, RETURN: 10009, ESC: 27 };
   window.TECLA = TECLA;
 
+  var devolviendo = false; // la tecla que devolvió los widgets sigue apretada
   document.addEventListener('keydown', function (ev) {
+    var volvio = despertar(), dormida = inactivo;
+    if (volvio) devolviendo = true; else if (!ev.repeat) devolviendo = false;
     reiniciarInactividad();
+    reiniciarOcultar();
     if (inactivo) {
       inactivo = false;
       aplicarBrillo();
-      // La primera tecla tras la inactividad solo despierta la pantalla (Return sí sale).
-      if (ev.keyCode !== TECLA.RETURN && ev.keyCode !== TECLA.ESC) { ev.preventDefault(); return; }
     }
+    // La primera tecla tras la inactividad solo despierta la pantalla. Si devuelve lo que se había ocultado solo,
+    // se consume cualquiera (Atrás no cierra la app); con la pantalla solo atenuada, Return sí sale.
+    var atras = ev.keyCode === TECLA.RETURN || ev.keyCode === TECLA.ESC;
+    if (volvio || (dormida && !atras)) { ev.preventDefault(); return; }
+    // Atrás mantenido: sus repeticiones tampoco cierran la app.
+    if (devolviendo && ev.repeat && atras) { ev.preventDefault(); return; }
 
     // Play/Pausa, CH+/CH- y demás teclas multimedia funcionan siempre, con o sin menú.
     if (window.Musica && window.Musica.tecla(ev.keyCode)) {
@@ -1530,7 +1672,7 @@
       case TECLA.ABAJO: cambiarBrillo(-0.1); break;
       case TECLA.OK:
         estado.panelVisible = !estado.panelVisible;
-        document.body.classList.toggle('oculto', !estado.panelVisible);
+        pintarOculto();
         break;
       case TECLA.RETURN: case TECLA.ESC: salir(); break;
       default: return;
@@ -1539,8 +1681,16 @@
   });
 
   // Vuelve a reproducir el video si la app regresa al primer plano.
+  // Al volver de apagada o de otra app, todo vuelve a verse (lo ocultado con OK no se recuerda).
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && escenaActiva.tipo === 'video') reproducir(video);
+    if (document.hidden) return;
+    estado.panelVisible = true;
+    despertar();
+    inactivo = false;
+    aplicarBrillo();
+    reiniciarInactividad();
+    reiniciarOcultar();
+    if (escenaActiva.tipo === 'video') reproducir(video);
   });
 
   // ---------- Arranque ----------
@@ -1581,7 +1731,8 @@
       ocupada: function () {
         var e = escenaActiva;
         return !!e && (e.tipo === 'video' || e.tipo === 'lottie' || !!(e.ultimaFoto && e.ultimaFoto.tipo === 'video'));
-      }
+      },
+      fallo: anotarFallo
     });
     sincronizarDescargas();
     ambienteDescargadoCambio();

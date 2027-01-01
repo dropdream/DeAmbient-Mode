@@ -73,7 +73,7 @@ const SHOTS = [
   { name: 'menu-frame-style', idioma: 'en', escena: 'bosque', reloj: reloj({ posicion: 'abajo-der' }), demo: true,
     keys: [39, 40, 13, 'wait', 13, 13, 40] },
   { name: 'menu-music', idioma: 'es', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [39, 40, 40, 13, 38, 38, 38, 38, 38, 38, 38] },
-  { name: 'menu-dimming', idioma: 'en', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 40, 40, 40, 40, 13] },
+  { name: 'menu-dimming', idioma: 'en', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 40, 40, 40, 13] },
   { name: 'menu-language', idioma: 'de', escena: 'islandia', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 40, 40, 40, 40, 40, 13] },
   { name: 'menu-ambience-thumbs', idioma: 'en', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 13, 13] },
   { name: 'panel-photos', idioma: 'en', escena: 'mio-galeria', reloj: reloj({ tipo: 'porcelana', posicion: 'abajo-izq' }),
