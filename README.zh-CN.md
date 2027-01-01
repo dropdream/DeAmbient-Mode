@@ -13,6 +13,7 @@
 | | |
 |---|---|
 | ![画廊墙：你自己的照片，配白色卡纸装框](docs/screenshots/frames-gallery.jpg) | ![单幅装框作品，配米白色卡纸](docs/screenshots/frames-single.jpg) |
+| ![石膏墙面上的单幅装框模式：一侧是时钟和天气，另一侧是我的球队](docs/screenshots/frames-wall.jpg) | ![◀ 面板：选择墙面并实时预览](docs/screenshots/panel-wall.jpg) |
 | ![你自己的视频，配黑色卡纸装框](docs/screenshots/frames-video.jpg) | ![艺术画廊：美国国家美术馆（National Gallery of Art）](docs/screenshots/gallery-art.jpg) |
 | ![太空画廊：NASA](docs/screenshots/gallery-space.jpg) | ![白瓷时钟](docs/screenshots/clock-porcelain.jpg) |
 | ![预报时钟](docs/screenshots/clock-forecast.jpg) | ![圆环时钟](docs/screenshots/clock-ring.jpg) |
@@ -24,8 +25,9 @@
 | ![创建氛围：全屏、单幅装框或画廊墙](docs/screenshots/menu-frame-style.jpg) | ![带实时预览的时钟样式菜单](docs/screenshots/menu-clock-styles.jpg) |
 | ![音乐菜单：电台搜索与电台列表](docs/screenshots/menu-music.jpg) | ![调暗菜单：夜间时段与亮度级别，以及闲置时调暗](docs/screenshots/menu-dimming.jpg) |
 | ![语言菜单：八种语言，每种都以其自身的语言显示](docs/screenshots/menu-language.jpg) | ![每个氛围都有缩略图；移动选择时背景实时预览](docs/screenshots/menu-ambience-thumbs.jpg) |
-| ![艺术画廊的 ◀ 面板：装框、卡纸、画框、切换间隔和作品信息](docs/screenshots/panel-art.jpg) | ![◀ 面板：选择画框并实时预览](docs/screenshots/panel-frame.jpg) |
-| ![自己照片的 ◀ 面板：卡纸、画框、顺序和切换间隔](docs/screenshots/panel-photos.jpg) | ![关于：版本、致谢和新版本提示](docs/screenshots/menu-about.jpg) |
+| ![艺术画廊的 ◀ 面板：装框、卡纸、墙面、画框、切换间隔和作品信息](docs/screenshots/panel-art.jpg) | ![◀ 面板：选择画框并实时预览](docs/screenshots/panel-frame.jpg) |
+| ![自己照片的 ◀ 面板：卡纸、墙面、画框、顺序和切换间隔](docs/screenshots/panel-photos.jpg) | ![关于：版本、致谢和新版本提示](docs/screenshots/menu-about.jpg) |
+| ![“我的球队”菜单：最多三支球队](docs/screenshots/menu-teams.jpg) | ![下载内容：索引中的合集列表](docs/screenshots/menu-download.jpg) |
 
 ---
 

@@ -14,6 +14,7 @@
 | | |
 |---|---|
 | ![Gallery wall: your own photos framed with a white mat](docs/screenshots/frames-gallery.jpg) | ![Single framed piece with a cream mat](docs/screenshots/frames-single.jpg) |
+| ![Framed mode on a plaster wall: clock and weather on one side, My teams on the other](docs/screenshots/frames-wall.jpg) | ![◀ panel: choosing the wall with a live preview](docs/screenshots/panel-wall.jpg) |
 | ![Your own video framed with a black mat](docs/screenshots/frames-video.jpg) | ![Art gallery: National Gallery of Art](docs/screenshots/gallery-art.jpg) |
 | ![Space gallery: NASA](docs/screenshots/gallery-space.jpg) | ![Porcelain clock](docs/screenshots/clock-porcelain.jpg) |
 | ![Forecast clock](docs/screenshots/clock-forecast.jpg) | ![Ring clock](docs/screenshots/clock-ring.jpg) |
@@ -25,8 +26,9 @@
 | ![Create an ambience: full screen, framed or gallery wall](docs/screenshots/menu-frame-style.jpg) | ![Clock style menu with live preview](docs/screenshots/menu-clock-styles.jpg) |
 | ![Music menu: radio search and stations](docs/screenshots/menu-music.jpg) | ![Dimming menu: night schedule and level, and dimming when idle](docs/screenshots/menu-dimming.jpg) |
 | ![Language menu: eight languages, each in its own language](docs/screenshots/menu-language.jpg) | ![Ambiences with a thumbnail each; the background previews as you move](docs/screenshots/menu-ambience-thumbs.jpg) |
-| ![◀ panel for an art gallery: framed, mat, frame, interval and work information](docs/screenshots/panel-art.jpg) | ![◀ panel: choosing the frame with a live preview](docs/screenshots/panel-frame.jpg) |
-| ![◀ panel for your own photos: mat, frame, order and interval](docs/screenshots/panel-photos.jpg) | ![About: version, credits and new-version notice](docs/screenshots/menu-about.jpg) |
+| ![◀ panel for an art gallery: framed, mat, wall, frame, interval and work information](docs/screenshots/panel-art.jpg) | ![◀ panel: choosing the frame with a live preview](docs/screenshots/panel-frame.jpg) |
+| ![◀ panel for your own photos: mat, wall, frame, order and interval](docs/screenshots/panel-photos.jpg) | ![About: version, credits and new-version notice](docs/screenshots/menu-about.jpg) |
+| ![My teams menu: up to three teams](docs/screenshots/menu-teams.jpg) | ![Download content: the collections of an index](docs/screenshots/menu-download.jpg) |
 
 ---
 

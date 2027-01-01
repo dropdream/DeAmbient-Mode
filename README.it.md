@@ -13,6 +13,7 @@
 | | |
 |---|---|
 | ![Parete di quadri: le tue foto incorniciate con passepartout bianco](docs/screenshots/frames-gallery.jpg) | ![Singola opera incorniciata con passepartout crema](docs/screenshots/frames-single.jpg) |
+| ![Modalità Quadro su una parete di intonaco: orologio e meteo da un lato, Le mie squadre dall'altro](docs/screenshots/frames-wall.jpg) | ![Pannello ◀: scelta della parete con anteprima in tempo reale](docs/screenshots/panel-wall.jpg) |
 | ![Il tuo video incorniciato con passepartout nero](docs/screenshots/frames-video.jpg) | ![Galleria d'arte: National Gallery of Art](docs/screenshots/gallery-art.jpg) |
 | ![Galleria dello spazio: NASA](docs/screenshots/gallery-space.jpg) | ![Orologio Porcellana](docs/screenshots/clock-porcelain.jpg) |
 | ![Orologio Previsioni](docs/screenshots/clock-forecast.jpg) | ![Orologio Anello](docs/screenshots/clock-ring.jpg) |
@@ -24,8 +25,9 @@
 | ![Crea un ambiente: schermo intero, quadro o parete di quadri](docs/screenshots/menu-frame-style.jpg) | ![Menu dello stile dell'orologio con anteprima in tempo reale](docs/screenshots/menu-clock-styles.jpg) |
 | ![Menu Musica: ricerca ed elenco delle radio](docs/screenshots/menu-music.jpg) | ![Menu Attenuazione: orario e livello notturni, attenuazione a riposo](docs/screenshots/menu-dimming.jpg) |
 | ![Menu Lingua: otto lingue, ciascuna nella propria](docs/screenshots/menu-language.jpg) | ![Ambienti con una miniatura ciascuno; lo sfondo si vede in anteprima mentre ci si sposta](docs/screenshots/menu-ambience-thumbs.jpg) |
-| ![Pannello ◀ di una galleria d'arte: incorniciata, passepartout, cornice, intervallo e informazioni sull'opera](docs/screenshots/panel-art.jpg) | ![Pannello ◀: scelta della cornice con anteprima in tempo reale](docs/screenshots/panel-frame.jpg) |
-| ![Pannello ◀ per le tue foto: passepartout, cornice, ordine e intervallo](docs/screenshots/panel-photos.jpg) | ![Informazioni: versione, ringraziamenti e avviso di nuova versione](docs/screenshots/menu-about.jpg) |
+| ![Pannello ◀ di una galleria d'arte: incorniciata, passepartout, parete, cornice, intervallo e informazioni sull'opera](docs/screenshots/panel-art.jpg) | ![Pannello ◀: scelta della cornice con anteprima in tempo reale](docs/screenshots/panel-frame.jpg) |
+| ![Pannello ◀ per le tue foto: passepartout, parete, cornice, ordine e intervallo](docs/screenshots/panel-photos.jpg) | ![Informazioni: versione, ringraziamenti e avviso di nuova versione](docs/screenshots/menu-about.jpg) |
+| ![Menu Le mie squadre: fino a tre squadre](docs/screenshots/menu-teams.jpg) | ![Scarica contenuti: le raccolte di un indice](docs/screenshots/menu-download.jpg) |
 
 ---
 

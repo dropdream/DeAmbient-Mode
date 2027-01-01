@@ -5,6 +5,10 @@
 //   node tools/screenshots.js
 //
 // Needs Node 22+ (built-in WebSocket) and the videos (node tools/download-videos.js).
+// CHROME=/path/to/chrome picks the browser. Chromium 69 renders like a Tizen 5.5 TV, but it has no H.264:
+// first re-encode the local videos as VP9, keeping the .mp4 name (they are not in the repository):
+//   ffmpeg -i in.mp4 -an -c:v libvpx-vp9 -b:v 0 -crf 24 -f webm ambiente/videos/<id>.mp4
+// ONLY=home,menu takes just those shots.
 'use strict';
 
 const { spawn } = require('child_process');
@@ -29,16 +33,30 @@ const reloj = (r) => Object.assign({}, RELOJ, r);
 
 // Own ambiences for the framed shots: public-domain paintings (NGA) + a bundled video.
 // Ambientes propios para las capturas de cuadros: pinturas de dominio público (NGA) + un video.
-const propio = (id, nombre, modo, paspartu, coleccion, n, video) => ({ id, nombre, modo, paspartu, coleccion, n, video });
+// extra: { pared, marco, video, obras: which paintings of the collection / cuáles pinturas de la colección }
+const propio = (id, nombre, modo, paspartu, coleccion, n, extra) =>
+  Object.assign({ id, nombre, modo, paspartu, coleccion, n }, extra);
+const PARED_GALERIA = propio('mio-galeria', 'Living room wall', 'galeria', 'blanco', 'impresionismo', 3, { obras: [4, 16, 14] }); // portrait, landscape, portrait
+const CUADRO = propio('mio-cuadro', 'Marinas', 'cuadro', 'crema', 'marinas', 1);
+const VIDEO = propio('mio-negro', 'Sea', 'cuadro', 'negro', null, 0, { video: 'videos/mar.mp4' });
+const EN_PARED = propio('mio-pared', 'Landscapes', 'cuadro', 'crema', 'paisajes', 1, { pared: 'yeso', marco: 'madera' });
+const MIOS = [PARED_GALERIA, CUADRO, VIDEO];
 // Fake USB folder for the "Create ambience" wizard / carpeta de USB simulada para el asistente.
-const MIOS = [
-  propio('mio-galeria', 'Living room wall', 'galeria', 'blanco', 'impresionismo', 6),
-  propio('mio-cuadro', 'Marinas', 'cuadro', 'crema', 'marinas', 3),
-  propio('mio-negro', 'Sea', 'cuadro', 'negro', null, 0, 'videos/mar.mp4')
-];
 const DEMO_USB = { nombre: 'Vacaciones 2026', origen: 'usb', coleccion: 'paisajes', n: 9, videos: ['videos/mar.mp4', 'videos/bosque.mp4'] };
+// A remembered collection index, as docs/ejemplos/indice-ejemplo.json / índice de colecciones recordado.
+const INDICE = { titulo: 'Example index', fuente: 'DeAmbient Mode', sitio: 'https://github.com/dropdream/DeAmbient-Mode', colecciones: [
+  { url: 'https://example.org/paintings.json', titulo: 'Public-domain paintings', descripcion: '', orientacion: 'landscape', n: 4 },
+  { url: 'https://example.org/winter.json', titulo: 'Winter & snow', descripcion: '', orientacion: 'landscape', n: 36 },
+  { url: 'https://example.org/vertical.json', titulo: 'Vertical art', descripcion: '', orientacion: 'portrait', n: 0 }
+] };
+const FUENTE_INDICE = { id: 'ejemplo', url: 'https://example.org/index.json', titulo: INDICE.titulo, tipo: 'indice', n: 3, indice: INDICE };
+const GALERIA_ENMARCADA = { 'nga-impresionismo': { presentacion: 'enmarcada', paspartu: 'crema', marco: 'madera', pared: 'lino' } };
 
-// Each shot: saved settings (localStorage) + remote-control keys to press.
+// Each shot: saved settings (localStorage) + what to press on the remote.
+// keys: a key code; 'wait'; or { to: 'text.key' } = move the focus to the menu row with that text (a key of
+// window.TEXTOS, or '=literal'). equipos: demo data for My teams (no network), see js/equipos.js.
+const OK = 13, ARRIBA = 38, IZQ = 37, DER = 39;
+const ir = (to) => ({ to });
 const SHOTS = [
   { name: 'home', idioma: 'en', escena: 'cascada', reloj: reloj({}), musica: RADIO },
   { name: 'clock-porcelain', idioma: 'en', escena: 'niebla', reloj: reloj({ tipo: 'porcelana', posicion: 'centro' }) },
@@ -48,40 +66,58 @@ const SHOTS = [
   { name: 'clock-chronograph', idioma: 'es', escena: 'atardecer', reloj: reloj({ tipo: 'cronografo', posicion: 'abajo-der', fuente: 'cormorant' }) },
   { name: 'gallery-art', idioma: 'en', escena: 'nga-impresionismo', reloj: reloj({ fuente: 'cormorant' }) },
   { name: 'gallery-space', idioma: 'en', escena: 'nasa-nebulosas', reloj: reloj({ tipo: 'orbital', posicion: 'abajo-der' }) },
-  { name: 'frames-gallery', idioma: 'en', escena: 'mio-galeria', reloj: reloj({ tipo: 'porcelana', posicion: 'abajo-izq' }),
-    mios: [propio('mio-galeria', 'Living room wall', 'galeria', 'blanco', 'impresionismo', 6)] },
-  { name: 'frames-single', idioma: 'es', escena: 'mio-cuadro', reloj: reloj({ posicion: 'abajo-der', fuente: 'cormorant' }),
-    mios: [propio('mio-cuadro', 'Marinas', 'cuadro', 'crema', 'marinas', 3)] },
-  { name: 'frames-video', idioma: 'en', escena: 'mio-negro', reloj: reloj({ tipo: 'anillo', posicion: 'abajo-izq' }),
-    mios: [propio('mio-negro', 'Sea', 'cuadro', 'negro', null, 0, 'videos/mar.mp4')] },
+  { name: 'frames-gallery', idioma: 'en', escena: 'mio-galeria', reloj: reloj({ tamano: 'pequeno' }), mios: [PARED_GALERIA] },
+  { name: 'frames-single', idioma: 'es', escena: 'mio-cuadro', reloj: reloj({}), mios: [CUADRO] },
+  { name: 'frames-video', idioma: 'en', escena: 'mio-negro', reloj: reloj({}), mios: [VIDEO] },
+  { name: 'frames-wall', idioma: 'en', escena: 'mio-pared', reloj: reloj({}), mios: [EN_PARED], equipos: 'hoy,vivo:baloncesto,final' },
   { name: 'weather-card', idioma: 'es', escena: 'islandia', reloj: reloj({ diseno: 'tarjeta' }) },
   { name: 'weather-bar', idioma: 'en', escena: 'cascada', reloj: reloj({ diseno: 'barra' }) },
-  { name: 'weather-bar-bottom', idioma: 'es', escena: 'atardecer', reloj: reloj({ diseno: 'barra', posicion: 'arriba-der', formatoFecha: 'semana' }) },
   { name: 'weather-column', idioma: 'en', escena: 'bosque', reloj: reloj({ diseno: 'columna', formatoFecha: 'corta' }) },
-  { name: 'weather-column-left', idioma: 'es', escena: 'nubes', reloj: reloj({ diseno: 'columna', posicion: 'abajo-der', tipo: 'porcelana' }) },
-  { name: 'weather-column-frames', idioma: 'en', escena: 'mio-galeria', reloj: reloj({ diseno: 'columna', posicion: 'abajo-izq' }),
-    mios: [propio('mio-galeria', 'Living room wall', 'galeria', 'blanco', 'impresionismo', 6)] },
-  { name: 'weather-column-menu', idioma: 'es', escena: 'nubes', reloj: reloj({ diseno: 'columna', posicion: 'abajo-der' }), keys: [39] },
   { name: 'menu-weather-layout', idioma: 'es', escena: 'islandia', reloj: reloj({ diseno: 'tarjeta' }),
-    keys: [39, 40, 40, 40, 13, 40, 40, 40, 40, 40, 40, 40, 13, 40, 40] },
-  { name: 'weather-bar-menu', idioma: 'en', escena: 'cascada', reloj: reloj({ diseno: 'barra' }), keys: [39] },
-  { name: 'menu', idioma: 'en', escena: 'atardecer', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [39] },
-  { name: 'menu-ambiences', idioma: 'en', escena: 'nga-paisajes', reloj: reloj({ posicion: 'abajo-der' }), mios: MIOS, keys: [39, 13] },
-  { name: 'menu-art', idioma: 'en', escena: 'nga-impresionismo', reloj: reloj({ posicion: 'abajo-der' }), mios: MIOS, keys: [39, 13, 13] },
+    keys: [DER, ir('relojClima'), OK, ir('disenoClima'), OK, ir('opciones.diseno.columna')] },
+  { name: 'menu', idioma: 'en', escena: 'atardecer', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [DER] },
+  { name: 'menu-ambiences', idioma: 'en', escena: 'nga-paisajes', reloj: reloj({ posicion: 'abajo-der' }), mios: MIOS,
+    keys: [DER, ir('ambientes'), OK] },
+  { name: 'menu-art', idioma: 'en', escena: 'nga-impresionismo', reloj: reloj({ posicion: 'abajo-der' }), mios: MIOS,
+    keys: [DER, ir('ambientes'), OK, ir('grupos.arte'), OK] },
   { name: 'menu-create', idioma: 'en', escena: 'bosque', reloj: reloj({ posicion: 'abajo-der' }), demo: true,
-    keys: [39, 40, 13, 'wait', 13] },
+    keys: [DER, ir('ambientes'), OK, ir('grupos.mios'), OK, ir('crearAmbiente'), OK, 'wait', ir('=' + DEMO_USB.nombre), OK] },
   { name: 'menu-frame-style', idioma: 'en', escena: 'bosque', reloj: reloj({ posicion: 'abajo-der' }), demo: true,
-    keys: [39, 40, 13, 'wait', 13, 13, 40] },
-  { name: 'menu-music', idioma: 'es', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO, keys: [39, 40, 40, 13, 38, 38, 38, 38, 38, 38, 38] },
-  { name: 'menu-dimming', idioma: 'en', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 40, 40, 40, 13] },
-  { name: 'menu-language', idioma: 'de', escena: 'islandia', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 40, 40, 40, 40, 40, 13] },
-  { name: 'menu-ambience-thumbs', idioma: 'en', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 13, 13] },
-  { name: 'panel-photos', idioma: 'en', escena: 'mio-galeria', reloj: reloj({ tipo: 'porcelana', posicion: 'abajo-izq' }),
-    mios: [propio('mio-galeria', 'Living room wall', 'galeria', 'blanco', 'impresionismo', 6)], keys: [37] },
-  { name: 'menu-about', idioma: 'ja', escena: 'galaxia', reloj: reloj({ posicion: 'abajo-der' }), keys: [39, 40, 40, 40, 40, 40, 40, 13] },
+    keys: [DER, ir('ambientes'), OK, ir('grupos.mios'), OK, ir('crearAmbiente'), OK, 'wait', ir('=' + DEMO_USB.nombre), OK, OK,
+      ir('modos.cuadro')] },
+  { name: 'menu-download', idioma: 'en', escena: 'nubes', reloj: reloj({ posicion: 'abajo-der' }), fuentes: [FUENTE_INDICE],
+    keys: [DER, ir('ambientes'), OK, ir('descargarContenido'), OK, ir('=' + INDICE.titulo), OK] },
+  { name: 'menu-music', idioma: 'es', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), musica: RADIO,
+    keys: [DER, ir('musica'), OK, ARRIBA, ARRIBA, ARRIBA, ARRIBA, ARRIBA, ARRIBA, ARRIBA] },
+  { name: 'menu-dimming', idioma: 'en', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }), keys: [DER, ir('atenuacion'), OK] },
+  { name: 'menu-language', idioma: 'de', escena: 'islandia', reloj: reloj({ posicion: 'abajo-der' }), keys: [DER, ir('idioma'), OK] },
+  { name: 'menu-teams', idioma: 'en', escena: 'mar', reloj: reloj({ posicion: 'abajo-der' }), equipos: 'hoy,vivo:baloncesto,final',
+    keys: [DER, ir('misEquipos'), OK] },
+  { name: 'menu-ambience-thumbs', idioma: 'en', escena: 'cascada', reloj: reloj({ posicion: 'abajo-der' }),
+    keys: [DER, ir('ambientes'), OK, ir('grupos.paisajes'), OK] },
+  { name: 'menu-about', idioma: 'ja', escena: 'galaxia', reloj: reloj({ posicion: 'abajo-der' }), keys: [DER, ir('acercaDe'), OK] },
   { name: 'menu-clock-styles', idioma: 'en', escena: 'arboles', reloj: reloj({ posicion: 'centro' }),
-    keys: [39, 40, 40, 40, 13, 13, 40, 40, 40, 40, 40, 40, 40] }
+    keys: [DER, ir('relojClima'), OK, ir('tipoReloj'), OK, ir('opciones.tipo.orbital')] },
+  { name: 'panel-art', idioma: 'en', escena: 'nga-impresionismo', reloj: reloj({}), ajustes: GALERIA_ENMARCADA, keys: [IZQ] },
+  { name: 'panel-frame', idioma: 'es', escena: 'nga-impresionismo', reloj: reloj({}), ajustes: GALERIA_ENMARCADA,
+    keys: [IZQ, ir('marco'), OK, ir('marcos.dorado')] },
+  { name: 'panel-wall', idioma: 'en', escena: 'mio-pared', reloj: reloj({}), mios: [EN_PARED],
+    keys: [IZQ, ir('pared'), OK, ir('paredes.ladrillo')] },
+  { name: 'panel-photos', idioma: 'en', escena: 'mio-galeria', reloj: reloj({ tamano: 'pequeno' }), mios: [PARED_GALERIA], keys: [IZQ] }
 ];
+
+// Runs in the page: presses ▼/▲ until the focused menu row has that text.
+const IR = `window.__ir = function (ruta) {
+  var texto = ruta.charAt(0) === '=' ? ruta.slice(1) :
+    ruta.split('.').reduce(function (o, k) { return o[k]; }, window.TEXTOS[JSON.parse(localStorage.getItem('ambiente.idioma'))]);
+  var tecla = function (k) { document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: k, bubbles: true })); };
+  var aqui = function () { var el = document.querySelector('#menu-lista li.foco .texto'); return !!el && el.firstChild.textContent === texto; };
+  var i;
+  if (aqui()) return true;
+  for (i = 0; i < 60 && !aqui(); i++) tecla(40);
+  for (i = 0; i < 60 && !aqui(); i++) tecla(38);
+  return aqui();
+}`;
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -108,9 +144,9 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
 
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'deambient-shots-'));
-  const browser = spawn(exe, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
+  const browser = spawn(exe, ['--headless', '--disable-gpu', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
     '--window-size=1920,1080', '--hide-scrollbars', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
-    'about:blank'], { stdio: 'ignore' });
+    'about:blank'], { stdio: 'ignore', windowsHide: true });
 
   try {
     let target;
@@ -142,22 +178,29 @@ async function main() {
         set('brillo', 1);
         if (${JSON.stringify(s.name)} !== 'menu-dimming') set('atenuacion', { noche: false, minutos: 0 }); // que la hora no oscurezca la captura
         set('ajustesGaleria', ${JSON.stringify(s.ajustes || {})});
-        const nga = (col, n) => ((window.GALERIAS_NGA || {})[col] || []).slice(0, n)
+        const nga = (col, n, obras) => { const l = (window.GALERIAS_NGA || {})[col] || []; return obras ? obras.map((i) => l[i]) : l.slice(0, n); };
+        const uris = (col, n, obras) => nga(col, n, obras)
           .map((o) => ({ uri: 'https://api.nga.gov/iiif/' + o[0] + '/full/!1200,1200/0/default.jpg', tipo: 'imagen' }));
         set('misAmbientes', ${JSON.stringify(s.mios || [])}.map((a) => ({ id: a.id, nombre: a.nombre, uri: 'demo', modo: a.modo,
-          paspartu: a.paspartu, items: (a.coleccion ? nga(a.coleccion, a.n) : []).concat(a.video ? [{ uri: a.video, tipo: 'video' }] : []) })));
+          paspartu: a.paspartu, pared: a.pared, marco: a.marco,
+          items: (a.coleccion ? uris(a.coleccion, a.n, a.obras) : []).concat(a.video ? [{ uri: a.video, tipo: 'video' }] : []) })));
+        set('fuentesDescarga', ${JSON.stringify(s.fuentes || [])});
       })()`);
       await c.send('Page.reload', { ignoreCache: true });
       await wait(1500);
-      // Wait for the video and the weather, then hide the startup hint.
-      await run(`new Promise((ok) => { const t0 = Date.now(); (function check() {
+      // Wait for the video, photo or framed works and the weather, then hide the startup hint.
+      const cuadros = s.mios && s.mios[0] && s.mios[0].modo === 'galeria' ? 3 : 1;
+      const listo = await run(`new Promise((ok) => { const t0 = Date.now(); (function check() {
         const v = document.getElementById('video'), clima = document.getElementById('clima-temp');
         const b = document.body.classList;
         const listo = v.classList.contains('listo') || (b.contains('tipo-fotos') && document.querySelector('.foto.visible')) ||
-          (b.contains('tipo-cuadros') && document.querySelectorAll('.cuadro.visible').length >= Math.min(3, ${(s.mios && s.mios[0] && (s.mios[0].modo === 'galeria' ? 3 : 1)) || 1}));
-        if ((listo && clima.textContent) || Date.now() - t0 > 45000) ok(true); else setTimeout(check, 250);
+          (b.contains('tipo-cuadros') && document.querySelectorAll('.cuadro.visible').length >= ${cuadros} &&
+            [...document.querySelectorAll('.cuadro video')].every((x) => x.readyState >= 3));
+        if (listo && clima.textContent) ok(true); else if (Date.now() - t0 > 45000) ok(false); else setTimeout(check, 250);
       })(); })`);
-      await run(`document.getElementById('aviso').style.display = 'none'; document.getElementById('contenido').style.transition = 'none'; document.getElementById('contenido').style.transform = 'none'`);
+      if (!listo) console.warn('! ' + s.name + ': the picture or the weather did not load');
+      await run(`document.getElementById('aviso').style.display = 'none'`);
+      if (s.equipos) await run(`window.Equipos.demo(${JSON.stringify(s.equipos)})`);
       if (s.demo) {
         await run(`(() => { const u = ${JSON.stringify(DEMO_USB)};
           const fotos = ((window.GALERIAS_NGA || {})[u.coleccion] || []).slice(0, u.n).map((o, i) => ({
@@ -166,13 +209,20 @@ async function main() {
           window.MEDIOS_DEMO = [{ nombre: u.nombre, origen: u.origen, uri: 'demo', archivos: videos.concat(fotos) }];
         })()`);
       }
+      await run(IR);
       for (const k of s.keys || []) {
         if (k === 'wait') { await wait(900); continue; }
-        await run(`document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: ${k}, bubbles: true }))`);
-        await wait(120);
+        if (k.to) {
+          if (!(await run(`window.__ir(${JSON.stringify(k.to)})`))) throw new Error(s.name + ': no menu row ' + k.to);
+        } else {
+          await run(`document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: ${k}, bubbles: true }))`);
+        }
+        await wait(150);
       }
-      await wait(s.keys ? 900 : 3500);
-      const shot = await c.send('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
+      await wait(4800); // previews, fades and the clock's slow move / vistas previas, fundidos y el reloj
+      const errores = await run(`JSON.stringify(window.App.errores().concat(window.App.fallos()))`);
+      if (errores !== '[]') console.warn('! ' + s.name + ': ' + errores);
+      const shot = await c.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
       const file = path.join(OUT, s.name + '.jpg');
       fs.writeFileSync(file, Buffer.from(shot.data, 'base64'));
       console.log('✓', path.relative(process.cwd(), file));
