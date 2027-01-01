@@ -55,6 +55,9 @@ Para futuros traductores y revisores del idioma francés. Fuente: revisión nati
 | pared / wall (1.12.0) | **Mur** | `pared`, `paredes.*`, README | El fondo detrás del cuadro; «Ninguna» = sin pared (el paspartú llena la pantalla). Por revisar |
 | ocultar por inactividad / hide when idle (1.12.0) | **Masquer si inactif** | `ocultarSinUsar`, README | Oculta widgets y crédito; distinto de atenuar (`despuesDe`). Por revisar |
 | sonando / playing (1.12.0) | **En lecture** | `sonando` | Delante del detalle de la emisora que suena. Por revisar |
+| editar álbum / edit album (1.12.1) | **Modifier l’album** | `editarAlbum`, README | Opciones de un álbum (▶ en la lista, o panel ◀). Por revisar |
+| quitar esta foto / remove this photo (1.12.1) | **Retirer cette photo** | `quitarEstaFoto`, README | Sacar del álbum, nunca borrar el archivo: no usar el mismo verbo que `eliminarAlbum`. Por revisar |
+| cambiar nombre, eliminar álbum / rename, delete album (1.12.1) | **Renommer** · **Supprimer l’album** | `cambiarNombre`, `eliminarAlbum` | Por revisar |
 
 ## Colisiones señaladas por el revisor y cómo se resolvieron
 

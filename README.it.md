@@ -6,7 +6,7 @@
 
 *Traduzione a cura di Claude, in attesa di revisione da parte di madrelingua: correzioni e suggerimenti della community sono i benvenuti (con una pull request o aprendo una issue).*
 
-![Version](https://img.shields.io/badge/version-1.12.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.12.1-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![DeAmbient Mode su un Samsung The Frame](docs/screenshots/home.jpg)
 
@@ -31,7 +31,14 @@
 
 DeAmbient Mode è una normale app per la TV (non usa la modalità Art) che trasforma lo schermo in un ambiente rilassante: un video di natura in loop, l'orologio, la data, il meteo e, se vuoi, musica di sottofondo. Tutto si controlla con il telecomando della TV.
 
-**Versione attuale: 1.12.0** · Testata su Samsung The Frame da 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Versione attuale: 1.12.1** · La versione 1.12.0 è stata testata su Samsung The Frame da 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### Novità della versione 1.12.1
+
+- **Album modificabili**: in *I miei ambienti*, OK mostra un album e ▶ apre *Modifica album*: *Foto dell’album* (OK ne rimuove o ripristina una, e la vedi grande dietro il menu), *Aggiungi foto*, *Rinomina* con la tastiera della TV ed *Elimina album* (con un secondo OK). Gli ambienti creati da una cartella USB si modificano allo stesso modo.
+- **Ogni album con la sua miniatura**: la prima foto. Gli album che avevi già la ricevono poco a poco, senza fare nulla; senza la chiavetta USB la miniatura è attenuata e la riga spiega perché.
+- **Rimuovi una foto mentre la guardi**: con un album sullo schermo, il pannello ◀ offre *Rimuovi questa foto* (con un secondo OK) e *Modifica album*. Nessun file viene mai cancellato.
+- **Raccolte rotanti più leggere**: le foto vengono ridotte a passi, con una pausa tra l’una e l’altra quando il rinnovo avviene in background, e la diagnostica facoltativa non ripete più gli avvisi.
 
 ### Novità della versione 1.12.0
 
@@ -80,9 +87,9 @@ DeAmbient Mode è una normale app per la TV (non usa la modalità Art) che trasf
   - *Schermo intero*: una presentazione (zoom lento sulle foto, una al minuto; ogni video viene riprodotto fino alla fine).
   - *Quadro*: un'opera alla volta, fissa al centro come sfondo, con passepartout in sei colori e, se vuoi, parete e cornice; i widget stanno davanti.
   - *Galleria*: fino a tre quadri alla parete che cambiano uno alla volta (al massimo un video in riproduzione, così le TV meno potenti restano fluide).
-  In *Galleria* i quadri si dispongono nell'area libera dello schermo, lontano dall'orologio. Presentazione, passepartout, **ordine** (in ordine o casuale: rimescolato a ogni avvio dell'app e al termine di ogni giro) e **intervallo di cambio** (*Cambia ogni*: 15 s, 30 s, 1, 2, 5, 10 o 30 min; i video vengono riprodotti fino alla fine) si possono modificare in seguito da *Ambienti → I miei ambienti → Crea ambiente → il tuo ambiente*.
+  In *Galleria* i quadri si dispongono nell'area libera dello schermo, lontano dall'orologio. Presentazione, passepartout, **ordine** (in ordine o casuale: rimescolato a ogni avvio dell'app e al termine di ogni giro) e **intervallo di cambio** (*Cambia ogni*: 15 s, 30 s, 1, 2, 5, 10 o 30 min; i video vengono riprodotti fino alla fine) si possono modificare in seguito da *Ambienti → I miei ambienti* (▶ sul tuo ambiente).
 - **Scarica contenuti** (**Ambienti → Scarica contenuti**): foto (JPG, PNG, WebP), WebP animato, animazioni [Lottie](https://lottiefiles.com) (renderer canvas, senza immagini esterne), video MP4 (H.264, fino a 1920×1080) e raccolte (`docs/coleccion.md`) da qualsiasi link `https` diretto, con barra di avanzamento e *Annulla download*. Converte i link di condivisione di Google Drive e Dropbox, ricorda i tuoi indirizzi, verifica il tipo reale, la dimensione, lo spazio libero e che la TV possa riprodurre il video, e non salva mai codice. Le foto vanno in *Arte → Le mie foto*, le animazioni in *Sfondi animati* e i video in *I miei video*, con autore e licenza sullo schermo; si eliminano da *Scarica contenuti → Scaricati*.
-- **Foto preferite e album**: *I miei ambienti → Gestisci foto* elenca le foto scaricate e quelle della tua chiavetta USB; OK segna una preferita, ▶ apre le sue opzioni. *Crea album* unisce i due tipi (solo le preferite, o tutte) e si mostra come uno qualsiasi dei tuoi ambienti.
+- **Foto preferite e album**: *I miei ambienti → Gestisci foto* elenca le foto scaricate e quelle della tua chiavetta USB; OK segna una preferita, ▶ apre le sue opzioni. *Crea album* unisce i due tipi (le preferite sono già selezionate) e si mostra come uno qualsiasi dei tuoi ambienti; con ▶ lo modifichi.
 - **Le mie squadre** (*Menu → Le mie squadre*): una card con la prossima partita di fino a 3 squadre (calcio, NBA, NFL, MLB, NHL): stemmi, avversario, competizione, giorno e ora nel fuso orario della tua TV; il risultato in diretta durante la partita e quello finale al termine. Sta nell'angolo opposto all'orologio, evita il meteo, i quadri e la didascalia dell'opera, segue l'attenuazione e si sposta come l'orologio. Dati ESPN (API pubblica non ufficiale, senza chiave; se non funziona, la card si nasconde).
 - **12 stili di orologio**: Digitale 24 h, Digitale 12 h e 10 modelli analogici: Porcellana, Previsioni (anello con il meteo delle prossime 12 ore), Anello, Cronografo, Settore, Orbitale, Numeri, Contorno, Rilievo chiaro e Rilievo scuro.
 - **Personalizzazione dell'orologio**: 7 caratteri, 3 dimensioni, 5 posizioni sullo schermo, 3 formati di data (estesa, breve, con numero della settimana), con la possibilità di mostrare o nascondere la data, il meteo e il brano in riproduzione. Gli stili si vedono in anteprima in tempo reale mentre scorri il menu.

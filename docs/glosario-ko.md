@@ -60,6 +60,9 @@ Registro: 해요체. Peticiones con -세요, avisos con -어요, rótulos en sus
 | pared / wall (1.12.0) | **벽** | `pared`, `paredes.*`, README | El fondo detrás del cuadro; «Ninguna» = sin pared (el paspartú llena la pantalla). Por revisar |
 | ocultar por inactividad / hide when idle (1.12.0) | **미사용 시 숨기기** | `ocultarSinUsar`, README | Oculta widgets y crédito; distinto de atenuar (`despuesDe`). Por revisar |
 | sonando / playing (1.12.0) | **재생 중** | `sonando` | Delante del detalle de la emisora que suena. Por revisar |
+| editar álbum / edit album (1.12.1) | **앨범 편집** | `editarAlbum`, README | Opciones de un álbum (▶ en la lista, o panel ◀). Por revisar |
+| quitar esta foto / remove this photo (1.12.1) | **이 사진 빼기** | `quitarEstaFoto`, README | Sacar del álbum, nunca borrar el archivo: no usar el mismo verbo que `eliminarAlbum`. Por revisar |
+| cambiar nombre, eliminar álbum / rename, delete album (1.12.1) | **이름 변경** · **앨범 삭제** | `cambiarNombre`, `eliminarAlbum` | Por revisar |
 
 ## Colisiones señaladas por el revisor y cómo se resolvieron
 

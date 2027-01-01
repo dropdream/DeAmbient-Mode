@@ -6,7 +6,7 @@
 
 <sub>Cette traduction a été réalisée par Claude. Une relecture par la communauté est la bienvenue : n’hésitez pas à proposer vos corrections par pull request ou par issue.</sub>
 
-![Version](https://img.shields.io/badge/version-1.12.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.12.1-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![DeAmbient Mode sur un Samsung The Frame](docs/screenshots/home.jpg)
 
@@ -31,7 +31,14 @@
 
 DeAmbient Mode est une application TV classique (elle n’utilise pas le mode Art) qui transforme l’écran en un décor apaisant : une vidéo de nature en boucle, l’heure, la date, la météo et, si vous le souhaitez, de la musique en fond sonore. Tout se commande avec la télécommande de la TV.
 
-**Version actuelle : 1.12.0** · Testée sur Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Version actuelle : 1.12.1** · La version 1.12.0 a été testée sur Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### Nouveautés de la version 1.12.1
+
+- **Albums modifiables** : dans *Mes ambiances*, OK affiche un album et ▶ ouvre *Modifier l’album* : *Photos de l’album* (OK en retire ou en remet une, affichée en grand derrière le menu), *Ajouter des photos*, *Renommer* avec le clavier de la TV et *Supprimer l’album* (avec un second OK). Les ambiances créées depuis un dossier USB se modifient de la même façon.
+- **Chaque album a sa vignette** : sa première photo. Les albums existants la reçoivent petit à petit, sans rien faire ; sans la clé USB, la vignette est estompée et la ligne explique pourquoi.
+- **Retirer une photo pendant que vous la regardez** : avec un album à l’écran, le panneau ◀ propose *Retirer cette photo* (avec un second OK) et *Modifier l’album*. Aucun fichier n’est jamais supprimé.
+- **Collections tournantes plus douces** : les photos sont réduites par étapes, avec une pause entre deux quand le renouvellement se fait en arrière-plan, et le diagnostic facultatif ne répète plus les avertissements.
 
 ### Nouveautés de la version 1.12.0
 
@@ -80,9 +87,9 @@ DeAmbient Mode est une application TV classique (elle n’utilise pas le mode Ar
   - *Plein écran* : un diaporama (zoom lent sur les photos, une par minute ; chaque vidéo est lue jusqu’au bout).
   - *Tableau* : une œuvre à la fois, fixe au centre en guise de fond, avec un passe-partout en six couleurs et, au choix, un mur et un cadre ; les widgets passent devant.
   - *Galerie* : jusqu’à trois œuvres encadrées qui changent une par une (au plus une vidéo en lecture à la fois, pour que les TV les plus lentes restent fluides).
-  En *Galerie*, les œuvres encadrées se placent dans la zone libre de l’écran, à l’écart de l’horloge. La présentation, le passe-partout, l’**ordre** (dans l’ordre ou aléatoire : mélangé à chaque démarrage de l’application et après chaque tour) et l’**intervalle** de changement (15 s, 30 s, 1, 2, 5, 10 ou 30 min ; les vidéos sont lues jusqu’au bout) peuvent être modifiés par la suite dans *Ambiances → Mes ambiances → Créer une ambiance → votre ambiance*.
+  En *Galerie*, les œuvres encadrées se placent dans la zone libre de l’écran, à l’écart de l’horloge. La présentation, le passe-partout, l’**ordre** (dans l’ordre ou aléatoire : mélangé à chaque démarrage de l’application et après chaque tour) et l’**intervalle** de changement (15 s, 30 s, 1, 2, 5, 10 ou 30 min ; les vidéos sont lues jusqu’au bout) peuvent être modifiés par la suite dans *Ambiances → Mes ambiances* (▶ sur votre ambiance).
 - **Télécharger du contenu** (**Ambiances → Télécharger du contenu**) : photos (JPG, PNG, WebP), WebP animé, animations [Lottie](https://lottiefiles.com) (rendu canvas, sans images externes), vidéos MP4 (H.264, jusqu’à 1920×1080) et collections (`docs/coleccion.md`) depuis n’importe quel lien `https` direct, avec une barre de progression et *Annuler le téléchargement*. L’application convertit les liens de partage de Google Drive et de Dropbox, mémorise vos adresses, vérifie le type réel, la taille, l’espace libre et que la TV peut lire la vidéo, et n’enregistre jamais de code. Les photos vont dans *Art → Mes photos*, les animations dans *Fonds animés* et les vidéos dans *Mes vidéos*, avec l’auteur et la licence à l’écran ; elles se suppriment depuis *Télécharger du contenu → Contenu téléchargé*.
-- **Favoris et albums** : *Mes ambiances → Gérer les photos* liste les photos téléchargées et celles de votre clé USB ; OK ajoute une photo aux favoris, ▶ ouvre ses options. *Créer un album* mêle les deux (uniquement les favoris, ou toutes les photos) et s’affiche comme n’importe laquelle de vos ambiances.
+- **Favoris et albums** : *Mes ambiances → Gérer les photos* liste les photos téléchargées et celles de votre clé USB ; OK ajoute une photo aux favoris, ▶ ouvre ses options. *Créer un album* mêle les deux (vos favoris sont déjà cochés) et s’affiche comme n’importe laquelle de vos ambiances ; ▶ permet de le modifier.
 - **Mes équipes** (*Menu → Mes équipes*) : une carte avec le prochain match de jusqu’à 3 équipes (football, NBA, NFL, MLB, NHL) : écussons, adversaire, compétition, jour et heure du fuseau horaire de votre TV ; le score en direct pendant le match et le résultat final ensuite. Elle se place dans le coin opposé à l’horloge, évite la météo, les œuvres encadrées et le crédit de l’œuvre, s’atténue comme le reste de l’écran et se déplace comme l’horloge. Données ESPN (API publique non officielle, sans clé ; en cas d’échec, la carte se masque).
 - **12 styles d’horloge** : Numérique 24 h, Numérique 12 h et 10 modèles analogiques : Porcelaine, Prévisions (anneau météo sur 12 heures), Anneau, Chronographe, Secteur, Orbital, Chiffres, Contour, Relief clair et Relief sombre.
 - **Personnalisation de l’horloge** : 7 polices, 3 tailles, 5 positions à l’écran, 3 formats de date (longue, courte, avec numéro de semaine), possibilité d’afficher ou de masquer la date, la météo et le morceau en cours de lecture. Les styles s’affichent en aperçu en direct pendant que vous parcourez le menu.

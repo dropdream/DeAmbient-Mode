@@ -3,7 +3,7 @@
 **An open-source replacement for Samsung's discontinued Ambient Mode, for The Frame and other Tizen TVs.**
 **Un reemplazo de código abierto para el Modo Ambiente que Samsung dejó de ofrecer, para The Frame y otras TV Tizen.**
 
-![Version](https://img.shields.io/badge/version-1.12.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.12.1-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 [English](#english) · [Español](#español) · [Italiano](README.it.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
 
@@ -34,7 +34,14 @@
 
 DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the screen into a calm ambient display: a looping nature video, a clock, the date, the weather and, if you want, background music. Everything is controlled with the TV remote.
 
-**Current version: 1.12.0** · Tested on Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Current version: 1.12.1** · Version 1.12.0 was tested on Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### What's new in 1.12.1
+
+- **Editable albums**: in *My ambiences*, OK shows an album and ▶ opens *Edit album*: *Album photos* (OK removes or restores one, and you see it full size behind the menu), *Add photos*, *Rename* with the TV keyboard and *Delete album* (a second OK). Ambiences made from a USB folder can be edited the same way.
+- **A thumbnail on every album**: its first photo. Albums you already had get theirs little by little, without you doing anything; without the USB drive the thumbnail is dimmed and the row says why.
+- **Remove a photo while you look at it**: with an album on screen, the ◀ panel has *Remove this photo* (a second OK) and *Edit album*. No file is ever deleted.
+- **Gentler rotating collections**: photos are reduced in steps, with a pause between them when the renewal runs in the background, and the optional diagnostics no longer repeat warnings.
 
 ### What's new in 1.12.0
 
@@ -83,9 +90,9 @@ DeAmbient Mode is a regular TV app (it does not use Art Mode) that turns the scr
   - *Full screen*: a slideshow (slow zoom on photos, one per minute; each video plays to the end).
   - *Framed*: one piece at a time, fixed in the centre as the background, with a mat in six colours and, if you like, a wall and frame; the widgets go in front.
   - *Gallery wall*: up to three framed pieces that change one at a time (at most one video playing, so slower TVs stay smooth).
-  In *Gallery wall* the frames sit in the free area of the screen, away from the clock. Presentation, mat, **order** (in order or random: reshuffled every time the app starts and after every round) and **how often it changes** (15 s, 30 s, 1, 2, 5, 10 or 30 min; videos play to the end) can be changed later from *Ambiences → My ambiences → Create ambience → your ambience*.
+  In *Gallery wall* the frames sit in the free area of the screen, away from the clock. Presentation, mat, **order** (in order or random: reshuffled every time the app starts and after every round) and **how often it changes** (15 s, 30 s, 1, 2, 5, 10 or 30 min; videos play to the end) can be changed later from *Ambiences → My ambiences* (▶ on your ambience).
 - **Download content** (**Ambiences → Download content**): photos (JPG, PNG, WebP), animated WebP, [Lottie](https://lottiefiles.com) animations (canvas renderer, no external images), MP4 videos (H.264, up to 1920×1080) and collections (`docs/coleccion.md`) from any direct `https` link, with a progress bar and *Cancel*. A collection **index** lists many collections to pick from, and an online collection can be kept as a **rotating cache** of a few works renewed daily. It converts Google Drive and Dropbox share links, remembers your addresses, checks the real type, size, free space and that the TV can play the video, and never saves code. Photos go to *Art → My photos*, animations to *Animated backgrounds* and videos to *My videos*, with author and licence on screen; delete them from *Download content → Downloaded*.
-- **Favourite photos and albums**: *My ambiences → Manage photos* lists the downloaded photos and the ones on your USB drive; OK marks a favourite, ▶ opens its options. *Create album* mixes both kinds (only favourites, or all) and shows them like any of your ambiences.
+- **Favourite photos and albums**: *My ambiences → Manage photos* lists the downloaded photos and the ones on your USB drive; OK marks a favourite, ▶ opens its options. *Create album* mixes both kinds (your favourites come ticked) and shows them like any of your ambiences; ▶ on it edits it.
 - **My teams** (*Menu → My teams*): a card with the next match of up to 3 teams (football/soccer, NBA, NFL, MLB, NHL): crests, opponent, competition, day and time in your TV's time zone; the live score while they play and the final result afterwards. It sits in the corner opposite the clock, avoids the weather, the frames and the artwork credit, fades with the dimmer and drifts like the clock. Data from ESPN (unofficial public API, no key; if it fails the card hides itself).
 - **12 clock styles**: Digital 24 h, Digital 12 h and 10 analog designs: Porcelain, Forecast (12-hour weather ring), Ring, Chronograph, Sector, Orbital, Numerals, Outline, Soft light and Soft dark.
 - **Clock customization**: 7 fonts, 3 sizes, 5 screen positions, 3 date formats (long, short, with week number), show or hide the date, the weather and the song that's playing. Styles preview live as you move through the menu.
@@ -208,7 +215,14 @@ Forks and pull requests are welcome: new clock styles, ambiences, translations (
 
 DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la pantalla en un ambiente tranquilo: un video de naturaleza en bucle, reloj, fecha, clima y, si quieres, música de fondo. Todo se maneja con el control remoto.
 
-**Versión actual: 1.12.0** · Probada en Samsung The Frame de 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Versión actual: 1.12.1** · La versión 1.12.0 se probó en Samsung The Frame de 43" (QN43LS03TA, 2020, Tizen 5.5).
+
+### Novedades de la 1.12.1
+
+- **Álbumes editables**: en *Mis ambientes*, OK muestra un álbum y ▶ abre *Editar álbum*: *Fotos del álbum* (OK quita o devuelve una, y se ve en grande detrás del menú), *Agregar fotos*, *Cambiar nombre* con el teclado de la TV y *Eliminar álbum* (con un segundo OK). Los ambientes creados desde una carpeta del USB se editan igual.
+- **Cada álbum con su miniatura**: su primera foto. Los álbumes que ya tenías la reciben de a poco, sin que hagas nada; sin la memoria USB la miniatura se ve apagada y la fila dice por qué.
+- **Quitar una foto mientras la ves**: con un álbum en pantalla, el panel ◀ tiene *Quitar esta foto* (con un segundo OK) y *Editar álbum*. Nunca se borra ningún archivo.
+- **Renovación más suave de las colecciones rotativas**: las fotos se reducen por pasos, con una pausa entre una y otra cuando se renueva en segundo plano, y el diagnóstico opcional ya no repite avisos.
 
 ### Novedades de la 1.12.0
 
@@ -257,9 +271,9 @@ DeAmbient Mode es una app normal de la TV (no usa el Modo Arte) que convierte la
   - *Pantalla completa*: presentación (zoom lento en las fotos, una por minuto; cada video se ve completo).
   - *Cuadro*: una obra a la vez, fija en el centro como fondo, con paspartú en seis colores y, si quieres, pared y marco; los widgets van por delante.
   - *Galería*: hasta tres cuadros en la pared que cambian de a uno (como mucho un video a la vez, para que las TV más lentas vayan fluidas).
-  En *Galería* los cuadros se ubican en la zona libre de la pantalla, fuera del reloj. La presentación, el paspartú, el **orden** (en orden o aleatorio: se baraja cada vez que arranca la app y al completar cada vuelta) y **cada cuánto cambia** (15 s, 30 s, 1, 2, 5, 10 o 30 min; los videos siguen hasta el final) se cambian después en *Ambientes → Mis ambientes → Crear ambiente → tu ambiente*.
+  En *Galería* los cuadros se ubican en la zona libre de la pantalla, fuera del reloj. La presentación, el paspartú, el **orden** (en orden o aleatorio: se baraja cada vez que arranca la app y al completar cada vuelta) y **cada cuánto cambia** (15 s, 30 s, 1, 2, 5, 10 o 30 min; los videos siguen hasta el final) se cambian después en *Ambientes → Mis ambientes* (▶ sobre tu ambiente).
 - **Descargar contenido** (**Ambientes → Descargar contenido**): fotos (JPG, PNG, WebP), WebP animado, animaciones [Lottie](https://lottiefiles.com) (render canvas, sin imágenes externas), videos MP4 (H.264, hasta 1920×1080) y colecciones (`docs/coleccion.md`) desde cualquier enlace `https` directo, con barra de avance y *Cancelar*. Un **índice** de colecciones permite elegir entre muchas, y una colección en línea puede quedar como **caché rotativa** de unas pocas obras que se renuevan cada día. Convierte los enlaces de compartir de Google Drive y Dropbox, recuerda tus direcciones, comprueba el tipo real, el tamaño, el espacio libre y que la TV pueda reproducir el video, y nunca guarda código. Las fotos van a *Arte → Mis fotos*, las animaciones a *Fondos animados* y los videos a *Mis videos*, con autor y licencia en pantalla; se borran desde *Descargar contenido → Lo descargado*.
-- **Fotos favoritas y álbumes**: *Mis ambientes → Administrar fotos* lista las fotos descargadas y las de tu USB; OK marca una favorita, ▶ abre sus opciones. *Crear álbum* mezcla las dos clases (solo favoritas, o todas) y se muestra como cualquiera de tus ambientes.
+- **Fotos favoritas y álbumes**: *Mis ambientes → Administrar fotos* lista las fotos descargadas y las de tu USB; OK marca una favorita, ▶ abre sus opciones. *Crear álbum* mezcla las dos clases (tus favoritas vienen marcadas) y se muestra como cualquiera de tus ambientes; con ▶ se edita.
 - **Mis equipos** (*Menú → Mis equipos*): una tarjeta con el próximo partido de hasta 3 equipos (fútbol, NBA, NFL, MLB, NHL): escudos, rival, competición, día y hora de la zona horaria de tu TV; el marcador en vivo mientras juegan y el resultado al terminar. Va en el rincón opuesto al reloj, esquiva el clima, los cuadros y el crédito de la obra, se atenúa con el atenuador y se desplaza como el reloj. Datos de ESPN (API pública no oficial, sin clave; si falla, la tarjeta se oculta).
 - **12 estilos de reloj**: Digital 24 h, Digital 12 h y 10 diseños analógicos: Porcelana, Pronóstico (anillo con el clima de las próximas 12 horas), Anillo, Cronógrafo, Sector, Orbital, Números, Contorno, Relieve claro y Relieve oscuro.
 - **Personalización del reloj**: 7 fuentes, 3 tamaños, 5 posiciones, 3 formatos de fecha (larga, corta, con número de semana), mostrar u ocultar fecha, clima y la canción que suena. Los estilos se previsualizan al recorrer el menú.
