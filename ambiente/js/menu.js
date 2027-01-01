@@ -254,13 +254,37 @@
     return null;
   }
 
-  // Foto o video que está en la memoria USB (por la carpeta que se encontró o, si no está puesta, por la dirección).
+  // Foto o video que está en la memoria USB (por la carpeta que se encontró o, si no está puesta, por la dirección). El
+  // mapa se arma una vez por búsqueda: en una lista larga esto se pregunta por cada fila y en cada tecla.
+  var mapaOrigen = null, mapaDe = null;
   function esDeUsb(uri) {
-    for (var i = 0; i < medios.carpetas.length; i++) {
-      var c = medios.carpetas[i];
-      for (var j = 0; j < c.archivos.length; j++) if (c.archivos[j].uri === uri) return c.origen === 'usb';
+    if (mapaDe !== medios.carpetas) {
+      mapaDe = medios.carpetas;
+      mapaOrigen = Object.create(null);
+      mapaDe.forEach(function (c) {
+        c.archivos.forEach(function (a) { if (mapaOrigen[a.uri] === undefined) mapaOrigen[a.uri] = c.origen; });
+      });
     }
-    return window.Fotos.esDeUsb(uri);
+    var origen = mapaOrigen[uri];
+    return origen !== undefined ? origen === 'usb' : window.Fotos.esDeUsb(uri);
+  }
+
+  // ¿Falta el archivo de una obra que el registro de descargas no conoce? (Puede seguir en la TV: entonces se ve.) Se
+  // comprueba una vez al entrar; mientras no se sabe, no se da por perdida.
+  var archivos = {}, repintado = null;   // dirección -> true (sigue), false (no está) o null (mirando)
+  function sinArchivo(uri) {
+    if (archivos[uri] === undefined) {
+      var enElActo = true, mapa = archivos;
+      mapa[uri] = null;
+      window.Descargas.comprobarArchivo(uri.replace(/^.*\//, ''), function (si) {
+        mapa[uri] = si;
+        if (enElActo) return;
+        clearTimeout(repintado);
+        repintado = setTimeout(function () { if (abierto && nivel() === 'album:fotos') pintar(); }, 100);
+      });
+      enElActo = false;
+    }
+    return archivos[uri] === false;
   }
 
   // ¿Le faltan fotos porque no hay USB puesto?
@@ -634,16 +658,17 @@
       items.push({ seccion: t.pistaQuitar });
       foto0.forEach(function (it) {
         var d = it.dl ? window.Descargas.buscar(it.dl) : null, puesta = !!dentro[it.uri], detalle;
+        var perdida = !!it.dl && !d && sinArchivo(it.uri);
         if (it.dl) {
           var r = d && !puesta ? renovables(a, it.uri) : 0;
-          detalle = !d ? t.yaNoEsta : r ? t.renovables(r) : it.autor || it.procedencia || t.fotosDescargadas;
+          detalle = perdida ? t.yaNoEsta : r ? t.renovables(r) : it.autor || it.procedencia || t.fotosDescargadas;
         } else if (esDeUsb(it.uri)) {
           detalle = usb === false ? t.sinUsb : t.origen.usb + ' · ' + t.tipoArchivo[it.tipo];
         } else {
           detalle = t.tipoArchivo[it.tipo];
         }
         items.push({ texto: corto(it.titulo || nombreDeArchivo(it.uri)), detalle: detalle, marcado: puesta,
-          fotoPrevia: it.dl && !d ? null : it,
+          fotoPrevia: perdida ? null : it,
           accion: function () { ponerEnAlbum([it], !puesta); } });
       });
       return t.fotosAlbum;
@@ -789,7 +814,7 @@
         foco = indiceDe('cancelar');
       } });
       if (n) {
-        var k = D.enAmbientes(f.id);
+        var k = D.conservadas(f.id);
         items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.borrarLoDescargado, detalle: detalleBorrado(t, n, k), icono: 'borrar', peligro: true,
           accion: function () {
             if (!confirmarBorrado) { confirmarBorrado = true; return; }
@@ -894,7 +919,7 @@
           alEntrar: function () { objeto = { uri: d.uri, titulo: d.titulo, dl: d, foto: d.clase === 'foto' }; confirmarBorrado = false; } });
       });
       items.push({ separador: true });
-      var k = D.enAmbientes();
+      var k = D.conservadas();
       items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.borrarTodoDescargado, detalle: k ? t.seConservan(k) : null,
         icono: 'borrar', peligro: true, accion: function () {
         if (!confirmarBorrado) { confirmarBorrado = true; return; }
@@ -922,9 +947,13 @@
           if (f[0]) items.push({ texto: f[0], detalle: f[1], lectura: true, dato: true });
         });
         items.push({ separador: true });
-        items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.eliminarDescargado, icono: 'borrar', peligro: true, accion: function () {
+        // Si está en algún álbum, la confirmación lo dice; al eliminarla sale de ellos
+        var enAlbumes = App.misAmbientes().filter(function (a) { return !a.auto && a.items.some(function (i) { return i.uri === d.uri; }); }).length;
+        items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.eliminarDescargado, detalle: confirmarBorrado && enAlbumes ? t.estaEnAlbumes(enAlbumes) : null,
+          icono: 'borrar', peligro: true, accion: function () {
           if (!confirmarBorrado) { confirmarBorrado = true; return; }
           confirmarBorrado = false;
+          App.quitarDeAmbientes(d.uri);
           D.borrar(d.id);
           App.aviso(t.eliminado(corto(d.titulo, 60)));
           objeto = null;
@@ -1226,8 +1255,12 @@
   }
 
   // ---------- Álbumes: agregar y quitar ----------
-  // De dónde pueden salir fotos: favoritas, descargadas y cada carpeta (del USB o de la TV).
+  // De dónde pueden salir fotos: favoritas, descargadas y cada carpeta (del USB o de la TV). Se calculan al entrar (y
+  // cuando cambia lo encontrado o lo descargado), no en cada tecla.
+  var grupos = null;   // { carpetas, firma, lista }
   function origenes(t) {
+    var firma = window.Descargas.lista('foto').map(function (d) { return d.id; }).join();
+    if (grupos && grupos.carpetas === medios.carpetas && grupos.firma === firma) return grupos.lista;
     var pool = poolAlbum(), D = window.Descargas, r = [];
     var favs = pool.filter(function (f) { return D.esFavorita(f.uri); }), dl = pool.filter(function (f) { return f.meta; });
     if (favs.length) r.push({ id: 'fav', texto: t.favoritas, fotos: favs });
@@ -1237,6 +1270,7 @@
       c.archivos.forEach(function (a) { suyas[a.uri] = true; });
       r.push({ id: c.uri, texto: c.nombre, detalle: t.origen[c.origen], fotos: pool.filter(function (f) { return !f.meta && suyas[f.uri]; }) });
     });
+    grupos = { carpetas: medios.carpetas, firma: firma, lista: r };
     return r;
   }
 
@@ -1302,7 +1336,7 @@
     return it;
   }
 
-  // Detalle de «borrar lo descargado»: cuántos se borran y cuántas obras se quedan por estar en un ambiente.
+  // Detalle de «borrar lo descargado»: cuántos se borran y cuántas obras se quedan (en un ambiente o favoritas).
   function detalleBorrado(t, n, k) { return [n - k ? t.nElementos(n - k) : '', k ? t.seConservan(k) : ''].filter(Boolean).join(' · '); }
 
   // Cuántas obras de colecciones que se renuevan quedan sustituibles si salen de este álbum (las ★ y las que están en
@@ -1468,7 +1502,7 @@
       App.aviso(t.rotativaDetenida);
     } });
     if (n) {
-      var k = D.enAmbientes(f.id);
+      var k = D.conservadas(f.id);
       items.push({ texto: confirmarBorrado ? t.confirmarEliminar : t.borrarYDejarDeRotar, detalle: detalleBorrado(t, n, k), icono: 'borrar', peligro: true,
         accion: function () {
           if (!confirmarBorrado) { confirmarBorrado = true; return; }
@@ -1802,9 +1836,11 @@
   }
 
   // Nombre de un álbum: solo _ cuenta como espacio; hasta 40 caracteres; vacío = se queda el que tenía.
+  var nombreAlEntrar = '';   // el que se escribió en el teclado al entrar
   function guardarNombre(escrito) {
     var n = escrito.replace(/_+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40).trim();
-    if (n) {
+    // «Listo» sin tocar nada no cambia el nombre (uno largo o con _ puesto por una carpeta se queda como está)
+    if (n && escrito !== nombreAlEntrar.trim()) {
       if (nuevo && nuevo.album) nuevo.nombre = n;
       else App.renombrarAmbiente(editando, n);
     }
@@ -1970,11 +2006,13 @@
     claves.push(clave === undefined ? null : clave);
     foco = 0;
     lista.scrollTop = 0;
+    if (sub !== 'album:origen') grupos = null;
+    if (sub === 'album:fotos') archivos = {};
     if (sub === 'crear' || sub === 'fotos' || sub === 'album:agregar' || sub === 'album:fotos') buscarFotos();
     if (sub === 'ambientes:mios' || sub === 'album:fotos') mirarUsb();
     if (sub === 'album:nombre') {
       var a = ambienteEditado();
-      busquedas.nombre.texto = nuevo && nuevo.album ? nuevo.nombre : a ? a.nombre : '';
+      busquedas.nombre.texto = nombreAlEntrar = nuevo && nuevo.album ? nuevo.nombre : a ? a.nombre : '';
     }
     if (sub === 'descargar') window.Descargas.limpiarResultado();
     if (sub === 'descargar:coleccion') medirEspacio();
@@ -2026,6 +2064,7 @@
       buscar(input.getAttribute('data-tipo'), input.value);
     } else if (k === IME_CANCELAR || k === TECLA.ESC || k === TECLA.RETURN) {
       input.blur();
+      if (k === IME_CANCELAR) sinAtrasHasta = Date.now() + 400;
       if (input.getAttribute('data-tipo') === 'nombre') atras(); // Atrás cancela: se queda el nombre que tenía
     } else if (k === TECLA.ABAJO || k === TECLA.ARRIBA) {
       busquedas[input.getAttribute('data-tipo')].texto = input.value;
@@ -2043,8 +2082,10 @@
     ev.preventDefault();
   }
 
+  var sinAtrasHasta = 0;   // justo después de cancelar el teclado, Atrás no cuenta otra vez
   function tecla(ev) {
     programarCierre();
+    if ((ev.keyCode === TECLA.RETURN || ev.keyCode === TECLA.ESC) && Date.now() < sinAtrasHasta) { ev.preventDefault(); return; }
     var input = $('buscar');
     if (input && document.activeElement === input) { teclaEnBuscador(ev, input); return; }
 

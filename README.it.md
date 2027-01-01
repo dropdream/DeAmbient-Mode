@@ -39,7 +39,7 @@ DeAmbient Mode è una normale app per la TV (non usa la modalità Art) che trasf
 - **Ogni album con la sua miniatura**: la prima foto. Gli album che avevi già la ricevono poco a poco, senza fare nulla; senza la chiavetta USB la miniatura è attenuata e la riga spiega perché.
 - **Rimuovi una foto mentre la guardi**: con un album sullo schermo, il pannello ◀ offre *Rimuovi questa foto* (con un secondo OK) e *Modifica album*. Nessun file viene mai cancellato.
 - **Raccolte rotanti più leggere**: le foto vengono ridotte a passi, con una pausa tra l’una e l’altra quando il rinnovo avviene in background, e la diagnostica facoltativa non ripete più gli avvisi.
-- **Opere che non si aprivano**: se un ambiente ha perso le sue opere perché la raccolta è stata scaricata di nuovo, l’app le ritrova all’avvio. Eliminando i download, le opere usate dai tuoi ambienti restano, e l’app dice quante sono.
+- **Opere che non si aprivano**: se un ambiente ha perso le sue opere perché la raccolta è stata scaricata di nuovo, l’app le ritrova all’avvio. Eliminando i download restano le preferite e le opere usate dai tuoi ambienti, e l’app dice quante sono. Prima di eliminare un’opera che è in un album, l’app lo segnala e poi la toglie dall’album.
 - **La modalità Quadro tiene meno livelli in memoria**, e la radio non si ricollega più senza motivo quando la TV si blocca.
 
 ### Novità della versione 1.12.0

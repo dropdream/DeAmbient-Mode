@@ -205,7 +205,8 @@ window.TEXTOS = {
     yaNoEsta: 'Ya no está en la TV',
     noSeGuardo: 'La TV no pudo guardar el cambio',
     renovables: function (n) { return n + (n === 1 ? ' obra podrá renovarse' : ' obras podrán renovarse'); },
-    seConservan: function (n) { return n + (n === 1 ? ' obra de tus ambientes se conserva' : ' obras de tus ambientes se conservan'); },
+    seConservan: function (n) { return n === 1 ? 'Se conserva 1: de tus ambientes o favoritas' : 'Se conservan ' + n + ': de tus ambientes y favoritas'; },
+    estaEnAlbumes: function (n) { return n === 1 ? 'Está en 1 álbum, que dejará de mostrarla' : 'Está en ' + n + ' álbumes, que dejarán de mostrarla'; },
     errorAnimacion: 'No se pudo abrir esta animación',
     seccionDescargas: 'Descargas',
     descargarContenido: 'Descargar contenido',
@@ -539,7 +540,8 @@ window.TEXTOS = {
     yaNoEsta: 'No longer on the TV',
     noSeGuardo: 'The TV could not save the change',
     renovables: function (n) { return n + (n === 1 ? ' work may be replaced' : ' works may be replaced'); },
-    seConservan: function (n) { return n + (n === 1 ? ' work in your ambiences is kept' : ' works in your ambiences are kept'); },
+    seConservan: function (n) { return n === 1 ? '1 is kept: in your ambiences or favourites' : n + ' are kept: in your ambiences and favourites'; },
+    estaEnAlbumes: function (n) { return n === 1 ? 'It’s in 1 album, which will stop showing it' : 'It’s in ' + n + ' albums, which will stop showing it'; },
     errorAnimacion: 'This animation could not be opened',
     seccionDescargas: 'Downloads',
     descargarContenido: 'Download content',
@@ -876,7 +878,8 @@ window.TEXTOS = {
     yaNoEsta: 'Non è più sulla TV',
     noSeGuardo: 'La TV non è riuscita a salvare',
     renovables: function (n) { return n + (n === 1 ? ' opera potrà cambiare' : ' opere potranno cambiare'); },
-    seConservan: function (n) { return n + (n === 1 ? ' opera dei tuoi ambienti resta' : ' opere dei tuoi ambienti restano'); },
+    seConservan: function (n) { return n === 1 ? 'Ne resta 1: nei tuoi ambienti o preferite' : 'Ne restano ' + n + ': nei tuoi ambienti e preferite'; }, // TODO revisión
+    estaEnAlbumes: function (n) { return n === 1 ? 'È in 1 album, che non la mostrerà più' : 'È in ' + n + ' album, che non la mostreranno più'; }, // TODO revisión
     errorAnimacion: 'Impossibile aprire questa animazione',
     seccionDescargas: 'Download',
     descargarContenido: 'Scarica contenuti',
@@ -1222,7 +1225,8 @@ window.TEXTOS = {
     yaNoEsta: 'N’est plus sur la TV',
     noSeGuardo: 'La TV n’a pas pu enregistrer',
     renovables: function (n) { return n + (n === 1 ? ' œuvre pourra changer' : ' œuvres pourront changer'); },
-    seConservan: function (n) { return n + (n < 2 ? ' œuvre de vos ambiances est gardée' : ' œuvres de vos ambiances sont gardées'); },
+    seConservan: function (n) { return n < 2 ? n + ' gardée : ambiances ou favoris' : n + ' gardées : ambiances et favoris'; }, // TODO revisión
+    estaEnAlbumes: function (n) { return n === 1 ? 'Elle est dans 1 album, qui ne l’affichera plus' : 'Elle est dans ' + n + ' albums, qui ne l’afficheront plus'; }, // TODO revisión
     errorAnimacion: 'Impossible d’ouvrir cette animation',
     seccionDescargas: 'Téléchargements',
     descargarContenido: 'Télécharger du contenu',
@@ -1565,7 +1569,8 @@ window.TEXTOS = {
     yaNoEsta: 'Nicht mehr auf dem TV',
     noSeGuardo: 'Der TV konnte nicht speichern',
     renovables: function (n) { return n + (n === 1 ? ' Werk kann ersetzt werden' : ' Werke können ersetzt werden'); },
-    seConservan: function (n) { return n + (n === 1 ? ' Werk aus deinen Szenen bleibt' : ' Werke aus deinen Szenen bleiben'); },
+    seConservan: function (n) { return n === 1 ? '1 bleibt: in deinen Szenen oder Favoriten' : n + ' bleiben: in deinen Szenen und Favoriten'; }, // TODO revisión
+    estaEnAlbumes: function (n) { return n === 1 ? 'Ist in 1 Album, das es dann nicht mehr zeigt' : 'Ist in ' + n + ' Alben, die es dann nicht mehr zeigen'; }, // TODO revisión
     errorAnimacion: 'Animation konnte nicht geöffnet werden',
     seccionDescargas: 'Downloads',
     descargarContenido: 'Inhalte herunterladen',
@@ -1904,7 +1909,8 @@ window.TEXTOS = {
     yaNoEsta: 'テレビにはもうありません',
     noSeGuardo: 'テレビに保存できませんでした',
     renovables: function (n) { return n + '点は入れ替わることがあります'; },
-    seConservan: function (n) { return 'シーンで使用中の' + n + '点は残ります'; },
+    seConservan: function (n) { return 'シーンとお気に入りの' + n + '点は残ります'; }, // TODO revisión
+    estaEnAlbumes: function (n) { return n + '件のアルバムに入っています。そこでも表示されなくなります'; }, // TODO revisión
     errorAnimacion: 'このアニメーションを開けません',
     seccionDescargas: 'ダウンロード',
     descargarContenido: 'コンテンツをダウンロード',
@@ -2243,7 +2249,8 @@ window.TEXTOS = {
     yaNoEsta: '이제 TV에 없어요',
     noSeGuardo: 'TV에 저장하지 못했어요',
     renovables: function (n) { return n + '점은 교체될 수 있어요'; },
-    seConservan: function (n) { return '앰비언트에 있는 ' + n + '점은 남겨요'; },
+    seConservan: function (n) { return '앰비언트와 즐겨찾기의 ' + n + '점은 남겨요'; }, // TODO revisión
+    estaEnAlbumes: function (n) { return '앨범 ' + n + '개에 있어요. 거기서도 더는 보이지 않아요'; }, // TODO revisión
     errorAnimacion: '이 애니메이션을 열 수 없어요',
     seccionDescargas: '다운로드',
     descargarContenido: '콘텐츠 다운로드',
@@ -2584,7 +2591,8 @@ window.TEXTOS = {
     yaNoEsta: '电视上已经没有了',
     noSeGuardo: '电视未能保存更改',
     renovables: function (n) { return n + ' 件作品可能会被替换'; },
-    seConservan: function (n) { return '氛围中使用的 ' + n + ' 件作品会保留'; },
+    seConservan: function (n) { return '氛围和收藏中的 ' + n + ' 件作品会保留'; }, // TODO revisión
+    estaEnAlbumes: function (n) { return '它在 ' + n + ' 个相册中，删除后相册将不再显示它'; }, // TODO revisión
     errorAnimacion: '无法打开此动画',
     seccionDescargas: '下载',
     descargarContenido: '下载内容',

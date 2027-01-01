@@ -1575,15 +1575,17 @@
     guardarTodo();
     avisar();
   }
-  // Las obras que están en un ambiente o álbum de la persona: «borrar lo descargado» las conserva.
-  function enAmbientes(fid) {
+  // «Borrar lo descargado» conserva las obras que están en un ambiente o álbum de la persona y sus favoritas.
+  function seConserva(x, a) { return a === null || !!a[x.uri] || !!favoritas[x.uri]; }
+  // Cuántas se conservarían (de esa colección, o de todas).
+  function conservadas(fid) {
     var a = albumesAhora();
-    return items.filter(function (x) { return (!fid || x.fuente === fid) && (a === null || !!a[x.uri]); }).length;
+    return items.filter(function (x) { return (!fid || x.fuente === fid) && seConserva(x, a); }).length;
   }
   function quitarSinUso(lista) {
     var a = albumesAhora();
     lista.forEach(function (x) {
-      if (a === null || a[x.uri]) delete x.rotativa;   // se queda, y ya no se renueva
+      if (seConserva(x, a)) delete x.rotativa;   // se queda, y ya no se renueva
       else quitar(x.id);
     });
   }
@@ -1674,7 +1676,7 @@
     buscar: buscar,
     borrar: borrar,
     borrarTodo: borrarTodo,
-    enAmbientes: enAmbientes,   // cuántas obras (de esa colección, o de todas) están en ambientes o álbumes
+    conservadas: conservadas,   // cuántas obras (de esa colección, o de todas) se quedan al borrar: en ambientes o favoritas
     // Renovaciones rotativas terminadas desde la última vez que se preguntó (diagnóstico)
     tomarRenovaciones: function () { var l = renovaciones; renovaciones = []; return l; },
     invalidar: invalidar,

@@ -421,40 +421,100 @@
   // con presentación, orden e intervalo del panel ◀. Se actualiza cuando se descarga o se borra una foto.
   var firmaDescargas = '';
   // Una obra de un ambiente que el registro de descargas ya no conoce (la colección se bajó otra vez, o se borró y se
-  // volvió a bajar) se busca entre lo descargado: por su archivo, por su dirección de origen o, si no la tiene (1.12.0
-  // y antes), por título y autor. De paso, a las que están bien se les anota la dirección.
+  // volvió a bajar) se busca entre lo descargado, primero por su archivo. Si su archivo sigue en la TV no se toca (se
+  // ve igual). Si conoce su dirección de origen, solo se busca por ella. Si no (1.12.0 y antes), por título y autor y
+  // solo sin dudas: autor conocido y tantas perdidas como candidatas en ese ambiente. Ante la duda se deja como está:
+  // cambiar una obra por otra no se podría deshacer. De paso, a las que están bien se les anota la dirección.
+  // Comprobar los archivos es asíncrono: si termina después de poner la escena, la vuelve a poner.
   function repararObras() {
     var D = window.Descargas;
     if (!D) return;
-    var lista = D.lista('foto'), cambio = false;
+    // Solo números para el diagnóstico (ni títulos ni nombres)
+    var cuenta = { ambientes: 0, revisadas: 0, reparadas: 0, sinEncontrar: 0, conArchivo: 0, porUri: 0, porUrl: 0, porTitulo: 0 };
+    var lista = D.lista('foto'), descargadas = {}, perdidas = {}, existe = {}, cambio = false, tarde = false;
+    lista.forEach(function (d) { descargadas[d.uri] = d; });
     estado.misAmbientes.forEach(function (a) {
       if (a.auto) return;
-      var usadas = {};
-      a.items.forEach(function (i) { var d = i.dl ? D.buscar(i.dl) : null; if (d) usadas[d.id] = true; });
+      var n = 0;
       a.items.forEach(function (i) {
         if (!i.dl) return;
+        n++;
         var d = D.buscar(i.dl);
-        if (d) {
-          if (!i.url && d.url) { i.url = d.url; cambio = true; }
-          return;
-        }
-        d = mismaObra(lista, i, usadas);
-        if (!d) return;
-        usadas[d.id] = true;
-        if (D.esFavorita(i.uri) && !D.esFavorita(d.uri)) D.alternarFavorita(d.uri);
-        i.uri = d.uri; i.dl = d.id; i.url = d.url;
-        cambio = true;
+        if (!d) perdidas[i.uri] = true;
+        else if (!i.url && d.url) { i.url = d.url; cambio = true; }
       });
+      if (n) { cuenta.ambientes++; cuenta.revisadas += n; }
     });
-    if (cambio) guardarAmbientes();
-  }
-  function mismaObra(lista, i, usadas) {
-    var libres = lista.filter(function (d) { return !usadas[d.id]; });
-    function primera(f) { return libres.filter(f)[0] || null; }
-    function mismoNombre(d) { return d.titulo === i.titulo && (d.autor || '') === (i.autor || ''); }
-    return primera(function (d) { return d.uri === i.uri; }) ||
-      (i.url ? primera(function (d) { return d.url === i.url; }) : null) ||
-      (i.titulo ? primera(function (d) { return mismoNombre(d) && d.procedencia === i.procedencia; }) || primera(mismoNombre) : null);
+    var porMirar = Object.keys(perdidas).filter(function (u) { return !descargadas[u]; }), faltan = porMirar.length;
+    porMirar.forEach(function (u) {
+      D.comprobarArchivo(u.replace(/^.*\//, ''), function (si) { existe[u] = si; if (!--faltan) reparar(); });
+    });
+    if (!porMirar.length) reparar();
+    tarde = true;
+
+    function reparar() {
+      var nuevas = {};   // dirección de archivo perdida -> { d: la obra descargada, como }
+      var propios = estado.misAmbientes.filter(function (a) { return !a.auto; });
+      function perdida(i) { return !!i.dl && !D.buscar(i.dl); }
+      // Las obras que un ambiente ya tiene (también las que se le van a poner)
+      function usadasDe(a) {
+        var r = {};
+        a.items.forEach(function (i) {
+          var d = i.dl ? D.buscar(i.dl) || (nuevas[i.uri] && nuevas[i.uri].d) : null;
+          if (d) r[d.id] = true;
+        });
+        return r;
+      }
+      // 1) Por su archivo o por su dirección de origen: no hay duda posible
+      propios.forEach(function (a) {
+        a.items.forEach(function (i) {
+          if (!perdida(i) || nuevas[i.uri]) return;
+          if (descargadas[i.uri]) nuevas[i.uri] = { d: descargadas[i.uri], como: 'porUri' };
+          else if (!existe[i.uri] && i.url) {
+            var d = lista.filter(function (x) { return x.url === i.url; })[0];
+            if (d) nuevas[i.uri] = { d: d, como: 'porUrl' };
+          }
+        });
+      });
+      // 2) Por título y autor, ambiente por ambiente
+      propios.forEach(function (a) {
+        var usadas = usadasDe(a), grupos = {};
+        a.items.forEach(function (i) {
+          if (!perdida(i) || nuevas[i.uri] || existe[i.uri] || i.url || !i.titulo || !i.autor) return;
+          var k = i.titulo + '\n' + i.autor;
+          (grupos[k] = grupos[k] || []).push(i);
+        });
+        Object.keys(grupos).forEach(function (k) {
+          var candidatas = lista.filter(function (d) { return !usadas[d.id] && d.titulo + '\n' + d.autor === k; });
+          if (candidatas.length !== grupos[k].length) return;
+          grupos[k].forEach(function (i, n) { nuevas[i.uri] = { d: candidatas[n], como: 'porTitulo' }; });
+        });
+      });
+      var tocados = {};
+      propios.forEach(function (a) {
+        var usadas = {};
+        a.items.forEach(function (i) { var d = i.dl ? D.buscar(i.dl) : null; if (d) usadas[d.id] = true; });
+        a.items.forEach(function (i) {
+          if (!perdida(i)) return;
+          var m = nuevas[i.uri];
+          if (!m || usadas[m.d.id]) { if (existe[i.uri]) cuenta.conArchivo++; else cuenta.sinEncontrar++; return; }
+          usadas[m.d.id] = true;
+          cuenta.reparadas++;
+          cuenta[m.como]++;
+          if (D.esFavorita(i.uri) && !D.esFavorita(m.d.uri)) D.alternarFavorita(m.d.uri);
+          i.uri = m.d.uri; i.dl = m.d.id; i.url = m.d.url;
+          tocados[a.id] = true;
+          cambio = true;
+        });
+      });
+      if (cambio) guardarAmbientes();
+      informar({ tipo: 'reparacion', version: VERSION, t: new Date().toISOString(), ambientes: cuenta.ambientes, revisadas: cuenta.revisadas,
+        reparadas: cuenta.reparadas, sinEncontrar: cuenta.sinEncontrar, conArchivo: cuenta.conArchivo,
+        porUri: cuenta.porUri, porUrl: cuenta.porUrl, porTitulo: cuenta.porTitulo });
+      if (!tarde || !cuenta.reparadas) return;
+      if (escenaActiva && tocados[escenaActiva.id]) aplicarEscena();
+      if (window.Miniaturas) window.Miniaturas.revisar();
+    }
   }
 
   function sincronizarDescargas() {
@@ -1335,12 +1395,24 @@
   }
 
   // En los cuadros, el video, el fotograma, las fotos y la sombra quedan tapados, pero siguen ocupando capas en la TV
-  // (73 MB → 34 MB sin ellas). Se quitan cuando el cuadro ya apareció entero y vuelven antes de cambiar de modo.
-  var temporizadorFondos = null;
+  // (73 MB → 34 MB sin ellas). Se quitan cuando el cuadro terminó de aparecer (con un tope, por si no hay fundido) y
+  // vuelven antes de cambiar de modo.
+  var TOPE_FONDOS_MS = 5000;
+  var temporizadorFondos = null, porTaparFondos = false;
+  function quitarFondos() {
+    if (!porTaparFondos) return;
+    porTaparFondos = false;
+    clearTimeout(temporizadorFondos);
+    document.body.classList.add('sin-fondos');
+  }
+  $('cuadros').addEventListener('transitionend', function (ev) {
+    if (ev.target === this && ev.propertyName === 'opacity') quitarFondos();
+  });
   function fondosTapados(tipo) {
     clearTimeout(temporizadorFondos);
-    if (tipo === 'cuadros') temporizadorFondos = setTimeout(function () { document.body.classList.add('sin-fondos'); }, 2000);
-    else if (document.body.classList.contains('sin-fondos')) {
+    porTaparFondos = tipo === 'cuadros' && !document.body.classList.contains('sin-fondos');
+    if (porTaparFondos) temporizadorFondos = setTimeout(quitarFondos, TOPE_FONDOS_MS);
+    else if (tipo !== 'cuadros' && document.body.classList.contains('sin-fondos')) {
       document.body.classList.remove('sin-fondos');
       void document.body.offsetWidth;   // vuelven antes de cambiar la clase del modo: así sus fundidos se siguen viendo
     }
@@ -1775,6 +1847,14 @@
       if (window.Miniaturas) window.Miniaturas.revisar(id);
       return ok;
     },
+    // Quita una obra descargada de los ambientes que la tienen (al eliminarla de la TV). Uno que solo la tenía a ella se
+    // queda como está («Ya no está en la TV»): un ambiente no puede quedar vacío.
+    quitarDeAmbientes: function (uri) {
+      estado.misAmbientes.filter(function (a) { return !a.auto; }).forEach(function (a) {
+        var resto = a.items.filter(function (i) { return i.uri !== uri; });
+        if (resto.length && resto.length < a.items.length) this.cambiarFotos(a.id, resto);
+      }, this);
+    },
     renombrarAmbiente: function (id, nombre) {
       var a = ambientePropio(id);
       if (!a) return false;
@@ -1975,9 +2055,12 @@
       try { m.jsMB = mb(performance.memory.usedJSHeapSize); } catch (e) { /* tampoco */ }
       return m;
     }
+    // En segundo plano la TV frena o para los temporizadores: ese tiempo no es un atasco
+    document.addEventListener('visibilitychange', function () { antes = desde = Date.now(); });
     setInterval(function () {
       var ahora = Date.now(), tarde = ahora - antes - 1000, D = window.Descargas;
       antes = ahora;
+      if (document.hidden) return;
       if (tarde > retraso) retraso = tarde;
       if (tarde > 500) atascos++;
       if (ahora - desde < cada) return;

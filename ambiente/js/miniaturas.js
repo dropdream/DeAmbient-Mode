@@ -91,7 +91,7 @@
       var xhr = new XMLHttpRequest();
       xhr.open('GET', uri);
       xhr.responseType = 'blob';
-      xhr.onload = function () { url = URL.createObjectURL(xhr.response); img.src = url; };
+      xhr.onload = function () { if (hecho) return; url = URL.createObjectURL(xhr.response); img.src = url; };
       xhr.onerror = function () { fin(null); };
       xhr.send();
     } catch (e) { fin(null); }
