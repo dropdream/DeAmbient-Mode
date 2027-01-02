@@ -31,7 +31,7 @@
 
 DeAmbient Mode è una normale app per la TV (non usa la modalità Art) che trasforma lo schermo in un ambiente rilassante: un video di natura in loop, l'orologio, la data, il meteo e, se vuoi, musica di sottofondo. Tutto si controlla con il telecomando della TV.
 
-**Versione attuale: 1.12.1** · La versione 1.12.0 è stata testata su Samsung The Frame da 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Versione attuale: 1.12.1** · La versione 1.12.1 è stata testata su Samsung The Frame da 43" (QN43LS03TA, 2020, Tizen 5.5).
 
 ### Novità della versione 1.12.1
 
@@ -40,7 +40,8 @@ DeAmbient Mode è una normale app per la TV (non usa la modalità Art) che trasf
 - **Rimuovi una foto mentre la guardi**: con un album sullo schermo, il pannello ◀ offre *Rimuovi questa foto* (con un secondo OK) e *Modifica album*. Nessun file viene mai cancellato.
 - **Raccolte rotanti più leggere**: le foto vengono ridotte a passi, con una pausa tra l’una e l’altra quando il rinnovo avviene in background, e la diagnostica facoltativa non ripete più gli avvisi.
 - **Opere che non si aprivano**: se un ambiente ha perso le sue opere perché la raccolta è stata scaricata di nuovo, l’app le ritrova all’avvio. Eliminando i download restano le preferite e le opere usate dai tuoi ambienti, e l’app dice quante sono. Prima di eliminare un’opera che è in un album, l’app lo segnala e poi la toglie dall’album.
-- **La modalità Quadro tiene meno livelli in memoria**, e la radio non si ricollega più senza motivo quando la TV si blocca.
+- **Radio per ore**: dopo qualche ora di radio, la TV poteva restare a poco a poco senza memoria fino a bloccarsi. Ora, se un frammento audio non si riesce a decodificare, viene saltato e la radio continua. Inoltre la radio non si ricollega più senza motivo quando la TV si blocca.
+- **La modalità Quadro tiene meno livelli in memoria**.
 
 ### Novità della versione 1.12.0
 

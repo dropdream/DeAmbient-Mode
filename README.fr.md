@@ -31,7 +31,7 @@
 
 DeAmbient Mode est une application TV classique (elle n’utilise pas le mode Art) qui transforme l’écran en un décor apaisant : une vidéo de nature en boucle, l’heure, la date, la météo et, si vous le souhaitez, de la musique en fond sonore. Tout se commande avec la télécommande de la TV.
 
-**Version actuelle : 1.12.1** · La version 1.12.0 a été testée sur Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Version actuelle : 1.12.1** · La version 1.12.1 a été testée sur Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5).
 
 ### Nouveautés de la version 1.12.1
 
@@ -40,7 +40,8 @@ DeAmbient Mode est une application TV classique (elle n’utilise pas le mode Ar
 - **Retirer une photo pendant que vous la regardez** : avec un album à l’écran, le panneau ◀ propose *Retirer cette photo* (avec un second OK) et *Modifier l’album*. Aucun fichier n’est jamais supprimé.
 - **Collections tournantes plus douces** : les photos sont réduites par étapes, avec une pause entre deux quand le renouvellement se fait en arrière-plan, et le diagnostic facultatif ne répète plus les avertissements.
 - **Œuvres qui ne s’ouvraient plus** : si une ambiance a perdu ses œuvres parce que la collection a été retéléchargée, l’application les retrouve au démarrage. La suppression des téléchargements garde désormais vos favoris et les œuvres de vos ambiances, et en indique le nombre. Avant de supprimer une œuvre qui est dans un album, l’application le signale, puis la retire de l’album.
-- **Le mode Tableau garde moins de couches en mémoire**, et la radio ne se reconnecte plus sans raison quand la TV se bloque.
+- **La radio pendant des heures** : après quelques heures de radio, la TV pouvait manquer peu à peu de mémoire jusqu’à se bloquer. Désormais, si un fragment audio ne peut pas être décodé, il est sauté et la radio continue. La radio ne se reconnecte plus non plus sans raison quand la TV se bloque.
+- **Le mode Tableau garde moins de couches en mémoire**.
 
 ### Nouveautés de la version 1.12.0
 

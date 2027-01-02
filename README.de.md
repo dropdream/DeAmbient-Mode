@@ -31,7 +31,7 @@
 
 DeAmbient Mode ist eine ganz normale TV-App (sie nutzt nicht den Art Mode) und verwandelt den Bildschirm in eine ruhige Ambient-Anzeige: ein Naturvideo in Endlosschleife, Uhr, Datum, Wetter und auf Wunsch Hintergrundmusik. Alles lässt sich mit der Fernbedienung steuern.
 
-**Aktuelle Version: 1.12.1** · Version 1.12.0 wurde auf dem Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5) getestet.
+**Aktuelle Version: 1.12.1** · Version 1.12.1 wurde auf dem Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5) getestet.
 
 ## Neu in 1.12.1
 
@@ -40,7 +40,8 @@ DeAmbient Mode ist eine ganz normale TV-App (sie nutzt nicht den Art Mode) und v
 - **Ein Foto entfernen, während du es siehst**: Läuft ein Album, bietet das ◀-Panel *Dieses Foto entfernen* (mit einem zweiten OK) und *Album bearbeiten*. Es wird nie eine Datei gelöscht.
 - **Sanftere rotierende Sammlungen**: Fotos werden schrittweise verkleinert, bei der Erneuerung im Hintergrund mit einer Pause dazwischen, und die optionale Diagnose wiederholt keine Warnungen mehr.
 - **Werke, die sich nicht öffnen ließen**: Hat eine Szene ihre Werke verloren, weil die Sammlung neu heruntergeladen wurde, findet die App sie beim Start wieder. Beim Löschen der Downloads bleiben deine Favoriten und die Werke deiner Szenen erhalten, und die App sagt, wie viele. Wird ein einzelnes Werk gelöscht, das in einem Album ist, sagt die App das vorher und nimmt es aus dem Album.
-- **Der Modus „Gerahmt“ hält weniger Ebenen im Speicher**, und das Radio verbindet sich nach einem Hänger des TV nicht mehr grundlos neu.
+- **Stundenlang Radio**: Nach einigen Stunden Radio konnte dem TV nach und nach der Speicher ausgehen, bis er hängen blieb. Lässt sich jetzt ein Stück Audio nicht dekodieren, wird es übersprungen und das Radio spielt weiter. Außerdem verbindet sich das Radio nach einem Hänger des TV nicht mehr grundlos neu.
+- **Der Modus „Gerahmt“ hält weniger Ebenen im Speicher**.
 
 ## Neu in 1.12.0
 
