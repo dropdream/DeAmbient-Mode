@@ -2,7 +2,7 @@
 //   PUERTO     la app (ambiente/) tal cual; /videos/<id>.mp4 devuelve el recorte WebM (CLIP) porque el Chromium 69 de la PC no trae H.264;
 //              /musica/<archivo> sirve los MP3 de AUDIO_DIR (los "de la USB").
 //   PUERTO + 1 las "radios" (otro origen, así el CORS cuenta de verdad), siempre en tiempo real a 128 kbps tras una ráfaga inicial:
-//              /mp3 (CORS ok) · /mp3-sin-cors · /aac (ADTS) · /basura · /cortada (se corta a los 7 s la primera vez) · /404
+//              /mp3 (CORS ok) · /mp3-colchon (ráfaga de 10 s, como las emisoras reales) · /mp3-sin-cors · /aac (ADTS) · /basura · /cortada (se corta a los 7 s la primera vez) · /404
 // Control (en PUERTO): /_estado (conexiones de las radios) · /_ctl?colgar=<id> (ese video no responde) · /_ctl?reset
 const http = require('http');
 const fs = require('fs');
@@ -74,7 +74,7 @@ function emitir(req, res, nombre, tipo, opciones) {
     c.bytes += n;
     res.write(out);
   };
-  enviar(48000);                                       // ráfaga inicial (3 s), como los servidores Icecast
+  enviar(opciones.rafaga || 48000);                    // ráfaga inicial (3 s), como los servidores Icecast
   const id = setInterval(() => {
     t += 100;
     enviar(BYTES_POR_TICK);
@@ -88,6 +88,7 @@ http.createServer((req, res) => {
   if (!AUDIO) { res.writeHead(500); return res.end('falta AUDIO_DIR'); }
   if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*' }); return res.end(); }
   if (ruta === '/mp3') return emitir(req, res, 'radio.mp3', 'audio/mpeg', {});
+  if (ruta === '/mp3-colchon') return emitir(req, res, 'radio.mp3', 'audio/mpeg', { rafaga: 160000 });
   if (ruta === '/mp3-sin-cors') return emitir(req, res, 'radio.mp3', 'audio/mpeg', { cors: false });
   if (ruta === '/aac') return emitir(req, res, 'radio.aac', 'audio/aac', {});
   if (ruta === '/cortada') {
