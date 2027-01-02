@@ -30,6 +30,9 @@
   var RESERVA = 50 * MB;        // espacio que debe quedar libre
   var CUPO_SIN_DATOS = 120 * MB; // si la TV no informa su espacio: tope de lo descargado en total
   var SIN_PROGRESO_MS = 60000;  // una descarga que no avanza en 1 min se da por caída
+  var PAUSA_SILENCIOSA_MS = 6000;  // entre foto y foto de una renovación en segundo plano
+  var CEDE_MS = 60;             // respiro entre los pasos de reducir una foto
+  LIM.pausaSilenciosaMs = PAUSA_SILENCIOSA_MS;   // (en LIMITES: las pruebas la acortan)
   var TEXTO_MAX = 120;          // largo máximo de cualquier texto de un archivo de colección o de índice
   var MAX_INDICE = 100;         // colecciones que se leen de un índice
   var MAX_URL_INDICE = 500;     // largo de la dirección de una colección en un índice (un índice hostil no llena el registro)
@@ -442,10 +445,14 @@
     try { cv.toBlob(function (b) { if (b) cb(b); else porUrl(); }, 'image/jpeg', CALIDAD_JPEG); } catch (e) { porUrl(); }
   }
 
-  // Escala la imagen de src. cb(null) si no hay que reducirla o no se pudo; cb({ blob, w, h, w0, h0 }).
+  // Lo que tardó cada paso de la última reducción (la autoprueba lo mide en la TV).
+  var tiempos = null;
+
+  // Escala la imagen de src. Entre abrir, escalar y comprimir se cede un momento: lo más que se bloquea la app es lo que
+  // tarda el paso más lento y no la suma. cb(null) si no hay que reducirla o no se pudo; cb({ blob, w, h, w0, h0 }).
   // La imagen y el canvas se liberan siempre (ancho/alto 0, src vacío) para que la memoria vuelva.
   function reducirImagen(src, bytes, cb) {
-    var img = new Image(), cv = null, hecho = false, vigilante = null;
+    var img = new Image(), cv = null, hecho = false, vigilante = null, t0 = Date.now();
     function fin(r) {
       if (hecho) return;
       hecho = true;
@@ -460,18 +467,36 @@
     img.onload = function () {
       var w0 = img.naturalWidth, h0 = img.naturalHeight, d = tamanoReducido(w0, h0);
       if (!d) { fin(null); return; }
-      try {
-        cv = document.createElement('canvas');
-        cv.width = d.w;
-        cv.height = d.h;
-        var cx = cv.getContext('2d');
-        if ('imageSmoothingQuality' in cx) cx.imageSmoothingQuality = 'high';
-        cx.drawImage(img, 0, 0, d.w, d.h);
-      } catch (e) { fin(null); return; }
-      canvasABlob(cv, function (blob) {
-        if (!blob || (bytes && blob.size >= bytes)) { fin(null); return; }
-        fin({ blob: blob, w: d.w, h: d.h, w0: w0, h0: h0 });
-      });
+      var t = tiempos = { abrirMs: 0, escalarMs: 0, comprimirMs: 0, escribirMs: 0 };
+      function abierta() {
+        t.abrirMs = Date.now() - t0;
+        setTimeout(escalar, CEDE_MS);
+      }
+      function escalar() {
+        if (hecho) return;
+        var antes = Date.now();
+        try {
+          cv = document.createElement('canvas');
+          cv.width = d.w;
+          cv.height = d.h;
+          var cx = cv.getContext('2d');
+          if ('imageSmoothingQuality' in cx) cx.imageSmoothingQuality = 'high';
+          cx.drawImage(img, 0, 0, d.w, d.h);
+        } catch (e) { fin(null); return; }
+        t.escalarMs = Date.now() - antes;
+        setTimeout(comprimir, CEDE_MS);
+      }
+      function comprimir() {
+        if (hecho) return;
+        var antes = Date.now();
+        canvasABlob(cv, function (blob) {
+          t.comprimirMs = Date.now() - antes;
+          if (!blob || (bytes && blob.size >= bytes)) { fin(null); return; }
+          fin({ blob: blob, w: d.w, h: d.h, w0: w0, h0: h0 });
+        });
+      }
+      // decode() descodifica sin detener la app (donde exista); si no puede, se sigue igual
+      if (img.decode) img.decode().then(abierta, abierta); else abierta();
     };
     img.src = src;
   }
@@ -519,7 +544,9 @@
       // navegador podría seguir sirviendo la imagen grande de su caché (se vio en la 43″: el registro decía 1920×1448 y al abrir
       // el archivo salía 4096×3090). Con otra dirección no hay confusión posible.
       var reducido = 'dl-' + yo.id + '-' + yo.i + '-r.jpg';
+      var antes = Date.now();
       escribirBlob(reducido, r.blob, function (err) {
+        if (tiempos) tiempos.escribirMs = Date.now() - antes;
         if (err) { borrarArchivo(reducido); cb(null); return; }   // sin poder escribir queda el original
         borrarArchivo(nombre, function () { res.nombre = reducido; cb(res); });
       });
@@ -564,6 +591,7 @@
   if (!favoritas || typeof favoritas !== 'object' || favoritas instanceof Array) favoritas = {};
   var oyentes = [];
   var porBorrar = [];   // archivos de lo quitado: se borran solo cuando el registro ya quedó guardado
+  var renovaciones = [];
 
   // Guarda el registro y, solo si se pudo (puede faltar cuota), borra los archivos de lo que se quitó.
   function guardarTodo() {
@@ -613,6 +641,10 @@
             usados[String(x.uri).replace(/^.*\//, '')] = 1;   // (si una obra perdió solo el campo `nombre`, su archivo no es huérfano)
           });
           porBorrar.forEach(function (n) { usados[n] = 1; });
+          // Lo que use un ambiente o álbum no se borra aunque el registro ya no lo conozca
+          var enUso = albumesAhora();
+          if (enUso === null) return;
+          for (var u in enUso) usados[String(u).replace(/^.*\//, '')] = 1;
           propios.forEach(function (f) {
             var t = marcaDeNombre(f.name);
             if (usados[f.name] || !t || ahora - t < UN_DIA) return;
@@ -914,8 +946,7 @@
         // La obra que se baja de nuevo (su archivo se había perdido) hereda la ★ y su lugar en los álbumes.
         if (eranFavoritas.length) favoritas[it.uri] = 1;
         reemplazadas.forEach(function (x) {
-          if (x.uri === it.uri) return;
-          try { if (conector && conector.reemplazar) conector.reemplazar(x.uri, it.uri); } catch (e) { /* un álbum que no se pueda actualizar no impide guardar */ }
+          try { if (conector && conector.reemplazar) conector.reemplazar(x.uri, it); } catch (e) { /* un álbum que no se pueda actualizar no impide guardar */ }
         });
         guardarTodo();
         cb(null, it);
@@ -927,7 +958,11 @@
   function terminar(res) {
     var t = trabajo;
     trabajo = null;
-    if (t && t.rotativa) anotarFallo('caché rotativa', t.url, res.error, t);
+    if (t && t.rotativa) {
+      anotarFallo('caché rotativa', t.url, res.error, t);
+      renovaciones.push({ t: new Date().toISOString(), ok: !!res.ok, obras: res.n || 0, fallos: res.fallos || 0 });
+      if (renovaciones.length > 20) renovaciones.shift();
+    }
     if (!(t && t.silencioso)) resultado = res;   // una renovación en segundo plano no deja mensaje
     res.fecha = Date.now();
     res.url = t ? t.url : '';
@@ -996,7 +1031,18 @@
     t.soloFotos = !!t.rotativa;
     t.adoptados = t.adoptados || [];
     var ok = 0, fallos = 0, primerError = null, redSeguidos = 0;
-    (function siguiente(i) {
+    // En una renovación en segundo plano las fotos van separadas unos segundos: bajarlas y reducirlas seguidas daba
+    // tirones en la TV. Lo que pide la persona (también «Renovar ahora») no espera.
+    function seguir(i) {
+      if (!t.silencioso || i >= elementos.length || (objetivo && ok >= objetivo)) { siguiente(i); return; }
+      var hasta = Date.now() + LIM.pausaSilenciosaMs;
+      (function aguardar() {
+        if (trabajo !== t) return;
+        if (t.cancelando || !t.silencioso || Date.now() >= hasta) { siguiente(i); return; }
+        setTimeout(aguardar, 250);
+      })();
+    }
+    function siguiente(i) {
       if (trabajo !== t) return;
       if (t.cancelando || i >= elementos.length || (objetivo && ok >= objetivo) || (t.silencioso && !ok && redSeguidos >= 2)) {
         var res = { ok: ok > 0 && !t.cancelando, n: ok, fallos: fallos,
@@ -1051,10 +1097,11 @@
           if (trabajo !== t) return;
           if (err2) { fallos++; if (!primerError) primerError = err2; } else { ok++; t.nuevos.push(it); if (t.rotativa) podarRotativa(t.fuenteId, t.rot, it.id, t); }
           avisar();
-          siguiente(i + 1);
+          seguir(i + 1);
         });
       });
-    })(0);
+    }
+    siguiente(0);
   }
 
   // Empieza una descarga desde lo que escribió la persona. Devuelve null o { error } si no pudo empezar.
@@ -1469,6 +1516,7 @@
   }
 
   // ¿Toca renovar alguna? Una por vez; la siguiente, al terminar.
+  var reintentoMenu = null;
   function vigilar() {
     if (trabajo || !conector) return;
     try { if (conector.ocupada && conector.ocupada()) return; } catch (e) { return; }
@@ -1477,7 +1525,12 @@
       var r = l[i].rot;
       // Un reloj que estuvo adelantado dejó `ultima` en el futuro: se trata como «nunca» en vez de esperar hasta esa fecha.
       var ultima = r.ultima > ahora ? 0 : (r.ultima || 0), proxima = r.proxima > ahora + REINTENTOS_MS[REINTENTOS_MS.length - 1] ? 0 : (r.proxima || 0);
-      if (ahora >= proxima && ahora - ultima >= RENOVAR_CADA) { renovar(l[i].id, {}); return; }
+      if (ahora >= proxima && ahora - ultima >= RENOVAR_CADA) {
+        // No empieza con el menú abierto (reducir las fotos se notaría al recorrerlo): se vuelve a mirar en un momento
+        if (conector.menuAbierto && conector.menuAbierto()) { clearTimeout(reintentoMenu); reintentoMenu = setTimeout(vigilar, 60000); return; }
+        renovar(l[i].id, {});
+        return;
+      }
     }
   }
   setTimeout(vigilar, ESPERA_INICIAL_MS);
@@ -1518,9 +1571,23 @@
     anular(function (t) { return t.fuenteId === id; });
     var f = fuentePorId(id);
     if (f) delete f.rot;   // borrar lo descargado de una rotativa también la detiene
-    items.filter(function (x) { return x.fuente === id; }).forEach(function (x) { quitar(x.id); });
+    quitarSinUso(items.filter(function (x) { return x.fuente === id; }));
     guardarTodo();
     avisar();
+  }
+  // «Borrar lo descargado» conserva las obras que están en un ambiente o álbum de la persona y sus favoritas.
+  function seConserva(x, a) { return a === null || !!a[x.uri] || !!favoritas[x.uri]; }
+  // Cuántas se conservarían (de esa colección, o de todas).
+  function conservadas(fid) {
+    var a = albumesAhora();
+    return items.filter(function (x) { return (!fid || x.fuente === fid) && seConserva(x, a); }).length;
+  }
+  function quitarSinUso(lista) {
+    var a = albumesAhora();
+    lista.forEach(function (x) {
+      if (seConserva(x, a)) delete x.rotativa;   // se queda, y ya no se renueva
+      else quitar(x.id);
+    });
   }
   function olvidarFuente(id) {
     anular(function (t) { return t.fuenteId === id; });
@@ -1532,7 +1599,7 @@
   function borrarTodo() {
     anular(function (t) { return !!t.rotativa; });
     fuentes.forEach(function (f) { delete f.rot; });
-    items.slice().forEach(function (x) { quitar(x.id); });
+    quitarSinUso(items.slice());
     guardarTodo();
     avisar();
   }
@@ -1562,6 +1629,7 @@
   window.Descargas = {
     enTv: function () { return hayTizen; },
     LIMITES: LIM, RESERVA: RESERVA,
+    tiemposReduccion: function () { return tiempos; },
     ROTATIVA: { OBRAS: OBRAS_ROTATIVA, OBRAS_DEF: OBRAS_ROTATIVA_DEF, MAX: MAX_ROTATIVAS, EST_OBRA: EST_OBRA, CUPO: CUPO_ROTATIVA,
       MARGEN: MARGEN_ROTATIVA, RENOVAR_CADA: RENOVAR_CADA },
     MAX_INDICE: MAX_INDICE,
@@ -1608,6 +1676,9 @@
     buscar: buscar,
     borrar: borrar,
     borrarTodo: borrarTodo,
+    conservadas: conservadas,   // cuántas obras (de esa colección, o de todas) se quedan al borrar: en ambientes o favoritas
+    // Renovaciones rotativas terminadas desde la última vez que se preguntó (diagnóstico)
+    tomarRenovaciones: function () { var l = renovaciones; renovaciones = []; return l; },
     invalidar: invalidar,
     reducida: function (id) { return reducidas[id] || null; },   // solo en la PC: el Blob reducido (para probar)
     bytes: bytesTotales,

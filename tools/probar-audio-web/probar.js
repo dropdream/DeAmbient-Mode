@@ -34,6 +34,40 @@ const VIDEO = { 'ambiente.escena': 'bokeh' };
 
 const VID = "document.getElementById('video')";
 const cuadros = () => `${VID}.webkitDecodedFrameCount`;
+// Decodificador falso (escenarios "decodificador-…"): window.__dec.colgar(n) = la llamada n no responde nunca;
+// __dec.retraso(n) = responde con esos ms de retraso. Además recoge en __log lo que la app enviaría al log-server.
+const DECODIFICADOR = `(function () {
+  var P = (window.BaseAudioContext || window.AudioContext).prototype, real = P.decodeAudioData;
+  window.__dec = { n: 0, colgadas: 0, tardias: 0, colgar: function () { return false; }, retraso: function () { return 0; } };
+  P.decodeAudioData = function (b, ok, mal) {
+    var d = window.__dec, n = d.n++;
+    if (d.colgar(n)) { d.colgadas++; return new Promise(function () {}); }
+    var r = d.retraso(n);
+    if (!r) return real.call(this, b, ok, mal);
+    return real.call(this, b, function (buf) { setTimeout(function () { d.tardias++; ok(buf); }, r); }, mal);
+  };
+  var amb;
+  Object.defineProperty(window, 'AMBIENTE', { configurable: true, get: function () { return amb; }, set: function (v) { v.diagnostico = '/_log'; amb = v; } });
+  window.__log = [];
+  var enviar = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.send = function (t) { if (typeof t === 'string' && t.indexOf('[audio]') >= 0) window.__log.push(t); return enviar.apply(this, arguments); };
+})();`;
+const fino = 'AudioWeb.estado()';
+// Vigila durante "ms" que lo que espera en memoria no crece sin límite y que nada se descuenta dos veces.
+async function vigilarMemoria(p, ms) {
+  const m = { listos_s: 0, adelante_s: 0, en_vuelo_min: 0, en_vuelo_s_min: 0 };
+  for (let t = 0; t < ms; t += 250) {
+    const e = await p.ev(fino);
+    if (e.activo) {
+      m.listos_s = Math.max(m.listos_s, e.listos_s); m.adelante_s = Math.max(m.adelante_s, e.adelante_s);
+      m.en_vuelo_min = Math.min(m.en_vuelo_min, e.en_vuelo); m.en_vuelo_s_min = Math.min(m.en_vuelo_s_min, e.en_vuelo_s);
+    }
+    await dormir(250);
+  }
+  return m;
+}
+const acotada = (m) => m.listos_s <= 15 && m.adelante_s <= 20 && m.en_vuelo_min >= 0 && m.en_vuelo_s_min > -0.001;
+
 const web = '(function(){var e=AudioWeb.estado();return {empalmado:e.empalmado,activo:e.activo,suena:e.suena,huecos:e.huecos,vol:e.vol,pausado:e.pausado,ctx:e.ctx_estado,t:e.ctx_t,err:e.error,fmt:e.formato,adelante:e.adelante_s,decod:e.decod_ms,decSeg:e.decod_seg}})()';
 const quietoActivo = "document.getElementById('quieto').classList.contains('activo')";
 const motor = 'Musica.estado().motor';
@@ -62,6 +96,8 @@ const escenarios = {
     const w = await p.ev(web);
     ok(w.huecos === 0 && w.suena && w.ctx === 'running', 'sin huecos tras ~15 s', w);
     ok(w.fmt === 'mp3', 'formato reconocido por los bytes', w.fmt);
+    const f = await p.ev('AudioWeb.estado()');
+    ok(f.colgados === 0 && f.listos_s < 3 && f.adelante_s <= 15, 'emisora normal: ningún trozo saltado ni cola en espera', { colgados: f.colgados, listos_s: f.listos_s, adelante_s: f.adelante_s });
     const e = await p.ev('Musica.estado()');
     ok(e.motor === 'web' && e.pausado === false && e.listo === 4 && e.tiempo > 5 && e.src.indexOf('/mp3') > 0, 'Musica.estado() con los mismos campos', e);
     ok((await conexiones()).filter((c) => c.ruta === '/mp3').length === 1, 'una sola conexión a la radio');
@@ -248,6 +284,77 @@ const escenarios = {
     await p.ev('Musica.detener(); 1');
   },
 
+  // La traba de la TV: algún decodeAudioData no responde nunca. El trozo se salta a los ~6 s y la radio sigue.
+  async 'decodificador-colgado'(p) {
+    await p.ev('__dec.colgar = function (n) { return n === 9 || n === 17; }; 1');
+    await p.ev(`Musica.reproducirRadio({nombre:'MP3', url:'${RADIO}/mp3-colchon'}); 1`);
+    await p.esperar(web + '.suena', 20000, 'suena');
+    const m = await vigilarMemoria(p, 45000);
+    const e = await p.ev(fino);
+    ok((await p.ev('__dec.colgadas')) === 2 && e.colgados === 2, 'varios trozos sin respuesta, todos dados por perdidos', { colgadas: await p.ev('__dec.colgadas'), saltados: e.colgados });
+    ok(acotada(m), 'la memoria queda acotada y nada se descuenta dos veces', m);
+    ok(e.suena && e.error === null && e.audio_seg > 35 && e.huecos <= 1, 'la radio sigue sonando, con a lo sumo un hueco', { audio_s: e.audio_seg, huecos: e.huecos, err: e.error });
+    ok(e.errores_decode === 0 && await p.ev(motor) === 'web' && !(await p.ev("localStorage.getItem('ambiente.radioNormal')")), 'no cuenta como error de formato: la emisora no queda marcada');
+    ok((await conexiones()).length === 1, 'sin reconexiones');
+    const ev = await p.ev("__log.filter(function (l) { return l.indexOf('decode_colgado') > 0; })");
+    ok(ev.length === 2 && /"motivo":"tiempo"/.test(ev[0]) && /"espera_ms":[67]\d{3},/.test(ev[0]), 'diagnóstico: evento decode_colgado a los ~6 s', ev[0]);
+    await p.esperar("__log.some(function (l) { return /\\[audio\\] ventana/.test(l); })", 12000, 'ventana');
+    const v = await p.ev("__log.filter(function (l) { return /\\[audio\\] ventana/.test(l); }).pop()");
+    ok(/"listos_n":\d+,"listos_s":[\d.]+,"vuelo_max_ms":\d+,"colgados":\d+/.test(v), 'diagnóstico: ventana con listos_n, listos_s y vuelo_max_ms', v);
+  },
+
+  // Un trozo que tarda 10 s: se salta a los ~6 s y su respuesta tardía se ignora.
+  async 'decodificador-lento'(p) {
+    await p.ev('__dec.retraso = function (n) { return n === 5 ? 10000 : 0; }; 1');
+    await p.ev(`Musica.reproducirRadio({nombre:'MP3', url:'${RADIO}/mp3'}); 1`);
+    await p.esperar(web + '.suena', 20000, 'suena');
+    await p.esperar(fino + '.colgados === 1', 15000, 'saltado por tiempo');
+    ok((await p.ev('__dec.tardias')) === 0, 'saltado antes de que responda');
+    const a = await p.ev(fino);
+    const m = await vigilarMemoria(p, 14000);
+    const e = await p.ev(fino);
+    ok((await p.ev('__dec.tardias')) === 1, 'la respuesta tardía llegó');
+    ok(acotada(m) && e.colgados === 1 && e.en_vuelo <= 2, 'se ignora y no se descuenta dos veces', { memoria: m, en_vuelo: e.en_vuelo });
+    ok(e.suena && e.error === null && e.audio_seg - a.audio_seg > 10 && e.huecos <= 1, 'la radio sigue sonando, con a lo sumo un hueco', { huecos: e.huecos, audio_s: e.audio_seg });
+  },
+
+  // Tope a lo decodificado que espera detrás (aquí bajado a 2 s para que salte antes que el de tiempo).
+  async 'decodificador-tope-cola'(p) {
+    await p.ev('AudioWeb._cfg.maxListosSeg = 2; __dec.colgar = function (n) { return n === 6; }; 1');
+    await p.ev(`Musica.reproducirRadio({nombre:'MP3', url:'${RADIO}/mp3'}); 1`);
+    await p.esperar(web + '.suena', 20000, 'suena');
+    await p.esperar(fino + '.colgados === 1', 30000, 'saltado');
+    const ev = await p.ev("__log.filter(function (l) { return l.indexOf('decode_colgado') > 0; })[0]");
+    ok(/"motivo":"cola"/.test(ev), 'se salta al pasar el tope de segundos en espera', ev);
+    const m = await vigilarMemoria(p, 5000);
+    const e = await p.ev(fino);
+    ok(m.listos_s <= 4 && m.en_vuelo_min >= 0 && e.suena && e.huecos <= 1, 'lo que espera no pasa del tope y la radio sigue', { memoria: m, huecos: e.huecos });
+  },
+
+  // El decodificador deja de responder del todo: la radio muda se reconecta y vuelve a sonar cuando se recupera.
+  async 'decodificador-muerto'(p) {
+    await p.ev(`Musica.reproducirRadio({nombre:'MP3', url:'${RADIO}/mp3'}); 1`);
+    await p.esperar(web + '.suena', 20000, 'suena');
+    await dormir(3000);
+    await p.ev('__dec.colgar = function () { return true; }; 1');
+    const t0 = Date.now();
+    let m = { listos_s: 0, adelante_s: 0, en_vuelo_min: 0, en_vuelo_s_min: 0 }, cx = [];
+    while (Date.now() - t0 < 50000 && cx.length < 2) {
+      const x = await vigilarMemoria(p, 1000);
+      m = { listos_s: Math.max(m.listos_s, x.listos_s), adelante_s: Math.max(m.adelante_s, x.adelante_s), en_vuelo_min: Math.min(m.en_vuelo_min, x.en_vuelo_min), en_vuelo_s_min: Math.min(m.en_vuelo_s_min, x.en_vuelo_s_min) };
+      cx = await conexiones();
+    }
+    ok(cx.length >= 2, 'radio muda: se reconecta sola', { s: Math.round((Date.now() - t0) / 1000), conexiones: cx.length });
+    ok(acotada(m), 'memoria acotada mientras estaba muda', m);
+    const err = await p.ev("__log.filter(function (l) { return / error \\{/.test(l); })[0]");
+    ok(/decodificación colgada/.test(err || ''), 'el motivo es la decodificación colgada', err);
+    await p.ev('__dec.colgar = function () { return false; }; 1');
+    await p.esperar(web + '.suena', 40000, 'vuelve a sonar');
+    await dormir(5000);
+    const e = await p.ev(fino);
+    ok(e.suena && e.error === null && await p.ev(motor) === 'web', 'recuperado el decodificador, vuelve a sonar por Web Audio', { audio_s: e.audio_seg });
+  },
+
   // Calidad de las uniones entre trozos: el MP3 entero decodificado de una vez frente al mismo MP3 troceado con el módulo de producción
   // (incluye la etiqueta ID3 y la trama Xing del inicio, y entrega por pedazos de 4 KB como una red).
   async 'uniones'(p) {
@@ -338,6 +445,7 @@ const escenarios = {
         window.webapis={appcommon:{AppCommonScreenSaverState:{SCREEN_SAVER_OFF:0,SCREEN_SAVER_ON:1},
           setScreenSaver:function(s,ok,err){ if(window.__falla){ err({name:'Error'}); throw new Error('x'); } window.__pp.push(s); ok(); }}};
         var __si=window.setInterval; window.setInterval=function(f,t){ if(t===300000){(window.__c5=window.__c5||[]).push(f);window.__periodo=t;} return __si.apply(window,arguments); };`;
+      if (nombre.indexOf('decodificador') === 0) extra = DECODIFICADOR;
       const p = await pestana(DEBUG, APP + '/index.html', semilla(sem) + extra);
       try {
         await p.esperar(`${VID}.readyState>=3 && !${VID}.paused`, 20000, 'el video de fondo arranca').catch(() => {});

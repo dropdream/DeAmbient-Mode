@@ -55,6 +55,9 @@ Para futuros traductores o revisores del idioma `zh` (bloque `zh` de `ambiente/j
 | pared / wall (1.12.0) | **墙面** | `pared`, `paredes.*`, README | El fondo detrás del cuadro; «Ninguna» = sin pared (el paspartú llena la pantalla). Por revisar |
 | ocultar por inactividad / hide when idle (1.12.0) | **无操作时隐藏** | `ocultarSinUsar`, README | Oculta widgets y crédito; distinto de atenuar (`despuesDe`). Por revisar |
 | sonando / playing (1.12.0) | **播放中** | `sonando` | Delante del detalle de la emisora que suena. Por revisar |
+| editar álbum / edit album (1.12.1) | **编辑相册** | `editarAlbum`, README | Opciones de un álbum (▶ en la lista, o panel ◀). Por revisar |
+| quitar esta foto / remove this photo (1.12.1) | **移除这张照片** | `quitarEstaFoto`, README | Sacar del álbum, nunca borrar el archivo: no usar el mismo verbo que `eliminarAlbum`. Por revisar |
+| cambiar nombre, eliminar álbum / rename, delete album (1.12.1) | **重命名** · **删除相册** | `cambiarNombre`, `eliminarAlbum` | Por revisar |
 
 ## Tipografía y formato
 

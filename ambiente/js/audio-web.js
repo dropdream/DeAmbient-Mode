@@ -8,6 +8,8 @@
 //      Cada trozo repite al inicio las últimas tramas del anterior (el depósito de bits del MP3 hace que
 //      las primeras salgan mal) y el reproductor las salta.
 //   3. decodeAudioData por trozo y AudioBufferSourceNode.start(t) encadenados, con un colchón inicial.
+//      En la TV un decodeAudioData puede no responder NUNCA: cada trozo tiene tope de tiempo, lo decodificado que
+//      espera detrás de él tiene tope de segundos (si no, llena la memoria) y una radio muda se reconecta.
 //
 // API: window.AudioWeb
 //   soportado()
@@ -32,7 +34,10 @@
     sinDatosMs: 15000,      // radio sin recibir un byte durante este tiempo: se da por cortada
     arranqueMaxMs: 20000,   // radio que no llega a sonar en este tiempo
     desvioMaxFrac: 0.2,     // un trozo decodificado que dura >20 % distinto de lo esperado (HE-AAC mal decodificado)
-    sondeoFormato: 8192     // bytes que se miran para reconocer MP3 o AAC
+    sondeoFormato: 8192,    // bytes que se miran para reconocer MP3 o AAC
+    topeDecodTrozos: 4,     // un trozo que lleva en el decodificador 4 veces su duración (~6 s) se da por perdido
+    maxListosSeg: 15,       // audio decodificado esperando detrás de un trozo pendiente: al pasarlo se salta ese trozo
+    mudaMs: 20000           // radio que recibe datos pero no programa nada nuevo y ya no le queda qué sonar
   };
 
   function ahora() { return window.performance ? performance.now() : Date.now(); }
@@ -313,7 +318,8 @@
   function nuevoSt(desc, cb) {
     return {
       id: ++sesion, desc: desc, cb: cb, tipo: desc.tipo, tPeticion: ahora(), fuente: null, troc: crearTroceador(),
-      seq: 0, proxSeq: 0, listos: {}, cola: [], pendSeg: 0, enVuelo: 0, enVueloSeg: 0,
+      seq: 0, proxSeq: 0, listos: {}, cola: [], pendSeg: 0, vuelo: {}, enVuelo: 0, enVueloSeg: 0, colgados: 0,
+      sigVisto: -1, tSig: 0, bytesSig: 0,
       arrancado: false, siguiente: 0, empalme: 0, tInicioCtx: 0, arranqueMs: null, tSuena: 0, finFuente: false, finDecod: false,
       terminado: false, pausado: false, ultimoByte: ahora(),
       bytes: 0, audioSeg: 0, decodMs: 0, decodMsMax: 0, decodSeg: 0, trozos: 0, huecos: 0, huecoMs: 0, errDecode: 0, jsMs: 0,
@@ -332,10 +338,25 @@
     }
   }
 
+  // Segundos de audio leído que aún no ha sonado: programado (o en la cola inicial), decodificándose y
+  // decodificado pero esperando un trozo anterior. Todo cuenta para dejar de leer: todo ocupa memoria.
   function adelante(s) {
     var ya = s.arrancado ? Math.max(0, s.siguiente - ctx.currentTime) : s.pendSeg;
-    return ya + s.enVueloSeg;
+    return ya + s.enVueloSeg + segListos(s);
   }
+  function segListos(s) {
+    var k, t = 0;
+    for (k in s.listos) if (s.listos[k].buf) t += s.listos[k].esperado;
+    return t;
+  }
+  function vueloMaxMs(s) {
+    var k, t = ahora(), m = 0;
+    for (k in s.vuelo) m = Math.max(m, t - s.vuelo[k].desde);
+    return m;
+  }
+  // Sesión sustituida o parada: se suelta el audio que no llegó a programarse. Un decodeAudioData que no responde
+  // retiene sus avisos y, con ellos, la sesión entera.
+  function vaciar(s) { s.listos = {}; s.cola = []; s.pendSeg = 0; s.vuelo = {}; }
 
   // Error de la sesión. tipo: 'cors' | 'formato' | 'red' | 'http' | 'lectura' | 'archivo' | 'arranque'.
   // Lo ya programado sigue sonando (si es una radio que se cortó, la reconexión puede empalmar con eso).
@@ -348,7 +369,8 @@
   // ---------- bucle de lectura ----------
   function bucle(s) {
     if (s.id !== sesion || s.terminado || s.finFuente) return;
-    if (adelante(s) > CFG.maxAdelanteSeg) { setTimeout(function () { bucle(s); }, 200); return; }   // contrapresión: no se lee más
+    // contrapresión: no se lee más (y ese tiempo sin leer no cuenta como silencio)
+    if (adelante(s) > CFG.maxAdelanteSeg) { s.ultimoByte = ahora(); setTimeout(function () { bucle(s); }, 200); return; }
     s.fuente.leer(function (err, datos) {
       if (s.id !== sesion) return;
       if (err) { fallo(s, err.tipo || 'lectura', err.msg || String(err)); return; }
@@ -376,13 +398,28 @@
   // ---------- decodificación ----------
   function decodificar(s, tr) {
     var seq = s.seq++, t0 = ahora(), hecho = false, nBytes = tr.bytes.length, inicio = hex(tr.bytes, 8);   // decodeAudioData deja el buffer vacío (lo traspasa)
+    s.vuelo[seq] = { desde: t0, perder: perder };             // "desde": para el tope (se corre si la app estuvo bloqueada o en pausa)
     s.enVuelo++; s.enVueloSeg += tr.esperado;
 
-    function ok(buf) {
-      if (hecho) return; hecho = true;
-      if (s.id !== sesion) return;
-      var ms = ahora() - t0, esperadoTotal = tr.trim + tr.esperado, desvio = (buf.duration - esperadoTotal) * 1000;
+    // Único sitio donde el trozo deja de estar en vuelo: responda, falle o se dé por perdido, se descuenta una sola vez.
+    function salir() {
+      if (hecho) return false;
+      hecho = true; delete s.vuelo[seq];
+      if (s.id !== sesion) return false;
       s.enVuelo--; s.enVueloSeg -= tr.esperado;
+      return true;
+    }
+    // El decodificador no responde: el trozo se salta como uno fallido. No cuenta como error de formato
+    // (eso dejaría la emisora marcada 30 días como "reproductor normal"). motivo: 'tiempo' | 'cola'.
+    function perder(motivo) {
+      if (!salir()) return;
+      s.colgados++;
+      s.listos[seq] = { error: true, esperado: tr.esperado };
+      emitir('decode_colgado', { seq: seq, motivo: motivo, espera_ms: Math.round(ahora() - t0), en_vuelo: s.enVuelo, listos_s: r1(segListos(s)) });
+    }
+    function ok(buf) {
+      if (!salir()) return;                                    // respuesta tardía de un trozo ya saltado: se ignora
+      var ms = ahora() - t0, esperadoTotal = tr.trim + tr.esperado, desvio = (buf.duration - esperadoTotal) * 1000;
       s.decodMs += ms; if (ms > s.decodMsMax) s.decodMsMax = ms;
       s.decodSeg += tr.esperado; s.trozos++;
       if (Math.abs(desvio) > s.desvioMax) s.desvioMax = Math.abs(desvio);
@@ -402,9 +439,7 @@
       programar(s); revisarFin(s);
     }
     function mal(e) {
-      if (hecho) return; hecho = true;
-      if (s.id !== sesion) return;
-      s.enVuelo--; s.enVueloSeg -= tr.esperado;
+      if (!salir()) return;
       s.errDecode++;
       if (s.erroresMostrados++ < 5) emitir('decode_error', { seq: seq, bytes: nBytes, inicio: inicio, msg: String(e && (e.message || e.name) || e) });
       s.listos[seq] = { error: true, esperado: tr.esperado };
@@ -417,19 +452,31 @@
       if (p && p.catch) p.catch(function () { /* ya lo atiende mal() */ });
     } catch (e) { mal(e); }
   }
+  // Trozos que llevan demasiado en el decodificador: se saltan y lo que esperaba detrás sigue.
+  function revisarVuelo(s) {
+    var k, t = ahora(), tope = CFG.topeDecodTrozos * CFG.trozoSeg * 1000, saltados = 0;
+    for (k in s.vuelo) if (t - s.vuelo[k].desde > tope) { s.vuelo[k].perder('tiempo'); saltados++; }
+    if (saltados) { programar(s); revisarFin(s); }
+  }
 
   // ---------- programación encadenada ----------
   function programar(s) {
-    var it;
-    while (s.listos[s.proxSeq]) {
-      it = s.listos[s.proxSeq]; delete s.listos[s.proxSeq]; s.proxSeq++;
-      if (it.error) { s.perdidosSeg += it.esperado; continue; }
-      if (!s.arrancado) {
-        s.cola.push(it); s.pendSeg += Math.max(0, it.buf.duration - it.trim);
-        if (s.pendSeg >= CFG.colchonSeg) arrancar(s);
-        continue;
+    var it, falta;
+    for (;;) {
+      while (s.listos[s.proxSeq]) {
+        it = s.listos[s.proxSeq]; delete s.listos[s.proxSeq]; s.proxSeq++;
+        if (it.error) { s.perdidosSeg += it.esperado; continue; }
+        if (!s.arrancado) {
+          s.cola.push(it); s.pendSeg += Math.max(0, it.buf.duration - it.trim);
+          if (s.pendSeg >= CFG.colchonSeg) arrancar(s);
+          continue;
+        }
+        colocar(s, it);
       }
-      colocar(s, it);
+      // Lo decodificado detrás de un trozo pendiente no crece sin límite: pasado el tope, ese trozo se salta.
+      falta = s.vuelo[s.proxSeq];
+      if (!falta || segListos(s) <= CFG.maxListosSeg) break;
+      falta.perder('cola');
     }
     if (!s.arrancado && s.finDecod && s.cola.length) arrancar(s);   // archivo corto: sin colchón completo
   }
@@ -476,14 +523,22 @@
   function alReloj() {
     var s = st;
     if (!s || !ctx) return;
-    var c = ctx.currentTime, t = ahora();
+    var c = ctx.currentTime, t = ahora(), k;
+    // Los topes no cuentan el tiempo en pausa ni el que la app estuvo bloqueada (un tic tarde vale, como mucho, 1 s).
+    var quieto = !s.prevPared ? 0 : s.pausado ? t - s.prevPared : Math.max(0, t - s.prevPared - 1000);
+    if (quieto) { s.tSig += quieto; for (k in s.vuelo) s.vuelo[k].desde += quieto; }
+    if (s.arrancado && s.siguiente !== s.sigVisto) { s.sigVisto = s.siguiente; s.tSig = t; s.bytesSig = s.bytes; }
     if (s.prevCtx !== null && !s.pausado) { s.ctxAvance += c - s.prevCtx; s.paredAvance += (t - s.prevPared) / 1000; }
+    // El reloj va cada 250 ms: si tardó mucho más, la app estuvo bloqueada y los datos esperaban. No es silencio.
+    if (s.prevPared && t - s.prevPared > 1000) s.ultimoByte = Math.min(t, s.ultimoByte + (t - s.prevPared));
     s.prevCtx = s.pausado ? null : c; s.prevPared = t;
     if (s.arrancado && !s.tSuena && c >= s.tInicioCtx && c > 0) {
       s.tSuena = t;
       emitir('suena', { arranque_ms: s.arranqueMs, ctx_t: r2(c) });
     }
     if (s.terminado || s.pausado) return;
+    revisarVuelo(s);
+    if (s.terminado) return;
     if (s.finDecod && s.arrancado && c >= s.siguiente) {
       s.terminado = true;
       emitir('fin', { audio_s: r1(s.audioSeg), huecos: s.huecos, errores_decode: s.errDecode });
@@ -491,7 +546,8 @@
     }
     if (s.tipo === 'radio') {
       // Una radio que se queda colgada sin cerrar la conexión nunca avisa: se vigila.
-      if (!s.finFuente && t - s.ultimoByte > CFG.sinDatosMs && adelante(s) < CFG.maxAdelanteSeg / 2) fallo(s, 'lectura', 'sin datos durante ' + Math.round((t - s.ultimoByte) / 1000) + ' s');
+      if (!s.finFuente && s.arrancado && c >= s.siguiente && s.bytes > s.bytesSig && t - s.tSig > CFG.mudaMs) fallo(s, 'lectura', 'decodificación colgada');
+      else if (!s.finFuente && t - s.ultimoByte > CFG.sinDatosMs && adelante(s) < CFG.maxAdelanteSeg / 2) fallo(s, 'lectura', 'sin datos durante ' + Math.round((t - s.ultimoByte) / 1000) + ' s');
       else if (!s.tSuena && t - s.tPeticion > CFG.arranqueMaxMs) fallo(s, 'arranque', 'no llegó a sonar en ' + Math.round(CFG.arranqueMaxMs / 1000) + ' s (contexto ' + ctx.state + ')');
     }
   }
@@ -502,6 +558,7 @@
     var v = document.getElementById('video'), o = {
       suena: e.suena, ctx: e.ctx_estado, adelante_s: r1(e.adelante_s), huecos: e.huecos, errores_decode: e.errores_decode,
       decod_ms_por_s: e.decod_seg ? Math.round(e.decod_ms / e.decod_seg) : null, desvio_max_ms: Math.round(e.desvio_max_ms),
+      listos_n: e.listos_n, listos_s: r1(e.listos_s), vuelo_max_ms: Math.round(e.vuelo_max_ms), colgados: e.colgados,
       deriva: e.pared_avance_s > 1 ? r2(e.ctx_avance_s / e.pared_avance_s) : null, tramas_perdidas: e.tramas_perdidas, bytes: e.bytes
     };
     if (v && v.getAttribute('src')) {
@@ -533,6 +590,7 @@
     if (st) {
       try { if (st.fuente) st.fuente.cancelar(); } catch (e) { /* ya cerrada */ }
       soltarFuentes(st);
+      vaciar(st);
       st = null;
     }
     huerfanas.forEach(soltarFuentes);
@@ -551,6 +609,7 @@
         tFin = previo.siguiente;
         huerfanas.push(previo);                   // lo ya programado sigue sonando mientras se reconecta
       } else soltarFuentes(previo);
+      vaciar(previo);
     }
     if (empalmar) huerfanas = huerfanas.filter(function (h) { return h.fuentes.length > 0; });
     else { huerfanas.forEach(soltarFuentes); huerfanas = []; }
@@ -594,9 +653,11 @@
   }
 
   function estado() {
-    var s = st;
+    var s = st, k, listosN = s ? s.cola.length : 0;
     if (!s || !ctx) return { activo: false, vol: vol };
+    for (k in s.listos) if (s.listos[k].buf) listosN++;
     return {
+      listos_n: listosN, listos_s: segListos(s) + s.pendSeg, vuelo_max_ms: vueloMaxMs(s), colgados: s.colgados, en_vuelo: s.enVuelo, en_vuelo_s: s.enVueloSeg,
       activo: true, nombre: s.desc.nombre, tipo: s.tipo, empalmado: !!s.empalmado, formato: s.troc.formato(), ctx_estado: ctx.state, ctx_t: ctx.currentTime, vol: vol,
       pausado: s.pausado, arrancado: s.arrancado, suena: !!s.tSuena, arranque_ms: s.arranqueMs, hitos: s.hitos, adelante_s: adelante(s),
       bytes: s.bytes, audio_seg: s.audioSeg, decod_ms: s.decodMs, decod_seg: s.decodSeg, trozos: s.trozos, huecos: s.huecos, hueco_ms: s.huecoMs,
@@ -613,6 +674,6 @@
     },
     reproducir: iniciar, parar: parar, pausar: pausar, reanudar: reanudar, volumen: volumen, estado: estado, registrar: registrar,
     // Para las pruebas de lógica en el PC.
-    _troceador: crearTroceador
+    _troceador: crearTroceador, _cfg: CFG
   };
 })();

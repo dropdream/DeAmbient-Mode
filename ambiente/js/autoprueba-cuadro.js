@@ -121,6 +121,35 @@ window.AutopruebaCuadro = function (paso, ayuda) {
     espera(1500, function () { fin(!!obra() && !!window.Capa && window.Capa.diagnostico().activo, 'obra en ' + obra()); });
   });
 
+  // 1.12.1: en el cuadro, el video, el fotograma, las fotos y la sombra quedan tapados y se quitan (menos capas en la TV).
+  paso('cuadro: las capas tapadas se quitan y vuelven al cambiar de modo', function (fin) {
+    var CAPAS = ['video', 'quieto', 'fotos', 'sombra'], mal = [];
+    function quitadas() { return CAPAS.filter(function (x) { return getComputedStyle($(x)).display === 'none'; }).length; }
+    function ver(cuando_, esperadas) { if (quitadas() !== esperadas) mal.push(cuando_ + ': ' + quitadas() + ' quitadas'); }
+    var video = App.escenas().filter(function (e) { return e.tipo === 'video'; })[0];
+    espera(1200, function () {
+      ver('en el cuadro', 4);
+      App.actualizarAmbiente(id, { modo: 'pantalla' });
+      ver('al pasar a pantalla completa', 0);
+      cuando(fundido('fotos', true), function () {
+        if (opacidad('fotos') < 0.99) mal.push('en pantalla completa no se ven las fotos');
+        if (opacidad('sombra') < 0.99) mal.push('en pantalla completa no hay sombra');
+        App.setEscena(video.id);
+        ver('al pasar a un video', 0);
+        espera(1500, function () {
+          // (un navegador sin H.264 cambia el video por la aurora, que no lleva sombra)
+          if (document.body.classList.contains('tipo-video') && opacidad('sombra') < 0.99) mal.push('en el video no hay sombra');
+          App.actualizarAmbiente(id, { modo: 'cuadro' });
+          App.setEscena(id);
+          espera(2600, function () {
+            ver('de vuelta al cuadro', 4);
+            fin(!mal.length && !!obra(), mal.join('; ') || 'quitadas en el cuadro, presentes en foto y video');
+          });
+        });
+      });
+    });
+  }, 30000);
+
   paso('cuadro: lados o banda según la proporción', function (fin) {
     var casos = [], mal = [];
     Object.keys(TABLA).forEach(function (g) { Object.keys(FORMAS).forEach(function (f) { casos.push([g, f]); }); });

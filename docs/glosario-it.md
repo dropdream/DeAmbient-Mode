@@ -55,6 +55,9 @@ Para futuros traductores y revisores. Fuente de verdad: `ambiente/js/i18n.js` (b
 | pared / wall (1.12.0) | **Parete** | `pared`, `paredes.*`, README | El fondo detrás del cuadro; «Ninguna» = sin pared (el paspartú llena la pantalla). Por revisar |
 | ocultar por inactividad / hide when idle (1.12.0) | **Nascondi se inattivo** | `ocultarSinUsar`, README | Oculta widgets y crédito; distinto de atenuar (`despuesDe`). Por revisar |
 | sonando / playing (1.12.0) | **In riproduzione** | `sonando` | Delante del detalle de la emisora que suena. Por revisar |
+| editar álbum / edit album (1.12.1) | **Modifica album** | `editarAlbum`, README | Opciones de un álbum (▶ en la lista, o panel ◀). Por revisar |
+| quitar esta foto / remove this photo (1.12.1) | **Rimuovi questa foto** | `quitarEstaFoto`, README | Sacar del álbum, nunca borrar el archivo: no usar el mismo verbo que `eliminarAlbum`. Por revisar |
+| cambiar nombre, eliminar álbum / rename, delete album (1.12.1) | **Rinomina** · **Elimina album** | `cambiarNombre`, `eliminarAlbum` | Por revisar |
 
 ## Formato
 

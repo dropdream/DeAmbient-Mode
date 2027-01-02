@@ -6,7 +6,7 @@
 
 <sub>Übersetzung von Claude. Korrekturen durch die Community sind willkommen (Pull Request oder Issue).</sub>
 
-![Version](https://img.shields.io/badge/version-1.12.0-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.12.1-blue) ![Tizen](https://img.shields.io/badge/Tizen-5.5%20%7C%206.5-1428a0) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ![DeAmbient Mode auf einem Samsung The Frame](docs/screenshots/home.jpg)
 
@@ -33,7 +33,17 @@
 
 DeAmbient Mode ist eine ganz normale TV-App (sie nutzt nicht den Art Mode) und verwandelt den Bildschirm in eine ruhige Ambient-Anzeige: ein Naturvideo in Endlosschleife, Uhr, Datum, Wetter und auf Wunsch Hintergrundmusik. Alles lässt sich mit der Fernbedienung steuern.
 
-**Aktuelle Version: 1.12.0** · Getestet auf dem Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5).
+**Aktuelle Version: 1.12.1** · Version 1.12.1 wurde auf dem Samsung The Frame 43" (QN43LS03TA, 2020, Tizen 5.5) getestet.
+
+## Neu in 1.12.1
+
+- **Alben lassen sich bearbeiten**: Unter *Meine Szenen* zeigt OK ein Album und ▶ öffnet *Album bearbeiten*: *Fotos im Album* (OK entfernt eines oder holt es zurück, groß hinter dem Menü zu sehen), *Fotos hinzufügen*, *Umbenennen* mit der TV-Tastatur und *Album löschen* (mit einem zweiten OK). Szenen aus einem USB-Ordner lassen sich genauso bearbeiten.
+- **Jedes Album mit Vorschaubild**: sein erstes Foto. Vorhandene Alben bekommen es nach und nach von selbst; ohne USB-Stick ist das Bild blass, und die Zeile sagt, warum.
+- **Ein Foto entfernen, während du es siehst**: Läuft ein Album, bietet das ◀-Panel *Dieses Foto entfernen* (mit einem zweiten OK) und *Album bearbeiten*. Es wird nie eine Datei gelöscht.
+- **Sanftere rotierende Sammlungen**: Fotos werden schrittweise verkleinert, bei der Erneuerung im Hintergrund mit einer Pause dazwischen, und die optionale Diagnose wiederholt keine Warnungen mehr.
+- **Werke, die sich nicht öffnen ließen**: Hat eine Szene ihre Werke verloren, weil die Sammlung neu heruntergeladen wurde, findet die App sie beim Start wieder. Beim Löschen der Downloads bleiben deine Favoriten und die Werke deiner Szenen erhalten, und die App sagt, wie viele. Wird ein einzelnes Werk gelöscht, das in einem Album ist, sagt die App das vorher und nimmt es aus dem Album.
+- **Stundenlang Radio**: Nach einigen Stunden Radio konnte dem TV nach und nach der Speicher ausgehen, bis er hängen blieb. Lässt sich jetzt ein Stück Audio nicht dekodieren, wird es übersprungen und das Radio spielt weiter. Außerdem verbindet sich das Radio nach einem Hänger des TV nicht mehr grundlos neu.
+- **Der Modus „Gerahmt“ hält weniger Ebenen im Speicher**.
 
 ## Neu in 1.12.0
 
@@ -82,9 +92,9 @@ DeAmbient Mode ist eine ganz normale TV-App (sie nutzt nicht den Art Mode) und v
   - *Vollbild*: eine Diashow (langsamer Zoom bei Fotos, eines pro Minute; jedes Video läuft bis zum Ende).
   - *Gerahmt*: jeweils ein Werk, fest in der Mitte als Hintergrund, mit Passepartout in sechs Farben und auf Wunsch Wand und Rahmen; die Widgets liegen davor.
   - *Galerie*: bis zu drei gerahmte Werke, die jeweils einzeln wechseln (höchstens ein Video gleichzeitig, damit auch langsamere Fernseher flüssig bleiben).
-  In der *Galerie* sitzen die Rahmen im freien Bereich des Bildschirms, abseits der Uhr. Darstellung, Passepartout, **Reihenfolge** (nacheinander oder zufällig: bei jedem Start der App und nach jedem Durchlauf neu gemischt) und **Wechselintervall** (15 s, 30 s, 1, 2, 5, 10 oder 30 min; Videos laufen bis zum Ende) lassen sich später ändern unter *Szenen → Meine Szenen → Szene erstellen → deine Szene*.
+  In der *Galerie* sitzen die Rahmen im freien Bereich des Bildschirms, abseits der Uhr. Darstellung, Passepartout, **Reihenfolge** (nacheinander oder zufällig: bei jedem Start der App und nach jedem Durchlauf neu gemischt) und **Wechselintervall** (15 s, 30 s, 1, 2, 5, 10 oder 30 min; Videos laufen bis zum Ende) lassen sich später ändern unter *Szenen → Meine Szenen* (▶ auf deiner Szene).
 - **Inhalte herunterladen** (**Szenen → Inhalte herunterladen**): Fotos (JPG, PNG, WebP), animiertes WebP, [Lottie](https://lottiefiles.com)-Animationen (Canvas-Renderer, keine externen Bilder), MP4-Videos (H.264, bis 1920×1080) und Sammlungen (`docs/coleccion.md`) von jedem direkten `https`-Link, mit Fortschrittsbalken und *Abbrechen*. Die App wandelt Freigabelinks von Google Drive und Dropbox um, merkt sich deine Adressen, prüft den tatsächlichen Typ, die Größe, den freien Speicher und ob der Fernseher das Video abspielen kann, und speichert niemals Code. Fotos landen unter *Kunst → Meine Fotos*, Animationen unter *Animierte Hintergründe* und Videos unter *Meine Videos*, mit Urheber und Lizenz auf dem Bildschirm; gelöscht wird unter *Inhalte herunterladen → Heruntergeladen*.
-- **Lieblingsfotos und Alben**: *Meine Szenen → Fotos verwalten* listet die heruntergeladenen Fotos und die auf deinem USB-Stick; mit OK markierst du einen Favoriten, ▶ öffnet seine Optionen. *Album erstellen* mischt beide Arten (nur Favoriten oder alle) und zeigt sie wie jede deiner Szenen.
+- **Lieblingsfotos und Alben**: *Meine Szenen → Fotos verwalten* listet die heruntergeladenen Fotos und die auf deinem USB-Stick; mit OK markierst du einen Favoriten, ▶ öffnet seine Optionen. *Album erstellen* mischt beide Arten (deine Favoriten sind schon ausgewählt) und zeigt sie wie jede deiner Szenen; mit ▶ bearbeitest du es.
 - **Meine Teams** (*Menü → Meine Teams*): eine Karte mit dem nächsten Spiel von bis zu 3 Teams (Fußball, NBA, NFL, MLB, NHL): Wappen, Gegner, Wettbewerb, Tag und Uhrzeit in der Zeitzone deines Fernsehers; das Live-Ergebnis während des Spiels und danach der Endstand. Sie sitzt in der Ecke gegenüber der Uhr, weicht dem Wetter, den gerahmten Bildern und dem Werknachweis aus, wird beim Dimmen mit abgedunkelt und wandert wie die Uhr. Daten von ESPN (inoffizielle öffentliche API, ohne Schlüssel; bei einem Fehler blendet sich die Karte aus).
 - **12 Uhrenstile**: Digital 24 h, Digital 12 h und 10 analoge Designs: Porzellan, Vorhersage (Ring mit dem Wetter der nächsten 12 Stunden), Ring, Chronograph, Sektor, Orbital, Ziffern, Kontur, Relief hell und Relief dunkel.
 - **Uhr anpassen**: 7 Schriftarten, 3 Größen, 5 Positionen auf dem Bildschirm, 3 Datumsformate (lang, kurz, mit Kalenderwoche); Datum, Wetter und den laufenden Titel kannst du ein- oder ausblenden. Die Stile zeigen beim Durchblättern im Menü eine Live-Vorschau.

@@ -18,7 +18,7 @@ $s = "aevalsrc=0.3*sin(2*PI*(220+60*sin(2*PI*0.2*t))*t)+0.2*sin(2*PI*330*t)|0.3*
 ## Correr
 ```powershell
 $env:AUDIO_DIR = "$env:TEMP\audio-web"
-node tools\probar-audio-web\probar.js                 # todos (~4 min)
+node tools\probar-audio-web\probar.js                 # todos (~7 min)
 node tools\probar-audio-web\probar.js usb uniones     # solo algunos
 ```
 Variables: `CHROMIUM` (ruta del chrome.exe 69), `TEMP_DIR` (carpeta del perfil temporal del navegador; nunca el del autor), `PUERTO` (5290; las radios simuladas usan +1).
@@ -37,6 +37,7 @@ Variables: `CHROMIUM` (ruta del chrome.exe 69), `TEMP_DIR` (carpeta del perfil t
 | `error-repetido` | Emisora caída: reintentos y paso al `<audio>` solo por esta vez |
 | `aac`, `formato-desconocido` | AAC (este Chromium no lo decodifica) y basura → respaldo |
 | `usb` | MP3 por trozos, pausa que conserva la posición, siguiente pista, `.ogg` → `<audio>` |
+| `decodificador-colgado`, `-lento`, `-tope-cola`, `-muerto` | `decodeAudioData` falso que no responde o tarda 10 s: se salta el trozo, la memoria queda acotada, la radio sigue; muda del todo, se reconecta; campos de diagnóstico |
 | `uniones` | ID3 + Xing + MP3 troceado: sin clics en las uniones |
 | `sin-web-audio` | `settings.audioWeb = false` |
 

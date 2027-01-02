@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.12.0';
+  var VERSION = '1.12.1';
   var S = window.AMBIENTE || {};
   var $ = function (id) { return document.getElementById(id); };
 
@@ -29,10 +29,13 @@
   // ---------- Fallos que no se ven en pantalla ----------
   // Una obra que falta se salta sin avisar y una renovación en segundo plano no interrumpe: lo que falló queda aquí
   // (los últimos 50) y, con el diagnóstico activo, se envía a la PC. unaVez: no repetir lo ya anotado (una obra rota
-  // vuelve a fallar en cada vuelta).
-  var fallos = [];
+  // vuelve a fallar en cada vuelta). Las claves ya anotadas se guardan aparte: con más de 50 obras rotas la lista da
+  // la vuelta y no por eso se vuelve a avisar.
+  var fallos = [], anotados = Object.create(null);
   function anotarFallo(f, unaVez) {
-    if (unaVez && fallos.some(function (x) { return x.que === f.que && x.uri === f.uri && x.motivo === f.motivo; })) return;
+    var clave = f.que + '\n' + f.uri + '\n' + f.motivo;
+    if (unaVez && anotados[clave]) return;
+    anotados[clave] = true;
     f.t = new Date().toISOString();
     fallos.push(f);
     if (fallos.length > 50) fallos.shift();
@@ -109,8 +112,21 @@
       return v === null ? porDefecto : JSON.parse(v);
     } catch (e) { return porDefecto; }
   }
+  // false si la TV no pudo (sin sitio o sin almacenamiento).
   function guardar(clave, valor) {
-    try { localStorage.setItem('ambiente.' + clave, JSON.stringify(valor)); } catch (e) { /* sin almacenamiento */ }
+    try { localStorage.setItem('ambiente.' + clave, JSON.stringify(valor)); return true; } catch (e) { return false; }
+  }
+  // Los ambientes propios y álbumes: si no caben, se sueltan las miniaturas (se rehacen solas), nunca un álbum.
+  function guardarAmbientes() {
+    if (guardar('misAmbientes', estado.misAmbientes)) return true;
+    return !!(window.Miniaturas && window.Miniaturas.descartar()) && guardar('misAmbientes', estado.misAmbientes);
+  }
+  // Tras un cambio de la persona: avisa si no se pudo guardar.
+  var ultimoGuardado = true;
+  function guardarYAvisar() {
+    var ok = ultimoGuardado = guardarAmbientes();
+    if (!ok) aviso(T().noSeGuardo, 6000, true);
+    return ok;
   }
 
   // Opciones de reloj, fecha y clima (los nombres visibles están en i18n.js).
@@ -301,7 +317,7 @@
     var e = { id: a.id, nombre: a.auto ? T().misFotos : a.nombre, propio: true, auto: a.auto, detalle: resumenAmbiente(a), modo: a.modo,
       aleatorio: a.orden === 'aleatorio', cadaSeg: a.cadaSeg };
     // Lo descargado trae autor y licencia: se muestran como el crédito de las galerías.
-    e.alMostrar = function (p) { mostrarCredito(creditoDe(p)); };
+    e.alMostrar = function (p) { mostrarCredito(creditoDe(p)); obraCambio(); };
     // Ninguna obra se pudo abrir. Se avisa solo si hay fotos de la TV o del USB (la persona puede conectarlo) y una vez
     // cada vez que se pone el ambiente; con todo descargado no hay nada que hacer y no se interrumpe la pantalla.
     var avisado = false;
@@ -309,7 +325,7 @@
       anotarFallo({ que: 'ambiente', uri: a.id, motivo: 'ninguna obra se pudo abrir' }, true);
       if (avisado || a.items.every(function (i) { return i.dl; })) return;
       avisado = true;
-      aviso(T().albumSinArchivos, 6000);
+      aviso(T().albumSinArchivos, 6000, true);
     };
     if (a.modo === 'pantalla') {
       e.tipo = 'fotos';
@@ -404,6 +420,103 @@
   // Las fotos descargadas forman solas el ambiente "Mis fotos" (Arte → Mis fotos): un ambiente propio más,
   // con presentación, orden e intervalo del panel ◀. Se actualiza cuando se descarga o se borra una foto.
   var firmaDescargas = '';
+  // Una obra de un ambiente que el registro de descargas ya no conoce (la colección se bajó otra vez, o se borró y se
+  // volvió a bajar) se busca entre lo descargado, primero por su archivo. Si su archivo sigue en la TV no se toca (se
+  // ve igual). Si conoce su dirección de origen, solo se busca por ella. Si no (1.12.0 y antes), por título y autor y
+  // solo sin dudas: autor conocido y tantas perdidas como candidatas en ese ambiente. Ante la duda se deja como está:
+  // cambiar una obra por otra no se podría deshacer. De paso, a las que están bien se les anota la dirección.
+  // Comprobar los archivos es asíncrono: si termina después de poner la escena, la vuelve a poner.
+  function repararObras() {
+    var D = window.Descargas;
+    if (!D) return;
+    // Solo números para el diagnóstico (ni títulos ni nombres)
+    var cuenta = { ambientes: 0, revisadas: 0, reparadas: 0, sinEncontrar: 0, conArchivo: 0, porUri: 0, porUrl: 0, porTitulo: 0 };
+    var lista = D.lista('foto'), descargadas = {}, perdidas = {}, existe = {}, cambio = false, tarde = false;
+    lista.forEach(function (d) { descargadas[d.uri] = d; });
+    estado.misAmbientes.forEach(function (a) {
+      if (a.auto) return;
+      var n = 0;
+      a.items.forEach(function (i) {
+        if (!i.dl) return;
+        n++;
+        var d = D.buscar(i.dl);
+        if (!d) perdidas[i.uri] = true;
+        else if (!i.url && d.url) { i.url = d.url; cambio = true; }
+      });
+      if (n) { cuenta.ambientes++; cuenta.revisadas += n; }
+    });
+    var porMirar = Object.keys(perdidas).filter(function (u) { return !descargadas[u]; }), faltan = porMirar.length;
+    porMirar.forEach(function (u) {
+      D.comprobarArchivo(u.replace(/^.*\//, ''), function (si) { existe[u] = si; if (!--faltan) reparar(); });
+    });
+    if (!porMirar.length) reparar();
+    tarde = true;
+
+    function reparar() {
+      var nuevas = {};   // dirección de archivo perdida -> { d: la obra descargada, como }
+      var propios = estado.misAmbientes.filter(function (a) { return !a.auto; });
+      function perdida(i) { return !!i.dl && !D.buscar(i.dl); }
+      // Las obras que un ambiente ya tiene (también las que se le van a poner)
+      function usadasDe(a) {
+        var r = {};
+        a.items.forEach(function (i) {
+          var d = i.dl ? D.buscar(i.dl) || (nuevas[i.uri] && nuevas[i.uri].d) : null;
+          if (d) r[d.id] = true;
+        });
+        return r;
+      }
+      // 1) Por su archivo o por su dirección de origen: no hay duda posible
+      propios.forEach(function (a) {
+        a.items.forEach(function (i) {
+          if (!perdida(i) || nuevas[i.uri]) return;
+          if (descargadas[i.uri]) nuevas[i.uri] = { d: descargadas[i.uri], como: 'porUri' };
+          else if (!existe[i.uri] && i.url) {
+            var d = lista.filter(function (x) { return x.url === i.url; })[0];
+            if (d) nuevas[i.uri] = { d: d, como: 'porUrl' };
+          }
+        });
+      });
+      // 2) Por título y autor, ambiente por ambiente
+      propios.forEach(function (a) {
+        var usadas = usadasDe(a), grupos = {};
+        a.items.forEach(function (i) {
+          if (!perdida(i) || nuevas[i.uri] || existe[i.uri] || i.url || !i.titulo || !i.autor) return;
+          var k = i.titulo + '\n' + i.autor;
+          (grupos[k] = grupos[k] || []).push(i);
+        });
+        Object.keys(grupos).forEach(function (k) {
+          var candidatas = lista.filter(function (d) { return !usadas[d.id] && d.titulo + '\n' + d.autor === k; });
+          if (candidatas.length !== grupos[k].length) return;
+          grupos[k].forEach(function (i, n) { nuevas[i.uri] = { d: candidatas[n], como: 'porTitulo' }; });
+        });
+      });
+      var tocados = {};
+      propios.forEach(function (a) {
+        var usadas = {};
+        a.items.forEach(function (i) { var d = i.dl ? D.buscar(i.dl) : null; if (d) usadas[d.id] = true; });
+        a.items.forEach(function (i) {
+          if (!perdida(i)) return;
+          var m = nuevas[i.uri];
+          if (!m || usadas[m.d.id]) { if (existe[i.uri]) cuenta.conArchivo++; else cuenta.sinEncontrar++; return; }
+          usadas[m.d.id] = true;
+          cuenta.reparadas++;
+          cuenta[m.como]++;
+          if (D.esFavorita(i.uri) && !D.esFavorita(m.d.uri)) D.alternarFavorita(m.d.uri);
+          i.uri = m.d.uri; i.dl = m.d.id; i.url = m.d.url;
+          tocados[a.id] = true;
+          cambio = true;
+        });
+      });
+      if (cambio) guardarAmbientes();
+      informar({ tipo: 'reparacion', version: VERSION, t: new Date().toISOString(), ambientes: cuenta.ambientes, revisadas: cuenta.revisadas,
+        reparadas: cuenta.reparadas, sinEncontrar: cuenta.sinEncontrar, conArchivo: cuenta.conArchivo,
+        porUri: cuenta.porUri, porUrl: cuenta.porUrl, porTitulo: cuenta.porTitulo });
+      if (!tarde || !cuenta.reparadas) return;
+      if (escenaActiva && tocados[escenaActiva.id]) aplicarEscena();
+      if (window.Miniaturas) window.Miniaturas.revisar();
+    }
+  }
+
   function sincronizarDescargas() {
     if (!window.Descargas) return false;
     var lista = window.Descargas.lista();
@@ -414,7 +527,7 @@
     var pos = -1;
     estado.misAmbientes.forEach(function (a, i) { if (a.auto === 'descargadas') pos = i; });
     var items = fotos.map(function (f) {
-      return { uri: f.uri, tipo: 'imagen', titulo: f.titulo, autor: f.autor, licencia: f.licencia, museo: f.museo, procedencia: f.procedencia, dl: f.id };
+      return { uri: f.uri, tipo: 'imagen', titulo: f.titulo, autor: f.autor, licencia: f.licencia, museo: f.museo, procedencia: f.procedencia, dl: f.id, url: f.url };
     });
     if (!items.length) {
       if (pos >= 0) estado.misAmbientes.splice(pos, 1);
@@ -423,7 +536,7 @@
     } else {
       estado.misAmbientes[pos].items = items;
     }
-    guardar('misAmbientes', estado.misAmbientes);
+    guardarAmbientes();
     return true;
   }
   // ¿El ambiente elegido ya no existe (se borró lo descargado)? Vuelve al de siempre.
@@ -451,26 +564,57 @@
   }
   var reinicioMisFotos = null;
   // «Mis fotos» en pantalla completa: la lista cambia (llegó o salió una obra) sin reiniciar la presentación.
-  // La obra que se ve se queda donde está; las nuevas van al final. false si hay que rehacer la escena (enmarcada, etc.).
+  // false si hay que rehacer la escena (enmarcada, etc.).
   function actualizarFotosEnVivo() {
-    var e = escenaActiva, a = null;
-    estado.misAmbientes.forEach(function (x) { if (x.auto === 'descargadas') a = x; });
-    if (!a || !e || e.id !== 'mis-fotos' || e.tipo !== 'fotos' || !e.fotos || previaAj) return false;
-    var nueva = escenaPropia(a).fotos, porSrc = {}, viejas = {}, conservadas = [], fotoActual = e.ultimaFoto || null;
-    nueva.forEach(function (f) { porSrc[f.src] = f; });
-    e.fotos.forEach(function (f) { viejas[f.src] = 1; if (porSrc[f.src]) conservadas.push(porSrc[f.src]); });
-    var antes = fotoActual ? e.fotos.indexOf(fotoActual) : -1;
-    nueva.forEach(function (f) { if (!viejas[f.src]) conservadas.push(f); });
-    e.fotos = conservadas;
-    e.detalle = escenaPropia(a).detalle;
-    if (fotoActual && porSrc[fotoActual.src]) {
-      e.ultimaFoto = porSrc[fotoActual.src];
-      fotoIdx = conservadas.indexOf(e.ultimaFoto);
+    var e = escenaActiva;
+    if (!e || e.id !== 'mis-fotos' || e.tipo !== 'fotos') return false;
+    return actualizarEnVivo('mis-fotos');
+  }
+  function ambientePropio(id) {
+    for (var i = 0; i < estado.misAmbientes.length; i++) if (estado.misAmbientes[i].id === id) return estado.misAmbientes[i];
+    return null;
+  }
+  // La lista de fotos de un ambiente propio cambió y es el que se ve: se sigue sin reiniciar. La obra que se ve se
+  // queda donde está; las nuevas van al final (en orden aleatorio) o en su sitio (en orden). yaSigue: si la que se
+  // veía ya no está, pasa a la siguiente ahora mismo; si no, cuando toque. false si hay que rehacer la escena.
+  function actualizarEnVivo(id, yaSigue) {
+    var a = ambientePropio(id), e = escenaActiva;
+    if (!a || !e || e.id !== id || previaAj) return false;
+    var nueva = escenaPropia(a);
+    if (nueva.tipo !== e.tipo) return false;
+    e.detalle = nueva.detalle;
+    if (e.tipo === 'cuadros') return !!(window.Cuadros && window.Cuadros.cambiar(nueva.piezas));
+    if (!e.fotos || !e.fotos.length || !nueva.fotos.length) return false;
+    var porSrc = {}, viejas = {}, actual = e.ultimaFoto || null, antes = actual ? e.fotos.indexOf(actual) : -1;
+    nueva.fotos.forEach(function (f) { porSrc[f.src] = f; });
+    e.fotos.forEach(function (f) { viejas[f.src] = 1; });
+    var lista = e.aleatorio ?
+      e.fotos.filter(function (f) { return porSrc[f.src]; }).map(function (f) { return porSrc[f.src]; })
+        .concat(nueva.fotos.filter(function (f) { return !viejas[f.src]; })) :
+      nueva.fotos;
+    var lugar = function (src) { for (var i = 0; i < lista.length; i++) if (lista[i].src === src) return i; return -1; };
+    var largoAntes = e.fotos.length, fotosAntes = e.fotos;
+    e.fotos = lista;
+    intentosFallidos = 0;
+    if (actual && porSrc[actual.src]) {
+      e.ultimaFoto = porSrc[actual.src];
+      fotoIdx = lugar(actual.src);
+      if (e.visible && e.visible.src === actual.src) e.visible = e.ultimaFoto;
+      if (videoEnPresentacion && (largoAntes === 1) !== (lista.length === 1)) {
+        video.loop = lista.length === 1;
+        programarSiguiente(lista.length === 1 ? 864e5 : 600000);
+      }
     } else if (antes >= 0) {
-      fotoIdx = Math.min(antes, conservadas.length) - 1;   // la que se veía ya no está: sigue la siguiente
+      // La que se veía ya no está: sigue la primera posterior que continúa en la lista
+      var sig = -1;
+      for (var k = 1; k < largoAntes && sig < 0; k++) sig = lugar(fotosAntes[(antes + k) % largoAntes].src);
+      fotoIdx = (sig < 0 ? Math.min(antes, lista.length) : sig) - 1;
+      if (yaSigue) siguienteFoto();
     }
     return true;
   }
+  // La obra que se ve cambió (el panel ◀ tiene fijada la anterior para «Quitar esta foto»).
+  function obraCambio() { if (window.Menu && window.Menu.obraCambio) window.Menu.obraCambio(); }
 
   // ---------- Reloj ----------
   function dosDigitos(n) { return n < 10 ? '0' + n : '' + n; }
@@ -1010,6 +1154,8 @@
     if (item.tipo === 'video') {
       cargaFoto++; // una foto anterior que aún esté cargando ya no debe tapar el video
       mostrarVideoEnPresentacion(src, escena, lista);
+      escena.visible = item;
+      obraCambio();
       return;
     }
     // Solo cuenta la última carga pedida: si una foto pesada tarda y entretanto se pidió otra (o
@@ -1020,6 +1166,8 @@
       if (n !== cargaFoto || escena !== escenaActiva) return;
       intentosFallidos = 0;
       mostrarCredito(item);
+      escena.visible = item;
+      obraCambio();
       terminarVideoEnPresentacion();
       var anterior = $(capaActiva);
       capaActiva = capaActiva === 'fotoA' ? 'fotoB' : 'fotoA';
@@ -1038,7 +1186,7 @@
     img.onerror = function () {
       // Foto ilegible (o USB retirado): salta a la siguiente sin quedar en bucle infinito.
       if (n !== cargaFoto || escena !== escenaActiva) return;
-      obraFallida(src, item.dl || (escena.dl && escena.dl.id));
+      if (!escena.sinRegistro) obraFallida(src, item.dl || (escena.dl && escena.dl.id));
       if (++intentosFallidos < lista.length) siguienteFoto();
       else if (escena.alFallar) escena.alFallar(); // todo el álbum falló (p. ej. era del USB y no está puesto)
     };
@@ -1070,7 +1218,7 @@
       anotarFallo({ que: 'animación', uri: escena.dl.uri, motivo: invalida ? 'el archivo falta o está dañado' : 'no se pudo reproducir' });
       if (invalida && window.Descargas) window.Descargas.invalidar(escena.dl.id);
       if (idPrevia) { idPrevia = null; aplicarEscena(); return; }
-      aviso(T().errorAnimacion, 5000);
+      aviso(T().errorAnimacion, 5000, true);
       estado.escena = 'aurora'; // sin guardarla: al reabrir se vuelve a intentar
       aplicarEscena();
     };
@@ -1151,7 +1299,7 @@
       // Video descargado que no se pudo leer (borrado o dañado): se olvida y se avisa.
       if (window.Descargas) window.Descargas.invalidar(escenaActiva.dl.id);
       if (idPrevia) { idPrevia = null; aplicarEscena(); return; }
-      aviso(T().sinVideo, 5000);
+      aviso(T().sinVideo, 5000, true);
       estado.escena = 'aurora';
       aplicarEscena();
       return;
@@ -1159,7 +1307,7 @@
     var enLinea = window.Videos.invalidar(escenaActiva.id);
     if (enLinea && video.getAttribute('src') !== enLinea) { reproducirVideo(enLinea); return; }
     if (idPrevia) { idPrevia = null; aplicarEscena(); return; } // vista previa fallida: vuelve al ambiente de siempre
-    aviso(T().sinVideo, 5000);
+    aviso(T().sinVideo, 5000, true);
     estado.escena = 'aurora';
     aplicarEscena();
   });
@@ -1189,7 +1337,7 @@
     },
     aurora: function () {
       cedido = escenaActiva.id;
-      aviso(T().sinDecodificador, 7000);
+      aviso(T().sinDecodificador, 7000, true);
       estado.escena = 'aurora'; // sin guardar: al reabrir se vuelve a intentar con el video elegido
       aplicarEscena();
     }
@@ -1213,7 +1361,7 @@
       if (escena !== escenaActiva) return;
       if (!obras || !obras.length) {
         anotarFallo({ que: 'galería', uri: escena.id, motivo: 'sin la lista de obras (sin conexión)' }, true);
-        if (!intento) aviso(T().sinGaleria, 5000);
+        if (!intento) aviso(T().sinGaleria, 5000, true);
         reintentoGaleria = setTimeout(function () {
           if (escena === escenaActiva) cargarGaleria(escena, empezar, intento + 1);
         }, Math.min(600000, 30000 * Math.pow(2, intento)));
@@ -1227,9 +1375,54 @@
     if (escenaActiva.galeria && !escenaActiva.fotos) aplicarEscena();
   });
 
+  // Vista previa de una sola foto (al recorrer las de un álbum) y por dónde iba la presentación antes de ella.
+  var fotoPrevia = null, reanudar = null;
+  function escenaDeFoto(f) {
+    return { id: '__foto', tipo: 'fotos', nombre: '', cadaSeg: 86400, sinRegistro: true, fotos: [{ src: f.uri, tipo: f.tipo === 'video' ? 'video' : 'imagen' }] };
+  }
+  // Al volver de la vista previa la presentación sigue en la obra que se veía (o en la siguiente que quede).
+  function retomar() {
+    var e = escenaActiva, r = reanudar;
+    if (!r || idPrevia || e.id !== r.id) return;
+    reanudar = null;
+    var lista = e.tipo === 'cuadros' ? e.piezas : e.fotos;
+    if (!lista) return;
+    for (var i = 0; i < r.cola.length; i++) {
+      for (var j = 0; j < lista.length; j++) {
+        if ((lista[j].src || lista[j].uri) === r.cola[i]) { e.desde = r.cola[i]; return; }
+      }
+    }
+  }
+
+  // En los cuadros, el video, el fotograma, las fotos y la sombra quedan tapados, pero siguen ocupando capas en la TV
+  // (73 MB → 34 MB sin ellas). Se quitan cuando el cuadro terminó de aparecer (con un tope, por si no hay fundido) y
+  // vuelven antes de cambiar de modo.
+  var TOPE_FONDOS_MS = 5000;
+  var temporizadorFondos = null, porTaparFondos = false;
+  function quitarFondos() {
+    if (!porTaparFondos) return;
+    porTaparFondos = false;
+    clearTimeout(temporizadorFondos);
+    document.body.classList.add('sin-fondos');
+  }
+  $('cuadros').addEventListener('transitionend', function (ev) {
+    if (ev.target === this && ev.propertyName === 'opacity') quitarFondos();
+  });
+  function fondosTapados(tipo) {
+    clearTimeout(temporizadorFondos);
+    porTaparFondos = tipo === 'cuadros' && !document.body.classList.contains('sin-fondos');
+    if (porTaparFondos) temporizadorFondos = setTimeout(quitarFondos, TOPE_FONDOS_MS);
+    else if (tipo !== 'cuadros' && document.body.classList.contains('sin-fondos')) {
+      document.body.classList.remove('sin-fondos');
+      void document.body.offsetWidth;   // vuelven antes de cambiar la clase del modo: así sus fundidos se siguen viendo
+    }
+  }
+
   function aplicarEscena() {
-    escenaActiva = buscarEscena(idPrevia || estado.escena);
+    escenaActiva = idPrevia === '__foto' ? escenaDeFoto(fotoPrevia) : buscarEscena(idPrevia || estado.escena);
+    retomar();
     if (!idPrevia) estado.escena = escenaActiva.id;
+    fondosTapados(escenaActiva.tipo);
     cambiarClase('tipo-', escenaActiva.tipo);
     // Sobre fotos, video y animación los widgets llevan fondo translúcido (en los cuadros lo decide cuadros.js).
     document.body.classList.toggle('con-fondo', ['fotos', 'video', 'lottie', 'aurora'].indexOf(escenaActiva.tipo) >= 0);
@@ -1269,6 +1462,17 @@
         intentosFallidos = 0;
         segFoto = seg;
         document.documentElement.style.setProperty('--seg-foto', seg + 's');
+        var e = escenaActiva;
+        if (e.desde) {
+          // Se empieza por esa obra (en orden aleatorio va segunda: al llegar a la primera se volvería a barajar)
+          var pos = e.fotos.map(function (f) { return f.src; }).indexOf(e.desde);
+          if (pos >= 0 && e.aleatorio && e.fotos.length > 1) {
+            e.fotos = barajar(e.fotos.slice());
+            pos = e.fotos.map(function (f) { return f.src; }).indexOf(e.desde);
+            e.fotos.splice(1, 0, e.fotos.splice(pos, 1)[0]);
+            fotoIdx = 0;
+          } else if (pos >= 0) fotoIdx = pos - 1;
+        }
         siguienteFoto();
       };
       if (escenaActiva.galeria) {
@@ -1387,8 +1591,10 @@
   }
 
   var temporizadorAviso = null;
-  function aviso(texto, ms) {
-    informar({ tipo: 'aviso', version: VERSION, texto: texto, t: new Date().toISOString() }); // para saber después qué se leyó
+  // problema: algo no se pudo mostrar o guardar; esos, y solo esos, se envían al diagnóstico (los del menú, el brillo o
+  // la música no).
+  function aviso(texto, ms, problema) {
+    if (problema) informar({ tipo: 'aviso', version: VERSION, texto: texto, t: new Date().toISOString() }); // para saber después qué se leyó
     var el = $('aviso');
     el.textContent = texto;
     el.classList.add('visible');
@@ -1420,6 +1626,32 @@
       if (id === idPrevia) return;
       idPrevia = id;
       aplicarEscena();
+    },
+    // Muestra en grande una foto (de un álbum que se está editando); restaurarEscena() vuelve.
+    previewFoto: function (f) {
+      if (idPrevia === '__foto' && fotoPrevia.uri === f.uri) return;
+      if (idPrevia !== '__foto') {
+        var e = escenaActiva, v = e.tipo === 'cuadros' ? (window.Cuadros && window.Cuadros.actual()) : e.visible;
+        reanudar = null;
+        if (!idPrevia && e.propio && v) {
+          var lista = (e.tipo === 'cuadros' ? e.piezas : e.fotos).map(function (x) { return x.src || x.uri; });
+          var pos = lista.indexOf(v.src || v.uri);
+          if (pos >= 0) reanudar = { id: e.id, cola: lista.slice(pos).concat(lista.slice(0, pos)) };
+        }
+      }
+      fotoPrevia = f;
+      idPrevia = '__foto';
+      aplicarEscena();
+    },
+    // La foto que se ve del álbum o ambiente propio: { uri, titulo } (null en Galería: hay varias).
+    fotoVisible: function () {
+      var e = escenaActiva, a = e.propio ? ambientePropio(e.id) : null;
+      if (idPrevia || !a || a.auto || a.modo === 'galeria') return null;
+      var it = e.tipo === 'cuadros' ? (window.Cuadros && window.Cuadros.actual()) : e.visible;
+      var uri = it && (it.uri || it.src);
+      // (recién quitada, mientras carga la siguiente, ya no cuenta)
+      if (!a.items.some(function (i) { return i.uri === uri; })) return null;
+      return { uri: uri, titulo: it.titulo || '' };
     },
     restaurarEscena: function () {
       if (!idPrevia) return;
@@ -1503,6 +1735,8 @@
       aplicarBrillo();
     },
     misAmbientes: function () { return estado.misAmbientes; },
+    // ¿Se pudo guardar el último cambio de la persona? (si no, ya se avisó: no decir encima «creado» o «eliminado»)
+    guardadoOk: function () { return ultimoGuardado; },
     MODOS: MODOS,
     PASPARTUS: PASPARTUS,
     ORDENES: ORDENES,
@@ -1552,7 +1786,7 @@
         estado.misAmbientes[i] = normalizarAmbiente(fusionar(a, cambios));
       });
       if (propio) {
-        guardar('misAmbientes', estado.misAmbientes);
+        guardarYAvisar();
       } else if (escenaActiva.galeria) {
         estado.ajustesGaleria[id] = normalizarGaleria(fusionar(estado.ajustesGaleria[id], cambios));
         guardar('ajustesGaleria', estado.ajustesGaleria);
@@ -1598,8 +1832,35 @@
       var id = 'mio-' + Date.now();
       datos.id = id;
       estado.misAmbientes.push(normalizarAmbiente(datos));
-      guardar('misAmbientes', estado.misAmbientes);
+      guardarYAvisar();
+      if (window.Miniaturas) window.Miniaturas.revisar(id);
       return id;
+    },
+    // Quitar o agregar fotos: se guarda al momento y, si es el que se ve, sigue sin reiniciar la presentación.
+    // yaSigue: si la foto que se ve ya no está, pasar a la siguiente enseguida. false si la TV no pudo guardar.
+    cambiarFotos: function (id, items) {
+      var a = ambientePropio(id);
+      if (!a || !items.length) return false;
+      a.items = items.slice();
+      var ok = guardarYAvisar();
+      if (estado.escena === id && !idPrevia && !actualizarEnVivo(id, true)) aplicarEscena();
+      if (window.Miniaturas) window.Miniaturas.revisar(id);
+      return ok;
+    },
+    // Quita una obra descargada de los ambientes que la tienen (al eliminarla de la TV). Uno que solo la tenía a ella se
+    // queda como está («Ya no está en la TV»): un ambiente no puede quedar vacío.
+    quitarDeAmbientes: function (uri) {
+      estado.misAmbientes.filter(function (a) { return !a.auto; }).forEach(function (a) {
+        var resto = a.items.filter(function (i) { return i.uri !== uri; });
+        if (resto.length && resto.length < a.items.length) this.cambiarFotos(a.id, resto);
+      }, this);
+    },
+    renombrarAmbiente: function (id, nombre) {
+      var a = ambientePropio(id);
+      if (!a) return false;
+      a.nombre = nombre;
+      if (escenaActiva.id === id) escenaActiva.nombre = nombre;
+      return guardarYAvisar();
     },
     // cambios: { modo }, { paspartu }, { orden } o { cadaSeg }. Si es el ambiente visible, se vuelve a aplicar.
     actualizarAmbiente: function (id, cambios) {
@@ -1608,8 +1869,9 @@
         for (var k in cambios) a[k] = cambios[k];
         estado.misAmbientes[i] = normalizarAmbiente(a);
       });
-      guardar('misAmbientes', estado.misAmbientes);
+      guardarYAvisar();
       if (estado.escena === id) aplicarEscena();
+      if (window.Miniaturas) window.Miniaturas.revisar(id);
     },
     // (OK solo oculta: los cuadros de la galería no se mueven)
     cajaReloj: function () { return cajaReloj; },
@@ -1618,7 +1880,8 @@
       idPrevia = null;
       if (id === 'mis-fotos') return; // se arma sola con las fotos descargadas
       estado.misAmbientes = estado.misAmbientes.filter(function (a) { return a.id !== id; });
-      guardar('misAmbientes', estado.misAmbientes);
+      guardarYAvisar();
+      if (window.Miniaturas) window.Miniaturas.revisar();
       if (estado.escena === id) { estado.escena = S.escenaInicial || 'aurora'; guardar('escena', estado.escena); }
       aplicarEscena();
     },
@@ -1705,13 +1968,20 @@
     // La caché rotativa nunca borra las obras de un álbum ni la que se ve, y no renueva con un video o una animación sonando.
     window.Descargas.conectar({
       // Una obra se bajó de nuevo (su archivo se había perdido) con otra dirección de archivo: los álbumes que la tenían pasan a la nueva
-      reemplazar: function (vieja, nueva) {
+      reemplazar: function (vieja, obra) {
         var cambio = false;
         estado.misAmbientes.forEach(function (a) {
           if (a.auto) return;
-          a.items.forEach(function (i) { if (i.uri === vieja) { i.uri = nueva; cambio = true; } });
+          a.items.forEach(function (i) {
+            if (i.uri !== vieja) return;
+            i.uri = obra.uri; i.dl = obra.id; i.url = obra.url;
+            cambio = true;
+          });
         });
-        if (cambio) guardar('misAmbientes', estado.misAmbientes);
+        if (cambio) {
+          guardarAmbientes();
+          if (window.Miniaturas) window.Miniaturas.revisar();
+        }
       },
       albumes: function () {
         var r = {};
@@ -1732,13 +2002,28 @@
         var e = escenaActiva;
         return !!e && (e.tipo === 'video' || e.tipo === 'lottie' || !!(e.ultimaFoto && e.ultimaFoto.tipo === 'video'));
       },
+      menuAbierto: function () { return !!(window.Menu && window.Menu.abierto()); },
       fallo: anotarFallo
     });
+    repararObras();
     sincronizarDescargas();
     ambienteDescargadoCambio();
     window.Descargas.alCambiar(function () { if (sincronizarDescargas()) ambienteDescargadoCambio(); });
   }
   aplicarEscena();
+  if (window.Miniaturas) {
+    window.Miniaturas.conectar({
+      albumes: function () { return estado.misAmbientes.filter(function (a) { return !a.auto; }); },
+      // Con un video o una animación sonando, o una descarga en marcha, no se hace ninguna
+      ocupado: function () {
+        var e = escenaActiva, D = window.Descargas;
+        if (D && D.enCurso()) return true;
+        return !!e && (e.tipo === 'video' || e.tipo === 'lottie' || !!(e.visible && e.visible.tipo === 'video'));
+      },
+      menuAbierto: function () { return !!(window.Menu && window.Menu.abierto()); },
+      hecha: function () { if (window.Menu && window.Menu.abierto()) window.Menu.refrescar(); }
+    });
+  }
   aplicarReloj();
   requestAnimationFrame(dibujar);
   reiniciarInactividad();
@@ -1752,6 +2037,40 @@
   setInterval(actualizarClima, 15 * 60 * 1000);
   setInterval(desplazarPanel, 5 * 60 * 1000);
   setTimeout(function () { aviso(T().pistaMenu, 5000); }, 1500);
+
+  // Un pulso por minuto (solo con diagnóstico): cuánto se atrasó el temporizador (atascos), memoria, ambiente,
+  // renovaciones y las teclas del control. De las teclas, solo el nombre de las del mando: lo que se escribe no.
+  if (S.diagnostico) iniciarPulso(S.pulsoMs || 60000);
+  function iniciarPulso(cada) {
+    var NOMBRES = { 37: 'izq', 38: 'arriba', 39: 'der', 40: 'abajo', 13: 'ok', 10009: 'atrás', 27: 'atrás', 427: 'canal+', 428: 'canal-',
+      415: 'play', 19: 'pausa', 10252: 'play/pausa', 413: 'stop', 417: 'avanzar', 412: 'retroceder', 447: 'vol+', 448: 'vol-', 449: 'silencio' };
+    var teclas = [], antes = Date.now(), desde = antes, retraso = 0, atascos = 0;
+    document.addEventListener('keydown', function (ev) {
+      if (teclas.length < 120) teclas.push(NOMBRES[ev.keyCode] || 'otra');
+    }, true);
+    function mb(b) { return Math.round(b / 1048576); }
+    function memoria() {
+      var m = {};
+      try { m.libreMB = mb(tizen.systeminfo.getAvailableMemory()); m.totalMB = mb(tizen.systeminfo.getTotalMemory()); } catch (e) { /* la TV no lo da */ }
+      try { m.jsMB = mb(performance.memory.usedJSHeapSize); } catch (e) { /* tampoco */ }
+      return m;
+    }
+    // En segundo plano la TV frena o para los temporizadores: ese tiempo no es un atasco
+    document.addEventListener('visibilitychange', function () { antes = desde = Date.now(); });
+    setInterval(function () {
+      var ahora = Date.now(), tarde = ahora - antes - 1000, D = window.Descargas;
+      antes = ahora;
+      if (document.hidden) return;
+      if (tarde > retraso) retraso = tarde;
+      if (tarde > 500) atascos++;
+      if (ahora - desde < cada) return;
+      informar({ tipo: 'pulso', version: VERSION, t: new Date().toISOString(), segundos: Math.round((ahora - desde) / 1000),
+        retrasoMaxMs: Math.max(0, retraso), atascos: atascos, memoria: memoria(), escena: estado.escena, clase: escenaActiva && escenaActiva.tipo,
+        menu: !!(window.Menu && window.Menu.abierto()), renovando: !!(D && D.enCurso()), renovaciones: D ? D.tomarRenovaciones() : [],
+        teclas: teclas });
+      teclas = []; retraso = 0; atascos = 0; desde = ahora;
+    }, 1000);
+  }
 
   // Diagnóstico opcional: envía a la PC lo que la app puede leer en la TV, los errores de JavaScript, los sensores
   // que expone la TV y si tiene fuentes para japonés, coreano y chino (detalle.*.dibujoDistinto o ancho distinto = hay glifos).

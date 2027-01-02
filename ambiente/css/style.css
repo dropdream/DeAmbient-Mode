@@ -65,6 +65,8 @@ body.presentacion-video #video.listo { opacity: 1; }
 body.tipo-fotos #fotos { opacity: 1; }
 body.tipo-video #sombra,
 body.tipo-fotos #sombra { opacity: 1; }
+/* Cuadros a la vista: lo que queda debajo no se compone (ver fondosTapados en main.js) */
+body.sin-fondos #video, body.sin-fondos #quieto, body.sin-fondos #fotos, body.sin-fondos #sombra { display: none; }
 
 /* Nada puede asomar fuera de la pantalla: si algo sobresale, la página se vuelve desplazable y un
    foco o un scroll la mueve, descuadrando fondo y reloj. */
@@ -577,6 +579,8 @@ body.reloj-analogico.con-digital #fecha { margin-top: calc(12px * var(--escala))
 #menu-lista .chev { width: 24px; height: 24px; flex: none; margin-left: 10px; color: rgba(242,239,232,.5); }
 #menu-lista .check { width: 28px; height: 28px; flex: none; margin-left: 14px; color: var(--m-acento); }
 #menu-lista .estrella { width: 24px; height: 24px; flex: none; margin-left: 14px; color: var(--m-acento); }
+/* Álbum cuyas fotos están en un USB que no está puesto */
+#menu-lista .mini.sin-usb img { opacity: .4; }
 #menu-lista li.peligro .texto, #menu-lista li.peligro .icono { color: #ffab9c; }
 
 /* Interruptor tipo píldora */

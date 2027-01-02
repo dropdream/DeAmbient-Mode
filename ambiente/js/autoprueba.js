@@ -142,6 +142,9 @@
           espera(PAUSA, function () {
             if (mi !== tokenPaso) return;
             nivel(ruta + ' › ' + nuevo, prof + 1, volver, maxProf, function () {
+              // «Cambiar nombre» abre el teclado solo: se suelta antes de volver
+              var campo = $('buscar');
+              if (campo && document.activeElement === campo) campo.blur();
               tecla(volver);
               espera(PAUSA, siguiente);
             });
@@ -542,8 +545,11 @@
           fav = propias.slice().sort(function (a, b) { return a.fecha - b.fecha; })[0];
           D.alternarFavorita(fav.uri);
           var ids0 = propias.map(function (x) { return x.id; });
-          var t1 = Date.now();
+          var t1 = Date.now(), peorAntes = peor;
+          peor = 0;   // el peor cuadro mientras renueva (el tirón al reducir las fotos)
           var err = D.renovar(id, { visible: true, k: 2 }, function (res) {
+            var tiron = Math.round(peor);
+            peor = Math.max(peorAntes, peor);
             D.espacioLibre(function (libre1) {
               var ahora = D.lista('foto').filter(function (x) { return x.fuente === id; });
               var bytes1 = 0;
@@ -552,7 +558,7 @@
               var favSigue = ahora.some(function (x) { return x.id === fav.id; });
               var salio = ids0.filter(function (i) { return !ahora.some(function (x) { return x.id === i; }); }).length;
               informe.descargas.rotativa = { url: url, primeraCargaSeg: Math.round((t1 - seg0) / 1000), renovacionSeg: Math.round((Date.now() - t1) / 1000), obras: ahora.length, sustituibles: est && est.sustituibles,
-                bytesInicio: bytes0, bytesRenovada: bytes1, memoriaAntesMB: mem0, memoriaDespuesMB: memoria(),
+                peorCuadroRenovandoMs: tiron, ultimaReduccion: D.tiemposReduccion(), bytesInicio: bytes0, bytesRenovada: bytes1, memoriaAntesMB: mem0, memoriaDespuesMB: memoria(),
                 espacioAntesMB: libre0 === null ? null : Math.round(libre0 / 1048576), espacioDespuesMB: libre1 === null ? null : Math.round(libre1 / 1048576) };
               D.alternarFavorita(fav.uri);
               var dMem = memoria() === null || mem0 === null ? null : memoria() - mem0;
@@ -610,7 +616,7 @@
 
   function guardado() {
     var o = {}, i, k;
-    var volatiles = /^ambiente\.(climaCache|catalogo|videosLocales|novedades|copiasBorradas|descargas|fuentesDescarga|fotosFavoritas|equiposCache)$/;
+    var volatiles = /^ambiente\.(climaCache|catalogo|videosLocales|novedades|copiasBorradas|descargas|fuentesDescarga|fotosFavoritas|equiposCache|miniaturas)$/;
     try {
       for (i = 0; i < localStorage.length; i++) {
         k = localStorage.key(i);
@@ -825,6 +831,9 @@
   // Modo Cuadro, OK, inactividad y paneles de la 1.12 (js/autoprueba-cuadro.js)
   if (window.AutopruebaCuadro) window.AutopruebaCuadro(paso, { espera: espera, informe: informe, memoria: memoria, textoMB: textoMB });
 
+  // Álbumes editables (js/autoprueba-albumes.js)
+  if (window.AutopruebaAlbumes) window.AutopruebaAlbumes(paso, { espera: espera, informe: informe });
+
   // Mis equipos (js/autoprueba-equipos.js)
   if (window.AutopruebaEquipos) window.AutopruebaEquipos(paso, { espera: espera, informe: informe, memoria: memoria, textoMB: textoMB });
 
@@ -882,6 +891,9 @@
       cuadrosLentos: totalLentos,
       peorCuadroMs: peorMs,
       vistaPrevia: informe.vistaPrevia || null,
+      // Medidas de las descargas (caché rotativa: peor cuadro al renovar y tiempo de cada paso) y de las miniaturas
+      descargas: informe.descargas || null,
+      albumes: informe.albumes || null,
       memoriaInicialMB: sinDato(informe.memoriaInicial),
       memoriaFinalMB: sinDato(memoria()),
       nodosDom: document.getElementsByTagName('*').length,

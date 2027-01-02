@@ -122,10 +122,11 @@
 
   // Carpetas con archivos de los tipos pedidos ('IMAGE', 'VIDEO', 'AUDIO'), de la biblioteca de la
   // TV y de los USB a la vez (un USB recién conectado puede no estar aún en la biblioteca).
+  var simulado = null;   // solo la autoprueba: { carpetas, usb }
   function buscar(tipos, listo) {
     // Para probar en la PC: window.MEDIOS_DEMO = [{ nombre, origen, uri, archivos: [{ uri, titulo, tipo }] }]
-    if (!hayTizen()) {
-      var demo = (window.MEDIOS_DEMO || []).map(function (c) {
+    if (simulado || !hayTizen()) {
+      var demo = ((simulado ? simulado.carpetas : window.MEDIOS_DEMO) || []).map(function (c) {
         return { nombre: c.nombre, origen: c.origen, uri: c.uri, archivos: c.archivos.filter(function (a) {
           return tipos.some(function (t) { return TIPO[t] === a.tipo; });
         }) };
@@ -147,6 +148,21 @@
     }
     carpetasDesdeContenido(tipos, parte);
     carpetasDesdeUsb(tipos, parte);
+  }
+
+  // ¿Hay una memoria USB puesta? Sin recorrerla. listo(true | false | null si no se puede saber)
+  function hayUsb(listo) {
+    if (simulado) { listo(simulado.usb); return; }
+    if (!hayTizen()) { listo(window.MEDIOS_DEMO ? window.MEDIOS_DEMO.some(function (c) { return c.origen === 'usb'; }) : null); return; }
+    try {
+      tizen.filesystem.listStorages(function (st) {
+        listo(st.some(function (s) { return s.type === 'EXTERNAL' && s.state === 'MOUNTED'; }));
+      }, function () { listo(null); });
+    } catch (e) { listo(null); }
+  }
+  // Las memorias USB se montan en /opt/media/…; la memoria de la TV, en /opt/usr/….
+  function esDeUsb(uri) {
+    return /^file:\/\/\/(opt\/media\/|opt\/storage\/)|\/(USBDrive|removable)/i.test(String(uri || ''));
   }
 
   // Informe técnico de lo que la app puede ver (solo se usa con settings.diagnostico).
@@ -173,6 +189,9 @@
     // Fotos y videos para "Crear ambiente".
     buscarMedios: function (listo) { buscar(['IMAGE', 'VIDEO'], listo); },
     buscarMusica: function (listo) { buscar(['AUDIO'], listo); },
-    diagnostico: diagnostico
+    diagnostico: diagnostico,
+    hayUsb: hayUsb,
+    esDeUsb: esDeUsb,
+    simular: function (o) { simulado = o || null; }   // solo la autoprueba (no se puede sacar el USB solo)
   };
 })();
